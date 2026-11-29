@@ -30,6 +30,22 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     demo" is now overtaken by the slow open. NEEDS HIS YES, and his Neon
     account and one secret (steps in chat); with usage at 91% the build
     waits for the next session if credits run out.
+    NEON DONE 2026-11-29 (his yes and his secret NEON_DATABASE_URL in the
+    stellaxafe-demos repo): the demo app no longer has a database in the
+    browser. The StellaXafe Worker answers the app's /rest/v1 requests from a
+    Neon database (src/rest.ts translates them; the database `mascap` holds
+    the real Rhema database, 81 migrations, with made up data, built by
+    apps/mascap-app/db/build.sh and rebuilt every night 02:17 UTC by
+    .github/workflows/neon-build.yml; one database per hospital, same Neon
+    project). The app went from 28 MB to 4.6 MB. Live checks: first screen
+    in 1.2 s, Home 1.4 s after the tap (through this session's proxy; 0.3 and
+    0.5 s on the local copy), whole journey passes (register, room, refresh,
+    doctor, record, lab request, payment, lab). Changes for him: the demo data
+    is now SHARED by every visitor and resets every night; the Start the demo
+    again button is gone; the first screen says Resets every night. OPEN: the
+    deploy's address check sat retrying from the GitHub runner (now prints the
+    code each try); when Rhema goes private again, the demos repo (public)
+    still holds a copy of Rhema's database files: his decision.
     2026-11-28 later: "The button doesn't even show that it can be
     scrolled." DONE and deployed: a fade and a bouncing MORE arrow in the
     tray, gone at the end. The hero (264) is live too.
