@@ -43,8 +43,13 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     doctor, record, lab request, payment, lab). Changes for him: the demo data
     is now SHARED by every visitor and resets every night; the Start the demo
     again button is gone; the first screen says Resets every night. OPEN: the
-    deploy's address check sat retrying from the GitHub runner (now prints the
-    code each try); when Rhema goes private again, the demos repo (public)
+    deploy's database check from the GitHub runner is blocked by Cloudflare's
+    bot check (403 Just a moment) on data requests, so that deploy step shows red
+    (the demo itself is live and works; the Neon build job is green). WAITING
+    FOR HIS CHOICE: (a) a Cloudflare rule that skips the bot check on
+    mascap-app /rest/v1 and /api/warm (better, it also protects any visitor a
+    network flags), or (b) I turn that step into a warning (a change to a
+    check, so his word first); when Rhema goes private again, the demos repo (public)
     still holds a copy of Rhema's database files: his decision.
     2026-11-28 later: "The button doesn't even show that it can be
     scrolled." DONE and deployed: a fade and a bouncing MORE arrow in the
