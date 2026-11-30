@@ -171,12 +171,19 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+269. **Click-through check fails on the inpatient screens** (found
+    2026-11-30, not caused by 268). Pressing Discharge, Send to room, Take
+    payment or Change admitted on in the two `/patients/?p=1` entries that
+    wait for "Inpatient" gives "t.map is not a function". Same result with
+    the old mock, so it was there before. Not yet known whether the mock
+    answers the wrong shape or the app has a fault. To look at before 260.
+
 268. **Admin Staff list: online or offline, last seen, and a history on a
     tap.** (2026-11-30) "I want the matron or the admin to see who is online
     and who is offline, and when they were seen last... when you click on
     each person, it should show their history, everything they did... still
-    minimalist on a phone." BUILT on the feature branch, being checked (no
-    SQL: it reads `staff_sessions` and `activity_log`). Online means "seen"
+    minimalist on a phone." LIVE 2026-11-30 (no SQL: it reads `staff_sessions` and
+    `activity_log`). CI, deploy and the live check passed. Online means "seen"
     in the last 5 minutes and not signed out. The matron seeing it too
     needs his word (today only people with the Admin access see the tab).
 
