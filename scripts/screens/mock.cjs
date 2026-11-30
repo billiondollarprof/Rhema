@@ -140,8 +140,16 @@ async function mockSupabase(page, extra = {}) {
     }
     if (url.includes('/rest/v1/staff') && url.includes('room_id=not.is.null')) return json([])
     // One person (the signed in one), or the staff list on the Admin page.
-    if (url.includes('/rest/v1/staff') && !url.includes('staff_'))
-      return json(single ? staff : [{ ...staff, email: 'made-up@example.com', is_active: true }])
+    if (url.includes('/rest/v1/staff') && !url.includes('staff_')) {
+      // The signed in person's own row is asked for by id; the Admin list is not.
+      const own = url.includes('id=eq.')
+      if (single || own)
+        return json(single ? staff : [{ ...staff, email: 'made-up@example.com', is_active: true }])
+      return json([
+        { ...staff, email: 'made-up@example.com', is_active: true },
+        ...(extra.__staffList ?? []),
+      ])
+    }
     if (url.includes('/rest/v1/rooms')) return json(ROOMS)
     if (url.includes('/rest/v1/patients')) return json(single ? PATIENT : [PATIENT])
     if (url.includes('/auth/v1/user')) return json({ id: STAFF_ID })

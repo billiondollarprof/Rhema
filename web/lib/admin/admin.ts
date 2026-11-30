@@ -174,6 +174,68 @@ export async function loadToday(
   }
 }
 
+// ===== 3b. Who is online, and one person's whole history =====
+// The app says "seen" every 3 minutes, so 5 minutes of quiet means offline
+// (Anthony, 2026-11-30: "who is online and who is offline, and when they
+// are seen last").
+export const ONLINE_WITHIN_MS = 5 * 60 * 1000
+
+export function isOnline(stretch: SessionRow | undefined, now = Date.now()): boolean {
+  return (
+    !!stretch &&
+    !stretch.ended_at &&
+    now - new Date(stretch.last_seen_at).getTime() < ONLINE_WITHIN_MS
+  )
+}
+
+// The latest stretch of every staff member, keyed by their id.
+export async function loadLatestStretches(
+  client: SupabaseClient,
+): Promise<Record<string, SessionRow>> {
+  const { data } = await client
+    .from('staff_sessions')
+    .select('staff_id, started_at, last_seen_at, ended_at')
+    .order('started_at', { ascending: false })
+    .limit(600)
+  const latest: Record<string, SessionRow> = {}
+  for (const stretch of (data as SessionRow[] | null) ?? []) {
+    if (!latest[stretch.staff_id]) latest[stretch.staff_id] = stretch
+  }
+  return latest
+}
+
+// One person's activity, newest first. Asks for one more than it shows, so
+// the screen knows whether there is more to load.
+export async function loadHistory(
+  client: SupabaseClient,
+  staffId: string,
+  count: number,
+): Promise<{ lines: LogRow[]; more: boolean; stretches: SessionRow[] }> {
+  const [lines, stretches] = await Promise.all([
+    client
+      .from('activity_log')
+      .select(
+        'id, happened_at, actor_id, action, table_name, record_id, patient_id, changed_fields, ' +
+          'patient:patients(patient_number)',
+      )
+      .eq('actor_id', staffId)
+      .order('happened_at', { ascending: false })
+      .limit(count + 1),
+    client
+      .from('staff_sessions')
+      .select('staff_id, started_at, last_seen_at, ended_at')
+      .eq('staff_id', staffId)
+      .order('started_at', { ascending: false })
+      .limit(300),
+  ])
+  const all = (lines.data as LogRow[] | null) ?? []
+  return {
+    lines: all.slice(0, count),
+    more: all.length > count,
+    stretches: (stretches.data as SessionRow[] | null) ?? [],
+  }
+}
+
 // ===== 4. Invitations =====
 export type InviteForm = Access & {
   email: string

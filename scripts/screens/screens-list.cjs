@@ -291,6 +291,60 @@ const MANY_MEDICINES = Array.from({ length: 160 }, (_, at) => ({
   unit: null,
 }))
 
+// ===== Made up staff for the Admin screen (request 268) =====
+const NOW = Date.now()
+const ago = (minutes) => new Date(NOW - minutes * 60000).toISOString()
+const person = (n, name, role, room) => ({
+  id: `00000000-0000-0000-0000-00000000f0${n}`,
+  full_name: name,
+  email: `made-up${n}@example.com`,
+  role,
+  room_id: room,
+  is_active: true,
+  revoked_at: null,
+  can_patients: true,
+  can_medical: true,
+  can_pharmacy: false,
+  can_lab: false,
+  can_announce: false,
+  can_admin: false,
+})
+const STAFF_ROWS = [
+  person(1, 'Akpodiogaga Prisca', 'nurse', 6),
+  person(2, 'Celebrate Jacob', 'laboratory', 8),
+  person(3, 'Dr. Evans', 'doctor', 2),
+  person(4, 'Esther Ofoesuwa', 'pharmacy', 9),
+]
+const STAFF_SESSIONS = [
+  { staff_id: STAFF_ROWS[0].id, started_at: ago(120), last_seen_at: ago(1), ended_at: null },
+  { staff_id: STAFF_ROWS[1].id, started_at: ago(500), last_seen_at: ago(380), ended_at: ago(380) },
+  {
+    staff_id: STAFF_ROWS[2].id,
+    started_at: ago(60 * 30),
+    last_seen_at: ago(60 * 26),
+    ended_at: null,
+  },
+]
+
+const line = (id, minutes, table, action, fields) => ({
+  id,
+  happened_at: ago(minutes),
+  actor_id: STAFF_ROWS[0].id,
+  action,
+  table_name: table,
+  record_id: String(id),
+  patient_id: 1,
+  changed_fields: fields,
+  patient: { patient_number: 'RMC-000012' },
+})
+const STAFF_LINES = [
+  line(1, 5, 'vital_signs', 'insert', null),
+  line(2, 25, 'medications_given', 'insert', null),
+  line(3, 70, 'record_openings', 'view', null),
+  line(4, 60 * 26, 'nursing_notes', 'insert', null),
+  line(5, 60 * 27, 'patients', 'update', ['phone', 'address']),
+]
+
 module.exports.SCREENS = [
   { path: '/', waitFor: 'Registered today' },
   // Home is different for every role (review pass, 2026-11-02).
@@ -934,7 +988,18 @@ module.exports.SCREENS = [
       },
     },
   },
-  { path: '/admin/', waitFor: 'Tap a name', admin: true },
+  {
+    path: '/admin/',
+    waitFor: 'Tap a name',
+    admin: true,
+    // Request 268: online or offline with the last time seen. Made up people.
+    extra: {
+      __staffList: STAFF_ROWS,
+      '/rest/v1/staff_sessions': () => STAFF_SESSIONS,
+      '/rest/v1/activity_log': () => STAFF_LINES,
+    },
+    mustSee: ['Online', 'Offline', 'Last seen', 'Tap a name'],
+  },
   { path: '/admin/?tab=invite', waitFor: 'Invite a new staff member', admin: true },
   { path: '/admin/?tab=rooms', waitFor: 'Add a room', admin: true },
   { path: '/admin/?tab=activity', waitFor: 'activities today', admin: true },

@@ -171,6 +171,15 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+268. **Admin Staff list: online or offline, last seen, and a history on a
+    tap.** (2026-11-30) "I want the matron or the admin to see who is online
+    and who is offline, and when they were seen last... when you click on
+    each person, it should show their history, everything they did... still
+    minimalist on a phone." BUILT on the feature branch, being checked (no
+    SQL: it reads `staff_sessions` and `activity_log`). Online means "seen"
+    in the last 5 minutes and not signed out. The matron seeing it too
+    needs his word (today only people with the Admin access see the tab).
+
 263. **The humanizer is a rule in every repository.** (2026-11-27) "The
     humanizer should be a standard. It should be a rule in the Claude.md...
     across all my repository... in fact, inside my Google Drive as I work,

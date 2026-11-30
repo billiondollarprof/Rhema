@@ -1,5 +1,5 @@
 /*
- * app/admin/_parts/StaffTab.tsx: every staff member, and changing one.
+ * app/admin/_parts/StaffTab.tsx: every staff member, online or offline, their history, and changing one.
  *
  * Why: Anthony, 2026-10-30: "The admin can change anybody's room or access
  * and can switch a person off." Suspend keeps the account ("suspend does
@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import AccessTicks from './AccessTicks'
+import PersonHistory, { seenWords } from './PersonHistory'
 import PinCheck from './PinCheck'
 import styles from './admin.module.css'
 import PersonBadge from '@/components/auth/PersonBadge'
@@ -22,9 +23,12 @@ import {
   ROLES,
   accessForRole,
   changeAccess,
+  isOnline,
+  loadLatestStretches,
   saveStaff,
   type Access,
   type RoomRow,
+  type SessionRow,
   type StaffRow,
 } from '@/lib/admin/admin'
 import { roleLabel } from '@/lib/auth/roles'
@@ -77,6 +81,23 @@ export default function StaffTab({
   reload: () => Promise<void>
 }) {
   const [chosenId, setChosenId] = useState<string | null>(null)
+  // Who is online: the latest stretch of everybody, asked again every 15
+  // seconds while this tab is open.
+  const [stretches, setStretches] = useState<Record<string, SessionRow>>({})
+  useEffect(() => {
+    let current = true
+    const ask = async () => {
+      const found = await loadLatestStretches(client)
+      if (current) setStretches(found)
+    }
+    void ask()
+    const timer = window.setInterval(() => void ask(), 15_000)
+    return () => {
+      current = false
+      window.clearInterval(timer)
+    }
+  }, [client])
+  const [editing, setEditing] = useState(false)
   const chosen = staff.find((person) => person.id === chosenId) ?? null
   const roomName = (id: number | null) => rooms.find((room) => room.id === id)?.name ?? 'No room'
 
@@ -86,13 +107,26 @@ export default function StaffTab({
         <h3>Staff ({staff.length})</h3>
         <div className={styles.list}>
           {staff.map((person) => {
-            const [words, colour] = STATE_TAG[staffState(person)]
+            const state = staffState(person)
+            const stretch = stretches[person.id]
+            const online = isOnline(stretch)
+            // Active is the account; what Anthony wants to see on the list
+            // is online or offline. Suspended and revoked still show.
+            const [words, colour] =
+              state === 'active'
+                ? online
+                  ? (['Online', styles.tagGreen] as const)
+                  : (['Offline', styles.tagGrey] as const)
+                : STATE_TAG[state]
             return (
               <button
                 key={person.id}
                 className={styles.row}
                 aria-current={person.id === chosenId}
-                onClick={() => setChosenId(person.id)}
+                onClick={() => {
+                  setChosenId(person.id)
+                  setEditing(false)
+                }}
               >
                 <PersonBadge name={person.full_name} />
                 <span className={styles.rowText}>
@@ -101,6 +135,13 @@ export default function StaffTab({
                     {roleLabel(person.role)}
                     {person.can_admin && person.role !== 'admin' ? ' · Admin' : ''} ·{' '}
                     {roomName(person.room_id)}
+                  </small>
+                  <small>
+                    {online
+                      ? 'Signed in now'
+                      : stretch
+                        ? `Last seen ${seenWords(stretch.ended_at ?? stretch.last_seen_at)}`
+                        : 'Has not signed in yet'}
                   </small>
                 </span>
                 <span className={`${styles.tag} ${colour}`}>{words}</span>
@@ -111,22 +152,51 @@ export default function StaffTab({
       </div>
 
       {chosen ? (
-        <PersonEditor
-          // A new key per person starts the form fresh.
-          key={chosen.id}
-          client={client}
-          person={chosen}
-          isMe={chosen.id === myId}
-          rooms={rooms}
-          reload={reload}
-        />
+        <div>
+          <HistoryScroll key={`h-${chosen.id}`}>
+            <PersonHistory
+              client={client}
+              person={chosen}
+              roomName={roomName(chosen.room_id)}
+              stretch={stretches[chosen.id]}
+              editing={editing}
+              onEdit={() => setEditing(!editing)}
+            />
+          </HistoryScroll>
+          {editing ? (
+            <PersonEditor
+              // A new key per person starts the form fresh.
+              key={chosen.id}
+              client={client}
+              person={chosen}
+              isMe={chosen.id === myId}
+              rooms={rooms}
+              reload={reload}
+            />
+          ) : null}
+        </div>
       ) : (
         <div className={styles.card}>
-          <p className={styles.muted}>Tap a name to change their room or access.</p>
+          <p className={styles.muted}>Tap a name to see what they did.</p>
         </div>
       )}
     </div>
   )
+}
+
+// On a phone the history sits under the list, so bring it into view.
+function HistoryScroll({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (window.innerWidth >= 900) return
+    // A moment later, so the card is on the screen before it is scrolled to.
+    const timer = window.setTimeout(
+      () => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      150,
+    )
+    return () => window.clearTimeout(timer)
+  }, [])
+  return <div ref={box}>{children}</div>
 }
 
 // ===== 3. One person: role, room, access, and the PIN changes =====
