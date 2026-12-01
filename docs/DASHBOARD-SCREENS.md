@@ -28,6 +28,11 @@ Never: put a key, a secret or a client secret in this file.
   Overview titled "OAuth Overview" with Metrics ("You haven't configured any
   OAuth clients for this project yet." and a **Create OAuth client**
   button) and Project Checkup. The sidebar is the same.
+- Data Access, seen 2026-12-01: three tables, "Your non-sensitive scopes",
+  "Your sensitive scopes" and "Your restricted scopes", each with API, Scope
+  and User-facing description, and a bin icon to remove a row. After saving,
+  a toast says "Data access changes saved!". `userinfo.email` and Google
+  Drive API `drive.file` both sit under non-sensitive, so no Google review.
 - The Drive API is switched on separately: APIs and Services, Library.
 
 ## Cloudflare
