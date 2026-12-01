@@ -171,6 +171,15 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+270. **Obule Hospital app demo** (2026-12-01) "Use the lettermark for now,
+    app only". LIVE at obule-app.stellaxafe.com (stellaxafe-demos repo, own
+    Neon database `obule`, patient numbers OBH-). Opened live as Front Desk,
+    Home shows. Letters OH are the mark until the real logo arrives; no
+    address or phone yet. Built by the same script as MASCAP:
+    `DEMO_KEY=obule DEMO_NAME="Obule Hospital" DEMO_SHORT=Obule
+    DEMO_INITIALS=OH apps/mascap-app/build.sh`. Open: the real logo, the
+    address and phone, and the website if he wants one.
+
 269. **Click-through check fails on the inpatient screens** (found
     2026-11-30, not caused by 268). Pressing Discharge, Send to room, Take
     payment or Change admitted on in the two `/patients/?p=1` entries that
