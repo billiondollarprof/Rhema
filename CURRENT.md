@@ -186,6 +186,14 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     for connect.stellaxafe.com if GitHub's runner is challenged; enable the
     Google Drive API; then Connect on live and run drive-backup.yml once. A
     new hospital: add its address to ALLOWED_RETURNS, nothing else.
+    STATUS 2026-12-02: WORKS. Connected on live; backup run 46773502174 saved
+    `2026/2026-11 November.zip` (146751 bytes, 31 spreadsheets) to Drive.
+    Two faults found and fixed on the way: Python's default User-Agent got
+    HTTP 403 from connect.stellaxafe.com (the script now names itself), and
+    the script printed no error detail (it now prints code and website only).
+    LEFT: Anthony opens the hospital Drive, folder "RHEMA backups", year 2026,
+    and sees the zip; then 226b and 272 move to DONE. The Privacy Policy
+    change about the connector waits on his yes (Nwobosi testing).
 
 271. **StellaXafe's own Google app, and its Privacy Policy and Terms on
     stellaxafe.com** (2026-12-01) For the monthly Drive copy (226b) one
