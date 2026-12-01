@@ -32,6 +32,7 @@ import json
 import os
 import sys
 # urllib is Python's own toolbox for talking to websites.
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -172,10 +173,19 @@ def main():
     return name
 
 
+def describe_problem(problem):
+    # The words printed when the job fails: never a key, token or full address.
+    if isinstance(problem, urllib.error.HTTPError):
+        # A web request was refused. Only the number and the website's name
+        # are shown, so we can tell the connector's refusal from Google's.
+        # urlsplit cuts an address into parts; .hostname is the website's name.
+        return f"FAILED: HTTPError {problem.code} from {urllib.parse.urlsplit(problem.url).hostname}"
+    return f"FAILED: {type(problem).__name__}"
+
+
 if __name__ == "__main__":
     try:
         main()
     except Exception as problem:
-        # Only the kind of problem, never a key or a token.
-        print(f"FAILED: {type(problem).__name__}")
+        print(describe_problem(problem))
         sys.exit(1)

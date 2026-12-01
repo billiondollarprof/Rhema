@@ -4,6 +4,7 @@
 
 import json
 import unittest
+import urllib.error
 
 import drive_backup
 
@@ -42,6 +43,20 @@ class ConnectorTest(unittest.TestCase):
         source = open(drive_backup.__file__).read()
         self.assertNotIn("GOOGLE_CLIENT_SECRET", source.split("# ===== 1. Tools")[1])
         self.assertFalse(hasattr(drive_backup, "unseal"))
+
+
+class FailureWordsTest(unittest.TestCase):
+
+    # A refused request names the number and the website, and nothing else.
+    def test_refusal_shows_only_code_and_website(self):
+        problem = urllib.error.HTTPError("https://connect.example/drive/token?x=secret", 403, "no", {}, None)
+        words = drive_backup.describe_problem(problem)
+        self.assertEqual(words, "FAILED: HTTPError 403 from connect.example")
+        self.assertNotIn("secret", words)
+
+    # Any other problem names only its kind.
+    def test_other_problem_names_only_its_kind(self):
+        self.assertEqual(drive_backup.describe_problem(KeyError("the-key")), "FAILED: KeyError")
 
 
 if __name__ == "__main__":
