@@ -24,6 +24,10 @@ Never: put a key, a secret or a client secret in this file.
   use it and Publish app (Testing ends the connection after 7 days, so
   publish to In production), Clients = Create client (Web application and
   its redirect addresses).
+- Seen 2026-12-01 after Create: a toast "OAuth configuration created!" and
+  Overview titled "OAuth Overview" with Metrics ("You haven't configured any
+  OAuth clients for this project yet." and a **Create OAuth client**
+  button) and Project Checkup. The sidebar is the same.
 - The Drive API is switched on separately: APIs and Services, Library.
 
 ## Cloudflare
