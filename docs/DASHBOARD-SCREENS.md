@@ -1,0 +1,39 @@
+# Dashboard screens we have seen
+
+Why: Anthony, 2026-12-01: "Please be taking note of the screens in case there
+are changes so that next time you will be correct." Other companies change
+their screens often. Read this before giving steps on one of them. If a
+screen is not here, or looks different from what is written, ask him for a
+screenshot, give the step from that, then update this file with the date.
+
+Never: put a key, a secret or a client secret in this file.
+
+## Google Cloud (console.cloud.google.com), seen 2026-12-01 on an iPad, Chrome
+
+- The project name sits in a pill at the top ("StellaXafe Backup"); a small
+  message says which organisation it is in ("stellaxafe-org").
+- "OAuth consent screen" is now called **Google Auth Platform**. Its sidebar:
+  Overview, Branding, Audience, Clients, Data Access, Verification Center,
+  Settings.
+- First time in, Overview offers a set up wizard, "Project configuration",
+  with 4 steps: 1 App Information (App name, User support email, Next),
+  2 Audience (Internal or External), 3 Contact Information (an email for
+  Google's notices), 4 Finish (tick the policy box, Continue), then Create.
+- After that, the old consent screen jobs are in the sidebar:
+  Data Access = scopes (add `drive.file` and `email`), Audience = who may
+  use it and Publish app (Testing ends the connection after 7 days, so
+  publish to In production), Clients = Create client (Web application and
+  its redirect addresses).
+- The Drive API is switched on separately: APIs and Services, Library.
+
+## Cloudflare
+
+- A new API token: the permissions list is not enough on its own. The
+  account has to be added under the account resources (account policy) or
+  the token cannot reach it (Anthony, 2026-11-26).
+
+## Neon
+
+- The connection string is on the project's dashboard, "Connect". Use the
+  direct one (without `-pooler`) when a session has to last. The string is
+  a secret: it goes into GitHub secrets only, never into a chat.

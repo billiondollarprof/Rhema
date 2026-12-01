@@ -151,6 +151,17 @@ like one that works. That is why step 1 includes the refresh.
   architecture, security, RLS, auth, money, hard debugging, copy that must
   land. Only he can switch, with `/model`.
 
+- **Steps on another company's website** (Google Cloud, Cloudflare, Neon,
+  Meta and so on) **come from the screen, not from memory** (Anthony,
+  2026-12-01: "take note of the screens in case there are changes so that
+  next time you will be correct"). Their screens change often and wrong
+  directions cost him time. Before giving steps: read
+  `docs/DASHBOARD-SCREENS.md`, and if the screen is not in it or may have
+  changed, ask for a screenshot first. Give one step at a time from the
+  screen he shows. When a screen differs from what you said, say so, and add
+  the new layout to that file with the date. The same rule is in his Drive
+  (file "00 - Agents start here").
+
 ## 7. Screen text
 
 - Short, plain words. Write for the nurse or the front desk in front of it.
