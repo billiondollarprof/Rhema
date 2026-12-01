@@ -45,6 +45,36 @@ class ConnectorTest(unittest.TestCase):
         self.assertFalse(hasattr(drive_backup, "unseal"))
 
 
+class RequestNameTest(unittest.TestCase):
+
+    # Every request carries our own name, not Python's default one.
+    def test_request_gives_its_own_name(self):
+        import urllib.request
+        seen = {}
+
+        class Answer:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *details):
+                return False
+
+            def read(self):
+                return b"{}"
+
+        def fake_open(request, timeout=0):
+            seen["name"] = request.get_header("User-agent")
+            return Answer()
+
+        original = urllib.request.urlopen
+        urllib.request.urlopen = fake_open
+        try:
+            drive_backup.call("https://example.test/x")
+        finally:
+            urllib.request.urlopen = original
+        self.assertEqual(seen["name"], "StellaXafe-backup/1.0")
+
+
 class FailureWordsTest(unittest.TestCase):
 
     # A refused request names the number and the website, and nothing else.

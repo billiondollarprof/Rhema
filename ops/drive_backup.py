@@ -59,6 +59,10 @@ def names_for(month):
 def call(url, data=None, token=None, method=None, headers=None, raw=None):
     # One request to Google. data: form fields; raw: bytes sent as they are.
     all_headers = dict(headers or {})
+    # Python's own default name tag ("Python-urllib") is refused by the
+    # connector's address (HTTP 403, found 2026-12-02), so every request
+    # says who it is. setdefault keeps a name the caller already chose.
+    all_headers.setdefault("User-Agent", USER_AGENT)
     body = None
     if data is not None:
         body = urllib.parse.urlencode(data).encode()
@@ -71,6 +75,9 @@ def call(url, data=None, token=None, method=None, headers=None, raw=None):
     with urllib.request.urlopen(request, timeout=120) as answer:
         return json.loads(answer.read() or b"{}")
 
+
+# The name every request gives itself (see call()).
+USER_AGENT = "StellaXafe-backup/1.0"
 
 # The StellaXafe connector: the one place that holds the Google app's secret.
 CONNECTOR = "https://connect.stellaxafe.com"
