@@ -57,6 +57,15 @@ Never: put a key, a secret or a client secret in this file.
   apply to drive.file and email). The confirmation box says an app needs
   verification if it has a logo or many domains; Anthony read it and had
   neither, so it published at once.
+- Clients, seen 2026-12-01: a list "OAuth 2.0 Client IDs" (Name, Creation
+  date, Type, Client ID with a copy icon, Actions pencil and bin) and the
+  buttons Create client, Delete, Restore deleted OAuth clients. Opening a
+  client shows "Client ID for Web application": Name, Authorized JavaScript
+  origins (Add URI), Authorized redirect URIs (URIs 1, 2... each with a bin,
+  Add URI), a tick box "Use this client for an AI-powered agent", Save and
+  Cancel. Toast "OAuth client saved". Note printed: it may take 5 minutes to
+  a few hours for settings to take effect. A banner says the domains of the
+  URIs are added to the authorised domains automatically.
 - The Drive API is switched on separately: APIs and Services, Library.
 
 ## Cloudflare
