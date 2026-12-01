@@ -2,9 +2,7 @@
 #
 # Run with: python3 -m unittest discover -s ops -p "test_*.py"
 
-import base64
-import hashlib
-import os
+import json
 import unittest
 
 import drive_backup
@@ -18,26 +16,32 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(drive_backup.names_for("2027-01"), ("2027", "2027-01 January.zip"))
 
 
-class UnsealTest(unittest.TestCase):
+class ConnectorTest(unittest.TestCase):
 
-    # The key the Worker scrambled comes back out with the same secret.
-    def test_unseal_opens_what_the_worker_sealed(self):
-        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-        key = hashlib.sha256(b"rhema-drive-key:client-secret").digest()
-        start = os.urandom(12)
-        sealed = AESGCM(key).encrypt(start, b"the-real-key", None)
-        text = base64.b64encode(start + sealed).decode()
-        self.assertEqual(drive_backup.unseal(text, "client-secret"), "the-real-key")
+    # The scrambled key goes to the connector, and only the pass comes back.
+    def test_access_token_asks_the_connector(self):
+        seen = {}
 
-    # A wrong secret never opens it.
-    def test_wrong_secret_fails(self):
-        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-        key = hashlib.sha256(b"rhema-drive-key:client-secret").digest()
-        start = os.urandom(12)
-        sealed = AESGCM(key).encrypt(start, b"k", None)
-        text = base64.b64encode(start + sealed).decode()
-        with self.assertRaises(Exception):
-            drive_backup.unseal(text, "another-secret")
+        def fake_call(url, **kwargs):
+            seen["url"] = url
+            seen["body"] = json.loads(kwargs["raw"])
+            return {"access_token": "pass-1", "expires_in": 3599}
+
+        original = drive_backup.call
+        drive_backup.call = fake_call
+        try:
+            token = drive_backup.access_token("scrambled", "https://c.test")
+        finally:
+            drive_backup.call = original
+        self.assertEqual(token, "pass-1")
+        self.assertEqual(seen["url"], "https://c.test/drive/token")
+        self.assertEqual(seen["body"], {"key": "scrambled"})
+
+    # This file holds no Google secret and no unscrambling any more.
+    def test_no_google_secret_here(self):
+        source = open(drive_backup.__file__).read()
+        self.assertNotIn("GOOGLE_CLIENT_SECRET", source.split("# ===== 1. Tools")[1])
+        self.assertFalse(hasattr(drive_backup, "unseal"))
 
 
 if __name__ == "__main__":

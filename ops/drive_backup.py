@@ -10,24 +10,23 @@
 # How it runs:
 #   On GitHub Actions, from .github/workflows/drive-backup.yml, after that
 #   workflow has made the zip. It reads from the environment:
-#     KEY_SEALED            the hospital's Google key, scrambled
-#     GOOGLE_CLIENT_ID      the StellaXafe Google app
-#     GOOGLE_CLIENT_SECRET  (also what unscrambles the key)
+#     KEY_SEALED            the hospital's Google key, scrambled by the
+#                           StellaXafe connector (only it can open it)
+#     CONNECTOR_URL         optional: the connector's address; normally
+#                           https://connect.stellaxafe.com
 #     ZIP_PATH, MONTH       the zip, and its month, e.g. 2026-11
 #     TOP_FOLDER            e.g. "RHEMA backups"
 #   The same name in the same folder is replaced, so running twice is safe.
 #
 # What it must never do:
 #   Print the key, a token or anything inside the zip. It prints only the
-#   file's name and size.
+#   file's name and size. It also never holds the Google app's secret: the
+#   connector keeps that (Anthony, 2026-12-01: no Google key in each
+#   hospital's accounts).
 
 
 # ===== 1. Tools =====
 
-# base64 turns text such as "q83k..." back into raw bytes.
-import base64
-# hashlib makes a fingerprint (SHA-256) of some text.
-import hashlib
 # json reads and writes the answers Google sends.
 import json
 import os
@@ -54,23 +53,7 @@ def names_for(month):
     return year, f"{month} {word}.zip"
 
 
-# ===== 3. Unscramble the key =====
-
-def unseal(sealed, client_secret):
-    # The same secret key the Worker used: SHA-256 of a label and the secret.
-    # .digest() gives the 32 raw bytes of the fingerprint.
-    key = hashlib.sha256(f"rhema-drive-key:{client_secret}".encode()).digest()
-    raw = base64.b64decode(sealed)
-    # The first 12 bytes are the start value; the rest is the sealed key.
-    # raw[:12] means "from the start up to byte 12"; raw[12:] the rest.
-    start, body = raw[:12], raw[12:]
-    # AESGCM comes from the cryptography library, installed by the
-    # workflow. It is loaded here, only when needed.
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    return AESGCM(key).decrypt(start, body, None).decode()
-
-
-# ===== 4. Talking to Google =====
+# ===== 3. Talking to Google (and the connector) =====
 
 def call(url, data=None, token=None, method=None, headers=None, raw=None):
     # One request to Google. data: form fields; raw: bytes sent as they are.
@@ -88,14 +71,22 @@ def call(url, data=None, token=None, method=None, headers=None, raw=None):
         return json.loads(answer.read() or b"{}")
 
 
-def access_token(refresh_key, client_id, client_secret):
-    # Trade the long lived key for a key that works for one hour.
-    answer = call("https://oauth2.googleapis.com/token", data={
-        "client_id": client_id,
-        "client_secret": client_secret,
-        "refresh_token": refresh_key,
-        "grant_type": "refresh_token",
-    })
+# The StellaXafe connector: the one place that holds the Google app's secret.
+CONNECTOR = "https://connect.stellaxafe.com"
+
+
+def access_token(sealed_key, connector=CONNECTOR):
+    # Hand the scrambled key to the connector. It opens it, trades it with
+    # Google, and gives back a pass that works for one hour.
+    # json.dumps turns a Python dictionary into JSON text; .encode() makes
+    # that text into bytes, which is what a request carries.
+    answer = call(
+        f"{connector}/drive/token",
+        method="POST",
+        headers={"Content-Type": "application/json"},
+        raw=json.dumps({"key": sealed_key}).encode(),
+    )
+    # The pass is the only thing we keep from the answer.
     return answer["access_token"]
 
 
@@ -170,9 +161,8 @@ def main():
     environment = os.environ
     month = environment.get("MONTH", "")
     year, name = names_for(month)
-    refresh_key = unseal(environment["KEY_SEALED"], environment["GOOGLE_CLIENT_SECRET"])
-    token = access_token(refresh_key, environment["GOOGLE_CLIENT_ID"],
-                         environment["GOOGLE_CLIENT_SECRET"])
+    # .get(name, other) reads a setting, or uses "other" when it is not set.
+    token = access_token(environment["KEY_SEALED"], environment.get("CONNECTOR_URL", CONNECTOR))
     top = folder(token, environment.get("TOP_FOLDER", "Hospital backups"), "root")
     year_folder = folder(token, year, top)
     size = upload(token, environment["ZIP_PATH"], name, year_folder)

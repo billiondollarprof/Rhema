@@ -171,6 +171,22 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+272. **Central Google connector so no hospital repeats the Google setup**
+    (2026-12-01, his yes: "go ahead with the connector"). Built: stellaxafe-demos
+    `connect/` deploys Worker `stellaxafe-connect` at connect.stellaxafe.com
+    (stores nothing, sends a result only to `ALLOWED_RETURNS`, 9 tests, broken
+    on purpose 3 ways and each caught). Rhema now sends the admin to it
+    (worker/src/drive.ts), and the monthly job asks it for a one hour pass
+    (ops/drive_backup.py): no Google key or secret in any hospital's
+    Cloudflare or GitHub. LEFT: the connector address answered Cloudflare
+    error 1104 right after deploy (new address); the Google client's
+    redirect address becomes https://connect.stellaxafe.com/drive/callback;
+    GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET go once into the Worker
+    `stellaxafe-connect` (Cloudflare, type Secret); a Cloudflare skip rule
+    for connect.stellaxafe.com if GitHub's runner is challenged; enable the
+    Google Drive API; then Connect on live and run drive-backup.yml once. A
+    new hospital: add its address to ALLOWED_RETURNS, nothing else.
+
 271. **StellaXafe's own Google app, and its Privacy Policy and Terms on
     stellaxafe.com** (2026-12-01) For the monthly Drive copy (226b) one
     Google app (project "StellaXafe Backup") serves every hospital, so the

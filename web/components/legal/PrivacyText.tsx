@@ -26,6 +26,8 @@ import { BRAND } from '@/lib/brand/brand'
 // protections, for a few more records).
 // 18 November: antenatal registration keeps the antenatal card's details
 // (request 227g). Section 2 says so; LEGAL_VERSION stays.
+// 1 December: the permission to save the monthly copy passes through StellaXafe's
+// connection service (request 271). One sentence in section 6; LEGAL_VERSION stays.
 // 17 November: a monthly text copy can go to the hospital's own online
 // storage (request 226b). Section 6 says so; LEGAL_VERSION stays.
 // 17 November: records of open visits are kept, scrambled, on clinical
@@ -184,6 +186,8 @@ export default function PrivacyText() {
           Once a month, when the hospital switches it on, a text copy of all the records is saved in
           the hospital&apos;s own online storage account. Pictures and files are not in it. Only the
           hospital can open that account, and switching it on or off is written in the activity log.
+          The permission to save there passes through StellaXafe&apos;s connection service, which
+          stores nothing and never sees the records.
         </li>
         <li>
           So that doctors and nurses can keep working when the network is down, the records of the

@@ -9,7 +9,7 @@
  * `wrangler secret put` or from GitHub Actions. Never log patient details,
  * push addresses or keys.
  */
-import { driveCallback, driveStart, type DriveEnv } from './drive'
+import { driveStart, type DriveEnv } from './drive'
 import { startBackup, startDriveBackup, type BackupTimerEnv } from './backup-timer'
 import {
   deleteRecordFile,
@@ -63,9 +63,6 @@ export async function handleApi(request: Request, env: Partial<Env> = {}): Promi
   // Connect Google Drive for the monthly backup (request 226b).
   if (url.pathname === '/api/drive/start' && request.method === 'GET') {
     return driveStart(request, env)
-  }
-  if (url.pathname === '/api/drive/callback' && request.method === 'GET') {
-    return driveCallback(request, env)
   }
 
   // The right time (request 225, Anthony 2026-11-17: "the time from the
