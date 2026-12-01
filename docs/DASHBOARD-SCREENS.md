@@ -46,6 +46,17 @@ Never: put a key, a secret or a client secret in this file.
   consent screen or in a client's configuration). Developer contact
   information: Email addresses (any address can be typed). Buttons: Save,
   Discard changes (Save stays grey until the required fields are valid).
+- Branding saved, seen 2026-12-01: toast "Branding changes saved!"; the
+  page has sections App information, App logo, App domain, Authorized
+  domains, Developer contact information.
+- Audience, seen 2026-12-01: "Publishing status" (shows **In production**
+  with a **Back to testing** button; while in Testing there is a **Publish
+  app** button that opens a confirmation box), "User type" (External, with
+  **Make internal**), "OAuth user cap" (0 users / 100; it only limits apps
+  asking for unapproved sensitive or restricted scopes, so it does not
+  apply to drive.file and email). The confirmation box says an app needs
+  verification if it has a logo or many domains; Anthony read it and had
+  neither, so it published at once.
 - The Drive API is switched on separately: APIs and Services, Library.
 
 ## Cloudflare
