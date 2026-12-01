@@ -171,6 +171,22 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+271. **StellaXafe's own Google app, and its Privacy Policy and Terms on
+    stellaxafe.com** (2026-12-01) For the monthly Drive copy (226b) one
+    Google app (project "StellaXafe Backup") serves every hospital, so the
+    home page, privacy policy and terms must be StellaXafe's own and cover
+    everything it offers: the private AI platform, Amara and hospital
+    systems. DONE: Google app made, scopes saved (email, drive.file),
+    pages on the Nwobosi site's testing branch (/privacy, /terms, Legal
+    column in the footer), contact hello@stellaxafe.com. LEFT: Anthony reads
+    the pages and says "go live"; then on Google's Branding page: home page,
+    privacy, terms, authorised domains stellaxafe.com and rhemamedical.app,
+    logo, contact email; Audience: Publish app (In production); Clients:
+    create the Web application client with the two redirect addresses;
+    secrets into Cloudflare and GitHub; Connect on live. If Google refuses a
+    hospital's redirect domain, the choice is: add each hospital's domain,
+    or one central return address on stellaxafe.com (ask him first).
+
 270. **Obule Hospital app demo** (2026-12-01) "Use the lettermark for now,
     app only". LIVE at obule-app.stellaxafe.com (stellaxafe-demos repo, own
     Neon database `obule`, patient numbers OBH-). Opened live as Front Desk,
