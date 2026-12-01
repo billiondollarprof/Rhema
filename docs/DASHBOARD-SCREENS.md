@@ -33,6 +33,19 @@ Never: put a key, a secret or a client secret in this file.
   and User-facing description, and a bin icon to remove a row. After saving,
   a toast says "Data access changes saved!". `userinfo.email` and Google
   Drive API `drive.file` both sit under non-sensitive, so no Google review.
+- Branding, seen 2026-12-01: App name; User support email (a drop down that
+  lists ONLY the signed in Google account and Google Groups the person
+  manages, so an address such as hello@stellaxafe.com cannot be chosen
+  unless it is a Google Group); Logo file to upload (JPG, PNG or BMP, under
+  1 MB, square, 120 x 120 best). **Warning printed on the screen: after a
+  logo is uploaded the app must be submitted for Google verification, unless
+  it is Internal or its status is Testing.** So no logo while we publish
+  to production without verification. App domain: Application home page,
+  privacy policy link, terms of service link. Authorized domains: a list
+  with Add domain (each needs to be pre-registered here when used on the
+  consent screen or in a client's configuration). Developer contact
+  information: Email addresses (any address can be typed). Buttons: Save,
+  Discard changes (Save stays grey until the required fields are valid).
 - The Drive API is switched on separately: APIs and Services, Library.
 
 ## Cloudflare
