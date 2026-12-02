@@ -171,6 +171,31 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+276. **Outstanding balances: decided** (2026-12-02) The button is "Write off the
+    debt" (his: "use the button name"). After 6 months with nobody touching a
+    debt it moves to an "Old debts" tab: hidden from the main list, still
+    searchable, nothing deleted. His space question was answered: text data
+    for 10,000 patients is tens of MB, far below 1 GB, files are elsewhere.
+    From a search he can open a debt, see everything (what was taken, what was
+    paid, what is owed, dates and times) and take the payment; "settlement of
+    debts" for a discharged stay, a prescription or a lab test alike. A debt
+    paid ANY other way (Front Desk, the medical record's bill, an outpatient
+    buying drugs or a lab test) leaves the list on its own. Part of 273.
+    Building 2026-12-02; the SQL batch is shown to him before it runs.
+
+275. **PLAN NEXT: messages and automation** (2026-12-02) Pick 3 to 5 message
+    types the hospital will really use (birthday, reminder, antenatal visit...)
+    and plan the build. He will get a WhatsApp number from the hospital. Also:
+    research SMS as the fallback when WhatsApp fails; decide Supabase edge
+    functions or Cloudflare Workers (look at how Amara's automated messages
+    are shaped; this time maybe a Worker with the Supabase database); plan it
+    all together. Registration idea (his, for later): register hospitals under
+    Amara's WhatsApp access (up to 10 companies), he writes and submits the
+    templates so the account is not banned, then migrate each hospital to its
+    own account with its CAC (or become a BSP, the service that onboards
+    companies, and build onboarding into the system). Not started: waits until
+    the outstanding balances are finished.
+
 274. **The install pop-up: Install and Not now, side by side, in the Rhema
     app too** LIVE 2026-12-02, checked on a phone and desktop width with Not now and a refresh; the demo overlay no longer carries its own copy. (2026-12-02) "That pop-up that shows you to install. When we
     were doing it for MASCAP, we shared it into 2 buttons. The primary one
