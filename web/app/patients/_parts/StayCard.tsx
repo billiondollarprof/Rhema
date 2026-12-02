@@ -8,9 +8,11 @@
  * this patient... once discharge is clicked the person [goes] to
  * outpatient".
  *
- * Every member of staff sees whether the patient is in. Admit asks once;
- * Discharge asks once. When the stay's bill is paid and nothing is owed,
- * the doctor or matron sees "The bill is paid. Discharge?".
+ * Every member of staff sees whether the patient is in. Admit asks once.
+ * Discharge opens the pop-up (DischargeFlow): are you sure, the bill, then the
+ * PIN (requests 260 and 273). When the stay's bill is paid and nothing is
+ * owed, the person who may discharge sees "The bill is paid. Discharge this
+ * patient?".
  *
  * Admitted on (request 247, 2026-11-24): the Front Desk, a doctor or the
  * matron can set the day the stay began, for a patient already on the ward
@@ -25,7 +27,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
 import type { StaffMember } from '@/lib/auth/session'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
-import { admit, canAdmit, canDischarge, discharge, setAdmittedOn, type Stay } from '@/lib/stay/stay'
+import { admit, canAdmit, canDischarge, setAdmittedOn, type Stay } from '@/lib/stay/stay'
+import DischargeFlow from './DischargeFlow'
 import type { Statement } from '@/lib/bills/bills'
 
 const since = (iso: string) =>
@@ -54,7 +57,9 @@ export default function StayCard({
   statement: Statement | null
   onChanged: () => void
 }) {
-  const [asking, setAsking] = useState<'admit' | 'discharge' | null>(null)
+  const [asking, setAsking] = useState<'admit' | null>(null)
+  // The Discharge pop-up (request 260): the bill, then the PIN.
+  const [discharging, setDischarging] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   // Changing the day the stay began: the date box is open.
@@ -81,10 +86,9 @@ export default function StayCard({
     }
   }
 
-  async function go(step: 'admit' | 'discharge') {
+  async function go() {
     setBusy(true)
-    const failed =
-      step === 'admit' ? await admit(client, patientId) : await discharge(client, patientId)
+    const failed = await admit(client, patientId)
     setBusy(false)
     setProblem(failed)
     setAsking(null)
@@ -113,7 +117,7 @@ export default function StayCard({
         )}
       </p>
 
-      {settled && canDischarge(staff) && asking === null ? (
+      {settled && canDischarge(staff) && asking === null && !discharging ? (
         <p className={styles.ok}>
           <b>The bill is paid. Discharge this patient?</b>
         </p>
@@ -121,7 +125,7 @@ export default function StayCard({
 
       {asking ? (
         <div className={styles.dispenseRow}>
-          <b>{asking === 'admit' ? 'Admit this patient?' : 'Discharge this patient?'}</b>
+          <b>Admit this patient?</b>
           <button
             type="button"
             className={styles.button}
@@ -134,9 +138,9 @@ export default function StayCard({
             type="button"
             className={`${styles.button} ${styles.primary}`}
             disabled={busy}
-            onClick={() => go(asking)}
+            onClick={() => go()}
           >
-            {busy ? 'Saving…' : asking === 'admit' ? 'Yes, admit' : 'Yes, discharge'}
+            {busy ? 'Saving…' : 'Yes, admit'}
           </button>
         </div>
       ) : (
@@ -166,7 +170,7 @@ export default function StayCard({
             <button
               type="button"
               className={settled ? `${styles.button} ${styles.primary}` : styles.button}
-              onClick={() => setAsking('discharge')}
+              onClick={() => setDischarging(true)}
             >
               Discharge
             </button>
@@ -204,6 +208,18 @@ export default function StayCard({
         </div>
       ) : null}
       {problem ? <p className={styles.muted}>{problem}</p> : null}
+      {discharging ? (
+        <DischargeFlow
+          client={client}
+          staff={staff}
+          patientId={patientId}
+          onClose={() => setDischarging(false)}
+          onDone={() => {
+            setDischarging(false)
+            onChanged()
+          }}
+        />
+      ) : null}
     </div>
   )
 }

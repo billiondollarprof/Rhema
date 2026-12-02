@@ -68,13 +68,23 @@ begin
   if public.admit_patient(patient) <> 'admitted' or public.admit_patient(patient) <> 'already_admitted' then
     raise exception 'FAIL 1: the Front Desk could not admit, or admitted twice';
   end if;
-  begin
-    perform public.discharge_patient(patient);
+  -- No bill is prepared yet: the Front Desk is refused (request 260).
+  if public.discharge_patient(patient, '4821', false) <> 'no_bill' then
     reset role;
-    raise exception 'FAIL 1: the Front Desk discharged a patient';
+    raise exception 'FAIL 1: the Front Desk was not refused without a prepared bill';
+  end if;
+  reset role;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000713"}', true);
+  set local role authenticated;
+  begin
+    perform public.discharge_patient(patient, '4821', false);
+    reset role;
+    raise exception 'FAIL 1: a nurse discharged a patient';
   exception when insufficient_privilege then
     reset role;
   end;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000714"}', true);
+  set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000715"}', true);
   set local role authenticated;
   if (select count(*) from public.admissions where patient_id = patient and discharged_at is null) <> 1 then
@@ -89,7 +99,7 @@ begin
   end if;
   reset role;
 end $$;
-\echo 'PASS 1: the Front Desk admits once; a nurse cannot; everybody sees it; only a doctor or the matron discharges'
+\echo 'PASS 1: the Front Desk admits once; a nurse cannot; everybody sees it; a nurse cannot discharge; the Front Desk is refused without a bill'
 -- The stay began 2 days ago, so the doses below (an hour ago) fall inside it.
 update public.admissions set admitted_at = now() - interval '2 days'
  where patient_id = (select patient from t71);
@@ -321,8 +331,9 @@ do $$
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000712"}', true);
   set local role authenticated;
-  if public.discharge_patient((select patient from t71)) <> 'discharged'
-     or public.discharge_patient((select patient from t71)) <> 'not_admitted'
+  perform public.set_my_pin('4821');
+  if public.discharge_patient((select patient from t71), '4821', true) <> 'discharged'
+     or public.discharge_patient((select patient from t71), '4821', true) <> 'not_admitted'
      or (public.bill_statement((select patient from t71)) ->> 'admitted')::boolean then
     raise exception 'FAIL 8: the matron could not discharge, or the patient still shows admitted';
   end if;

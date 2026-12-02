@@ -1062,6 +1062,17 @@ module.exports.SCREENS = [
     extra: { 'rest/v1/admissions': ADMISSIONS, 'rpc/bill_statement': PAID_STATEMENT },
     mustSee: ['The bill is paid. Discharge this patient?', 'Discharge'],
   },
+  // Request 260 and 273: Discharge opens the pop-up (are you sure, the bill, the PIN).
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Inpatient',
+    medical: true,
+    role: 'doctor',
+    roomId: 2,
+    extra: { 'rest/v1/admissions': ADMISSIONS, 'rpc/bill_statement': PAID_STATEMENT },
+    press: 'Discharge',
+    mustSee: ['Discharge this patient?', 'Cancel', 'Yes'],
+  },
   // An inpatient's bill starts with the lines worked out from the stay.
   {
     path: '/bills/add/?p=1',

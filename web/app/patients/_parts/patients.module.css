@@ -1193,3 +1193,82 @@
   color: var(--link);
   font-style: normal;
 }
+
+/* ===== The Discharge pop-up (request 260 and 273, 2026-12-02) ===== */
+.flowBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 31, 99, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.flowDialog {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  width: min(420px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+}
+
+.flowDialog h3 {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+  /* A question reads as a question, not in capitals. */
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+
+.flowDialog > p {
+  margin: 0;
+  text-align: center;
+}
+
+.flowBill {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.flowBill p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flowOwed {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.flowSettled {
+  color: #1d6b3a;
+  font-weight: 700;
+}
+
+.flowProblem {
+  color: #b42318;
+  text-align: center;
+}
+
+.flowButtons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.flowButtons > * {
+  flex: 1 1 140px;
+}

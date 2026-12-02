@@ -36,12 +36,28 @@ export async function loadStay(
 }
 
 // ===== 2. Who sees the buttons (the database checks the same) =====
-type Person = { role: string; can_medical?: boolean; room: { kind: string } | null }
+type Person = {
+  role: string
+  can_medical?: boolean
+  can_admin?: boolean
+  room: { kind: string } | null
+}
 export function canAdmit(staff: Person): boolean {
   return staff.role === 'front_desk' || staff.role === 'matron' || actsAsDoctor(staff)
 }
+// Request 260 (2026-11-27): the Front Desk, a doctor (the consulting room), the
+// matron and the admin discharge; nobody else. The database checks the same.
 export function canDischarge(staff: Person): boolean {
-  return staff.role === 'matron' || actsAsDoctor(staff)
+  return (
+    staff.role === 'front_desk' ||
+    staff.role === 'matron' ||
+    Boolean(staff.can_admin) ||
+    actsAsDoctor(staff)
+  )
+}
+// Discharging a patient who still owes ("on credit") is not for the Front Desk.
+export function canDischargeOnCredit(staff: Person): boolean {
+  return staff.role === 'matron' || Boolean(staff.can_admin) || actsAsDoctor(staff)
 }
 
 // ===== 3. Admit and Discharge: the words to show when it did not go =====
@@ -54,13 +70,39 @@ export async function admit(client: SupabaseClient, patientId: number): Promise<
   return null
 }
 
-export async function discharge(client: SupabaseClient, patientId: number): Promise<string | null> {
-  const { data, error } = await client.rpc('discharge_patient', { patient: patientId })
-  if (error?.code === '42501') return 'Only a doctor or the matron discharges.'
-  if (error || (data !== 'discharged' && data !== 'not_admitted')) {
-    return 'That could not be saved. Check the internet and try again.'
+// The answer of the PIN step, in words for the person. done: it worked.
+// signOut: five wrong PINs, as on the lock screen.
+export type DischargeAnswer = { done: true } | { done: false; words: string; signOut?: boolean }
+
+export async function discharge(
+  client: SupabaseClient,
+  patientId: number,
+  pin: string,
+  onCredit: boolean,
+): Promise<DischargeAnswer> {
+  const { data, error } = await client.rpc('discharge_patient', {
+    patient: patientId,
+    pin,
+    on_credit: onCredit,
+  })
+  if (error?.code === '42501') {
+    return {
+      done: false,
+      words: 'Only the Front Desk, a doctor, the matron or the admin discharges.',
+    }
   }
-  return null
+  if (error)
+    return { done: false, words: 'That could not be saved. Check the internet and try again.' }
+  // not_admitted: somebody else discharged them a moment ago, which is the same result.
+  if (data === 'discharged' || data === 'not_admitted') return { done: true }
+  const words: Record<string, string> = {
+    wrong_pin: 'That PIN is not right. Try again.',
+    no_pin: 'You have no PIN yet. Set your PIN first, then discharge.',
+    owes: 'Money is still owed. The balance must be 0 first.',
+    no_bill: 'No bill has been prepared for this stay. Ask the doctor to send the bill.',
+  }
+  if (data === 'locked') return { done: false, words: 'Too many wrong PINs.', signOut: true }
+  return { done: false, words: words[String(data)] ?? 'That could not be saved. Try again.' }
 }
 
 // ===== 4. Admitted on: the day the stay began (request 247, 2026-11-24) =====

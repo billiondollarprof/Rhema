@@ -135,7 +135,8 @@ declare
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000721"}', true);
   set local role authenticated;
-  if public.discharge_patient((select patient from t72)) <> 'discharged' then
+  perform public.set_my_pin('4821');
+  if public.discharge_patient((select patient from t72), '4821', false) <> 'discharged' then
     raise exception 'FAIL 4: the doctor could not discharge';
   end if;
   reset role;
@@ -165,7 +166,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000721"}', true);
   set local role authenticated;
   perform public.add_bill(owing, '[{"kind": "bed_regular", "item": "Bed space: Regular", "amount": 20000}]', 'T72 owing bill');
-  if public.discharge_patient(owing) <> 'discharged' then
+  if public.discharge_patient(owing, '4821', true) <> 'discharged' then
     raise exception 'FAIL 5: the doctor could not discharge a patient who owes';
   end if;
   reset role;
