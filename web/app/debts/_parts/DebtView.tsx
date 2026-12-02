@@ -172,7 +172,7 @@ export default function DebtView({
           {offering ? (
             <FloatingWindow
               title="Write off the debt?"
-              why={`${debt.full_name} owes ${naira(debt.owed)}. Writing it off means the hospital accepts it will not be paid. It is kept on record as written off, with your name and the reason. Nothing is deleted.`}
+              why={`${naira(debt.owed)} will be written off. This cannot be undone.`}
               onClose={() => (busy ? undefined : setOffering(false))}
             >
               <p className={windowStyles.why}>Why is it being written off?</p>
