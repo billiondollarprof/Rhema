@@ -29,9 +29,10 @@ insert into public.staff_invites (email, full_name, role) values
   ('nurse1@test.rhema',   'Test Nurse One',    'nurse'),
   ('nurse2@test.rhema',   'Test Nurse Two',    'nurse'),
   ('desk1@test.rhema',    'Test Desk One',     'front_desk'),
+  ('doctor1@test.rhema',  'Test Doctor One',   'doctor'),
   ('invited1@test.rhema', 'Test Invited One',  'laboratory');
 SQL
-for who in nurse1 nurse2 desk1; do
+for who in nurse1 nurse2 desk1 doctor1; do
   curl -fsS -X POST "$API_URL/auth/v1/admin/users" \
     -H "apikey: $SECRET" -H "Authorization: Bearer $SECRET" -H "Content-Type: application/json" \
     -d "{\"email\":\"$who@test.rhema\",\"email_confirm\":true}" > /dev/null
@@ -39,7 +40,7 @@ done
 psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
 -- These three are set up by hand below, so their invitations are used.
 update public.staff_invites set status = 'accepted', accepted_at = now()
-where email in ('nurse1@test.rhema', 'nurse2@test.rhema', 'desk1@test.rhema');
+where email in ('nurse1@test.rhema', 'nurse2@test.rhema', 'desk1@test.rhema', 'doctor1@test.rhema');
 
 insert into public.staff (id, full_name, email, role)
 select id, case email when 'nurse1@test.rhema' then 'Test Nurse One' else 'Test Nurse Two' end, email, 'nurse'
@@ -64,6 +65,39 @@ from public.patients p
 join public.rooms r on r.name = case when p.full_name like '%A' then 'Consultant Room 1' else 'Pharmacy' end
 where p.full_name like 'Made Up Patient %';
 SQL
+
+# ===== 2b. A doctor, and two made up patients on the ward (requests 260, 273, 276) =====
+# One has paid in full (a 100,000 deposit covers a 20,000 bill); one owes
+# (a 50,000 deposit, an 80,000 bill). The walk through discharges both with the
+# doctor's PIN, then writes off the one discharged on credit.
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+insert into public.staff (id, full_name, email, role, room_id)
+select id, 'Test Doctor One', email, 'doctor', (select id from public.rooms where name = 'Consultant Room 1')
+from auth.users where email = 'doctor1@test.rhema';
+insert into public.patients (full_name, date_of_birth, sex, created_by) values
+  ('Made Up Paid Inpatient', '1975-05-05', 'female', (select id from public.staff where email = 'desk1@test.rhema')),
+  ('Made Up Owing Inpatient', '1976-06-06', 'male',   (select id from public.staff where email = 'desk1@test.rhema'));
+insert into public.admissions (patient_id, admitted_by)
+select id, (select id from public.staff where email = 'desk1@test.rhema')
+from public.patients where full_name like 'Made Up % Inpatient';
+insert into public.payments (patient_id, amount, purpose, mode, received_by)
+select id, case when full_name like '%Paid%' then 100000 else 50000 end, 'deposit', 'cash',
+       (select id from public.staff where email = 'desk1@test.rhema')
+from public.patients where full_name like 'Made Up % Inpatient';
+SQL
+# The bills are made as the doctor makes them, through the app's own function.
+DOCTOR_ID=$(psql "$DB_URL" -At -c "select id from public.staff where email = 'doctor1@test.rhema'")
+PAID_ID=$(psql "$DB_URL" -At -c "select id from public.patients where full_name = 'Made Up Paid Inpatient'")
+OWING_ID=$(psql "$DB_URL" -At -c "select id from public.patients where full_name = 'Made Up Owing Inpatient'")
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<SQL
+begin;
+select set_config('request.jwt.claims', '{"sub":"$DOCTOR_ID"}', true);
+set local role authenticated;
+select public.add_bill($PAID_ID,  '[{"kind": "bed_regular", "item": "Bed space: Regular", "amount": 20000}]', 'e2e paid');
+select public.add_bill($OWING_ID, '[{"kind": "bed_regular", "item": "Bed space: Regular", "amount": 80000}]', 'e2e owing');
+commit;
+SQL
+export PAID_ID OWING_ID
 
 # ===== 3. Build the app against the throwaway Supabase and serve it =====
 NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$KEY" npm run build
