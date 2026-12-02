@@ -172,7 +172,7 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     First open downloads about 22 MB once (the database engine and data).
 
 274. **The install pop-up: Install and Not now, side by side, in the Rhema
-    app too** (2026-12-02) "That pop-up that shows you to install. When we
+    app too** LIVE 2026-12-02, checked on a phone and desktop width with Not now and a refresh; the demo overlay no longer carries its own copy. (2026-12-02) "That pop-up that shows you to install. When we
     were doing it for MASCAP, we shared it into 2 buttons. The primary one
     asks you to install, the secondary one asks you not now. I want it to be
     like that everywhere, even on the Rema owns platform." BUILT, checking: web/components/onboarding (Not now beside Install, same size; Not now = the old "Already installed" skip, so no more asking in that browser). Looked at on a Pixel 7 phone and desktop: both 163x50 / 183x50, Not now closes it and a refresh keeps it away. The MASCAP/Obule demo overlay (stellaxafe-demos apply-overlay.mjs) must drop its own copy of this change once this is on main.
