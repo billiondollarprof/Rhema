@@ -142,6 +142,8 @@ like one that works. That is why step 1 includes the refresh.
   "you". Fix his spelling and grammar, keep his tone.
 - **Cut the machine tells:** the dramatic fragment, "it is not X, it is Y",
   the wise closing line, the triple, "That" pointing at a whole idea.
+- **Hospital voice** (`docs/HOSPITAL-VOICE.md`) is the second half of the
+  Humanizer for anything a hospital person reads: ward words, calm, short.
 - **The Humanizer** (`.claude/skills/humanizer`) runs on every reply,
   commit message, doc and screen text. His voice wins over it. It never
   adds a fact he did not give.

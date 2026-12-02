@@ -395,3 +395,7 @@ Keep the details that carry the writer's voice unless they hurt the meaning:
 ## Source
 
 The patterns come from Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup, and from reviews of AI-generated text on Wikipedia and elsewhere.
+
+## Hospital voice (Rhema)
+
+For any text a hospital person reads (screens, messages, docs for Anthony's hospitals), also follow `docs/HOSPITAL-VOICE.md` in the Rhema repository. Added 2026-12-02. This file stays 3.1.0.
