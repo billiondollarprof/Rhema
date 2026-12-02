@@ -32,6 +32,8 @@ import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PriceForm from './PriceForm'
 import styles from './work.module.css'
+import FloatingWindow from '@/components/confirm/FloatingWindow'
+import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import type { StaffMember } from '@/lib/auth/session'
 import { takesPayments } from '@/lib/auth/roles'
 import { recall, remember } from '@/lib/cache/memory'
@@ -227,17 +229,30 @@ function BillEntry({
         ) : null}
       </div>
 
-      {/* Cancel asks once, so a slip of the finger changes nothing. */}
+      {/* Cancel asks once, in a floating window, so a slip of the finger changes nothing. */}
       {asking ? (
-        <div className={styles.entryButtons}>
-          <span>Cancel this bill?</span>
-          <button className={styles.button} disabled={busy} onClick={() => setAsking(false)}>
-            Keep it
-          </button>
-          <button className={`${styles.button} ${styles.primary}`} disabled={busy} onClick={cancel}>
-            {busy ? 'Saving…' : 'Yes, cancel it'}
-          </button>
-        </div>
+        <FloatingWindow
+          title="Cancel this bill?"
+          why="It is marked cancelled and can no longer be paid. It stays on record, with your name."
+          onClose={() => (busy ? undefined : setAsking(false))}
+        >
+          <div className={windowStyles.buttons}>
+            <button
+              className={windowStyles.button}
+              disabled={busy}
+              onClick={() => setAsking(false)}
+            >
+              Keep it
+            </button>
+            <button
+              className={`${windowStyles.button} ${windowStyles.danger}`}
+              disabled={busy}
+              onClick={cancel}
+            >
+              {busy ? 'Saving…' : 'Yes, cancel it'}
+            </button>
+          </div>
+        </FloatingWindow>
       ) : null}
 
       {problem ? <p className={styles.muted}>{problem}</p> : null}

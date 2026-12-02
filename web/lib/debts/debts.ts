@@ -119,8 +119,9 @@ export async function writeOff(
   if (data === 'locked') return { done: false, words: 'Too many wrong PINs.', signOut: true }
   const words: Record<string, string> = {
     wrong_pin: 'That PIN is not right. Try again.',
-    no_pin: 'You have no PIN yet. Set your PIN first.',
-    still_admitted: 'The patient is still admitted. Discharge them first.',
+    no_pin: 'You have not set a PIN yet. Set one first.',
+    still_admitted:
+      'This patient is still on the ward. Discharge them first, then write off what they owe.',
   }
   return { done: false, words: words[String(data)] ?? 'That could not be saved. Try again.' }
 }

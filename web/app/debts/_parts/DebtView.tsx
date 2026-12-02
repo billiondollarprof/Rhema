@@ -19,6 +19,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from '../debts.module.css'
+import FloatingWindow from '@/components/confirm/FloatingWindow'
+import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import CodeBoxes from '@/components/auth/CodeBoxes'
 import { PIN_LENGTH } from '@/lib/auth/config'
 import { useAuth, type StaffMember } from '@/lib/auth/session'
@@ -120,7 +122,7 @@ export default function DebtView({
               Owes <b>{naira(debt.owed)}</b>
             </p>
           ) : (
-            <p className={styles.settled}>Nothing owed now. This name leaves the list.</p>
+            <p className={styles.settled}>The balance is cleared. This name leaves the list.</p>
           )}
 
           <h4>What is owed</h4>
@@ -150,46 +152,45 @@ export default function DebtView({
             ))}
           </div>
 
-          {!offering ? (
-            <div className={styles.buttons}>
-              {debt.owed > 0 ? (
-                <Link
-                  className={`${styles.button} ${styles.primary}`}
-                  href={`/patients/?p=${debt.patient_id}`}
-                >
-                  Take payment
-                </Link>
-              ) : null}
-              {debt.owed > 0 && canWriteOff(staff) ? (
-                <button className={styles.button} onClick={() => setOffering(true)}>
-                  Write off the debt
-                </button>
-              ) : null}
-            </div>
-          ) : (
-            <div className={styles.offBox} role="dialog" aria-label="Write off the debt">
-              <h4>Write off the debt</h4>
-              <p className={styles.muted}>
-                The debt is recorded as written off, with your name and the reason. Nothing is
-                deleted.
-              </p>
-              <label htmlFor="off-reason">Why</label>
-              <select
-                id="off-reason"
-                className={styles.search}
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
+          <div className={styles.buttons}>
+            {debt.owed > 0 ? (
+              <Link
+                className={`${styles.button} ${styles.primary}`}
+                href={`/patients/?p=${debt.patient_id}`}
               >
-                {WRITE_OFF_REASONS.map((words) => (
-                  <option key={words} value={words}>
+                Take payment
+              </Link>
+            ) : null}
+            {debt.owed > 0 && canWriteOff(staff) ? (
+              <button className={styles.button} onClick={() => setOffering(true)}>
+                Write off the debt
+              </button>
+            ) : null}
+          </div>
+
+          {/* The write off is a floating window: why, the reason, then the PIN. */}
+          {offering ? (
+            <FloatingWindow
+              title="Write off the debt?"
+              why={`${debt.full_name} owes ${naira(debt.owed)}. Writing it off means the hospital accepts it will not be paid. It is kept on record as written off, with your name and the reason. Nothing is deleted.`}
+              onClose={() => (busy ? undefined : setOffering(false))}
+            >
+              <p className={windowStyles.why}>Why is it being written off?</p>
+              <div className={windowStyles.choices}>
+                {[...WRITE_OFF_REASONS, OTHER].map((words) => (
+                  <button
+                    key={words}
+                    type="button"
+                    className={reason === words ? windowStyles.choiceOn : windowStyles.choice}
+                    onClick={() => setReason(words)}
+                  >
                     {words}
-                  </option>
+                  </button>
                 ))}
-                <option value={OTHER}>Other</option>
-              </select>
+              </div>
               {reason === OTHER ? (
                 <input
-                  className={styles.search}
+                  className={windowStyles.input}
                   placeholder="Type the reason"
                   maxLength={160}
                   value={typed}
@@ -197,7 +198,7 @@ export default function DebtView({
                   aria-label="The reason"
                 />
               ) : null}
-              <p className={styles.muted}>Type your PIN to confirm.</p>
+              <p className={windowStyles.why}>Type your PIN to confirm.</p>
               <CodeBoxes
                 length={PIN_LENGTH}
                 value={pin}
@@ -206,25 +207,25 @@ export default function DebtView({
                 secret
                 label="Your PIN"
               />
-              {problem ? <p className={styles.problem}>{problem}</p> : null}
-              <div className={styles.buttons}>
+              {problem ? <p className={windowStyles.problem}>{problem}</p> : null}
+              <div className={windowStyles.buttons}>
                 <button
-                  className={styles.button}
+                  className={windowStyles.button}
                   onClick={() => setOffering(false)}
                   disabled={busy}
                 >
                   Cancel
                 </button>
                 <button
-                  className={`${styles.button} ${styles.danger}`}
+                  className={`${windowStyles.button} ${windowStyles.danger}`}
                   onClick={() => confirm(pin)}
                   disabled={busy || pin.length !== PIN_LENGTH || reasonWords.length < 3}
                 >
                   {busy ? 'Checking…' : 'Write off'}
                 </button>
               </div>
-            </div>
-          )}
+            </FloatingWindow>
+          ) : null}
         </>
       ) : null}
     </div>

@@ -34,6 +34,14 @@ looking without a real database, so no patient data can reach a picture.
    "no text or design disappears simply because someone toggles dark
    mode"). A colour that must stay the same in both looks (white words on a
    coloured badge) is a fixed colour, not a token the dark look changes.
+2d. **Run the floating window check:**
+   ```
+   node scripts/window-fit-audit.cjs
+   ```
+   Each confirmation window (Write off, Discharge, Admit, Disconnect...) must
+   fit the screen whole at a small phone, a phone, a phone on its side, a
+   tablet and a desktop. Since 2026-12-02 ("everything should be within the
+   viewport"). Add each new window to the script.
 2c. **Run the can-it-be-seen check:**
    ```
    node scripts/visible-audit.cjs

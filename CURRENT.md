@@ -171,6 +171,19 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+278. **Floating windows for every confirmation and PIN; humanizer 4.0** (2026-12-02)
+    "Anywhere we are supposed to enter a code... a floated window... a blocker
+    with some text as to why we are doing what we are doing... not a drop
+    down... it should fit the viewport, mobile and desktop." DONE in code:
+    components/confirm/FloatingWindow (Write off, Admit, Disconnect Drive,
+    Cancel bill) and scripts/window-fit-audit.cjs (30 window and size pairs fit);
+    rule in CLAUDE.md section 7. NOT changed, asked first: Chart "Give 1 g now?
+    Yes, given" (a nurse's quick tap), the duplicate warnings (Take payment
+    anyway), and the browser's own sign out question. Humanizer 4.0: NOT FOUND in
+    any Rhema or Nwobosi branch or in his Drive; every copy is 3.1.0. Asked him
+    where it is. Meanwhile the new screens' words follow 3.1.0 and a hospital
+    voice.
+
 277. **The demos follow the app, always** (2026-12-02) "All of them, including
     the demos you built for other hospitals. If we are making changes there,
     we should be making changes there too... even though the changes on that

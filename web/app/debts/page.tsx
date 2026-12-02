@@ -62,7 +62,7 @@ export default function DebtsPage() {
         <h2>Outstanding balances</h2>
         {!allowed ? (
           <p className={styles.muted}>
-            Only the Front Desk, doctors, the matron and the admin see this.
+            This list is for the Front Desk, the doctors, the matron and the admin.
           </p>
         ) : null}
 
@@ -96,7 +96,8 @@ export default function DebtsPage() {
             />
             {old ? (
               <p className={styles.muted}>
-                Nothing touched for 6 months. They are kept, and a tap brings one back.
+                Nobody has touched these for 6 months. They are all kept here, and opening one puts
+                it back on the main list.
               </p>
             ) : null}
             {rows === undefined ? <p className={styles.muted}>Loading…</p> : null}

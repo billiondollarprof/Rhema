@@ -97,9 +97,9 @@ export async function discharge(
   if (data === 'discharged' || data === 'not_admitted') return { done: true }
   const words: Record<string, string> = {
     wrong_pin: 'That PIN is not right. Try again.',
-    no_pin: 'You have no PIN yet. Set your PIN first, then discharge.',
-    owes: 'Money is still owed. The balance must be 0 first.',
-    no_bill: 'No bill has been prepared for this stay. Ask the doctor to send the bill.',
+    no_pin: 'You have not set a PIN yet. Set one, then discharge.',
+    owes: 'There is still money owing on this stay. It has to be cleared first.',
+    no_bill: 'No bill has been prepared for this stay yet. Ask the doctor to send it.',
   }
   if (data === 'locked') return { done: false, words: 'Too many wrong PINs.', signOut: true }
   return { done: false, words: words[String(data)] ?? 'That could not be saved. Try again.' }

@@ -168,6 +168,16 @@ like one that works. That is why step 1 includes the refresh.
 - A briefing from Anthony is direction, not text to paste on a screen.
 - No disclaimers, no apologies, no internal status on a screen.
 
+### Confirmations are floating windows (Anthony, 2026-12-02)
+
+Anything that asks "are you sure?" or asks for a PIN (Discharge, Admit, Write
+off the debt, Disconnect, Cancel bill, and every one built after) is a
+**floating window in the middle of the screen that blocks the page behind it**.
+It says in plain words what is about to happen and why, then asks. Never an
+inline panel, never a drop down. Use `components/confirm/FloatingWindow.tsx`.
+It must fit the screen whole, on a phone, a phone on its side and a desktop:
+`node scripts/window-fit-audit.cjs` (add each new window to it).
+
 ### Pick, never type (Anthony, 2026-11-26)
 
 "Always there be always options for them to click on... so the system

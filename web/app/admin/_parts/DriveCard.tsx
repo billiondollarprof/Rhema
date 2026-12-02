@@ -27,6 +27,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './admin.module.css'
+import FloatingWindow from '@/components/confirm/FloatingWindow'
+import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 
 // ===== 1. What the database tells the card =====
 type DriveStatus = {
@@ -197,27 +199,38 @@ export default function DriveCard({ client }: { client: SupabaseClient }) {
             Keep this Google account safe: turn on 2-Step Verification in its security settings.
           </p>
           <div className={styles.buttons}>
-            {sure ? (
-              <>
-                <button
-                  type="button"
-                  className={`${styles.button} ${styles.danger}`}
-                  disabled={busy}
-                  onClick={() => void disconnect()}
-                >
-                  Yes, disconnect
-                </button>
-                <button type="button" className={styles.button} onClick={() => setSure(false)}>
-                  Cancel
-                </button>
-              </>
-            ) : (
-              <button type="button" className={styles.button} onClick={() => setSure(true)}>
-                Disconnect
-              </button>
-            )}
+            <button type="button" className={styles.button} onClick={() => setSure(true)}>
+              Disconnect
+            </button>
           </div>
         </>
+      ) : null}
+
+      {sure ? (
+        <FloatingWindow
+          title="Disconnect Google Drive?"
+          why="The monthly copy stops. The copies already saved stay in the Drive. You can connect again at any time."
+          onClose={() => (busy ? undefined : setSure(false))}
+        >
+          <div className={windowStyles.buttons}>
+            <button
+              type="button"
+              className={windowStyles.button}
+              disabled={busy}
+              onClick={() => setSure(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={`${windowStyles.button} ${windowStyles.danger}`}
+              disabled={busy}
+              onClick={() => void disconnect()}
+            >
+              {busy ? 'Disconnecting…' : 'Disconnect'}
+            </button>
+          </div>
+        </FloatingWindow>
       ) : null}
 
       {loaded && !status?.connected ? (

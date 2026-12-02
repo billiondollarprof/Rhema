@@ -171,8 +171,8 @@ export default function DischargeFlow({
             {statement && refusedForDesk ? (
               <p className={styles.muted}>
                 {!hasBill
-                  ? 'No bill has been prepared. Ask the doctor to send the bill first.'
-                  : 'Money is still owed. The patient must finish paying first.'}
+                  ? 'No bill has been prepared yet. Ask the doctor to send it first.'
+                  : 'There is still money owing on this stay. The patient has to finish paying first.'}
               </p>
             ) : null}
             <div className={styles.flowButtons}>
@@ -214,7 +214,7 @@ export default function DischargeFlow({
             <p className={styles.muted}>
               {onCredit
                 ? `${naira(owed)} stays owed after the discharge.`
-                : 'This confirms the discharge.'}
+                : 'Your PIN confirms the discharge.'}
             </p>
             <CodeBoxes
               length={PIN_LENGTH}

@@ -29,6 +29,8 @@ import type { StaffMember } from '@/lib/auth/session'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { admit, canAdmit, canDischarge, setAdmittedOn, type Stay } from '@/lib/stay/stay'
 import DischargeFlow from './DischargeFlow'
+import FloatingWindow from '@/components/confirm/FloatingWindow'
+import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import type { Statement } from '@/lib/bills/bills'
 
 const since = (iso: string) =>
@@ -124,26 +126,32 @@ export default function StayCard({
       ) : null}
 
       {asking ? (
-        <div className={styles.dispenseRow}>
-          <b>Admit this patient?</b>
-          <button
-            type="button"
-            className={styles.button}
-            disabled={busy}
-            onClick={() => setAsking(null)}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={`${styles.button} ${styles.primary}`}
-            disabled={busy}
-            onClick={() => go()}
-          >
-            {busy ? 'Saving…' : 'Yes, admit'}
-          </button>
-        </div>
-      ) : (
+        <FloatingWindow
+          title="Admit this patient?"
+          why="They become an inpatient from now. Everything given to them during the stay goes on their bill."
+          onClose={() => (busy ? undefined : setAsking(null))}
+        >
+          <div className={windowStyles.buttons}>
+            <button
+              type="button"
+              className={windowStyles.button}
+              disabled={busy}
+              onClick={() => setAsking(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={`${windowStyles.button} ${windowStyles.primary}`}
+              disabled={busy}
+              onClick={() => go()}
+            >
+              {busy ? 'Saving…' : 'Yes, admit'}
+            </button>
+          </div>
+        </FloatingWindow>
+      ) : null}
+      {!asking ? (
         <div className={styles.dispenseRow}>
           {!stay && canAdmit(staff) ? (
             <button type="button" className={styles.button} onClick={() => setAsking('admit')}>
@@ -176,7 +184,7 @@ export default function StayCard({
             </button>
           ) : null}
         </div>
-      )}
+      ) : null}
       {/* The day the stay began: everything given since then is billed. */}
       {changingDay ? (
         <div className={styles.dispenseRow}>
