@@ -134,22 +134,6 @@
   }
 }
 
-/* "Already installed? Tap here to skip this": its own line, readable, but
-   quieter than the Install button, so the eye goes to Install first. */
-.skip {
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  color: var(--ink2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: none;
-  border: 0;
-  padding: 2px 0 0;
-  cursor: pointer;
-  animation: slide 0.35s ease-out both;
-}
-
 /* ===== 3. Buttons and small text ===== */
 .primary {
   font: inherit;
@@ -392,4 +376,25 @@ a.help {
   .stepWords {
     animation: none;
   }
+}
+
+/* The install card: Not now and Install side by side, the same size
+   (Anthony, 2026-12-02). Not now is the quiet one, with a blue outline. */
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.notNow {
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  min-height: 50px;
+  border: 2px solid #1f5fd0;
+  border-radius: 14px;
+  color: #1f5fd0;
+  background: #fff;
+  cursor: pointer;
 }

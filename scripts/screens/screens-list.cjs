@@ -32,6 +32,12 @@ const BILL_ROWS = [
 // An inpatient (request 240): the stay, and its statement with a medicine
 // given, a take home prescription, a lab test paid, and a deposit.
 const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front Desk Ada' } }
+// The app reads admissions two ways (lib/stay/stay.ts): one patient's open stay
+// (one record) and everybody in the hospital now (a list of patient numbers,
+// for the In and Out pill, request 258). Each gets its own shape, or the list
+// read breaks with "t.map is not a function" (found 2026-12-02, request 269).
+const ADMISSIONS = (request) =>
+  request.url().includes('select=patient_id') ? [{ patient_id: 1 }] : STAY
 const STATEMENT = {
   admitted: true,
   admission_id: 1,
@@ -1042,7 +1048,7 @@ module.exports.SCREENS = [
   {
     path: '/patients/?p=1',
     waitFor: 'Inpatient',
-    extra: { 'rest/v1/admissions': STAY },
+    extra: { 'rest/v1/admissions': ADMISSIONS },
     // Request 247: the day the stay began can be set.
     mustSee: ['Inpatient', 'Change admitted on'],
   },
@@ -1053,7 +1059,7 @@ module.exports.SCREENS = [
     medical: true,
     role: 'doctor',
     roomId: 2,
-    extra: { 'rest/v1/admissions': STAY, 'rpc/bill_statement': PAID_STATEMENT },
+    extra: { 'rest/v1/admissions': ADMISSIONS, 'rpc/bill_statement': PAID_STATEMENT },
     mustSee: ['The bill is paid. Discharge this patient?', 'Discharge'],
   },
   // An inpatient's bill starts with the lines worked out from the stay.

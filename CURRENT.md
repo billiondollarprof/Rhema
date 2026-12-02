@@ -171,6 +171,18 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+274. **The install pop-up: Install and Not now, side by side, in the Rhema
+    app too** (2026-12-02) "That pop-up that shows you to install. When we
+    were doing it for MASCAP, we shared it into 2 buttons. The primary one
+    asks you to install, the secondary one asks you not now. I want it to be
+    like that everywhere, even on the Rema owns platform." BUILT, checking: web/components/onboarding (Not now beside Install, same size; Not now = the old "Already installed" skip, so no more asking in that browser). Looked at on a Pixel 7 phone and desktop: both 163x50 / 183x50, Not now closes it and a refresh keeps it away. The MASCAP/Obule demo overlay (stellaxafe-demos apply-overlay.mjs) must drop its own copy of this change once this is on main.
+
+273. **Do 260 (discharge) now** (2026-12-02) "I would like you to do the
+    discharge pop-up view and pin. I don't know what you mean about that...
+    I've forgotten the details." The details are in 260 below; recap sent to
+    him, and the SQL batch (PIN at the end of every discharge) needs his yes
+    first.
+
 272. **Central Google connector so no hospital repeats the Google setup**
     (2026-12-01, his yes: "go ahead with the connector"). Built: stellaxafe-demos
     `connect/` deploys Worker `stellaxafe-connect` at connect.stellaxafe.com
@@ -221,7 +233,7 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     DEMO_INITIALS=OH apps/mascap-app/build.sh`. Open: the real logo, the
     address and phone, and the website if he wants one.
 
-269. **Click-through check fails on the inpatient screens** (found
+269. **Click-through check fails on the inpatient screens** FIXED 2026-12-02: it was the made-up data (one admissions answer for two different reads); screens-list.cjs now answers each read in its own shape; the app was fine. (found
     2026-11-30, not caused by 268). Pressing Discharge, Send to room, Take
     payment or Change admitted on in the two `/patients/?p=1` entries that
     wait for "Inpatient" gives "t.map is not a function". Same result with

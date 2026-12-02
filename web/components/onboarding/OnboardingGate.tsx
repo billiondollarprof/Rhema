@@ -6,8 +6,11 @@
  *   3. Android only: give RHEMA a loud ring (request 105, option a)
  *
  * Why, in Anthony's words (2026-10-30):
- *   - Install: the eye goes to the Install button first. A separate line
- *     says "if you have already installed... click here to ignore". "Once
+ *   - Install: the eye goes to the Install button first. Beside it, the same
+ *     size, a Not now button (Anthony, 2026-12-02, first made for the
+ *     MASCAP demo: "the primary one asks you to install, the secondary one
+ *     asks you not now... everywhere"). It replaced the earlier line "if you
+ *     have already installed... click here to ignore". "Once
  *     they click, don't remind them again", and never show the install
  *     card "more than 3 times" in one browser. On an iPhone, an iPad or
  *     Mac Safari, Install opens the full install page ("clean and bigger").
@@ -202,14 +205,20 @@ export default function OnboardingGate({
                 'Calls from other rooms will reach you even when the app is closed.',
                 'Every staff phone and computer needs it. It takes about a minute.',
               ]}
-            >
-              <button className={styles.skip} onClick={skip} style={{ animationDelay: '1.1s' }}>
-                Already installed {BRAND.short} on this {device}? Tap here to skip this.
+            />
+            {/* Two buttons of the same size, side by side (Anthony,
+                2026-12-02: "the primary one asks you to install, the
+                secondary one asks you not now... everywhere"). Not now does
+                what the old "Already installed" link did: no more asking in
+                this browser. */}
+            <div className={styles.buttons}>
+              <button className={styles.notNow} onClick={skip}>
+                Not now
               </button>
-            </Explain>
-            <button className={styles.primary} onClick={install} disabled={busy}>
-              {busy ? 'Installing…' : 'Install'}
-            </button>
+              <button className={styles.primary} onClick={install} disabled={busy}>
+                {busy ? 'Installing…' : 'Install'}
+              </button>
+            </div>
           </>
         ) : null}
 
