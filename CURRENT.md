@@ -171,6 +171,15 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+277. **The demos follow the app, always** (2026-12-02) "All of them, including
+    the demos you built for other hospitals. If we are making changes there,
+    we should be making changes there too... even though the changes on that
+    one will be front end mostly, so that it's easy when we are now connecting
+    them to back end eventually once we get the contract... let's always
+    replicate the front end if we can't even replicate the back end." Now rule
+    9 of CLAUDE.md section 9 and skill `sync-demos`. First sync 2026-12-02: the
+    Staff list, discharge with PIN, outstanding balances, install buttons.
+
 276. **Outstanding balances: decided** (2026-12-02) The button is "Write off the
     debt" (his: "use the button name"). After 6 months with nobody touching a
     debt it moves to an "Old debts" tab: hidden from the main list, still

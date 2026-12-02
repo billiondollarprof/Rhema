@@ -223,6 +223,14 @@ is used." This is the design everywhere, not a feature to ask about.
 8. Every move to live gets a short report: what went live, what the checks
    said. Skill `ship` does steps 1 to 8.
 
+9. **The demos follow the app** (Anthony, 2026-12-02: "if we do something,
+   let's always replicate the front end if we can't even replicate the back
+   end"). The hospital demos (repository `stellaxafe-demos`, MASCAP and any
+   other, one app per hospital) are built from this app. After anything
+   reaches `main`, run skill `sync-demos`: it copies the new migrations into
+   the demos, rebuilds each demo app from the latest `main`, and pushes. A
+   change that cannot be copied is written in `CURRENT.md` with the reason.
+
 Hotfixes straight to `main` only when the live system is broken.
 
 ## 10. Databases
