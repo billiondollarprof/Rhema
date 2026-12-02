@@ -2869,3 +2869,11 @@ Numbers are kept from the full list, so older notes still match.
     tweaks here and there... the signature still remains." After the app
     demo.
     DONE 2026-11-28, his yes ("go ahead and do it"): the two wave lines became one self-drawing heartbeat line, the wave became a soft arch with a red edge; the optional glass chips were left out. Own clear band on phones.
+
+- **226b and 272. Monthly text backup to the hospital's Google Drive, through
+  the StellaXafe connector.** Live and checked 2026-12-02. One Google app
+  (StellaXafe) serves every hospital: its key lives once in
+  connect.stellaxafe.com (stellaxafe-demos `connect/`); a new hospital needs
+  only a line in `ALLOWED_RETURNS`. Anthony connected the hospital Drive and
+  saw `RHEMA backups / 2026 / 2026-11 November.zip` (147 KB). The timer saves
+  the last day of each month and again on days 1 and 2.

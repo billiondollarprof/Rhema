@@ -191,9 +191,10 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     Two faults found and fixed on the way: Python's default User-Agent got
     HTTP 403 from connect.stellaxafe.com (the script now names itself), and
     the script printed no error detail (it now prints code and website only).
-    LEFT: Anthony opens the hospital Drive, folder "RHEMA backups", year 2026,
-    and sees the zip; then 226b and 272 move to DONE. The Privacy Policy
-    change about the connector waits on his yes (Nwobosi testing).
+    CHECKED 2026-12-02: Anthony opened the hospital Drive and saw RHEMA
+    backups, 2026, 2026-11 November.zip (147 KB). 226b and 272 are DONE
+    (moved to docs/DONE.md). LEFT: the StellaXafe Privacy Policy change about
+    the connector waits on his yes (Nwobosi testing).
 
 271. **StellaXafe's own Google app, and its Privacy Policy and Terms on
     stellaxafe.com** (2026-12-01) For the monthly Drive copy (226b) one
