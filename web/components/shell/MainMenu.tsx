@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 import styles from './AppShell.module.css'
 import { useAuth } from '@/lib/auth/session'
+import { canSeeDebts } from '@/lib/debts/debts'
 import { readOutbox } from '@/lib/offline/outbox'
 import { currentTheme, setTheme, type Theme } from '@/lib/theme/theme'
 
@@ -107,6 +108,19 @@ export default function MainMenu({
             <Icon name="clock" size={18} />
             History
           </Link>
+          {/* Outstanding balances: who still owes (requests 273 and 276). Only for
+              those who see bills: the Front Desk, doctors, the matron, the admin. */}
+          {auth.staff && canSeeDebts(auth.staff) ? (
+            <Link
+              className={styles.menuItem}
+              role="menuitem"
+              href="/debts/"
+              onClick={() => setOpen(false)}
+            >
+              <Icon name="owed" size={18} />
+              Outstanding balances
+            </Link>
+          ) : null}
           <Link
             className={styles.menuItem}
             role="menuitem"

@@ -36,6 +36,28 @@ const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front D
 // (one record) and everybody in the hospital now (a list of patient numbers,
 // for the In and Out pill, request 258). Each gets its own shape, or the list
 // read breaks with "t.map is not a function" (found 2026-12-02, request 269).
+// Made up people who owe (request 276): a stay discharged on credit and an
+// outpatient's old drugs.
+const DEBT_ROWS = [
+  {
+    patient_id: 11,
+    full_name: 'Ada Obi',
+    patient_number: 'RMC-000011',
+    owed: 30000,
+    since: hoursAgo(72),
+    state: 'discharged',
+    last_touched: hoursAgo(72),
+  },
+  {
+    patient_id: 12,
+    full_name: 'Chuka Eze',
+    patient_number: 'RMC-000012',
+    owed: 1500,
+    since: hoursAgo(50),
+    state: 'outpatient',
+    last_touched: hoursAgo(50),
+  },
+]
 const ADMISSIONS = (request) =>
   request.url().includes('select=patient_id') ? [{ patient_id: 1 }] : STAY
 const STATEMENT = {
@@ -1061,6 +1083,22 @@ module.exports.SCREENS = [
     roomId: 2,
     extra: { 'rest/v1/admissions': ADMISSIONS, 'rpc/bill_statement': PAID_STATEMENT },
     mustSee: ['The bill is paid. Discharge this patient?', 'Discharge'],
+  },
+  // Request 273 and 276: Outstanding balances, the list and (by a walk) one debt.
+  {
+    path: '/debts/',
+    waitFor: 'Outstanding balances',
+    extra: { 'rpc/outstanding_debts': DEBT_ROWS },
+    mustSee: ['Owing', 'Old debts', 'Ada Obi', 'Chuka Eze'],
+  },
+  {
+    path: '/debts/',
+    waitFor: 'Outstanding balances',
+    role: 'doctor',
+    medical: true,
+    roomId: 2,
+    extra: { 'rpc/outstanding_debts': [] },
+    mustSee: ['Nobody owes.'],
   },
   // Request 260 and 273: Discharge opens the pop-up (are you sure, the bill, the PIN).
   {
