@@ -181,8 +181,9 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     debts" for a discharged stay, a prescription or a lab test alike. A debt
     paid ANY other way (Front Desk, the medical record's bill, an outpatient
     buying drugs or a lab test) leaves the list on its own. Part of 273.
-    BUILT 2026-12-02, waiting for his yes on the SQL batch before it goes to
-    testing: migration 20261202101207_outstanding_balances (7 tests; 7
+    BUILT 2026-12-02, his yes on the SQL batch given, green on testing (the
+    security check first found 1 warning, fixed by migration
+    20261202125414_debt_touches_policy), going live: migration 20261202101207_outstanding_balances (7 tests; 7
     deliberate breaks all caught), page web/app/debts, menu entry
     "Outstanding balances" for the Front Desk, doctors, matron, admin. An
     outpatient prescription or lab test counts as a debt after 1 day. Take
