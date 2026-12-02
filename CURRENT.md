@@ -177,7 +177,7 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     asks you to install, the secondary one asks you not now. I want it to be
     like that everywhere, even on the Rema owns platform." BUILT, checking: web/components/onboarding (Not now beside Install, same size; Not now = the old "Already installed" skip, so no more asking in that browser). Looked at on a Pixel 7 phone and desktop: both 163x50 / 183x50, Not now closes it and a refresh keeps it away. The MASCAP/Obule demo overlay (stellaxafe-demos apply-overlay.mjs) must drop its own copy of this change once this is on main.
 
-273. **Do 260 (discharge) now** (2026-12-02) "I would like you to do the
+273. **Do 260 (discharge) now** BUILT 2026-12-02, going live: migration 20261202065807_discharge_with_pin (6 deliberate breaks, all caught), the pop-up web/app/patients/_parts/DischargeFlow.tsx, Front Desk/doctor/matron/admin may discharge with the PIN last; owing needs Discharge on credit (not the Front Desk). The OUTSTANDING BALANCE section (list, details, Write off the debt with PIN, Old debts after 6 months) is NOT built: waits for his yes on the name and the 6 month idea, then its own SQL batch. (2026-12-02) "I would like you to do the
     discharge pop-up view and pin. I don't know what you mean about that...
     I've forgotten the details." The details are in 260 below; recap sent to
     him, and the SQL batch (PIN at the end of every discharge) needs his yes
