@@ -179,10 +179,11 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     Cancel bill) and scripts/window-fit-audit.cjs (30 window and size pairs fit);
     rule in CLAUDE.md section 7. NOT changed, asked first: Chart "Give 1 g now?
     Yes, given" (a nurse's quick tap), the duplicate warnings (Take payment
-    anyway), and the browser's own sign out question. Humanizer 4.0: NOT FOUND in
-    any Rhema or Nwobosi branch or in his Drive; every copy is 3.1.0. Asked him
-    where it is. Meanwhile the new screens' words follow 3.1.0 and a hospital
-    voice.
+    anyway), and the browser's own sign out question. Humanizer 4.0.0 FOUND on GitHub
+    (blader/humanizer), read whole and installed 2026-12-03 with Rhema's own
+    rules at its end (never adds a fact he did not give). Hospital voice in
+    docs/HOSPITAL-VOICE.md. Still to do: Nwobosi and the demos repo copies,
+    and re-read the new screens' words against 4.0.0.
 
 277. **The demos follow the app, always** (2026-12-02) "All of them, including
     the demos you built for other hospitals. If we are making changes there,
