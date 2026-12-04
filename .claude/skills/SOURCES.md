@@ -9,7 +9,7 @@ changed.
 
 | Skill | Source and commit | Licence | Why it is here |
 |---|---|---|---|
-| humanizer | blader/humanizer @ a32f244 (version 4.0.0, read whole 2026-12-03) | MIT | Every piece of prose we write goes through it (rule in `CLAUDE.md`). Only SKILL.md, README and LICENSE are kept. Rhema's own rules sit at the end of SKILL.md under "Rhema rules on top of 4.0.0" (4.0.0 may add facts; here it never does). |
+| humanizer | blader/humanizer @ a32f244 (version 4.0.0, read whole 2026-12-03) | MIT | Every piece of prose we write goes through it (rule in `CLAUDE.md`). Only SKILL.md, README and LICENSE are kept. Rhema's own rules sit at the end of SKILL.md under "Rhema rules on top of 4.0.0" (this is the 3.1.0 we already used, improved from 4.0.0; 4.0.0 may add facts, so that part was not taken). |
 | spec-driven-development | addyosmani/agent-skills @ aeac41d | MIT | Write the spec before the code. |
 | planning-and-task-breakdown | same | MIT | Break the spec into small tasks that can be checked. |
 | incremental-implementation | same | MIT | Build one slice at a time, checking each. |

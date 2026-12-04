@@ -1,7 +1,7 @@
 # Hospital voice
 
-An addendum to the Humanizer (skill `humanizer`, version 4.0.0 from
-github.com/blader/humanizer). Anthony, 2026-12-02: the words the system speaks
+An addendum to the Humanizer (skill `humanizer`: our 3.1.0 improved from 4.0.0 of
+github.com/blader/humanizer, never adding a fact). Anthony, 2026-12-02: the words the system speaks
 must "sound like someone that understands hospital things". This file is the
 hospital part, decided with his yes ("it's your recommendation"). The
 Humanizer still runs on every line. His voice wins over both.
