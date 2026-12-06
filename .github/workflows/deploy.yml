@@ -82,11 +82,14 @@ jobs:
           echo "Testing shows: $brand"
 
       # Request 284: the robot check before an email code (Cloudflare
-      # Turnstile). The site key is public; it lives in the GitHub variable
-      # TURNSTILE_SITE_KEY. Empty: the build has no check, as before.
+      # Turnstile). The site key is public by design (every visitor's browser
+      # gets it), so it is written here; widget "Rhema sign in" on the
+      # hospital's Cloudflare, for rhemamedical.app and testing. A GitHub
+      # variable TURNSTILE_SITE_KEY, if set, wins. The secret key lives only
+      # in Supabase's Auth settings.
       - if: steps.gate.outputs.ready == 'yes'
         env:
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY || '0x4AAAAAAGjDP18ZV58t4bs1' }}
         run: npm run build
 
       # The client's icons and app name go into the finished build.
