@@ -46,14 +46,21 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
        person. They cannot be reached from outside today, but only the
        guarded functions need them. Fix: one SQL batch taking that right
        away. SQL that writes: his yes.
-    3. The content security policy still allows inline scripts. Fix: move
-       to hashes for the few inline scripts Next.js writes.
-    4. HSTS (the rule telling browsers to use HTTPS only) does not cover
-       subdomains. Fix: add includeSubDomains.
-    5. The app may talk to any Supabase project (`*.supabase.co`). Fix:
-       name only the hospital's own project.
+    3. FIXED on testing (e26ae4c): the content security policy allowed
+       inline scripts. Now each screen allows only its own scripts, by
+       fingerprint (`scripts/headers-finish.mjs`, checked by
+       `scripts/csp-check.cjs`). Checked on testing.rhemamedical.app.
+    4. FIXED on testing: HSTS (the rule telling browsers to use HTTPS only)
+       now covers subdomains.
+    5. FIXED on testing: the app may talk only to its own Supabase project.
+    3 to 5 wait to go live: the push to `main` was stopped by this
+    session's permission check, so it needs his go ahead.
     6. The same stranger test has not been run on live. Reading live: his
        yes.
+
+    **Found along the way (not started):** `/debts/` with nobody signed in
+    shows an empty page instead of sending the person to sign in. It shows
+    nothing private.
 
     **Still open from the outside review:** error reports from phones (a
     new service, and a Data Protection question); a load test on testing;
