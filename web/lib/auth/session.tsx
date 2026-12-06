@@ -164,6 +164,10 @@ function codeErrorMessage(code: string | undefined, fallback: string): string {
   ) {
     return 'We could not send a code to that email. Check it is the email your administrator invited.'
   }
+  // The robot check (Cloudflare Turnstile) did not pass (request 284).
+  if (code === 'captcha_failed') {
+    return 'The security check did not pass. Try again.'
+  }
   if (code === 'otp_expired') {
     return 'That code is wrong or has run out. Ask for a new code.'
   }

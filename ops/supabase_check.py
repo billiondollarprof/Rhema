@@ -75,6 +75,12 @@ SITES = {
     },
 }
 
+# The projects where the robot check (Cloudflare Turnstile) must be on before
+# an email code is sent (request 284, 2026-12-06). Testing first; live is
+# added here the day Anthony switches it on there. A set (a list where each
+# item appears once) of project refs.
+CAPTCHA_ON = {"nfrvwvqmfxudaarfuwxg"}
+
 # Security warnings Anthony has looked at and decided to accept. Each one is
 # still printed, marked "accepted", but it is not counted as a new warning.
 # The name on the left is Supabase's own name for the warning; the text on
@@ -259,6 +265,15 @@ def main():
         actual = auth.get(name)
         if actual != wanted:
             problems.append(name + " is " + str(actual) + ", should be " + str(wanted))
+    # The robot check: on, and Cloudflare Turnstile, where it has been
+    # switched on. If somebody switches it off by hand, this says so.
+    if PROJECT_REF in CAPTCHA_ON:
+        if auth.get("security_captcha_enabled") is not True:
+            problems.append("the robot check (captcha) is off, should be on")
+        if auth.get("security_captcha_provider") != "turnstile":
+            problems.append(
+                "the robot check provider is " + str(auth.get("security_captcha_provider")) + ", should be turnstile"
+            )
     # The two address settings have their own rule (section 2b).
     problems.extend(address_problems(auth, sites["old"], sites["new"]))
     # And the two sign in emails carry the code, not a link (section 2c).
@@ -270,7 +285,7 @@ def main():
             print("  -", problem)
         sys.exit(1)
 
-    print("Sign in settings are as set: sign ups on, 6 digit code, 600 seconds.")
+    print("Sign in settings are as set: sign ups on, 6 digit code, 600 seconds, robot check where it is on.")
 
     # Check 5: sign ups are on, so the database rule that refuses any email
     # without a waiting invitation must be in place. Without it, anybody
