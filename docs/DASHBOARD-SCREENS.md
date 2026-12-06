@@ -74,6 +74,15 @@ Never: put a key, a secret or a client secret in this file.
   account has to be added under the account resources (account policy) or
   the token cannot reach it (Anthony, 2026-11-26).
 
+### Turnstile, seen 2026-12-06 on an iPad, Safari
+
+- Reached from the left icon menu (icons only, no words). The page is
+  titled **Turnstile widgets**.
+- Top right: two buttons, **Add widget manually** (white) and **Set up
+  with Spin** (blue). Spin hands the setup to an AI coding agent; we use
+  **Add widget manually**.
+- With no widget yet, the page shows only a "Turnstile Spin" card.
+
 ## Neon
 
 - The connection string is on the project's dashboard, "Connect". Use the
