@@ -93,3 +93,15 @@ Never: put a key, a secret or a client secret in this file.
 - The connection string is on the project's dashboard, "Connect". Use the
   direct one (without `-pooler`) when a session has to last. The string is
   a secret: it goes into GitHub secrets only, never into a chat.
+
+## Supabase (supabase.com/dashboard), seen 2026-12-06 on an iPad, Safari
+
+- Top bar: organisation "Rhema Medical Center" (FREE), then the project
+  (switch between Rhema-testing and live with the arrows next to the
+  name), then the branch "main PRODUCTION".
+- Left icon menu; the padlock icon is **Authentication**. Its own menu:
+  MANAGE (Users, OAuth Apps), NOTIFICATIONS (Emails), CONFIGURATION
+  (Policies, Sign In / Providers, Passkeys, OAuth Server, Sessions, Rate
+  Limits, Multi-Factor, URL Configuration, **Attack Protection**, Auth
+  Hooks, Audit Logs, Performance). The robot check (CAPTCHA, Turnstile) is
+  expected under Attack Protection.
