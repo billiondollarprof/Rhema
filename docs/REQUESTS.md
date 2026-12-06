@@ -8,6 +8,59 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+284. **Cross-check everything, find every loophole, then fix all**
+    (2026-12-06) "Cross-check all the things you have done. Cross-check,
+    test. Make sure that everything is in order. The things that need to be
+    checked on screen record. Take everything one after the other. Make sure
+    the database, everything is set. Find any loophole, anything that might
+    be causing security breach... Anything that is not okay from a previous
+    note... on the risk and recommendations that we still need to fix. Note
+    that down and let's fix all of them. Ensure that the system is solid,
+    that it meets standards of high established agencies."
+
+    **Checked and in order (2026-12-06):**
+    - Local database: every migration and every test passes; each undo
+      file runs and the migration runs again after it.
+    - Testing database, asked as a stranger with no sign in: the private
+      functions are not reachable, every public function says "permission
+      denied", every table refuses, GraphQL is off.
+    - Supabase security check on testing and live: 0 warnings (the one
+      accepted warning aside). Sign in settings as set.
+    - The Worker: every file and email route needs a signed in person and
+      runs as that person. Alerts need the shared secret.
+    - Security headers on live: HTTPS forced, page cannot be framed, no
+      sniffing, a content security policy.
+    - Recorded on a phone screen: Discharge, Write off, Admit, Disconnect
+      Drive. Cancel sends nothing on each; each sends only its own action,
+      with the PIN where one is asked.
+
+    **Found, to fix (needs his yes where marked):**
+    1. Sign in code flood. Somebody who knows a staff email can ask for
+       codes again and again and use up Resend's 100 emails a day, so real
+       staff cannot get a code. Fix: a lower email limit in Supabase's
+       sign in settings, and add that limit to `ops/supabase_check.py`.
+       A robot check on the sign in page (Cloudflare Turnstile) is a new
+       service: his yes.
+    2. Debt helper functions (`private.admission_balance`, `debt_stays`,
+       `debt_items`, `debt_summary`) can still be run by any signed in
+       person. They cannot be reached from outside today, but only the
+       guarded functions need them. Fix: one SQL batch taking that right
+       away. SQL that writes: his yes.
+    3. The content security policy still allows inline scripts. Fix: move
+       to hashes for the few inline scripts Next.js writes.
+    4. HSTS (the rule telling browsers to use HTTPS only) does not cover
+       subdomains. Fix: add includeSubDomains.
+    5. The app may talk to any Supabase project (`*.supabase.co`). Fix:
+       name only the hospital's own project.
+    6. The same stranger test has not been run on live. Reading live: his
+       yes.
+
+    **Still open from the outside review:** error reports from phones (a
+    new service, and a Data Protection question); a load test on testing;
+    the StellaXafe items (split the marketing site from the product, break
+    up the two biggest screens, TypeScript, database tests, undo files for
+    33 of 39 migrations).
+
 267. **MASCAP website: tray and button fixes; app still slow on his iPhone.**
     (2026-11-28, after /model sonnet to save credits; usage at 91%.) "The
     tray disappears... it doesn't even allow you to scroll it." "The text on

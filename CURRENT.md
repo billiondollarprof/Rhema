@@ -19,6 +19,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 284. Cross-check everything done, find every security gap, list what is left from the review, then fix all (2026-12-06)
 - 283. Five fixes to keep the system healthy (2026-12-06)
 - 278. Floating windows for every confirmation and PIN; humanizer 4.0 (2026-12-02) (notes say DONE)
 - 277. The demos follow the app, always (2026-12-02)
