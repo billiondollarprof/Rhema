@@ -87,6 +87,10 @@ Never: put a key, a secret or a client secret in this file.
   Widget Mode (Managed, marked Recommended, Non-interactive, Invisible);
   "Skip future security rule challenges for verified visitors" (a switch,
   off); then Cancel and a blue **Create** at the bottom.
+- With a widget made (seen 2026-12-06): a table with Widget Name (the site
+  key under it), Number of hostnames, Likely human, Widget Mode,
+  Pre-Clearance, and a "..." at the end of each row. The secret key is not
+  in the table; it is found by opening the widget.
 
 ## Neon
 
