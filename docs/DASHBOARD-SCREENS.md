@@ -91,6 +91,9 @@ Never: put a key, a secret or a client secret in this file.
   key under it), Number of hostnames, Likely human, Widget Mode,
   Pre-Clearance, and a "..." at the end of each row. The secret key is not
   in the table; it is found by opening the widget.
+- The row's "..." menu (seen 2026-12-06): Set up siteverify with Spin,
+  View analytics, **Edit Widget**, Delete (red). The secret key is
+  expected under Edit Widget.
 
 ## Neon
 
