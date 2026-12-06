@@ -272,7 +272,9 @@ Hotfixes straight to `main` only when the live system is broken.
 - **Least access for every key.** Each token gets only the rights its job
   needs, and the reason is written in `CURRENT.md`.
 - **Dependencies are audited in CI.** A package with a known high or
-  critical problem fails the build.
+  critical problem fails the build (`npm run check:audit`, first in
+  `npm run verify`). Dependabot (`.github/dependabot.yml`) opens updates
+  weekly, onto `testing`.
 
 ### Accepted warnings
 

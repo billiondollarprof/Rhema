@@ -171,6 +171,19 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
     session's proxy dropping connections, so Anthony tries it on his phone.
     First open downloads about 22 MB once (the database engine and data).
 
+283. **Five fixes to keep the system healthy** (2026-12-06)
+    "All 5 fixes have their merits... keep the system healthier. That's what
+    is more important." From the outside review he asked me to check:
+    (a) preload the 10 screens missing from the preload list; (b) the
+    dependency check CI was meant to have, plus Dependabot (GitHub's free
+    tool that opens package updates); (c) a speed check that times each menu
+    screen; (d) cut CURRENT.md to open requests and decisions; (e)
+    docs/DEVELOPER-GUIDE.md for a human developer. Decided: recommendation 2
+    (keep old screen files on the phone) is skipped, because that caused the
+    dead buttons. Live deploys stay as they are. Error reports and a load test
+    wait (load test: a script pretending to be hundreds of phones, testing
+    only).
+
 278. **Floating windows for every confirmation and PIN; humanizer 4.0** (2026-12-02)
     "Anywhere we are supposed to enter a code... a floated window... a blocker
     with some text as to why we are doing what we are doing... not a drop

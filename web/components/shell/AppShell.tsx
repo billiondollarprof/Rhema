@@ -48,6 +48,7 @@ import styles from './AppShell.module.css'
 import { roleLabel } from '@/lib/auth/roles'
 import { useAuth } from '@/lib/auth/session'
 import { warmUp } from '@/lib/warm/warm'
+import { SCREENS_TO_FETCH } from './screens'
 
 // ===== 1. The menu =====
 const MENU = [
@@ -82,26 +83,7 @@ let lastBubbles = { total: 0, messages: 0 }
 // The bottom menu's screens are fetched ahead by their links; these are the
 // ones reached by buttons (request 224: "sometimes it appears as though the
 // new page is loading"). Once per visit to the app.
-const SCREENS_TO_FETCH = [
-  '/',
-  '/patients/',
-  '/patients/register/',
-  '/patients/record/',
-  '/patients/edit/',
-  '/patients/old-file/',
-  '/messages/',
-  '/notifications/',
-  '/history/',
-  '/lab/request/',
-  '/lab/result/',
-  '/lab/tests/',
-  '/lab/patient/',
-  '/pharmacy/list/',
-  '/pharmacy/prescribe/',
-  '/payments/receipt/',
-  '/announce/',
-  '/admin/',
-]
+// The list lives in screens.ts, where a test checks no screen is missed.
 let screensFetched = false
 
 // The last screen of the app shown in this window (read by /install/).

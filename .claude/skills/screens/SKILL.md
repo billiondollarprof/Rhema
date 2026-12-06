@@ -42,6 +42,13 @@ looking without a real database, so no patient data can reach a picture.
    fit the screen whole at a small phone, a phone, a phone on its side, a
    tablet and a desktop. Since 2026-12-02 ("everything should be within the
    viewport"). Add each new window to the script.
+2e. **Run the speed check** after changing the menu, the shell or a screen's loading:
+   ```
+   node scripts/speed-check.cjs            # after the app has settled
+   SETTLE_MS=0 node scripts/speed-check.cjs   # straight after opening
+   ```
+   It taps every menu item twice on a slowed phone connection and fails if a
+   screen takes longer than 2.5 seconds to show its heading (request 283c).
 2c. **Run the can-it-be-seen check:**
    ```
    node scripts/visible-audit.cjs
