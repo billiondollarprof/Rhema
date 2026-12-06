@@ -33,6 +33,17 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Turnstile (284): he checked testing and live, 2026-12-06: "it works on
     both the testing and live... It says verify you are human. You have to
     click the box... before you get the code."
+    Cross-check done 2026-12-06: npm run verify green (154 unit tests);
+    every migration and database test on the local database, undo and redo
+    included; screens: layout (81 screens, phone to desktop), visible,
+    windows fit, contrast light and dark, security policy (29 screens),
+    click-through (no button broke a page), speed (65 ms average). Testing
+    and live run the same app code; each talks only to its own database;
+    HSTS and the robot check on both (testing refuses a code without the
+    pass: captcha_failed). Humanizer copies differ only in their repo
+    rules, on purpose. One fault found and fixed: the debts screen's red
+    amounts were 2.5 to 1 in the dark look (d93d8d2, on testing, CI green;
+    goes live with the next push to main).
 
 287. **A complete pharmacy, first as a demo for a pharmacy client**
     (2026-12-06) "I want to build a pharmacy demo for a client. The client
