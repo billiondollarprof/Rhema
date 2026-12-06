@@ -76,10 +76,10 @@ SITES = {
 }
 
 # The projects where the robot check (Cloudflare Turnstile) must be on before
-# an email code is sent (request 284, 2026-12-06). Testing first; live is
-# added here the day Anthony switches it on there. A set (a list where each
+# an email code is sent (request 284). Testing switched on 2026-12-06, then
+# live the same evening. A set (a list where each
 # item appears once) of project refs.
-CAPTCHA_ON = {"nfrvwvqmfxudaarfuwxg"}
+CAPTCHA_ON = {"nfrvwvqmfxudaarfuwxg", "ntfvckqczpmylskusgft"}
 
 # Security warnings Anthony has looked at and decided to accept. Each one is
 # still printed, marked "accepted", but it is not counted as a new warning.

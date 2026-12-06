@@ -139,12 +139,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     6. DONE 2026-12-06 (his yes): the stranger test on live. All 55 tables
        and all 95 functions refused a stranger; the private schema is not
        reachable; GraphQL is off; file storage lists nothing.
-    1. App side BUILT on testing (16146eb): the robot check (Cloudflare
-       Turnstile) is sent with every code request once the build has a site
-       key (GitHub variable TURNSTILE_SITE_KEY). Waiting on him: make the
-       Turnstile widget in Cloudflare, give the site key, then switch it on
-       in Supabase (testing first). Add the check to `ops/supabase_check.py`
-       once it is on.
+    1. LIVE 2026-12-06 (main da28609): the robot check (Cloudflare
+       Turnstile, widget "Rhema sign in") goes with every code request. He
+       switched it on in Supabase, testing then live. Both refuse a code
+       request with no pass (captcha_failed); `ops/supabase_check.py` fails
+       if either is switched off.
     6. The same stranger test has not been run on live. Reading live: his
        yes.
 
