@@ -8,6 +8,37 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+287. **A complete pharmacy, first as a demo for a pharmacy client**
+    (2026-12-06) "I want to build a pharmacy demo for a client. The client
+    just wants the pharmacy inventory, everything about pharmacy. You should
+    be able to pull your inventory, organize everything." "Two key decision
+    makers in hospital have made complaint on this... it's finding difficult
+    to follow up with a pharmacy." "A proper pharmaceutical listing that is
+    even possibly better than what is in existence. So we are going to be
+    comparing even the Swift practical that we use." Ordering: "use the
+    system to prepare the list. And then send to their supplier. When the
+    medicine comes, they will now go to the list they are prepared. They
+    will now be clicking arrived. If it arrives as they sent it, they'll
+    click it. If not, they will get the number that came in... selecting
+    which milligram came in, the strength that came in, the number, the
+    unit... Sachets or cups or whatever." "In a way that it will be easy for
+    them to load the inventory. And then still monitor the sales. For some
+    of them, I'll be able to connect their POS or their bank, so that when
+    they make a sale, automatically deduct." Comes before 275 (messages and
+    automation). Big work: research first, say it back, wait for his yes.
+
+286. **Medicine list: each medicine opens its own menu** (2026-12-06) "The
+    pharmacy medicine list that you created, I don't think is well
+    organized... something like a triangular arrow, the way they used to do
+    it, pointing right, that when you click on each medicine, it will now
+    show a drop down... of the strengths, so that you can edit, add, the
+    buttons are still there, but in a cleaner way... it will now look as if
+    each medicine button has its own menu."
+
+285. **Outstanding balances: not signed in goes to sign in** (2026-12-06,
+    found in 284) "you work on it later." Today `/debts/` with nobody
+    signed in shows an empty page. It shows nothing private.
+
 284. **Cross-check everything, find every loophole, then fix all**
     (2026-12-06) "Cross-check all the things you have done. Cross-check,
     test. Make sure that everything is in order. The things that need to be

@@ -19,6 +19,9 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 287. A complete pharmacy, first as a demo for a pharmacy client: research the best pharmacy software, easy stock loading, orders to suppliers ticked off on arrival, sales watched, later POS or bank sales taking stock off by themselves (2026-12-06)
+- 286. Medicine list: a right pointing arrow on each medicine that opens its own menu (strengths, edit, add), cleaner than the buttons under it (2026-12-06)
+- 285. Outstanding balances screen: send a person who is not signed in to sign in, not an empty page. Later (2026-12-06)
 - 284. Cross-check everything done, find every security gap, list what is left from the review, then fix all (2026-12-06)
 - 283. Five fixes to keep the system healthy (2026-12-06)
 - 278. Floating windows for every confirmation and PIN; humanizer 4.0 (2026-12-02) (notes say DONE)
@@ -137,6 +140,10 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+
+- 2026-12-06: **pushes to `main` at most about 2 times a day** now that the hospital uses the app live. Work collects on `testing` in between. He says go live; everything must be checked and green first.
+
+- 2026-12-06: **Cloudflare Turnstile** (robot check on sign in): yes, he turns it on in Cloudflare himself. The app side must be built first, because once Supabase asks for the check, an app that does not send it cannot sign in.
 
 - 2026-11-29: the stellaxafe-demos deploy shows one red check (Cloudflare's bot check blocks GitHub's computer). Leave it; it is explained in that repo's CLAUDE.md. Demos are not the real system: a real client gets its own Cloudflare account and Supabase project.
 
