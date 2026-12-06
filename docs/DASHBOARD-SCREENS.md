@@ -82,6 +82,11 @@ Never: put a key, a secret or a client secret in this file.
   with Spin** (blue). Spin hands the setup to an AI coding agent; we use
   **Add widget manually**.
 - With no widget yet, the page shows only a "Turnstile Spin" card.
+- **Add widget manually** opens "Add Widget" (seen 2026-12-06): Widget name
+  (a box); Hostname Management ("Search or enter a hostname", up to 10);
+  Widget Mode (Managed, marked Recommended, Non-interactive, Invisible);
+  "Skip future security rule challenges for verified visitors" (a switch,
+  off); then Cancel and a blue **Create** at the bottom.
 
 ## Neon
 

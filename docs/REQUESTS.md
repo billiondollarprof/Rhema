@@ -72,6 +72,9 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Shelf to shelf by voice too. Cost: "it's going to be an extra charge.
     Or we just bundle everything together, it becomes part of what makes
     the app better than others, then the price becomes higher."
+    Then (2026-12-06): "I think we can have all methods depending on the
+    method the person wants to use and simplify it to the simplest way
+    possible." Barcodes to be explained more simply.
 
 286. **Medicine list: each medicine opens its own menu** (2026-12-06) "The
     pharmacy medicine list that you created, I don't think is well
