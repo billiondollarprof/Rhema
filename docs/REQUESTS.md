@@ -27,6 +27,23 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     they make a sale, automatically deduct." Comes before 275 (messages and
     automation). Big work: research first, say it back, wait for his yes.
 
+    **Research notes (2026-12-06):** what good pharmacy systems share:
+    purchase orders to a supplier, received in full or in part against the
+    order (a goods received note), with batch number and expiry typed at
+    receipt; first to expire, first out when giving; a reorder level per
+    line; near expiry warnings; cost and selling price; sales and stock
+    reports. Nigerian products seen: Zamda Health POS, PharmaPOS,
+    Perfect Pharmacy Manager, Healthray, Dispensary (Famasi). None found
+    that clearly does all of it. Swift Practice: no public detail on its
+    pharmacy stock. POS link: Moniepoint offers webhooks (a message sent to
+    us the moment a POS payment happens) for purchase transactions, signed
+    so they can be checked. Bank link: Mono (now owned by Flutterwave)
+    reads accounts; no clear per transaction message for business accounts.
+    A POS or bank payment says how much, never which medicines. So the
+    sale is rung up in our system (that takes the stock off) and the POS
+    payment is matched to it; a payment with no sale, or a sale with no
+    payment, is flagged for the owner.
+
 286. **Medicine list: each medicine opens its own menu** (2026-12-06) "The
     pharmacy medicine list that you created, I don't think is well
     organized... something like a triangular arrow, the way they used to do
@@ -84,8 +101,18 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     4. FIXED on testing: HSTS (the rule telling browsers to use HTTPS only)
        now covers subdomains.
     5. FIXED on testing: the app may talk only to its own Supabase project.
-    3 to 5 wait to go live: the push to `main` was stopped by this
-    session's permission check, so it needs his go ahead.
+    3 to 5 and item 2 (the SQL batch, his yes 2026-12-06) went LIVE
+    2026-12-06 (main 31aef98): checks green, testing database 0 warnings,
+    live sign in page checked under the new policy.
+    6. DONE 2026-12-06 (his yes): the stranger test on live. All 55 tables
+       and all 95 functions refused a stranger; the private schema is not
+       reachable; GraphQL is off; file storage lists nothing.
+    1. App side BUILT on testing (16146eb): the robot check (Cloudflare
+       Turnstile) is sent with every code request once the build has a site
+       key (GitHub variable TURNSTILE_SITE_KEY). Waiting on him: make the
+       Turnstile widget in Cloudflare, give the site key, then switch it on
+       in Supabase (testing first). Add the check to `ops/supabase_check.py`
+       once it is on.
     6. The same stranger test has not been run on live. Reading live: his
        yes.
 
