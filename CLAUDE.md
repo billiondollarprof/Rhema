@@ -19,7 +19,8 @@ strange. If the two files disagree, this one wins.
    the job list. Finished work lives in `docs/DONE.md`.
 2. Read `SESSIONS.md` next.
 3. **Write each request down the moment Anthony makes it**, in his words,
-   with the date, in "ANTHONY'S OPEN REQUESTS". A reply in chat is not a
+   with the date: one line in "ANTHONY'S OPEN REQUESTS" in `CURRENT.md`, and
+   his words with the notes in `docs/REQUESTS.md`. A reply in chat is not a
    record. A decision he makes goes in "Decided" so nobody asks again.
 4. **A request moves to `docs/DONE.md` when it is live and checked**, not
    when it is planned or pushed.

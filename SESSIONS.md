@@ -462,3 +462,15 @@ build from the RHEMA demo and the proposal.
   clean); one 6 November checklist written, with 12 items that were on no
   list before (the address in the deploy, push, sign in links, install
   pictures; staff reinstalling; keys; the project name; NDPA papers).
+
+## 2026-12-06: five fixes to keep the system healthy (request 283)
+
+Checked an outside review against the code. Built: the 10 screens missing
+from the fetch-ahead list (now in `web/components/shell/screens.ts`, with a
+test that fails when a new screen is missed); the dependency audit in
+`npm run verify` (5 problems in build tools fixed, 0 left) and Dependabot onto
+`testing`; `scripts/speed-check.cjs` (first tap 477 ms straight after opening,
+62 ms once settled, on a slowed phone connection); `CURRENT.md` cut from 2,111
+to about 380 lines with every line kept (`docs/REQUESTS.md`,
+`docs/history/`); `docs/DEVELOPER-GUIDE.md` for a human developer, and the
+README corrected. Skipped by his word: keeping old screen files on the phone.

@@ -29,9 +29,11 @@ The reasons for each choice, and the free limits that were checked, are in
 |---|---|
 | `web/` | The screens. Each part of the app is its own folder under `web/app/`. |
 | `worker/` | The Cloudflare Worker that serves the screens and answers `/api/`. |
-| `checks/` | Python checks that run on every push. |
-| `docs/` | Notes, including `PYTHON-NOTES.md`. |
-| `.claude/skills/` | Checked open source skills for the agents. |
+| `supabase/` | The database: every change, its undo file, and its tests. |
+| `scripts/` | Local tools: the test database, the screenshot build, the checks. |
+| `checks/`, `ops/`, `aws/` | Python checks and jobs, and the uptime watcher. |
+| `docs/` | Notes. A developer starts with `docs/DEVELOPER-GUIDE.md`. |
+| `.claude/skills/` | Written routines for the AI agents. |
 
 ## Running it on your computer
 
@@ -53,14 +55,17 @@ npx wrangler dev
 ## Branches
 
 - `main` is the live hospital system. Every push to it goes live.
-- `testing` is where every change is checked first.
-- Work happens on its own branch, goes into `testing` by pull request, and
-  reaches `main` only after it has been looked at on the testing address.
+- `testing` is where every change is checked first, on the testing address.
+- Work happens on its own branch and is pushed to `testing`. When every
+  check there is green, `testing` is merged into `main`.
+  `docs/DEVELOPER-GUIDE.md` section 5 has the full path.
 
 ## For anyone working on this code
 
-Read [CLAUDE.md](CLAUDE.md) first. It holds the working rules for people and
-for AI agents. Then read [CURRENT.md](CURRENT.md), which says where the work
+A developer new to the system: read
+[docs/DEVELOPER-GUIDE.md](docs/DEVELOPER-GUIDE.md) first. Then
+[CLAUDE.md](CLAUDE.md), which holds the working rules for people and for AI
+agents. Then read [CURRENT.md](CURRENT.md), which says where the work
 stands now.
 
 No real patient data ever goes into this repository, a test or a log.
