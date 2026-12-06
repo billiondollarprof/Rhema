@@ -13,6 +13,13 @@
  *      by its fingerprint (a sha256 hash of its exact text). A script slipped
  *      in later has a different fingerprint, so the browser refuses it.
  *
+ * Each screen gets its own policy with only its own fingerprints, because
+ * Cloudflare refuses a _headers line longer than 2000 characters (all the
+ * fingerprints on one line came to 2201; found on the first testing deploy).
+ * The general rule (/*) carries the home page's fingerprints, which is also
+ * the page Cloudflare sends for an unknown address. A screen's own rule
+ * removes the general policy ("! Content-Security-Policy") and sets its own.
+ *
  * Usage:  node scripts/headers-finish.mjs            (from the repo root)
  *   Reads NEXT_PUBLIC_SUPABASE_URL. Without one it stops with an error,
  *   because a policy with no database address would break every screen.
@@ -23,10 +30,13 @@
  */
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
 const OUT = process.argv[2] ?? join('web', 'out')
 const HEADERS = join(OUT, '_headers')
+// Cloudflare's own limits for _headers.
+const MAX_LINE = 2000
+const MAX_RULES = 100
 
 // ===== 1. This site's database address =====
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
@@ -38,61 +48,84 @@ if (!/^[a-z0-9.-]+(:\d+)?$/.test(host)) {
 const secure = url.startsWith('https://')
 const connect = secure ? `https://${host} wss://${host}` : `http://${host} ws://${host}`
 
-// ===== 2. Every inline script the build wrote, by fingerprint =====
-// Walks every .html file under web/out and hashes the text of each <script>
-// that has no src (a src script is a file, allowed by 'self').
-function htmlFiles(dir) {
-  const found = []
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) found.push(...htmlFiles(path))
-    else if (name.endsWith('.html')) found.push(path)
-  }
-  return found
-}
-const hashes = new Set()
-for (const file of htmlFiles(OUT)) {
-  const html = readFileSync(file, 'utf8')
-  for (const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
-    hashes.add(`'sha256-${createHash('sha256').update(match[1], 'utf8').digest('base64')}'`)
-  }
-}
-if (hashes.size === 0) {
-  console.error('headers-finish: no inline scripts found. Is web/out built?')
-  process.exit(1)
-}
-
-// ===== 3. Write them into the policy =====
+// ===== 2. The policy as written in web/public/_headers =====
 let text = readFileSync(HEADERS, 'utf8')
-const before = text
-text = text.replace(
-  "script-src 'self' 'unsafe-inline';",
-  `script-src 'self' ${[...hashes].sort().join(' ')};`,
+const lines = text.split('\n')
+const at = lines.findIndex(
+  (line) => line.trimStart().startsWith('Content-Security-Policy:') && !line.startsWith('#'),
 )
-text = text.replace(
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co;",
-  `connect-src 'self' ${connect};`,
-)
-// Both swaps must have happened on the policy line itself (the comments
-// above it mention the old words). Otherwise _headers changed shape, and
-// writing half a policy is worse than stopping.
-const policy =
-  text
-    .split('\n')
-    .find(
-      (line) => line.trimStart().startsWith('Content-Security-Policy:') && !line.startsWith('#'),
-    ) ?? ''
+const written = at === -1 ? '' : lines[at].split('Content-Security-Policy:')[1].trim()
 if (
-  text === before ||
-  policy.includes('*.supabase.co') ||
-  /script-src[^;]*'unsafe-inline'/.test(policy)
+  !written.includes("script-src 'self' 'unsafe-inline';") ||
+  !written.includes("connect-src 'self' https://*.supabase.co wss://*.supabase.co;")
 ) {
   console.error(
     'headers-finish: the policy in _headers was not in the expected shape. Nothing written.',
   )
   process.exit(1)
 }
+
+// A policy allowing only these fingerprints, and only this database.
+function policyFor(hashes) {
+  return written
+    .replace("script-src 'self' 'unsafe-inline';", `script-src 'self' ${hashes.join(' ')};`)
+    .replace(
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co;",
+      `connect-src 'self' ${connect};`,
+    )
+}
+
+// ===== 3. Each page and the fingerprints of its inline scripts =====
+// Walks every index.html under web/out and hashes the text of each <script>
+// that has no src (a src script is a file, allowed by 'self').
+function pages(dir) {
+  const found = []
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name)
+    if (statSync(path).isDirectory()) found.push(...pages(path))
+    else if (name === 'index.html') found.push(path)
+  }
+  return found
+}
+function fingerprints(file) {
+  const html = readFileSync(file, 'utf8')
+  const hashes = new Set()
+  for (const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+    hashes.add(`'sha256-${createHash('sha256').update(match[1], 'utf8').digest('base64')}'`)
+  }
+  return [...hashes].sort()
+}
+const home = fingerprints(join(OUT, 'index.html'))
+if (home.length === 0) {
+  console.error('headers-finish: no inline scripts found. Is web/out built?')
+  process.exit(1)
+}
+
+// ===== 4. Write the general policy and one rule per screen =====
+lines[at] = lines[at].replace(written, policyFor(home))
+const rules = []
+for (const file of pages(OUT)) {
+  const folder = relative(OUT, join(file, '..'))
+  if (folder === '') continue
+  const path = `/${folder.split(sep).join('/')}/`
+  rules.push(
+    path,
+    '  ! Content-Security-Policy',
+    `  Content-Security-Policy: ${policyFor(fingerprints(file))}`,
+  )
+}
+text = `${lines.join('\n').trimEnd()}\n\n# Written by scripts/headers-finish.mjs: each screen's own policy.\n${rules.join('\n')}\n`
+
+// ===== 5. Check Cloudflare will take it, then save =====
+const longest = Math.max(...text.split('\n').map((line) => line.length))
+const ruleCount = text.split('\n').filter((line) => line.startsWith('/')).length
+if (longest > MAX_LINE || ruleCount > MAX_RULES || text.includes('*.supabase.co;')) {
+  console.error(
+    `headers-finish: Cloudflare would refuse this (${ruleCount} rules, longest line ${longest}). Nothing written.`,
+  )
+  process.exit(1)
+}
 writeFileSync(HEADERS, text)
 console.log(
-  `headers-finish: ${hashes.size} inline scripts allowed by fingerprint; database ${host} only.`,
+  `headers-finish: ${rules.length / 3} screens with their own policy; longest line ${longest}; database ${host} only.`,
 )

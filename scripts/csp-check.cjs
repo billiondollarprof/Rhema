@@ -26,13 +26,22 @@ const { signIn, mockSupabase } = require('./screens/mock.cjs')
 // ===== 1. The policy, read from the finished build =====
 const BASE = 'http://127.0.0.1:3100'
 const OUT = join(__dirname, '..', 'web', 'out')
-const policyLine = readFileSync(join(OUT, '_headers'), 'utf8')
-  .split('\n')
-  .find((line) => line.trimStart().startsWith('Content-Security-Policy:') && !line.startsWith('#'))
-const POLICY = policyLine.split('Content-Security-Policy:')[1].trim()
-if (/script-src[^;]*'unsafe-inline'/.test(POLICY)) {
-  console.error('The policy still allows inline scripts. Run scripts/headers-finish.mjs first.')
-  process.exit(1)
+// Each screen has its own rule (written by headers-finish.mjs); any other
+// address gets the general one (/*), like Cloudflare does.
+const POLICIES = {}
+let rulePath = ''
+for (const line of readFileSync(join(OUT, '_headers'), 'utf8').split('\n')) {
+  if (line.startsWith('/')) rulePath = line.trim()
+  else if (line.trimStart().startsWith('Content-Security-Policy:') && !line.startsWith('#')) {
+    POLICIES[rulePath] = line.split('Content-Security-Policy:')[1].trim()
+  }
+}
+const policyFor = (path) => POLICIES[path] ?? POLICIES['/*']
+for (const policy of Object.values(POLICIES)) {
+  if (/script-src[^;]*'unsafe-inline'/.test(policy)) {
+    console.error('A policy still allows inline scripts. Run scripts/headers-finish.mjs first.')
+    process.exit(1)
+  }
 }
 
 // ===== 2. Every screen in the build (each folder with an index.html) =====
@@ -63,13 +72,16 @@ const PATHS = ['/', ...screens(OUT)]
     await signIn(context, { name: 'Ada Admin', role: 'admin', admin: true, medical: true })
     const page = await context.newPage()
     await mockSupabase(page)
-    // The screens server sends no headers, so add the policy to every page.
+    // The screens server sends no headers, so add each page's own policy.
     await page.route(`${BASE}/**`, async (route) => {
       if (route.request().resourceType() !== 'document') return route.fallback()
       const response = await route.fetch()
       await route.fulfill({
         response,
-        headers: { ...response.headers(), 'content-security-policy': POLICY },
+        headers: {
+          ...response.headers(),
+          'content-security-policy': policyFor(new URL(route.request().url()).pathname),
+        },
       })
     })
     const refused = []
