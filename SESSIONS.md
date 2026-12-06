@@ -474,3 +474,14 @@ test that fails when a new screen is missed); the dependency audit in
 to about 380 lines with every line kept (`docs/REQUESTS.md`,
 `docs/history/`); `docs/DEVELOPER-GUIDE.md` for a human developer, and the
 README corrected. Skipped by his word: keeping old screen files on the phone.
+
+2026-12-06 (later): request 284 security work. LIVE (main 31aef98): scripts
+only by fingerprint, one policy per screen (Cloudflare refuses a _headers
+line over 2000 characters, found on the first testing deploy), own Supabase
+project only, HSTS includeSubDomains, the four debt helpers taken from
+signed in staff (migration revoke_debt_helpers, his yes). Stranger test on
+live clean. Demos synced (eb9005c). On testing only: the Turnstile robot
+check (16146eb), waiting on his site key. Decided: main at most about twice
+a day. New: 285 (debts page signed out), 286 (medicine list arrow menu),
+287 (complete pharmacy, demo first): research done, say back sent, waiting
+for his yes.
