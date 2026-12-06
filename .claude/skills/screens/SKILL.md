@@ -49,6 +49,15 @@ looking without a real database, so no patient data can reach a picture.
    ```
    It taps every menu item twice on a slowed phone connection and fails if a
    screen takes longer than 2.5 seconds to show its heading (request 283c).
+2f. **Run the security policy check** after adding a screen, an inline script
+   or anything that talks to a new address:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=http://fake-supabase.local node scripts/headers-finish.mjs
+   node scripts/csp-check.cjs
+   ```
+   It opens every screen under the strict policy the deploy writes (scripts
+   only by fingerprint, only the site's own database) and fails if the
+   browser refused anything or a screen stayed on the logo (request 284).
 2c. **Run the can-it-be-seen check:**
    ```
    node scripts/visible-audit.cjs

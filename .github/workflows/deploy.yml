@@ -89,6 +89,14 @@ jobs:
         if: steps.gate.outputs.ready == 'yes' && github.ref_name == 'testing'
         run: node scripts/pitch-brand.mjs "$NEXT_PUBLIC_BRAND"
 
+      # Request 284: the security policy allows only the scripts this build
+      # wrote (by fingerprint) and only this site's own database. Runs last,
+      # after anything that changes the build, and stops the deploy if the
+      # policy is not in the shape it expects.
+      - name: Tighten the security policy for this build
+        if: steps.gate.outputs.ready == 'yes'
+        run: node scripts/headers-finish.mjs
+
       - name: Deploy to Cloudflare
         if: steps.gate.outputs.ready == 'yes'
         id: deploy
