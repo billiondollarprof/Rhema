@@ -56,7 +56,7 @@ const at = lines.findIndex(
 )
 const written = at === -1 ? '' : lines[at].split('Content-Security-Policy:')[1].trim()
 if (
-  !written.includes("script-src 'self' 'unsafe-inline';") ||
+  !written.includes("script-src 'self' 'unsafe-inline'") ||
   !written.includes("connect-src 'self' https://*.supabase.co wss://*.supabase.co;")
 ) {
   console.error(
@@ -68,7 +68,7 @@ if (
 // A policy allowing only these fingerprints, and only this database.
 function policyFor(hashes) {
   return written
-    .replace("script-src 'self' 'unsafe-inline';", `script-src 'self' ${hashes.join(' ')};`)
+    .replace("script-src 'self' 'unsafe-inline'", `script-src 'self' ${hashes.join(' ')}`)
     .replace(
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co;",
       `connect-src 'self' ${connect};`,

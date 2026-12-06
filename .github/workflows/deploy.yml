@@ -81,7 +81,12 @@ jobs:
           echo "NEXT_PUBLIC_BRAND=$brand" >> "$GITHUB_ENV"
           echo "Testing shows: $brand"
 
+      # Request 284: the robot check before an email code (Cloudflare
+      # Turnstile). The site key is public; it lives in the GitHub variable
+      # TURNSTILE_SITE_KEY. Empty: the build has no check, as before.
       - if: steps.gate.outputs.ready == 'yes'
+        env:
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         run: npm run build
 
       # The client's icons and app name go into the finished build.

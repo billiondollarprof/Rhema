@@ -13,6 +13,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$HERE/web"
 NEXT_PUBLIC_SUPABASE_URL=http://fake-supabase.local \
+NEXT_PUBLIC_TURNSTILE_SITE_KEY="${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}" \
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fake \
   npx next build > /dev/null
 # A pitch brand (request 150): its icons go into the build.

@@ -38,6 +38,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { EXPIRE_AFTER_MS, LOCK_AFTER_MS, isConfigured } from './config'
+import { robotPass } from './robot-check'
 import { wipeRecordCopy } from '@/lib/offline/recordCopy'
 import { wipeDrafts } from '@/lib/drafts/drafts'
 import { wipeCopy } from '@/lib/offline/patientCopy'
@@ -426,9 +427,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // ===== 4. The actions screens can call =====
   const requestCode = useCallback(async (email: string) => {
+    // The robot check (request 284). No site key in this build: no check.
+    let captchaToken: string | undefined
+    try {
+      captchaToken = await robotPass()
+    } catch {
+      return 'The security check did not load. Check the internet and try again.'
+    }
     const { error } = await pendingClient().auth.signInWithOtp({
       email,
       options: {
+        captchaToken,
         // On, because an invited person has no sign in account yet. The
         // database refuses any email without a waiting invitation.
         shouldCreateUser: true,
