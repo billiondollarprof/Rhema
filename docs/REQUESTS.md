@@ -60,6 +60,19 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Developer Tool, "POS & Others"); no public PalmPay POS developer docs
     found.
 
+    **His idea, loading stock from the supplier's paper (2026-12-06):**
+    "if it is typed, it's easy that they just upload it into the system and
+    the system maps out the invoice that the supplier sent, maps it into
+    the drug... a spreadsheet... or probably a receipt." Handwritten: a
+    photo read by AI. "But the best way is voice... the person just have
+    to read it out loud... the system is transcribing... even though my
+    accent or pronunciation does not really match properly... the system
+    is able to match the sound... Once the system maps everything, the
+    system will now show them. They will now be clicking approve."
+    Shelf to shelf by voice too. Cost: "it's going to be an extra charge.
+    Or we just bundle everything together, it becomes part of what makes
+    the app better than others, then the price becomes higher."
+
 286. **Medicine list: each medicine opens its own menu** (2026-12-06) "The
     pharmacy medicine list that you created, I don't think is well
     organized... something like a triangular arrow, the way they used to do
