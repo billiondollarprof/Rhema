@@ -103,5 +103,8 @@ Never: put a key, a secret or a client secret in this file.
   MANAGE (Users, OAuth Apps), NOTIFICATIONS (Emails), CONFIGURATION
   (Policies, Sign In / Providers, Passkeys, OAuth Server, Sessions, Rate
   Limits, Multi-Factor, URL Configuration, **Attack Protection**, Auth
-  Hooks, Audit Logs, Performance). The robot check (CAPTCHA, Turnstile) is
-  expected under Attack Protection.
+  Hooks, Audit Logs, Performance).
+- **Attack Protection** (seen 2026-12-06): section "Bot and Abuse
+  Protection" with a switch "Enable Captcha protection", then "Prevent use
+  of leaked passwords" (DISABLED, "Configure in email provider"; accepted
+  warning, leave it), then a green **Save changes**.
