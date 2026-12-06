@@ -44,6 +44,22 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     payment is matched to it; a payment with no sale, or a sale with no
     payment, is flagged for the owner.
 
+    **His answer to the say back (2026-12-06):** "your idea is okay, it's
+    good, but we can still make it better... still make everything easier
+    for the hospital or pharmacist or pharmacy." POS: "they use MoniePoint
+    and OPay a lot here in Nigeria. Even PalmPay... I think it's MoniePoint
+    that client is using." Its own name (he will choose one). "The pharmacy
+    app will majorly be a tenancy app. So each person just gets their own
+    login detail and they pay monthly... maybe 20,000 naira a month."
+    SMS or WhatsApp "subscribes for it separately and pay maybe per
+    credit." Backups per pharmacy, "bring it back again to life." Patient
+    name maybe only when buying. "A hospital whose system is not very good
+    with pharmacy, they can easily plug it into their already used system
+    or use it side by side." Price idea: setup up to 300k, then 20k to 25k
+    a month. Research: OPay has a POS webhook (Business Dashboard,
+    Developer Tool, "POS & Others"); no public PalmPay POS developer docs
+    found.
+
 286. **Medicine list: each medicine opens its own menu** (2026-12-06) "The
     pharmacy medicine list that you created, I don't think is well
     organized... something like a triangular arrow, the way they used to do
