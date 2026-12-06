@@ -108,3 +108,6 @@ Never: put a key, a secret or a client secret in this file.
   Protection" with a switch "Enable Captcha protection", then "Prevent use
   of leaked passwords" (DISABLED, "Configure in email provider"; accepted
   warning, leave it), then a green **Save changes**.
+- With the switch on, two more rows appear: "Choose Captcha Provider" (a
+  drop down that starts on hCaptcha; pick Turnstile) and "Captcha secret"
+  (a box with Reveal). Then Cancel and Save changes.
