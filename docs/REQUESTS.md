@@ -8,6 +8,32 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+290. **A central setup so agents can do the Cloudflare and Supabase work**
+    (2026-12-06) "the keys you have for Cloudflare, I don't know if we can
+    have a central setup that's easy for you to always do many of the
+    things yourself from Cloudflare and Supabase when we are working... So
+    that even if there's anything left for me to do, it'll probably be a
+    secret key. But if you are able to use your agency to set up secret
+    key, the secret key doesn't have to be seen by you."
+
+289. **Ready for the next client** (2026-12-06) "all of these things we are
+    doing, we are recording everything and making sure that it's ready for
+    another client... by the time we are deploying for other clients,
+    especially... those ones we built the demo for... when we are setting
+    up their cloud platforms. That means we'll be setting up everything as
+    well."
+
+288. **Cross-check the last 48 hours again** (2026-12-06) "go back to what
+    you've done in the last 48 hours and cross-check everything again. Make
+    sure everything is fine. Even the ones you need to check the screen,
+    you do that to see that everything is working well." And explain the
+    review leftovers: "Error reports from phones. Is it workers' phones, the
+    staff phones, or what? A load test... we can do it. And what do you
+    mean by the StellaXafe items?"
+    Turnstile (284): he checked testing and live, 2026-12-06: "it works on
+    both the testing and live... It says verify you are human. You have to
+    click the box... before you get the code."
+
 287. **A complete pharmacy, first as a demo for a pharmacy client**
     (2026-12-06) "I want to build a pharmacy demo for a client. The client
     just wants the pharmacy inventory, everything about pharmacy. You should

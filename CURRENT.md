@@ -19,6 +19,9 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 290. One central way for agents to set up Cloudflare and Supabase themselves; he only puts secrets in, never seen in the chat (2026-12-06)
+- 289. Everything recorded so a new client (the demo hospitals) is set up the same way, Turnstile included (2026-12-06)
+- 288. Cross-check everything from the last 48 hours again, screens included; explain the review leftovers (2026-12-06)
 - 287. A complete pharmacy, first as a demo for a pharmacy client: research the best pharmacy software, easy stock loading, orders to suppliers ticked off on arrival, sales watched, later POS or bank sales taking stock off by themselves (2026-12-06)
 - 286. Medicine list: a right pointing arrow on each medicine that opens its own menu (strengths, edit, add), cleaner than the buttons under it (2026-12-06)
 - 285. Outstanding balances screen: send a person who is not signed in to sign in, not an empty page. Later (2026-12-06)
