@@ -8,7 +8,21 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
-290. **A central setup so agents can do the Cloudflare and Supabase work**
+293. **A demo for James Clinic and Maternity Services** (2026-12-07) "we
+    need to set up a demo for a hospital called James Hospital. So it's
+    called James Clinic and Maternity services. So they did not use
+    hospital." A website and an app, like the other demos (277).
+
+292. **A load test, now** (2026-12-07) "if you can do the error reports and
+    the load tests, you can do them now. I think those are the things you
+    can do without needing any key."
+
+291. **Error reports from the staff phones, now** (2026-12-07) Same words
+    as 292. Built without any new key.
+
+290. (2026-12-07: "You wait first for the central key. We'll do that
+    later... Then later I'll talk about the central key.")
+    **A central setup so agents can do the Cloudflare and Supabase work**
     (2026-12-06) "the keys you have for Cloudflare, I don't know if we can
     have a central setup that's easy for you to always do many of the
     things yourself from Cloudflare and Supabase when we are working... So
@@ -45,7 +59,8 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     amounts were 2.5 to 1 in the dark look (d93d8d2, on testing, CI green;
     goes live with the next push to main).
 
-287. **A complete pharmacy, first as a demo for a pharmacy client**
+287. (2026-12-07: "don't forget about our pharmacy demo, our pharmacy plan. So we need to make a demo of it later on because we have to send it to a client who is requesting for it.")
+    **A complete pharmacy, first as a demo for a pharmacy client**
     (2026-12-06) "I want to build a pharmacy demo for a client. The client
     just wants the pharmacy inventory, everything about pharmacy. You should
     be able to pull your inventory, organize everything." "Two key decision

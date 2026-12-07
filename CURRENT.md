@@ -19,7 +19,10 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
-- 290. One central way for agents to set up Cloudflare and Supabase themselves; he only puts secrets in, never seen in the chat (2026-12-06)
+- 293. A demo for James Clinic and Maternity Services (a clinic, not a hospital) (2026-12-07)
+- 292. A load test, done now (2026-12-07)
+- 291. Error reports from the staff phones, done now, with no new key (2026-12-07)
+- 290. (Wait: he will come back to the central key, 2026-12-07) One central way for agents to set up Cloudflare and Supabase themselves; he only puts secrets in, never seen in the chat (2026-12-06)
 - 289. Everything recorded so a new client (the demo hospitals) is set up the same way, Turnstile included (2026-12-06)
 - 288. Cross-check everything from the last 48 hours again, screens included; explain the review leftovers (2026-12-06)
 - 287. A complete pharmacy, first as a demo for a pharmacy client: research the best pharmacy software, easy stock loading, orders to suppliers ticked off on arrival, sales watched, later POS or bank sales taking stock off by themselves (2026-12-06)
