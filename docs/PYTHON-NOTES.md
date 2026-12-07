@@ -49,3 +49,7 @@ the file where you can see it working. Read this to revise.
 | `None` | "Nothing here." Python's empty value. | `ops/drive_backup.py` |
 | `urllib.request` | Python's own tool for sending a request to a web address. | `ops/drive_backup.py` |
 | `open(path, "rb")` | Open a file to read its raw bytes. | `ops/drive_backup.py` |
+| a tuple `(screen, message)` | A fixed pair of values. It can be a dictionary key, so the same pair is counted together. | `ops/error_reports.py` |
+| `set()` and `.add(x)` | A collection that keeps each value once, however often it is added. | `ops/error_reports.py` |
+| `sorted(..., key=..., reverse=True)` | Sort by the value the key picks out, biggest first. | `ops/error_reports.py` |
+| `[x for x in items if x]` | Build a new list from another in one line, keeping only the items that pass the test. | `ops/error_reports.py` |

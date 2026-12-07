@@ -5,11 +5,17 @@
  *
  * Why: the robustness review, 2026-11-19 (see app/error.tsx).
  *
- * Never: show the error's own text, or send it anywhere.
+ * Never: show the error's own text. A cleaned fault note goes to our own
+ * Worker (request 291, lib/errors/report.ts), never anywhere else.
  */
 'use client'
 
-export default function AppError({ reset }: { error: Error; reset: () => void }) {
+import { useEffect } from 'react'
+import { reportError } from '@/lib/errors/report'
+
+export default function AppError({ error, reset }: { error: Error; reset: () => void }) {
+  // A fault caught here never reaches the page's own error listener.
+  useEffect(() => reportError(error), [error])
   return (
     <html lang="en-GB">
       <body

@@ -15,6 +15,7 @@ import BellWaker from '@/components/attention/BellWaker'
 import { AuthProvider } from '@/lib/auth/session'
 import LoadingGate from '@/components/shell/LoadingGate'
 import AppFreshness from '@/components/shell/AppFreshness'
+import ErrorReporter from '@/components/shell/ErrorReporter'
 import { BRAND } from '@/lib/brand/brand'
 import { THEME_FIRST } from '@/lib/theme/theme'
 
@@ -94,6 +95,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </AuthProvider>
         {/* Reloads an open app when a newer version has gone live. */}
         <AppFreshness />
+        {/* Sends a short, cleaned note when the app breaks (request 291). */}
+        <ErrorReporter />
         <script dangerouslySetInnerHTML={{ __html: STUCK_ON_LOGO }} />
         {/* Gets the Call attention bell ready on the first touch. */}
         <BellWaker />

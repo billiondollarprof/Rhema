@@ -18,6 +18,7 @@ import {
   uploadRecordFile,
   type FilesEnv,
 } from './files'
+import { receiveError } from './errors'
 import { emailInvite, type InvitesEnv } from './invites'
 import { emailReceipt, type ReceiptsEnv } from './receipts'
 import { emailRecord, type RecordsEnv } from './records'
@@ -168,6 +169,11 @@ export async function handleApi(request: Request, env: Partial<Env> = {}): Promi
   // A medical record to the patient's own email (2026-11-10): see records.ts.
   if (url.pathname === '/api/records/email' && request.method === 'POST') {
     return emailRecord(request, env)
+  }
+
+  // Fault notes from the staff phones (request 291): see errors.ts.
+  if (url.pathname === '/api/errors' && request.method === 'POST') {
+    return receiveError(request)
   }
 
   // Invitation emails (2026-11-07): see invites.ts.

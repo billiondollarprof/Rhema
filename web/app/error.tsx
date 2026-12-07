@@ -8,12 +8,14 @@
  * Unsaved notes are kept as drafts (request 227j), so Try again loses
  * nothing typed in a form that keeps a draft.
  *
- * Never: show the error's own text (it can hold record details), or send
- * it anywhere. Only its short code goes to the browser's console.
+ * Never: show the error's own text (it can hold record details). Only its
+ * short code goes to the browser's console, and a cleaned fault note goes to
+ * our own Worker (request 291, lib/errors/report.ts), never anywhere else.
  */
 'use client'
 
 import { useEffect } from 'react'
+import { reportError } from '@/lib/errors/report'
 import styles from './problem.module.css'
 
 export default function ScreenError({
@@ -26,6 +28,9 @@ export default function ScreenError({
   useEffect(() => {
     // The code only, never the message, for whoever looks at the console.
     console.warn(`A screen could not be shown${error.digest ? ` (code ${error.digest})` : ''}.`)
+    // A fault caught here never reaches the page's own error listener, so
+    // it is reported here (request 291).
+    reportError(error)
   }, [error])
 
   return (
