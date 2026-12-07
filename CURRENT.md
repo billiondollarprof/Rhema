@@ -19,8 +19,8 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
-- 294. A human who is not staff can still get codes sent to an email that has a sign in account but is not on the staff list; lock those accounts (asked, waiting for his yes) (2026-12-07)
-- 293. A demo for James Clinic and Maternity Services (a clinic, not a hospital) (2026-12-07)
+- 294. Codes to a non-staff email: no issue, it was his old test account (he closed it, 2026-12-07)
+- 293. A demo for James Clinic and Maternity Services (a clinic, not a hospital) (2026-12-07) PAUSED: he will say when they call, about an hour before
 - 292. A load test, done now (2026-12-07)
 - 291. Error reports from the staff phones, done now, with no new key (2026-12-07)
 - 290. (Wait: he will come back to the central key, 2026-12-07) One central way for agents to set up Cloudflare and Supabase themselves; he only puts secrets in, never seen in the chat (2026-12-06)

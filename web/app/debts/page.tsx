@@ -23,6 +23,7 @@ import AppShell from '@/components/shell/AppShell'
 import styles from './debts.module.css'
 import DebtView from './_parts/DebtView'
 import { useAuth } from '@/lib/auth/session'
+import { useRightPage } from '@/lib/auth/routes'
 import { canSeeDebts, loadDebts, STATE_WORDS, type DebtRow } from '@/lib/debts/debts'
 import { naira } from '@/lib/history/history'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
@@ -36,7 +37,10 @@ const day = (iso: string) =>
   })
 
 export default function DebtsPage() {
-  const { client, staff } = useAuth()
+  const { client, staff, status } = useAuth()
+  // Not signed in, or locked: off to the sign in or lock page, like every
+  // other screen, instead of an empty page (request 285).
+  useRightPage(status, '/debts/')
   const [old, setOld] = useState(false)
   const [search, setSearch] = useState('')
   const [rows, setRows] = useState<DebtRow[] | null | undefined>(undefined)

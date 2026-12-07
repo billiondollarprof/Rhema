@@ -23,6 +23,10 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Proposed: lock (ban) every sign in account that is not active staff,
     unlocked when invited or put back. Asked for his yes on a count-only
     read of live and on the SQL batch.
+    CLOSED by him, 2026-12-07: "I just tried a different email and
+    discovered that they couldn't send any code. I think somehow I'd used
+    that email for testing before and deleted the role... So that's okay.
+    That means there's no issue there." Nothing changed.
 
 293. **A demo for James Clinic and Maternity Services** (2026-12-07) "we
     need to set up a demo for a hospital called James Hospital. So it's
@@ -31,6 +35,9 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     "it's based in Sapele, Delta State... it does not have a Facebook or
     Google. Okay, it has a Google account, but the Google account does not
     have any reviews yet." He shared its Google search link.
+    PAUSED, 2026-12-07: "pause it for now. When they call me, would fix it
+    maybe an hour before. So they don't really have much on their Google
+    sites, but until then, just pause it."
 
 292. **A load test, now** (2026-12-07) "if you can do the error reports and
     the load tests, you can do them now. I think those are the things you
@@ -176,6 +183,9 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 285. **Outstanding balances: not signed in goes to sign in** (2026-12-06,
     found in 284) "you work on it later." Today `/debts/` with nobody
     signed in shows an empty page. It shows nothing private.
+    DONE on testing 2026-12-07: the screen now uses useRightPage like every
+    other screen (the only one missing it). Checked: opening /debts/ signed
+    out lands on /sign-in/; signed in, the screen checks pass.
 
 284. **Cross-check everything, find every loophole, then fix all**
     (2026-12-06) "Cross-check all the things you have done. Cross-check,
