@@ -19,6 +19,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 295. Next 24 hours: the pharmacy demo, properly, at pharmacy.stellaxafe.com, recording everything like the real platform, with Rhema's security; paid services noted, not bought. Later labs.stellaxafe.com and medicals.stellaxafe.com (Rhema as a tenancy app); each its own marketing page (2026-12-07)
 - 294. Codes to a non-staff email: no issue, it was his old test account (he closed it, 2026-12-07)
 - 293. A demo for James Clinic and Maternity Services (a clinic, not a hospital) (2026-12-07) PAUSED: he will say when they call, about an hour before
 - 292. A load test, done now (2026-12-07)

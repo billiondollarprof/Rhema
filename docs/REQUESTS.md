@@ -8,6 +8,26 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+295. **The pharmacy demo, properly, and the StellaXafe names** (2026-12-07)
+    "after we are done, let's take for the next 24 hours. We're gonna settle
+    down and work on the pharmacy demo properly. Make sure it's working
+    well, and then whatever that is left that we are supposed to use a paid
+    service for, then we will note it down. But we'll make sure that the
+    demo actually works for recording, for every single thing, just the way
+    the proper platform is gonna work... The security is utilizing the same
+    security that Rema normally is already using... We are going to call it
+    pharmacy.stellaxsafe.com... another time when we create an off part of
+    it, which is for laboratory, you can call it labs.stellaxsafe.com. Then
+    for the full medical app, that's the Rema platform, we want to build a
+    separate one for tenancy. We can just call it medicals.stellaxsafe.com.
+    So that settles it. So everything just belongs to Stellaxsafe like
+    that... each of them will have their own kind of landing page,
+    marketing page for themselves."
+    Decided: pharmacy.stellaxafe.com, labs.stellaxafe.com,
+    medicals.stellaxafe.com; each with its own marketing page. This answers
+    287's open question on the name. A plan goes to him for his yes first
+    (CLAUDE.md 4.2).
+
 294. **Codes still sent to an email that is not staff** (2026-12-07) "when
     you put an email that was not invited, it will just show that red line
     ... and then it won't send the 6-digit code. But in this case, it asked
