@@ -27,6 +27,29 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     medicals.stellaxafe.com; each with its own marketing page. This answers
     287's open question on the name. A plan goes to him for his yes first
     (CLAUDE.md 4.2).
+    His yes and changes, 2026-12-07: "Yes, you can push to live. And then
+    for the pharmacy... instead of having different marketing pages for
+    everything, we would have one marketing page for [StellaXafe]
+    Technologies Limited. And then each of the marketing page now links to
+    a different section that explains each of the offers... And then the
+    app is now linked to them separately from their own section... that
+    could be home.or company.[stellaxafe].com or home.[stellaxafe].com or
+    web.[stellaxafe].com. I don't know which one is best to use. Then that
+    explains all the services that [StellaXafe] offers, including the
+    private AI platform and everything... it's going to also have an
+    academy in the near future as well. We are going to also have books
+    too... For the [Supabase] account, we are going to have a different
+    [Supabase] account... the account that holds [StellaXafe] already has
+    a complete number of [projects]. So what we're gonna have now is just a
+    new [Supabase] account. That [Supabase] account is going to hold the
+    pharmacy and its testing site, and its testing database as well. Then
+    we are going to have Cloudflare... inside the same Cloudflare account
+    that we have [StellaXafe]."
+    Decided: one StellaXafe marketing site, a section per offer (Pharmacy,
+    Labs, Medicals, the private AI platform, later Academy and Books), each
+    linking to its app. A new Supabase account holds pharmacy live and
+    testing. Cloudflare: the StellaXafe account. Open: the marketing
+    site's address; whether the company name stays Technologies Limited.
 
 294. **Codes still sent to an email that is not staff** (2026-12-07) "when
     you put an email that was not invited, it will just show that red line
