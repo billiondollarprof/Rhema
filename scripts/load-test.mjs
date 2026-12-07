@@ -69,6 +69,10 @@ async function work(index) {
     return
   }
   const staffId = signIn.data.user.id
+  // load.sh makes odd numbers front desk and even numbers nurses. Each does
+  // only their own role's work: the database refuses the rest, on purpose
+  // (front desk may not open a medical record; a nurse does not register).
+  const frontDesk = index % 2 === 1
   const today = new Date(new Date().setHours(0, 0, 0, 0)).toISOString()
   const until = Date.now() + DURATION * 1000
   let round = 0
@@ -108,13 +112,14 @@ async function work(index) {
       list = answer.data
       return answer
     })
-    // Open one record (this also writes to the activity log).
-    if (list && list.length) {
+    // A nurse opens one record (this also writes to the activity log).
+    if (!frontDesk && list && list.length) {
       const patient = list[Math.floor(Math.random() * list.length)]
       await timed('Open a record', () => client.rpc('open_record', { patient: patient.id }))
     }
-    // Every third round: register a made up patient and send them to a room.
-    if (round % 3 === 1) {
+    // Front desk, every third round: register a made up patient and send
+    // them to a room.
+    if (frontDesk && round % 3 === 1) {
       let created = null
       await timed('Register a patient', async () => {
         const answer = await client
