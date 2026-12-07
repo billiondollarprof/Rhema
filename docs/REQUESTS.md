@@ -12,13 +12,34 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     need to set up a demo for a hospital called James Hospital. So it's
     called James Clinic and Maternity services. So they did not use
     hospital." A website and an app, like the other demos (277).
+    "it's based in Sapele, Delta State... it does not have a Facebook or
+    Google. Okay, it has a Google account, but the Google account does not
+    have any reviews yet." He shared its Google search link.
 
 292. **A load test, now** (2026-12-07) "if you can do the error reports and
     the load tests, you can do them now. I think those are the things you
     can do without needing any key."
+    DONE 2026-12-07 (workflow "Load test", scripts/load-test.sh): 50 made up
+    staff at once for 2 minutes on a throwaway Supabase with 5,000 made up
+    patients: 14,496 calls, 0 failed, slowest 5 in 100 under 8 ms. The
+    testing website: 600 visits, 30 at a time, all answered, middle 0.27 s,
+    slowest 0.86 s. First runs showed the database refusing front desk a
+    medical record and nurses registering, which is correct; the test now
+    gives each role its own work.
 
 291. **Error reports from the staff phones, now** (2026-12-07) Same words
-    as 292. Built without any new key.
+    as 292. Built without any new key. His yes, 2026-12-07: "Okay, yes, go
+    on with the error report and load test."
+    BUILT on testing (aad7611): web/lib/errors/report.ts sends a cleaned note
+    (screen path, fault, code place, version, browser) to /api/errors
+    (worker/src/errors.ts), which cleans it again and writes one log line.
+    The error screens report what they catch. ops/error_reports.py
+    (workflow "Error reports", daily 05:17 UTC) lists the last 24 hours.
+    Cloudflare keeps the logs 7 days on the free plan (Observability pricing
+    from 2026-12-01: 0.5 GB a day free). Checked: a page broken on purpose
+    locally logged "[email] [n]" in place of the email and phone; a note
+    from another site gets 403; a test note on testing was found by the
+    daily check. Goes live with the next push to main.
 
 290. (2026-12-07: "You wait first for the central key. We'll do that
     later... Then later I'll talk about the central key.")

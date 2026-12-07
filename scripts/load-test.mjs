@@ -69,7 +69,7 @@ async function work(index) {
     return
   }
   const staffId = signIn.data.user.id
-  // load.sh makes odd numbers front desk and even numbers nurses. Each does
+  // load-test.sh makes odd numbers front desk and even numbers nurses. Each does
   // only their own role's work: the database refuses the rest, on purpose
   // (front desk may not open a medical record; a nurse does not register).
   const frontDesk = index % 2 === 1
