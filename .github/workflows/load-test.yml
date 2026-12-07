@@ -1,0 +1,49 @@
+# load-test.yml: 50 made up staff use the app at the same moment, on a
+# throwaway Supabase on GitHub's computer, and we measure every answer
+# (request 292). Runs scripts/load-test.sh. Nothing touches the hospital's
+# own databases. Run it by hand, or it runs when the load test changes.
+name: Load test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing]
+    paths:
+      - scripts/load-test.sh
+      - scripts/load-test.mjs
+      - .github/workflows/load-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      # The install sometimes stalls before anything runs: give it 3
+      # minutes, then try once more (the same as the sign in check in ci.yml).
+      - name: Install the Supabase tool
+        id: supabase_cli
+        uses: supabase/setup-cli@v2
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          version: 2.122.0
+      - name: Install the Supabase tool (second try)
+        if: steps.supabase_cli.outcome != 'success'
+        uses: supabase/setup-cli@v2
+        timeout-minutes: 3
+        with:
+          version: 2.122.0
+      - run: npm ci
+      - name: 50 staff at once for 2 minutes
+        env:
+          STAFF: 50
+          DURATION: 120
+        run: bash scripts/load-test.sh
