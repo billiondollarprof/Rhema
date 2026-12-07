@@ -2877,3 +2877,17 @@ Numbers are kept from the full list, so older notes still match.
   only a line in `ALLOWED_RETURNS`. Anthony connected the hospital Drive and
   saw `RHEMA backups / 2026 / 2026-11 November.zip` (147 KB). The timer saves
   the last day of each month and again on days 1 and 2.
+- **285. Debts screen, signed out.** Live and checked 2026-12-07 (017a756):
+  opening rhemamedical.app/debts/ signed out lands on sign in.
+- **288. The 48 hour cross-check.** Done 2026-12-06; results in
+  `docs/REQUESTS.md` history below. One fault found and fixed (debts red in
+  the dark look), live 2026-12-07.
+- **291. Error reports from the staff phones.** Live 2026-12-07 (017a756).
+  Checked on testing end to end (a test note found by the daily check);
+  live refuses a note from another site. Not in the demos: their Worker has
+  no /api/errors, so a demo phone's note is dropped quietly.
+- **292. Load test.** Done 2026-12-07: 50 staff at once, 14,496 calls, 0
+  failed, slowest 5 in 100 under 8 ms; the testing site took 600 visits, 30
+  at a time. Re-run any time: workflow "Load test".
+- **294. Codes to a non-staff email.** Closed by him 2026-12-07: his old
+  test account; a made up email gets no code.

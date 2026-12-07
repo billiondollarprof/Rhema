@@ -20,16 +20,11 @@ goes in both: one line here, his words and the notes there.
 
 
 - 295. Next 24 hours: the pharmacy demo, properly, at pharmacy.stellaxafe.com, recording everything like the real platform, with Rhema's security; paid services noted, not bought. Later labs.stellaxafe.com and medicals.stellaxafe.com (Rhema as a tenancy app); each its own marketing page (2026-12-07)
-- 294. Codes to a non-staff email: no issue, it was his old test account (he closed it, 2026-12-07)
 - 293. A demo for James Clinic and Maternity Services (a clinic, not a hospital) (2026-12-07) PAUSED: he will say when they call, about an hour before
-- 292. A load test, done now (2026-12-07)
-- 291. Error reports from the staff phones, done now, with no new key (2026-12-07)
 - 290. (Wait: he will come back to the central key, 2026-12-07) One central way for agents to set up Cloudflare and Supabase themselves; he only puts secrets in, never seen in the chat (2026-12-06)
 - 289. Everything recorded so a new client (the demo hospitals) is set up the same way, Turnstile included (2026-12-06)
-- 288. Cross-check everything from the last 48 hours again, screens included; explain the review leftovers (2026-12-06)
 - 287. A complete pharmacy, first as a demo for a pharmacy client: research the best pharmacy software, easy stock loading, orders to suppliers ticked off on arrival, sales watched, later POS or bank sales taking stock off by themselves (2026-12-06)
 - 286. Medicine list: a right pointing arrow on each medicine that opens its own menu (strengths, edit, add), cleaner than the buttons under it (2026-12-06)
-- 285. Outstanding balances screen: send a person who is not signed in to sign in, not an empty page. Later (2026-12-06)
 - 284. Cross-check everything done, find every security gap, list what is left from the review, then fix all (2026-12-06)
 - 283. Five fixes to keep the system healthy (2026-12-06)
 - 278. Floating windows for every confirmation and PIN; humanizer 4.0 (2026-12-02) (notes say DONE)
