@@ -8,6 +8,22 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+294. **Codes still sent to an email that is not staff** (2026-12-07) "when
+    you put an email that was not invited, it will just show that red line
+    ... and then it won't send the 6-digit code. But in this case, it asked
+    me if I was a human. I checked the box, and the 6-digit code was
+    actually sent to me. It was after I entered the 6-digit code that it
+    told me that I've not been invited... you fixed it for bots, but then
+    for humans now, a human being can enter email that is not invited and
+    then waste the number of emails."
+    Found: the invitation rule (rhema_only_invited_sign_ups) acts only when
+    a sign in account is first made. An email that already has an account
+    but no staff row gets a code; the staff check comes after the code
+    (session.tsx finishSignIn). His email is most likely such an account.
+    Proposed: lock (ban) every sign in account that is not active staff,
+    unlocked when invited or put back. Asked for his yes on a count-only
+    read of live and on the SQL batch.
+
 293. **A demo for James Clinic and Maternity Services** (2026-12-07) "we
     need to set up a demo for a hospital called James Hospital. So it's
     called James Clinic and Maternity services. So they did not use
