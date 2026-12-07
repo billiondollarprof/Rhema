@@ -43,7 +43,7 @@ from auth.users u join public.staff_invites i on i.email = u.email
 where u.email like 'load%@test.rhema';
 -- 5,000 made up patients, so the lists are the size of a busy hospital's.
 insert into public.patients (full_name, date_of_birth, sex, created_by)
-select 'Made Up Patient ' || n, date '1960-01-01' + (n % 20000), case when n % 2 = 0 then 'male' else 'female' end,
+select 'Made Up Patient ' || n, date '1960-01-01' + (n % 20000), (case when n % 2 = 0 then 'male' else 'female' end)::public.patient_sex,
        (select id from public.staff where email = 'load1@test.rhema')
 from generate_series(1, 5000) as n;
 SQL
