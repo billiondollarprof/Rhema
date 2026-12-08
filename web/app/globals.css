@@ -300,7 +300,9 @@ textarea[aria-invalid='true'] {
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 12px;
+  /* The card fills the sign in box, so the Cloudflare box gets its full
+     300 pixel width on most phones. */
+  padding: 0;
   border-radius: inherit;
   background: color-mix(in srgb, var(--card) 82%, transparent);
   backdrop-filter: blur(6px);
@@ -310,13 +312,14 @@ textarea[aria-invalid='true'] {
 .robot-cover-screen {
   position: fixed;
   z-index: 99999;
+  padding: 16px;
   border-radius: 0;
 }
 
 .robot-card {
   width: 100%;
-  max-width: 360px;
-  padding: 18px;
+  max-width: 380px;
+  padding: 18px 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
@@ -331,7 +334,7 @@ textarea[aria-invalid='true'] {
   color: var(--link);
 }
 
-.robot-head h2 {
+.robot-card .robot-head h2 {
   margin: 0;
   color: var(--ink);
   font-size: 17px;

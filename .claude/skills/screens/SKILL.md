@@ -71,6 +71,7 @@ looking without a real database, so no patient data can reach a picture.
 2b. **Press every button with the click-through check:**
    ```
    node scripts/screens/clickthrough.cjs
+   ONLY=/admin/ node scripts/screens/clickthrough.cjs   # one area, quick
    ```
    It presses each visible button on a fresh page. It fails if a button
    breaks the page. It lists buttons that changed nothing: read every one;
@@ -113,3 +114,8 @@ looking without a real database, so no patient data can reach a picture.
   screen waits for. Add them to `mockSupabase` (or to `extra` in your
   script), not a delay.
 - If `mock.cjs` itself is wrong, fix it in the same change and say so.
+- Every screen says "Sign in is not set up on this copy of the app", or the
+  click-through says every screen "did not load": `npm run verify` (or any
+  `next build`) rebuilt `web/out` without the fake Supabase address. Run
+  `scripts/screens/serve.sh` again, and run `verify` after these checks,
+  not between them (found 2026-12-08).

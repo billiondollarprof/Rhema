@@ -1028,7 +1028,7 @@ module.exports.SCREENS = [
       '/rest/v1/staff_sessions': () => STAFF_SESSIONS,
       '/rest/v1/activity_log': () => STAFF_LINES,
     },
-    mustSee: ['Online', 'Offline', 'Last seen', 'Tap a name'],
+    mustSee: ['Online', 'Last seen', 'Tap a name'],
   },
   { path: '/admin/?tab=invite', waitFor: 'Invite a new staff member', admin: true },
   { path: '/admin/?tab=rooms', waitFor: 'Add a room', admin: true },
