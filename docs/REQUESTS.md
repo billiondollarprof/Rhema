@@ -8,6 +8,21 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+305. **Pharmacy: scanning a medicine's barcode** (2026-12-08) "Today I was
+    able to actually pick up a medication pack and scanned it with my phone
+    camera. My phone camera actually picked the number on the barcode, and
+    then I clicked to look up, but usually it should just be showing other
+    type of medicine or different... maybe is it that the scanner actually
+    we're going to build it into our own system... through our system is
+    where they will now click to scan. So if they click to scan, they will
+    now select to use their phone camera or use the scanner... if it's a
+    smartphone, the system knows it's a smartphone, the system just use the
+    camera. And I believe scanner can still be plugged to a smartphone...
+    So let's settle that one too as well."
+    Answered with a design (Scan button with the camera; a plugged scanner
+    types into the search box by itself; the number is matched in the
+    pharmacy's own list, and taught once). Waiting for his yes.
+
 304. **Pharmacy: prescriptions from doctors, customer details on by default** (2026-12-08)
     "If they are taking prescription, that's when you actually get the name
     of the client... a hospital can send prescription using the client's

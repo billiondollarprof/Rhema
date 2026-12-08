@@ -19,6 +19,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 305. Pharmacy: scan a medicine barcode in the app (camera on a phone, a plugged scanner anywhere). Design given, waiting for his yes (2026-12-08)
 - 304. Pharmacy: doctors write and send prescriptions (to their own pharmacy or one nearby); walk in sales stay. Said back, waiting for his yes (2026-12-08)
 - 303. Check the pharmacy plan and start the pharmacy project immediately. Plan written: stellaxafe-pharmacy docs/PLAN.md; store keeper added as a fourth role; asked which way customer details go (2026-12-08)
 - 297. Long term: pharmacies see each other's stock near them and send a prescription; hospitals' services near you with phone and WhatsApp; suppliers tick orders on the platform. Forum last, maybe never (2026-12-08)
