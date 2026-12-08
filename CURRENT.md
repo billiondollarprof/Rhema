@@ -20,7 +20,7 @@ goes in both: one line here, his words and the notes there.
 
 
 - 305. Pharmacy: scan a medicine barcode in the app (camera on a phone, a plugged scanner anywhere). Design given, waiting for his yes (2026-12-08)
-- 304. Pharmacy: doctors write and send prescriptions (to their own pharmacy or one nearby); walk in sales stay. Said back, waiting for his yes (2026-12-08)
+- 304. Pharmacy: a clinic with a pharmacy gets doctors who write prescriptions, sent to their own pharmacy by default or to one nearby; the pharmacist sends back what is not in stock with a reason. Design given by him, in the pharmacy PLAN part 4b; waiting for his yes on the order (2026-12-08)
 - 303. Check the pharmacy plan and start the pharmacy project immediately. Plan written: stellaxafe-pharmacy docs/PLAN.md; store keeper added as a fourth role; asked which way customer details go (2026-12-08)
 - 297. Long term: pharmacies see each other's stock near them and send a prescription; hospitals' services near you with phone and WhatsApp; suppliers tick orders on the platform. Forum last, maybe never (2026-12-08)
 - 295. Next 24 hours: the pharmacy demo, properly, at pharmacy.stellaxafe.com, recording everything like the real platform, with Rhema's security; paid services noted, not bought. Later labs.stellaxafe.com and medicals.stellaxafe.com (Rhema as a tenancy app); each its own marketing page (2026-12-07)

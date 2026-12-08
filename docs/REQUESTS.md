@@ -43,6 +43,19 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     the platform, they are kind of interconnected."
     Decided: customer details kept by default, the owner can switch it off.
     The prescription part is big: said back to him and waiting for his yes.
+    His design (2026-12-08): "when they are onboarding, they can onboard as
+    a clinic with a pharmacy or drugstore, or they can onboard as simply as
+    a pharmacy. So if they onboard as a clinic that has a pharmacy in it,
+    automatically they get a doctor role... a doctor from another clinic
+    can still send prescription to someone who onboarded as just pharmacy
+    if they see it and pick it from nearby pharmacies... by default, they
+    always send to their own clinic... except they decide to change it and
+    search for another clinic if they don't have the medicine... any
+    medication that they don't have, the pharmacist should be able to send
+    it back to the doctor with the reason... Then the doctor can decide to
+    send it to another pharmacy or ignore it." Written into stellaxafe-
+    pharmacy docs/PLAN.md part 4b. Proposed order: after the medicine list,
+    stock and walk in sales; waiting for his yes on the order.
 
 303. **Start the pharmacy now** (2026-12-08) "Alright, let's check the
     plan for the pharmacy. Let's start the pharmacy project immediately."
