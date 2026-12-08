@@ -19,6 +19,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 304. Pharmacy: doctors write and send prescriptions (to their own pharmacy or one nearby); walk in sales stay. Said back, waiting for his yes (2026-12-08)
 - 303. Check the pharmacy plan and start the pharmacy project immediately. Plan written: stellaxafe-pharmacy docs/PLAN.md; store keeper added as a fourth role; asked which way customer details go (2026-12-08)
 - 297. Long term: pharmacies see each other's stock near them and send a prescription; hospitals' services near you with phone and WhatsApp; suppliers tick orders on the platform. Forum last, maybe never (2026-12-08)
 - 295. Next 24 hours: the pharmacy demo, properly, at pharmacy.stellaxafe.com, recording everything like the real platform, with Rhema's security; paid services noted, not bought. Later labs.stellaxafe.com and medicals.stellaxafe.com (Rhema as a tenancy app); each its own marketing page (2026-12-07)
@@ -145,6 +146,8 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+
+- 2026-12-08: **pharmacy customer details are kept by default**; the pharmacy owner can switch it off (request 304).
 
 - 2026-12-08: **the pharmacy has a store keeper**: roles are owner, pharmacist, sales and store keeper (request 303).
 

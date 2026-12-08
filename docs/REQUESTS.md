@@ -8,6 +8,27 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+304. **Pharmacy: prescriptions from doctors, customer details on by default** (2026-12-08)
+    "If they are taking prescription, that's when you actually get the name
+    of the client... a hospital can send prescription using the client's
+    name and everything... the system can keep those patient data because
+    it comes with prescription... the pharmacy is able to switch it off in
+    their admin dashboard... I think it should be on by default, and they
+    should be able to switch it off... there should be a prescription
+    interface for the doctor. So when you log in as a doctor, you have
+    prescription where you write your prescription. Then once you write
+    prescription, you send it. When you send it, the pharmacist will see it
+    and dispense the drug, just like we have it in Rema... somebody can
+    still come and dispense drug without being a prescription... Either
+    someone comes to the pharmacist with the piece of paper and they
+    dispense drug to the person, or it is sent from a doctor... a doctor can
+    write the prescription and send it to their own pharmacy, or they can
+    still send it to another pharmacy that they choose to, that is close
+    by... in the near future, all of the hospital... people that are using
+    the platform, they are kind of interconnected."
+    Decided: customer details kept by default, the owner can switch it off.
+    The prescription part is big: said back to him and waiting for his yes.
+
 303. **Start the pharmacy now** (2026-12-08) "Alright, let's check the
     plan for the pharmacy. Let's start the pharmacy project immediately."
     No plan was written down before, only his words in 287, 295 and 297.
