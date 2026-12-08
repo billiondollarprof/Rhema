@@ -15,6 +15,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     owner, pharmacist and sales; (2) whether a sale keeps any customer
     detail (NDPA 2023). The foundation (sign in, PIN, staff, activity log,
     offline saving, checks) does not wait on either and was started.
+    His answers (2026-12-08): "Let there be a store keeper" (decided:
+    roles are owner, pharmacist, sales and store keeper). "Yeah the
+    customer info should be by default" (not clear whether customer
+    details are kept on every sale by default, or kept only when the
+    pharmacy switches them on; asked him which, nothing built yet).
 
 302. **"Not signed in yet" was wrong; say "human"** (2026-12-08)
     "Instead of using confirm you are a person... why don't say confirm
