@@ -21,7 +21,20 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     So let's settle that one too as well."
     Answered with a design (Scan button with the camera; a plugged scanner
     types into the search box by itself; the number is matched in the
-    pharmacy's own list, and taught once). Waiting for his yes.
+    pharmacy's own list, and taught once). His yes (2026-12-08): "The
+    scanner is okay... my iPhone I used to scan the barcode and it read
+    it... they can still use scanner if they want to plug in scanner." And
+    voice: "someone can even just use the mic and just call the name of
+    medicine and the name pops up. Even if the word is not correct... pick
+    a list of medicine that it recognizes. Maybe 2 or 3 will just show...
+    if the system heard it properly, you can pick only one... during
+    restocking... they can call plenty names, and the system should be
+    able to pick and add them. So the only work the person has to do is
+    just to be confirming it... if they are able to use barcode or upload
+    a typed invoice... the system knows that, okay, this one is accurate.
+    But when they use voice, the system might just wait for them to
+    confirm it." Written into the pharmacy PLAN part 4. Built with the
+    medicine list (search, scan, speak) and Stock in.
 
 304. **Pharmacy: prescriptions from doctors, customer details on by default** (2026-12-08)
     "If they are taking prescription, that's when you actually get the name
@@ -54,8 +67,14 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     medication that they don't have, the pharmacist should be able to send
     it back to the doctor with the reason... Then the doctor can decide to
     send it to another pharmacy or ignore it." Written into stellaxafe-
-    pharmacy docs/PLAN.md part 4b. Proposed order: after the medicine list,
-    stock and walk in sales; waiting for his yes on the order.
+    pharmacy docs/PLAN.md part 4b. Order agreed: after the medicine list,
+    stock and walk in sales. More (2026-12-08): "if it is within the clinic,
+    there is no need for that [consent]... if a pharmacy rejects or sends
+    back... they don't keep the information since they sent it back...
+    only have a record in their history that... a prescription was sent by
+    so doctor, and they sent it back... Same history will also show for
+    the one they accepted and actually dispensed... with the amounts they
+    sold it."
 
 303. **Start the pharmacy now** (2026-12-08) "Alright, let's check the
     plan for the pharmacy. Let's start the pharmacy project immediately."
