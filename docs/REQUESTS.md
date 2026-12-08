@@ -8,6 +8,14 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+303. **Start the pharmacy now** (2026-12-08) "Alright, let's check the
+    plan for the pharmacy. Let's start the pharmacy project immediately."
+    No plan was written down before, only his words in 287, 295 and 297.
+    Plan written: stellaxafe-pharmacy, docs/PLAN.md. Asked: (1) the roles
+    owner, pharmacist and sales; (2) whether a sale keeps any customer
+    detail (NDPA 2023). The foundation (sign in, PIN, staff, activity log,
+    offline saving, checks) does not wait on either and was started.
+
 302. **"Not signed in yet" was wrong; say "human"** (2026-12-08)
     "Instead of using confirm you are a person... why don't say confirm
     you are human?... The sign in work, I've signed in and I've checked
