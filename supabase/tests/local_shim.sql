@@ -70,6 +70,10 @@ grant select, insert on auth.users to supabase_auth_admin;
 -- Doing the same here means a migration that forgets "revoke all" fails on
 -- this machine too, not only in CI (that happened on 2026-10-29).
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+-- Supabase also lets anon, authenticated and service_role run every new
+-- function in public. Copied here (request 296, 2026-12-08), so a function
+-- that forgets "revoke ... from anon" fails a test here too.
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 
 -- ===== pg_net and Vault stand-ins (Call attention push, 2026-10-29) =====
 -- Supabase has pg_net (the database calls a web address) and Vault (secrets

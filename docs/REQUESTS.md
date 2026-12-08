@@ -29,6 +29,26 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Vital signs, doses and notes keep the time typed on the device, so the
     delay can be measured; a registration made offline does not keep it.
     Asked for his yes on a read only count of live.
+    His yes, 2026-12-08: "Yes, on both. Just be careful. And the wording in
+    that history... should actually be much more understandable... should
+    say something like patient record downloaded on their device for
+    faster access or something... is now [sounding] as if they are the one
+    who kept it... So we use the correct wording, correct sentence."
+    Live read (ops/live-read.sql, through .github/workflows/live-read.yml,
+    read only), all time to 2026-12-08: notes 119, all arrived at once.
+    Vital signs 16 of 529 arrived more than 2 minutes after their time
+    (average 9 minutes, middle 5, longest 17). Doses 77 of 1521 (average
+    125 minutes, middle 65, longest 911); most likely a dose typed in later
+    with its real time, which today cannot be told apart from a wait for
+    the network.
+    BUILT 2026-12-08 (not yet on testing; SQL batch shown to him first):
+    the line now reads "The app downloaded the record of patient X to
+    their device, so it opens without network"; migration
+    20261208012408_offline_saved_at (activity_log.saved_on_device_at and
+    mark_offline_save); the sender tells the saved time after each upload;
+    History adds "No network: saved on the device at 10:02, uploaded at
+    10:41". The local test database now also copies Supabase's default
+    right to run new functions in public (local_shim.sql).
 
 295. **The pharmacy demo, properly, and the StellaXafe names** (2026-12-07)
     "after we are done, let's take for the next 24 hours. We're gonna settle

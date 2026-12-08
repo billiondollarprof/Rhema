@@ -14,6 +14,7 @@
  * patient's name or details into an activity line; a line names the record.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { HOSPITAL_TIME_ZONE } from '../time/zone'
 
 // ===== 1. Shapes =====
 export type Access = {
@@ -64,6 +65,9 @@ export type LogRow = {
   record_id: string
   patient_id: number | null
   changed_fields: string[] | null
+  // When it was first saved on a device with no network; happened_at is
+  // when it was uploaded (request 296). Null for an entry saved at once.
+  saved_on_device_at?: string | null
   // The patient's number, when this admin may see patients.
   patient: { patient_number: string } | null
 }
@@ -161,7 +165,7 @@ export async function loadToday(
     client
       .from('activity_log')
       .select(
-        'id, happened_at, actor_id, action, table_name, record_id, patient_id, changed_fields, ' +
+        'id, happened_at, actor_id, action, table_name, record_id, patient_id, changed_fields, saved_on_device_at, ' +
           'patient:patients(patient_number)',
       )
       .gte('happened_at', since)
@@ -215,7 +219,7 @@ export async function loadHistory(
     client
       .from('activity_log')
       .select(
-        'id, happened_at, actor_id, action, table_name, record_id, patient_id, changed_fields, ' +
+        'id, happened_at, actor_id, action, table_name, record_id, patient_id, changed_fields, saved_on_device_at, ' +
           'patient:patients(patient_number)',
       )
       .eq('actor_id', staffId)
@@ -411,7 +415,36 @@ const THINGS: Record<string, string> = {
   rooms: 'a room',
 }
 
+// "10:02", or "Mon 7 Dec, 10:02" when it is not the day it was uploaded,
+// on the hospital's clock.
+function deviceTime(saved: string, uploaded: string): string {
+  const day = (when: string) =>
+    new Date(when).toLocaleDateString('en-GB', {
+      timeZone: HOSPITAL_TIME_ZONE,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    })
+  const time = (when: string) =>
+    new Date(when).toLocaleTimeString('en-GB', {
+      timeZone: HOSPITAL_TIME_ZONE,
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  return day(saved) === day(uploaded) ? time(saved) : `${day(saved)}, ${time(saved)}`
+}
+
+// Request 296: an entry saved with no network says when it was saved on
+// the device and when it was uploaded.
 export function lineWords(line: LogRow): string {
+  const words = lineWordsOnly(line)
+  if (!line.saved_on_device_at) return words
+  const saved = deviceTime(line.saved_on_device_at, line.happened_at)
+  const uploaded = deviceTime(line.happened_at, line.happened_at)
+  return `${words}. No network: saved on the device at ${saved}, uploaded at ${uploaded}`
+}
+
+function lineWordsOnly(line: LogRow): string {
   const patient = line.patient
     ? `patient ${line.patient.patient_number}`
     : line.patient_id
@@ -424,8 +457,10 @@ export function lineWords(line: LogRow): string {
   // Request 217a: the admin downloaded the hospital's data.
   if (line.action === 'export') return 'Downloaded all the hospital data'
   // Request 224: the copy kept for no network, and openings from it.
+  // The app makes this copy by itself; the person did nothing, so the line
+  // says the app did it (Anthony, 2026-12-08, request 296).
   if (line.table_name === 'record_openings' && line.action === 'offline_copy')
-    return `Kept the record of ${patient} on their device for no network`
+    return `The app downloaded the record of ${patient} to their device, so it opens without network`
   if (line.table_name === 'record_openings' && line.action === 'offline_view')
     return `Opened the record of ${patient} with no network (device copy)`
   if (line.table_name === 'record_openings') return `Opened the medical record of ${patient}`

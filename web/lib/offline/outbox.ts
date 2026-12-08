@@ -23,8 +23,14 @@
  * Kept per person on this device. It is NOT wiped at sign out (request 224,
  * 2026-11-17: no lost data): it is sent when that person signs in here again.
  *
- * Never: keep anything here after it is sent.
+ * After an entry reaches the server, it stays here only as a small note
+ * (sent) until the server has also been told when it was first saved on
+ * this device, so History can show both times (request 296, 2026-12-08).
+ *
+ * Never: keep anything here after it is sent and its time is told.
  */
+
+import { serverNow } from '../time/serverTime'
 
 // ===== 1. Shapes =====
 export type OutboxTask =
@@ -36,6 +42,10 @@ export type OutboxTask =
       family: Record<string, unknown>
       member: Record<string, unknown> & { full_name: string }
       failed?: string
+      // When it was saved here, on the corrected clock (request 296).
+      savedAt?: number
+      // Reached the server; only the saved time is still to be told.
+      sent?: { table: string; rid: string }
     }
   | {
       id: string
@@ -44,6 +54,10 @@ export type OutboxTask =
       label: string
       values: Record<string, unknown>
       failed?: string
+      // When it was saved here, on the corrected clock (request 296).
+      savedAt?: number
+      // Reached the server; only the saved time is still to be told.
+      sent?: { table: string; rid: string }
     }
   | {
       id: string
@@ -54,6 +68,10 @@ export type OutboxTask =
       table: string
       values: Record<string, unknown>
       failed?: string
+      // When it was saved here, on the corrected clock (request 296).
+      savedAt?: number
+      // Reached the server; only the saved time is still to be told.
+      sent?: { table: string; rid: string }
     }
   | {
       id: string
@@ -70,6 +88,10 @@ export type OutboxTask =
       body: string
       clientKey: string
       failed?: string
+      // When it was saved here, on the corrected clock (request 296).
+      savedAt?: number
+      // Reached the server; only the saved time is still to be told.
+      sent?: { table: string; rid: string }
     }
 
 export const OUTBOX_CHANGED = 'rhema-outbox-changed'
@@ -126,7 +148,12 @@ type NewTask =
     }
 
 export function addToOutbox(staffId: string, task: NewTask) {
-  const full = { ...task, id: crypto.randomUUID(), created: Date.now() } as OutboxTask
+  const full = {
+    ...task,
+    id: crypto.randomUUID(),
+    created: Date.now(),
+    savedAt: serverNow().getTime(),
+  } as OutboxTask
   writeOutbox(staffId, [...readOutbox(staffId), full])
 }
 
@@ -141,6 +168,15 @@ export function markFailed(staffId: string, id: string, why: string) {
   writeOutbox(
     staffId,
     readOutbox(staffId).map((task) => (task.id === id ? { ...task, failed: why } : task)),
+  )
+}
+
+// The entry reached the server as this row; only its saved time is left
+// to tell (request 296).
+export function markSent(staffId: string, id: string, sent: { table: string; rid: string }) {
+  writeOutbox(
+    staffId,
+    readOutbox(staffId).map((task) => (task.id === id ? { ...task, sent } : task)),
   )
 }
 
