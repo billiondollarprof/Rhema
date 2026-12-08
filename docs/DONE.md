@@ -2897,3 +2897,13 @@ Numbers are kept from the full list, so older notes still match.
   (average 9 minutes); doses unclear (a later typed time looks the same).
   From now on each offline save keeps "saved on the device at", so the
   next count is exact. The device copy line now says the app did it.
+- **298, 299, 300. History and "Last seen".** Live 2026-12-08 (9a127b0).
+  "Last seen 6 hrs, 20 mins ago" in a small tag where Offline was (days
+  and hrs, then weeks, months or years alone, never seconds). Each History
+  line is one line, cut with "..."; a tap shows it all, with the device
+  and upload times for a line saved with no network. 298's info mark was
+  replaced by 300 the same day.
+- **301. Sign in: "One quick check" card.** Live 2026-12-08 (9a127b0),
+  copied from StellaXafe. Checked with Cloudflare's test keys: fits at 320,
+  390 and desktop, light and dark; Cancel sends nothing; a pass sends the
+  code by itself. The demos sign in by role, so it does not show there.
