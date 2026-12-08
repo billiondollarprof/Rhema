@@ -19,6 +19,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 306. Pharmacy: preload every medicine (all of Rhema's list and more, up to about 1,000) and a supplies list; all "Not checked" until the pharmacy confirms (2026-12-08)
 - 305. Pharmacy: find a medicine by search, scan (camera or plugged scanner, taught once) or voice (2 or 3 nearest, spoken stock in lines wait for a confirm). Yes given; built with the medicine list and Stock in (2026-12-08)
 - 304. Pharmacy: a clinic with a pharmacy gets doctors who write prescriptions, sent to their own pharmacy by default or to one nearby; the pharmacist sends back what is not in stock with a reason. Design given by him, in the pharmacy PLAN part 4b; built after walk in sales (agreed 2026-12-08)
 - 303. Check the pharmacy plan and start the pharmacy project immediately. Plan written: stellaxafe-pharmacy docs/PLAN.md; store keeper added as a fourth role; asked which way customer details go (2026-12-08)

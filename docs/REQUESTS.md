@@ -8,6 +8,18 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+306. **Pharmacy: preload every medicine, and supplies** (2026-12-08) "Why
+    only 90? I thought we have more than 500 drug samples. We should have
+    all of them, even more, even if it's up to 1,000. Pharmacy, do they sell
+    supplies as well? So we'll have supplies list. If they sell. We pretty
+    much preload all the medications there is, so it's left for the
+    pharmacy to confirm it and add it up."
+    Answer: yes, Nigerian pharmacies sell supplies (syringes, gloves,
+    cotton wool, test strips and so on). The pharmacy's starter list takes
+    every line of the Rhema app's medicine list (about 650) and more, up to
+    about 1,000, with supplies as their own list. All marked "Not checked"
+    until the pharmacy confirms.
+
 305. **Pharmacy: scanning a medicine's barcode** (2026-12-08) "Today I was
     able to actually pick up a medication pack and scanned it with my phone
     camera. My phone camera actually picked the number on the barcode, and
