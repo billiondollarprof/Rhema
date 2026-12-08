@@ -15,9 +15,12 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './admin.module.css'
+import LogLine from './LogLine'
+import SeenTag from './SeenTag'
 import PersonBadge from '@/components/auth/PersonBadge'
 import {
   isOnline,
+  fullLineWords,
   lineWords,
   loadHistory,
   type LogRow,
@@ -132,11 +135,11 @@ export default function PersonHistory({
             {roleLabel(person.role)} · {roomName}
           </small>
         </div>
-        <span
-          className={`${styles.tag} ${online ? styles.tagGreen : styles.tagGrey}`}
-          style={{ marginLeft: 'auto' }}
-        >
-          {online ? 'Online' : 'Offline'}
+        <span style={{ marginLeft: 'auto' }}>
+          <SeenTag
+            online={online}
+            seen={stretch ? (stretch.ended_at ?? stretch.last_seen_at) : null}
+          />
         </span>
       </div>
       <p className={styles.muted}>
@@ -164,10 +167,12 @@ export default function PersonHistory({
           </small>
           <div className={styles.lines}>
             {day.lines.map((line) => (
-              <div key={line.id}>
-                <b>{clock(line.happened_at)}</b>
-                {lineWords(line)}
-              </div>
+              <LogLine
+                key={line.id}
+                time={clock(line.happened_at)}
+                words={lineWords(line)}
+                full={fullLineWords(line)}
+              />
             ))}
           </div>
         </div>

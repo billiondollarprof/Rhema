@@ -2891,3 +2891,9 @@ Numbers are kept from the full list, so older notes still match.
   at a time. Re-run any time: workflow "Load test".
 - **294. Codes to a non-staff email.** Closed by him 2026-12-07: his old
   test account; a made up email gets no code.
+- **296. Do offline saves upload, and how long.** Live 2026-12-08 (8b63631,
+  live database took it with 0 security warnings). Answer from live: every
+  late entry did upload; notes never waited; vital signs 16 of 529 waited
+  (average 9 minutes); doses unclear (a later typed time looks the same).
+  From now on each offline save keeps "saved on the device at", so the
+  next count is exact. The device copy line now says the app did it.

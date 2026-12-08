@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import AccessTicks from './AccessTicks'
 import PersonHistory, { seenWords } from './PersonHistory'
+import SeenTag from './SeenTag'
 import PinCheck from './PinCheck'
 import styles from './admin.module.css'
 import PersonBadge from '@/components/auth/PersonBadge'
@@ -67,6 +68,9 @@ const STATE_TAG = {
 } as const
 
 // ===== 2. The list =====
+// "today 10:02" as "Today 10:02", at the start of a line.
+const capitalise = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
+
 export default function StaffTab({
   client,
   myId,
@@ -111,13 +115,9 @@ export default function StaffTab({
             const stretch = stretches[person.id]
             const online = isOnline(stretch)
             // Active is the account; what Anthony wants to see on the list
-            // is online or offline. Suspended and revoked still show.
-            const [words, colour] =
-              state === 'active'
-                ? online
-                  ? (['Online', styles.tagGreen] as const)
-                  : (['Offline', styles.tagGrey] as const)
-                : STATE_TAG[state]
+            // is online, or when last seen (requests 299 and 300). Suspended
+            // and revoked still show.
+            const [words, colour] = STATE_TAG[state]
             return (
               <button
                 key={person.id}
@@ -140,11 +140,19 @@ export default function StaffTab({
                     {online
                       ? 'Signed in now'
                       : stretch
-                        ? `Last seen ${seenWords(stretch.ended_at ?? stretch.last_seen_at)}`
+                        ? // The badge says how long ago (request 299); this says when.
+                          capitalise(seenWords(stretch.ended_at ?? stretch.last_seen_at))
                         : 'Has not signed in yet'}
                   </small>
                 </span>
-                <span className={`${styles.tag} ${colour}`}>{words}</span>
+                {state === 'active' ? (
+                  <SeenTag
+                    online={online}
+                    seen={stretch ? (stretch.ended_at ?? stretch.last_seen_at) : null}
+                  />
+                ) : (
+                  <span className={`${styles.tag} ${colour}`}>{words}</span>
+                )}
               </button>
             )
           })}

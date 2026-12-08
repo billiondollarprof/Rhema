@@ -434,17 +434,46 @@ function deviceTime(saved: string, uploaded: string): string {
   return day(saved) === day(uploaded) ? time(saved) : `${day(saved)}, ${time(saved)}`
 }
 
-// Request 296: an entry saved with no network says when it was saved on
-// the device and when it was uploaded.
-export function lineWords(line: LogRow): string {
-  const words = lineWordsOnly(line)
-  if (!line.saved_on_device_at) return words
+// Request 296, then 300: an entry saved with no network keeps when it was
+// saved on the device and when it was uploaded. The line itself reads as a
+// normal save; these words show only when the line is tapped open.
+export function deviceNote(line: LogRow): string | null {
+  if (!line.saved_on_device_at) return null
   const saved = deviceTime(line.saved_on_device_at, line.happened_at)
   const uploaded = deviceTime(line.happened_at, line.happened_at)
-  return `${words}. No network: saved on the device at ${saved}, uploaded at ${uploaded}`
+  return `Saved on the device at ${saved} with no network. Uploaded at ${uploaded}.`
 }
 
-function lineWordsOnly(line: LogRow): string {
+// Requests 299 and 300: how long ago, short ("6 hrs, 20 mins ago"). Never
+// seconds: 1 min at least. Hours keep their minutes, days keep their hours;
+// weeks, months and years stand alone ("1 week ago", never "1 week, 2 days").
+export function agoWords(when: string, now = Date.now()): string {
+  const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+  const minutes = Math.max(1, Math.floor((now - new Date(when).getTime()) / 60_000))
+  if (minutes < 60) return `${count(minutes, 'min')} ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) {
+    const left = minutes % 60
+    return left ? `${count(hours, 'hr')}, ${count(left, 'min')} ago` : `${count(hours, 'hr')} ago`
+  }
+  const days = Math.floor(hours / 24)
+  if (days < 7) {
+    const left = hours % 24
+    return left ? `${count(days, 'day')}, ${count(left, 'hr')} ago` : `${count(days, 'day')} ago`
+  }
+  if (days < 30) return `${count(Math.floor(days / 7), 'week')} ago`
+  if (days < 365) return `${count(Math.floor(days / 30), 'month')} ago`
+  return `${count(Math.floor(days / 365), 'year')} ago`
+}
+
+// Request 300: the whole line, for when it is tapped open. The device and
+// upload times come at the end of a line saved with no network.
+export function fullLineWords(line: LogRow): string {
+  const note = deviceNote(line)
+  return note ? `${lineWords(line)}. ${note}` : lineWords(line)
+}
+
+export function lineWords(line: LogRow): string {
   const patient = line.patient
     ? `patient ${line.patient.patient_number}`
     : line.patient_id

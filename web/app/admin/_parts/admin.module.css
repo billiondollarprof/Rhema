@@ -463,3 +463,35 @@ button.row:hover {
   grid-column: 1 / -1;
   border-color: var(--c-ffe0a3, #ffe0a3);
 }
+
+/* ===== One line per History entry (request 300) ===== */
+/* Cut with "..." when it does not fit; a cut line opens when tapped. */
+.lineOne {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineOne[role='button'],
+.lineOpen {
+  cursor: pointer;
+}
+
+/* ===== "Last seen" in a small tag, where Offline was (request 300) ===== */
+.tagSeen {
+  display: inline-grid;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: right;
+  border-radius: 8px;
+}
+
+.tagSeen span:first-child {
+  font-weight: 500;
+}
+
+/* The name gives up a little room, so the tag stays on the same line. */
+.row:has(.tagSeen) .rowText {
+  flex-basis: 110px;
+}

@@ -15,9 +15,13 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './admin.module.css'
+import LogLine from './LogLine'
+import SeenTag from './SeenTag'
 import PersonBadge from '@/components/auth/PersonBadge'
 import {
+  fullLineWords,
   lineWords,
+  loadLatestStretches,
   loadToday,
   type LogRow,
   type SessionRow,
@@ -68,6 +72,9 @@ export default function ActivityTab({
   staff: StaffRow[]
 }) {
   const [today, setToday] = useState<{ sessions: SessionRow[]; lines: LogRow[] } | null>(null)
+  // Everybody's latest stretch, for "Last seen 2 days and 3 hours ago"
+  // when they have not been in today (request 299).
+  const [latest, setLatest] = useState<Record<string, SessionRow>>({})
 
   // When it last came back, and whether a Refresh tap is running.
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
@@ -75,9 +82,10 @@ export default function ActivityTab({
 
   const load = useCallback(async () => {
     setBusy(true)
-    const found = await loadToday(client)
+    const [found, stretches] = await Promise.all([loadToday(client), loadLatestStretches(client)])
     setBusy(false)
     setToday(found)
+    setLatest(stretches)
     setUpdatedAt(new Date())
   }, [client])
 
@@ -87,9 +95,10 @@ export default function ActivityTab({
   useEffect(() => {
     let current = true
     async function quietly() {
-      const found = await loadToday(client)
+      const [found, stretches] = await Promise.all([loadToday(client), loadLatestStretches(client)])
       if (!current) return
       setToday(found)
+      setLatest(stretches)
       setUpdatedAt(new Date())
     }
     void quietly()
@@ -137,7 +146,13 @@ export default function ActivityTab({
       </div>
       <div className={styles.people}>
         {people.map(({ person, day, lines }) => (
-          <PersonDay key={person.id} person={person} day={day} lines={lines} />
+          <PersonDay
+            key={person.id}
+            person={person}
+            day={day}
+            lines={lines}
+            last={latest[person.id]}
+          />
         ))}
       </div>
     </>
@@ -149,10 +164,12 @@ function PersonDay({
   person,
   day,
   lines,
+  last,
 }: {
   person: StaffRow
   day: ReturnType<typeof dayFor>
   lines: LogRow[]
+  last: SessionRow | undefined
 }) {
   const [showAll, setShowAll] = useState(false)
   const shown = showAll ? lines : lines.slice(0, LINES_SHOWN)
@@ -165,9 +182,7 @@ function PersonDay({
           <b>{person.full_name}</b>
           <small>{roleLabel(person.role)}</small>
         </span>
-        <span className={`${styles.tag} ${day.online ? styles.tagGreen : styles.tagGrey}`}>
-          {day.online ? 'Online' : 'Offline'}
-        </span>
+        <SeenTag online={day.online} seen={last ? (last.ended_at ?? last.last_seen_at) : null} />
       </div>
       <div className={styles.times}>
         <div>
@@ -189,10 +204,12 @@ function PersonDay({
       {shown.length ? (
         <div className={styles.lines}>
           {shown.map((line) => (
-            <div key={line.id}>
-              <b>{clock(line.happened_at)}</b>
-              {lineWords(line)}
-            </div>
+            <LogLine
+              key={line.id}
+              time={clock(line.happened_at)}
+              words={lineWords(line)}
+              full={fullLineWords(line)}
+            />
           ))}
         </div>
       ) : null}

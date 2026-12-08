@@ -19,8 +19,10 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 300. "Last seen 6 hrs, 20 mins ago" small, where Offline was; every History line one line, cut with "...", tap to read it all (replaces 298's info mark) (2026-12-08)
+- 299. Admin: "Last seen 5 minutes ago" (hours and minutes, days and hours, then weeks, months, years only) instead of "Offline" (2026-12-08)
+- 298. History: the device and upload times sit behind a small info mark, not in the line (2026-12-08)
 - 297. Long term: pharmacies see each other's stock near them and send a prescription; hospitals' services near you with phone and WhatsApp; suppliers tick orders on the platform. Forum last, maybe never (2026-12-08)
-- 296. Do saves made with no network upload, does History show when, and how long on average from device to server (2026-12-08)
 - 295. Next 24 hours: the pharmacy demo, properly, at pharmacy.stellaxafe.com, recording everything like the real platform, with Rhema's security; paid services noted, not bought. Later labs.stellaxafe.com and medicals.stellaxafe.com (Rhema as a tenancy app); each its own marketing page (2026-12-07)
 - 293. A demo for James Clinic and Maternity Services (a clinic, not a hospital) (2026-12-07) PAUSED: he will say when they call, about an hour before
 - 290. (Wait: he will come back to the central key, 2026-12-07) One central way for agents to set up Cloudflare and Supabase themselves; he only puts secrets in, never seen in the chat (2026-12-06)

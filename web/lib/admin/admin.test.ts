@@ -1,10 +1,11 @@
 /*
  * lib/admin/admin.test.ts: proves the History words for request 296. The
  * device copy says the app did it, and an entry saved with no network
- * shows when it was saved on the device and when it was uploaded.
+ * keeps when it was saved on the device and when it was uploaded, in the
+ * whole line when tapped open (requests 298 and 300); and "Last seen" words (request 299).
  */
 import { describe, expect, it } from 'vitest'
-import { lineWords, type LogRow } from './admin'
+import { agoWords, deviceNote, fullLineWords, lineWords, type LogRow } from './admin'
 
 // A made up line; each test changes only what it is about.
 function line(change: Partial<LogRow>): LogRow {
@@ -34,17 +35,50 @@ describe('lineWords', () => {
     expect(lineWords(line({}))).toBe('Added vital signs for patient RMC-0012')
   })
 
-  it('shows the device time and the upload time, on the hospital clock', () => {
-    const words = lineWords(line({ saved_on_device_at: '2026-12-08T09:02:00Z' }))
-    expect(words).toBe(
-      'Added vital signs for patient RMC-0012. No network: saved on the device at 10:02, uploaded at 10:41',
+  it('keeps the line plain when it was saved with no network (request 298)', () => {
+    expect(lineWords(line({ saved_on_device_at: '2026-12-08T09:02:00Z' }))).toBe(
+      'Added vital signs for patient RMC-0012',
     )
   })
 
-  it('names the day when it was saved on an earlier day', () => {
-    const words = lineWords(line({ saved_on_device_at: '2026-12-07T20:15:00Z' }))
-    expect(words).toBe(
-      'Added vital signs for patient RMC-0012. No network: saved on the device at Mon 7 Dec, 21:15, uploaded at 10:41',
+  it('puts both times at the end of the whole line (request 300)', () => {
+    expect(fullLineWords(line({ saved_on_device_at: '2026-12-08T09:02:00Z' }))).toBe(
+      'Added vital signs for patient RMC-0012. Saved on the device at 10:02 with no network. Uploaded at 10:41.',
     )
+    expect(fullLineWords(line({}))).toBe('Added vital signs for patient RMC-0012')
+  })
+
+  it('puts both times in the note, on the hospital clock', () => {
+    expect(deviceNote(line({}))).toBeNull()
+    expect(deviceNote(line({ saved_on_device_at: '2026-12-08T09:02:00Z' }))).toBe(
+      'Saved on the device at 10:02 with no network. Uploaded at 10:41.',
+    )
+    expect(deviceNote(line({ saved_on_device_at: '2026-12-07T20:15:00Z' }))).toBe(
+      'Saved on the device at Mon 7 Dec, 21:15 with no network. Uploaded at 10:41.',
+    )
+  })
+})
+
+describe('agoWords (requests 299 and 300)', () => {
+  const now = new Date('2026-12-08T12:00:00Z').getTime()
+  const before = (minutes: number) => new Date(now - minutes * 60_000).toISOString()
+  it.each([
+    [0.2, '1 min ago'],
+    [1, '1 min ago'],
+    [5, '5 mins ago'],
+    [59, '59 mins ago'],
+    [60, '1 hr ago'],
+    [181, '3 hrs, 1 min ago'],
+    [22 * 60 + 30, '22 hrs, 30 mins ago'],
+    [24 * 60 + 45, '1 day ago'],
+    [3 * 1440 + 2 * 60 + 33, '3 days, 2 hrs ago'],
+    [7 * 1440 + 600, '1 week ago'],
+    [20 * 1440, '2 weeks ago'],
+    [31 * 1440, '1 month ago'],
+    [200 * 1440, '6 months ago'],
+    [400 * 1440, '1 year ago'],
+    [800 * 1440, '2 years ago'],
+  ])('%s minutes reads "%s"', (minutes, words) => {
+    expect(agoWords(before(minutes), now)).toBe(words)
   })
 })

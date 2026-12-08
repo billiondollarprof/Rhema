@@ -8,6 +8,49 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+300. **Short "Last seen" and one line per History entry** (2026-12-08)
+    "you don't have to be spelling the hours complete. You can use the
+    short form of hours, HRS, and minutes, the short form MINS, and you can
+    make the font smaller and hang it where you could have written offline
+    ... instead of using the information why not use a cut sentence?...
+    longer than maybe 5 words or thereabouts, you now use ... 3 dots and
+    make it clickable. Once you click on that 3 dots, it reveals the
+    remaining part of the sentence... Same with even when you were saying
+    the app downloaded something... each history takes just 1 line. On
+    desktop, the same thing... So that way it's cleaner... we don't have
+    too many text on the screen."
+    Decided: "Last seen 6 hrs, 20 mins ago" in a smaller badge where
+    Offline was. Each History line is one line, cut with "..." when it
+    does not fit; tapping it shows the whole line, with the device and
+    upload times at the end (this replaces 298's info mark).
+
+299. **"Last seen ... ago" instead of "Offline" on the admin side** (2026-12-08)
+    "at the admin side where it's showing offline and online. I think that
+    offline should, instead of showing offline, it should show last seen.
+    Last seen 5 minutes ago, 1 minute ago... you just start counting from
+    minutes. 1 minute ago, nothing like seconds ago. And when it's counting
+    hours, you can say 22 hours, 30 minutes ago. 3 hours, 1 minute ago. If
+    it is days, you can just use only days and hours... 3 days and 2 hours
+    ago... Week is probably someone that is no longer working there... If
+    not, still show how many weeks... 1 week ago, no need for days. Same
+    with months. Just say 1 month ago, no need for days. Years, same thing
+    with years. 1 year ago, no need for days, no need for months."
+    Decided: minutes, then hours and minutes, then days and hours, then
+    weeks only, months only, years only. Never seconds.
+
+298. **The upload time is for the backend, with a small info mark** (2026-12-08)
+    "including in the text when they save the data and when it's uploaded
+    into the internet, is the information should just be something that
+    it's logged in the backend. I don't think there's any need for the
+    admin to be seeing that. The admin should just see that they save the
+    patient data. So time. Or maybe if they need to see that, there should
+    be something like I embedded close to it, information or something,
+    just small... when you click on it, it shows it a little toast giving
+    you the extra information if you want it... But the backend is majorly
+    what needs it."
+    Decided: the History line reads as a normal save; a small info mark
+    beside it opens a small note with the device and upload times.
+
 297. **Connect pharmacies, hospitals and suppliers (long term)** (2026-12-08)
     "for the pharmacy, there's going to be an [interconnection] between all
     the pharmacists in the platform... you can check other pharmacies to
