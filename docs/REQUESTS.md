@@ -8,6 +8,43 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+297. **Connect pharmacies, hospitals and suppliers (long term)** (2026-12-08)
+    "for the pharmacy, there's going to be an [interconnection] between all
+    the pharmacists in the platform... you can check other pharmacies to
+    know the drugs they have... you don't have the medication in your
+    hospital, then you can easily view pharmacies near you and see who has
+    the medication. Then you can send your prescription to that particular
+    pharmacist... Same thing with doctors. So you can check services of
+    other hospitals near you... we are going to integrate location... your
+    hospital does not have the equipment. You can easily check which
+    hospital has it. So those hospitals can update their own profile...
+    send the patient over to the hospital, get their contact and message
+    them... the services will be there with their phone number, WhatsApp
+    contact... your supplier might even be using our platform. So it's
+    easy for you to send your inventory from the platform to your
+    supplier. So your supplier just tick all the ones they have, and then
+    by the time the goods come, you just confirm... We can also have a
+    forum... doctors, pharmacists, and lab scientists... plus nurses...
+    medforum.[stellaxafe].com... it might not be necessary... most doctors
+    already have doctor friends... But the interconnectivity to know which
+    places have services, a doctor have actually shared that concern
+    before, so I think it's important. And then... connect supplier with
+    pharmacy in the inventory, it's important."
+    On stock in: "we can still use the method we have decided to use...
+    invoice or receipt... scanning... scanners are cheap... less than
+    20,000 naira... smartphone... camera... The voice is still there...
+    keep this as part of in case it's ever worth it... we'll focus more on
+    what we've already decided."
+    Decided, in order: (1) pharmacies see each other's stock near them and
+    send a prescription to one; (2) hospitals' services, near you, with
+    phone and WhatsApp, each hospital keeping its own profile; (3) the
+    supplier ticks the order on the platform and the pharmacy confirms on
+    arrival. Forum last, maybe never (medforum.stellaxafe.com). Long term:
+    plan it into the pharmacy app's design now, build after 287 and 295.
+    Patient data rule: a prescription sent to another pharmacy is
+    patient data crossing between businesses (NDPA 2023); how it is shared
+    is asked before it is built.
+
 296. **Do offline saves upload, and does History show when?** (2026-12-08)
     "check on the [Rhema] platform. The staffs, they are saving patient
     record in their mobile phone or in their device... due to lack of
@@ -49,6 +86,10 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     History adds "No network: saved on the device at 10:02, uploaded at
     10:41". The local test database now also copies Supabase's default
     right to run new functions in public (local_shim.sql).
+    His view on the delay, 2026-12-08: "as long as the information is
+    saved. Doesn't matter how long it takes... as long as it still reaches
+    the server, nothing is lost. That's okay." His yes on the SQL batch
+    the same day: "Okay, yes, on the [batch]. Run the SQL."
 
 295. **The pharmacy demo, properly, and the StellaXafe names** (2026-12-07)
     "after we are done, let's take for the next 24 hours. We're gonna settle
