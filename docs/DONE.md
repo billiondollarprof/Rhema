@@ -2907,3 +2907,7 @@ Numbers are kept from the full list, so older notes still match.
   copied from StellaXafe. Checked with Cloudflare's test keys: fits at 320,
   390 and desktop, light and dark; Cancel sends nothing; a pass sends the
   code by itself. The demos sign in by role, so it does not show there.
+- **302. "Not signed in yet" was wrong; "human" on the check card.** Live
+  2026-12-08 (00160de). Admin now finds everybody's last time, not only
+  those in the newest 600 stretches; "Never signed in" only for somebody
+  who never has. A test proves a person outside the 600 is found.
