@@ -172,11 +172,19 @@ export function markFailed(staffId: string, id: string, why: string) {
 }
 
 // The entry reached the server as this row; only its saved time is left
-// to tell (request 296).
+// to tell (request 296). The note keeps no patient details: the values, the
+// family and the label (a registered patient's name) are emptied.
 export function markSent(staffId: string, id: string, sent: { table: string; rid: string }) {
   writeOutbox(
     staffId,
-    readOutbox(staffId).map((task) => (task.id === id ? { ...task, sent } : task)),
+    readOutbox(staffId).map((task) => {
+      if (task.id !== id) return task
+      const note = { ...task, sent, label: '' } as OutboxTask & Record<string, unknown>
+      if ('values' in note) note.values = {}
+      if ('family' in note) note.family = {}
+      if ('member' in note) note.member = { full_name: '' }
+      return note as OutboxTask
+    }),
   )
 }
 

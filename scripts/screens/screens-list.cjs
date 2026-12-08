@@ -366,7 +366,9 @@ const line = (id, minutes, table, action, fields) => ({
   patient: { patient_number: 'RMC-000012' },
 })
 const STAFF_LINES = [
-  line(1, 5, 'vital_signs', 'insert', null),
+  // Request 296: saved on the device with no network, uploaded 40 minutes later.
+  { ...line(1, 5, 'vital_signs', 'insert', null), saved_on_device_at: ago(45) },
+  line(6, 15, 'record_openings', 'offline_copy', null),
   line(2, 25, 'medications_given', 'insert', null),
   line(3, 70, 'record_openings', 'view', null),
   line(4, 60 * 26, 'nursing_notes', 'insert', null),
@@ -1030,7 +1032,20 @@ module.exports.SCREENS = [
   },
   { path: '/admin/?tab=invite', waitFor: 'Invite a new staff member', admin: true },
   { path: '/admin/?tab=rooms', waitFor: 'Add a room', admin: true },
-  { path: '/admin/?tab=activity', waitFor: 'activities today', admin: true },
+  {
+    path: '/admin/?tab=activity',
+    waitFor: 'activities today',
+    admin: true,
+    // Request 296: both times on a line saved with no network, and the
+    // device copy said as the app's doing, so the layout and contrast
+    // checks cover the longer lines. (Not in mustSee: a line is a time and
+    // its words together, which that check cannot match.)
+    extra: {
+      __staffList: STAFF_ROWS,
+      '/rest/v1/staff_sessions': () => STAFF_SESSIONS,
+      '/rest/v1/activity_log': () => STAFF_LINES,
+    },
+  },
   {
     path: '/admin/?tab=data',
     waitFor: 'This file holds every patient',
