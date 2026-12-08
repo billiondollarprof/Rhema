@@ -19,6 +19,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 301. Sign in: after Send me a code, a "One quick check" card covers the box with the Cloudflare check, as on stellaxafe.com (2026-12-08)
 - 300. "Last seen 6 hrs, 20 mins ago" small, where Offline was; every History line one line, cut with "...", tap to read it all (replaces 298's info mark) (2026-12-08)
 - 299. Admin: "Last seen 5 minutes ago" (hours and minutes, days and hours, then weeks, months, years only) instead of "Offline" (2026-12-08)
 - 298. History: the device and upload times sit behind a small info mark, not in the line (2026-12-08)

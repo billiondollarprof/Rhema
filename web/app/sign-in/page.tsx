@@ -40,6 +40,7 @@ import styles from '@/components/auth/Auth.module.css'
 import { CODE_LENGTH, PIN_LENGTH } from '@/lib/auth/config'
 import { listAccounts, type DeviceAccount } from '@/lib/auth/device-accounts'
 import { forgetEmail, knownEmails } from '@/lib/auth/known-emails'
+import { CHECK_CANCELLED } from '@/lib/auth/robot-check'
 import { roleLabel } from '@/lib/auth/roles'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
@@ -151,6 +152,8 @@ export default function SignInPage() {
     setError(null)
     const problem = await auth.requestCode(email.trim().toLowerCase())
     setBusy(false)
+    // Cancel on the check: back to the email, nothing said (request 301).
+    if (problem === CHECK_CANCELLED) return
     if (problem) setError(problem)
     else {
       setCode('')
@@ -404,6 +407,8 @@ function ConfirmItIsYou() {
     setError(null)
     const problem = await auth.requestCode(typed)
     setBusy(false)
+    // Cancel on the check: back to the email, nothing said (request 301).
+    if (problem === CHECK_CANCELLED) return
     if (problem) setError(problem)
     else {
       setCode('')
@@ -515,7 +520,9 @@ function Shell({
   return (
     <main className={styles.page}>
       <SignInPhotos />
-      <section className={`${styles.card} ${styles.overPhotos}`}>
+      {/* data-robot-cover: the "One quick check" card covers this box
+          (request 301, lib/auth/robot-check.ts). */}
+      <section className={`${styles.card} ${styles.overPhotos}`} data-robot-cover>
         <Logo size={72} className={styles.logo} />
         {/* A pitched hospital's mark is only its letters, so its name shows
             under them (Anthony, 2026-11-24: "something is off"). Rhema's

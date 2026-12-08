@@ -38,7 +38,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { EXPIRE_AFTER_MS, LOCK_AFTER_MS, isConfigured } from './config'
-import { robotPass } from './robot-check'
+import { CHECK_CANCELLED, robotPass } from './robot-check'
 import { wipeRecordCopy } from '@/lib/offline/recordCopy'
 import { wipeDrafts } from '@/lib/drafts/drafts'
 import { wipeCopy } from '@/lib/offline/patientCopy'
@@ -435,7 +435,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let captchaToken: string | undefined
     try {
       captchaToken = await robotPass()
-    } catch {
+    } catch (problem) {
+      // Cancel on the check (request 301): nothing sent, nothing wrong.
+      if (problem instanceof Error && problem.message === CHECK_CANCELLED) return CHECK_CANCELLED
       return 'The security check did not load. Check the internet and try again.'
     }
     const { error } = await pendingClient().auth.signInWithOtp({

@@ -8,6 +8,20 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+301. **Sign in: the "One quick check" card, as on StellaXafe** (2026-12-08)
+    He sent a screenshot of stellaxafe.com's sign in. "make the [Rhema]
+    sign-in page feel like this, the way [StellaXafe] works... by the time
+    you put in your email and click send me a code, then the turnstile
+    appears with this write-up, the way it is, just covering your box,
+    so telling you to click the check mark before a code is sent to you.
+    So I like it that way. It looks clean... your own kind of appears in
+    front, but there's a way it's not organized. So this one is very much
+    more organized... makes it look more like a blocker that it must be a
+    human being... copy [StellaXafe] and adjust your own."
+    Decided: after Send me a code, a card covers the sign in box: shield
+    mark, "One quick check", "Confirm you are a person and we will send
+    your code straight away.", the Cloudflare check, Cancel.
+
 300. **Short "Last seen" and one line per History entry** (2026-12-08)
     "you don't have to be spelling the hours complete. You can use the
     short form of hours, HRS, and minutes, the short form MINS, and you can

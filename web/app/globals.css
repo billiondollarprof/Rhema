@@ -289,3 +289,83 @@ textarea[aria-invalid='true'] {
   border-color: var(--red) !important;
   box-shadow: 0 0 0 1px var(--red);
 }
+
+/* ===== "One quick check": the robot check card (request 301) =====
+   Covers the sign in box after Send me a code, so it reads as a step that
+   must be done, not an extra (Anthony, 2026-12-08, copied from StellaXafe).
+   Built by lib/auth/robot-check.ts. */
+.robot-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+/* No sign in box on the page: over the whole screen instead. */
+.robot-cover-screen {
+  position: fixed;
+  z-index: 99999;
+  border-radius: 0;
+}
+
+.robot-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.robot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--link);
+}
+
+.robot-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  text-align: left;
+}
+
+.robot-card p {
+  margin: 6px 0 0;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.robot-box {
+  display: flex;
+  justify-content: center;
+  min-height: 65px;
+  margin-top: 14px;
+}
+
+.robot-card .robot-trouble {
+  font-size: 13px;
+}
+
+.robot-cancel {
+  min-height: 32px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
