@@ -8,6 +8,28 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+296. **Do offline saves upload, and does History show when?** (2026-12-08)
+    "check on the [Rhema] platform. The staffs, they are saving patient
+    record in their mobile phone or in their device... due to lack of
+    network. So check how many of the times as this data they are saving
+    in their device is being uploaded, and history is not really showing
+    when it's uploaded, but history is showing they saved in their device.
+    But why does it not upload? Or does it upload but history doesn't show
+    it on their device?... does it actually upload? How long, by average,
+    how long does it actually upload from when they saved something on
+    their device to when it eventually uploaded due to network?"
+    Found (code): the History line "Kept the record of patient X on their
+    device for no network" is not a staff save. It is the automatic copy
+    (request 224): the app downloads the records of the person's own room
+    from the last 7 days onto their device, so they can still read them
+    when the network drops. Nothing in it waits to upload. A real save made
+    with no network waits on the device (the "waiting for the network"
+    pill), and when it reaches the server History shows it as a normal
+    line ("Added vital signs for patient X"), at the time it arrived.
+    Vital signs, doses and notes keep the time typed on the device, so the
+    delay can be measured; a registration made offline does not keep it.
+    Asked for his yes on a read only count of live.
+
 295. **The pharmacy demo, properly, and the StellaXafe names** (2026-12-07)
     "after we are done, let's take for the next 24 hours. We're gonna settle
     down and work on the pharmacy demo properly. Make sure it's working
@@ -50,6 +72,12 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     linking to its app. A new Supabase account holds pharmacy live and
     testing. Cloudflare: the StellaXafe account. Open: the marketing
     site's address; whether the company name stays Technologies Limited.
+    His word, 2026-12-08: "yes, I think you can start the [StellaXafe]
+    Pharmacy repository. Then I would set up the [Supabase] later. And then
+    for the [StellaXafe], for now, hold on the landing page or whatever.
+    Just keep it first on the marketing page. Just focus on building the
+    app." Decided: private repo stellaxafe-pharmacy; he sets up the new
+    Supabase account later; the marketing site waits; build the app first.
 
 294. **Codes still sent to an email that is not staff** (2026-12-07) "when
     you put an email that was not invited, it will just show that red line
