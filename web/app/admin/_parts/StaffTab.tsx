@@ -91,7 +91,10 @@ export default function StaffTab({
   useEffect(() => {
     let current = true
     const ask = async () => {
-      const found = await loadLatestStretches(client)
+      const found = await loadLatestStretches(
+        client,
+        staff.map((person) => person.id),
+      )
       if (current) setStretches(found)
     }
     void ask()
@@ -100,7 +103,7 @@ export default function StaffTab({
       current = false
       window.clearInterval(timer)
     }
-  }, [client])
+  }, [client, staff])
   const [editing, setEditing] = useState(false)
   const chosen = staff.find((person) => person.id === chosenId) ?? null
   const roomName = (id: number | null) => rooms.find((room) => room.id === id)?.name ?? 'No room'
@@ -142,7 +145,7 @@ export default function StaffTab({
                       : stretch
                         ? // The badge says how long ago (request 299); this says when.
                           capitalise(seenWords(stretch.ended_at ?? stretch.last_seen_at))
-                        : 'Has not signed in yet'}
+                        : 'Invited, never signed in'}
                   </small>
                 </span>
                 {state === 'active' ? (

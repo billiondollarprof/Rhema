@@ -82,12 +82,18 @@ export default function ActivityTab({
 
   const load = useCallback(async () => {
     setBusy(true)
-    const [found, stretches] = await Promise.all([loadToday(client), loadLatestStretches(client)])
+    const [found, stretches] = await Promise.all([
+      loadToday(client),
+      loadLatestStretches(
+        client,
+        staff.map((person) => person.id),
+      ),
+    ])
     setBusy(false)
     setToday(found)
     setLatest(stretches)
     setUpdatedAt(new Date())
-  }, [client])
+  }, [client, staff])
 
   // It updates by itself every 10 seconds while the tab is open (Anthony,
   // 2026-11-08: "as the log page is open like that, it's being updated
@@ -95,7 +101,13 @@ export default function ActivityTab({
   useEffect(() => {
     let current = true
     async function quietly() {
-      const [found, stretches] = await Promise.all([loadToday(client), loadLatestStretches(client)])
+      const [found, stretches] = await Promise.all([
+        loadToday(client),
+        loadLatestStretches(
+          client,
+          staff.map((person) => person.id),
+        ),
+      ])
       if (!current) return
       setToday(found)
       setLatest(stretches)
@@ -112,7 +124,7 @@ export default function ActivityTab({
       current = false
       window.clearInterval(timer)
     }
-  }, [client])
+  }, [client, staff])
 
   if (!today) return <p className={styles.muted}>Loading today’s activity…</p>
 

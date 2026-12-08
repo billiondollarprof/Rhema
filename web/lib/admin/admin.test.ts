@@ -5,7 +5,14 @@
  * whole line when tapped open (requests 298 and 300); and "Last seen" words (request 299).
  */
 import { describe, expect, it } from 'vitest'
-import { agoWords, deviceNote, fullLineWords, lineWords, type LogRow } from './admin'
+import {
+  agoWords,
+  deviceNote,
+  fullLineWords,
+  lineWords,
+  loadLatestStretches,
+  type LogRow,
+} from './admin'
 
 // A made up line; each test changes only what it is about.
 function line(change: Partial<LogRow>): LogRow {
@@ -80,5 +87,49 @@ describe('agoWords (requests 299 and 300)', () => {
     [800 * 1440, '2 years ago'],
   ])('%s minutes reads "%s"', (minutes, words) => {
     expect(agoWords(before(minutes), now)).toBe(words)
+  })
+})
+
+describe('loadLatestStretches (request 302)', () => {
+  // A made up database: the newest 600 stretches are all Ada's; Bisi's last
+  // stretch is older, and Chidi never signed in.
+  const ada = {
+    staff_id: 'ada',
+    started_at: '2026-12-08T09:00:00Z',
+    last_seen_at: '2026-12-08T09:30:00Z',
+    ended_at: null,
+  }
+  const bisi = {
+    staff_id: 'bisi',
+    started_at: '2026-12-03T09:00:00Z',
+    last_seen_at: '2026-12-03T11:00:00Z',
+    ended_at: '2026-12-03T11:00:00Z',
+  }
+  function fakeClient() {
+    return {
+      from: () => {
+        let who: string | null = null
+        const chain = {
+          select: () => chain,
+          order: () => chain,
+          eq: (_column: string, id: string) => {
+            who = id
+            return chain
+          },
+          limit: async () => ({
+            data: who === null ? Array(600).fill(ada) : who === 'bisi' ? [bisi] : [],
+            error: null,
+          }),
+        }
+        return chain
+      },
+    } as unknown as Parameters<typeof loadLatestStretches>[0]
+  }
+
+  it('finds a person whose last stretch is older than the newest 600', async () => {
+    const found = await loadLatestStretches(fakeClient(), ['ada', 'bisi', 'chidi'])
+    expect(found.ada).toEqual(ada)
+    expect(found.bisi).toEqual(bisi)
+    expect(found.chidi).toBeUndefined()
   })
 })

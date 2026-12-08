@@ -8,6 +8,26 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+302. **"Not signed in yet" was wrong; say "human"** (2026-12-08)
+    "Instead of using confirm you are a person... why don't say confirm
+    you are human?... The sign in work, I've signed in and I've checked
+    offline and online, and then the long text, everything is okay... Not
+    signed in yet, what does it mean? Does it mean the person signed out?
+    Or the person has never signed in since the person was invited?
+    Because the word is misleading. Why not just use the last [seen] for
+    the person... those people that you are putting last [seen] 1 day ago.
+    Is it that they are still signed in?... there are people that are
+    showing not signed in yet."
+    Found: a fault. The Admin page read only the newest 600 stretches (a
+    new one starts at every sign in, unlock and return after 10 minutes),
+    so anybody not in for a few days dropped out and showed "Not signed in
+    yet". Fixed: everybody's last stretch is always found. "Never signed
+    in" now shows only for somebody who never has. The check card says
+    "Confirm you are human and we will send your code straight away."
+    "Last seen" means the last time their app was open and in use, signed
+    out or not: the app tells the server every 3 minutes while it is open,
+    and after 10 quiet minutes the person counts as gone.
+
 301. **Sign in: the "One quick check" card, as on StellaXafe** (2026-12-08)
     He sent a screenshot of stellaxafe.com's sign in. "make the [Rhema]
     sign-in page feel like this, the way [StellaXafe] works... by the time

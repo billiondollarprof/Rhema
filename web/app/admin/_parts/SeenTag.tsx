@@ -14,7 +14,8 @@ import { agoWords } from '@/lib/admin/admin'
 
 export default function SeenTag({ online, seen }: { online: boolean; seen: string | null }) {
   if (online) return <span className={`${styles.tag} ${styles.tagGreen}`}>Online</span>
-  if (!seen) return <span className={`${styles.tag} ${styles.tagGrey}`}>Not signed in yet</span>
+  // Only somebody who has never signed in since they were invited (request 302).
+  if (!seen) return <span className={`${styles.tag} ${styles.tagGrey}`}>Never signed in</span>
   // "Last seen" over "6 hrs, 20 mins ago", small, so it fits where Offline was.
   return (
     <span className={`${styles.tag} ${styles.tagGrey} ${styles.tagSeen}`}>

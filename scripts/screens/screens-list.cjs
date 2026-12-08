@@ -354,6 +354,15 @@ const STAFF_SESSIONS = [
   },
 ]
 
+// One person's stretches when the screen asks for one person (staff_id=eq.),
+// else everybody's (request 302: each person's last stretch is looked up).
+const sessionsFor = (req) => {
+  const one = /staff_id=eq\.([^&]+)/.exec(req.url())
+  return one
+    ? STAFF_SESSIONS.filter((s) => s.staff_id === decodeURIComponent(one[1]))
+    : STAFF_SESSIONS
+}
+
 const line = (id, minutes, table, action, fields) => ({
   id,
   happened_at: ago(minutes),
@@ -1025,7 +1034,7 @@ module.exports.SCREENS = [
     // Request 268: online or offline with the last time seen. Made up people.
     extra: {
       __staffList: STAFF_ROWS,
-      '/rest/v1/staff_sessions': () => STAFF_SESSIONS,
+      '/rest/v1/staff_sessions': sessionsFor,
       '/rest/v1/activity_log': () => STAFF_LINES,
     },
     mustSee: ['Online', 'Last seen', 'Tap a name'],
@@ -1042,7 +1051,7 @@ module.exports.SCREENS = [
     // its words together, which that check cannot match.)
     extra: {
       __staffList: STAFF_ROWS,
-      '/rest/v1/staff_sessions': () => STAFF_SESSIONS,
+      '/rest/v1/staff_sessions': sessionsFor,
       '/rest/v1/activity_log': () => STAFF_LINES,
     },
   },

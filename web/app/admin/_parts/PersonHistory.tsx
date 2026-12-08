@@ -147,7 +147,7 @@ export default function PersonHistory({
           ? 'Signed in now.'
           : stretch
             ? `Last seen ${seenWords(stretch.ended_at ?? stretch.last_seen_at)}.`
-            : 'Has not signed in yet.'}
+            : 'Invited, but has never signed in.'}
       </p>
       <div className={styles.buttons}>
         <button className={`${styles.button} ${styles.small}`} onClick={onEdit}>

@@ -192,9 +192,20 @@ export function isOnline(stretch: SessionRow | undefined, now = Date.now()): boo
   )
 }
 
+// Anyone not in the newest 600 stretches, looked up one by one and kept for
+// 10 minutes: they have not been in lately, so their answer does not move
+// (and if they come back, they are in the newest 600 again).
+const OLDER_KEPT_MS = 10 * 60_000
+const older = new Map<string, { stretch: SessionRow | null; at: number }>()
+
 // The latest stretch of every staff member, keyed by their id.
+// Fixed 2026-12-08 (request 302): it read only the newest 600 stretches, and
+// a new stretch starts at every sign in, unlock and return after 10 minutes,
+// so in a busy week anybody not in for a few days dropped out and showed
+// "Not signed in yet". Now everybody named in staffIds is always found.
 export async function loadLatestStretches(
   client: SupabaseClient,
+  staffIds: string[] = [],
 ): Promise<Record<string, SessionRow>> {
   const { data } = await client
     .from('staff_sessions')
@@ -204,6 +215,28 @@ export async function loadLatestStretches(
   const latest: Record<string, SessionRow> = {}
   for (const stretch of (data as SessionRow[] | null) ?? []) {
     if (!latest[stretch.staff_id]) latest[stretch.staff_id] = stretch
+  }
+  const missing = staffIds.filter((id) => {
+    if (latest[id]) return false
+    const kept = older.get(id)
+    return !kept || Date.now() - kept.at > OLDER_KEPT_MS
+  })
+  await Promise.all(
+    missing.map(async (id) => {
+      const { data: one, error } = await client
+        .from('staff_sessions')
+        .select('staff_id, started_at, last_seen_at, ended_at')
+        .eq('staff_id', id)
+        .order('started_at', { ascending: false })
+        .limit(1)
+      // A failed look up is tried again next time, never kept as "never".
+      if (!error)
+        older.set(id, { stretch: (one as SessionRow[] | null)?.[0] ?? null, at: Date.now() })
+    }),
+  )
+  for (const id of staffIds) {
+    const kept = older.get(id)
+    if (!latest[id] && kept?.stretch) latest[id] = kept.stretch
   }
   return latest
 }

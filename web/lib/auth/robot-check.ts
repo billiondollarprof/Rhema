@@ -99,7 +99,7 @@ function makeCard() {
   title.textContent = 'One quick check'
   head.appendChild(title)
   const line = document.createElement('p')
-  line.textContent = 'Confirm you are a person and we will send your code straight away.'
+  line.textContent = 'Confirm you are human and we will send your code straight away.'
   const box = document.createElement('div')
   box.className = 'robot-box'
   const trouble = document.createElement('p')
