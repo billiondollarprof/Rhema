@@ -8,6 +8,14 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+307. **Checks: test on testing first, full checks only before live**
+    (2026-12-09) "So we are checking every change on testing so that
+    without running the minutes. So later we run the minutes and push to
+    live. That should be how it should work."
+    Meaning: a push goes to the testing site at once, without the full
+    checks; the full checks run before anything goes live. Asked which
+    repositories it is for, because public ones run free (waiting).
+
 306. **Pharmacy: preload every medicine, and supplies** (2026-12-08) "Why
     only 90? I thought we have more than 500 drug samples. We should have
     all of them, even more, even if it's up to 1,000. Pharmacy, do they sell
