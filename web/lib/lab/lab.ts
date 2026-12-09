@@ -204,6 +204,8 @@ export type ResultItem = {
   file_name?: string
   file_type?: string
   file_size?: number
+  // Part of a test sent now, the rest of its boxes later (request 309c).
+  boxes_left?: boolean
 }
 
 // Answers null when saved, or the words to show.
@@ -233,6 +235,8 @@ export async function recordResults(
 export type RequestResult = LabResult & {
   voided_at: string | null
   void_reason: string | null
+  // Sent with the rest of its boxes to come later (request 309c).
+  boxes_left: boolean
 }
 
 export async function loadRequestResults(
@@ -242,7 +246,7 @@ export async function loadRequestResults(
   const { data } = await client
     .from('lab_results')
     .select(
-      'id, request_id, test, result, file_key, file_name, file_type, file_size, recorded_at, voided_at, void_reason, ' +
+      'id, request_id, test, result, file_key, file_name, file_type, file_size, recorded_at, voided_at, void_reason, boxes_left, ' +
         'recorder:staff!lab_results_recorded_by_fkey(full_name)',
     )
     .eq('request_id', requestId)

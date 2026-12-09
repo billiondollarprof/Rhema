@@ -1,0 +1,200 @@
+/*
+ * print.module.css: a lab results sheet that looks right on screen and on
+ * paper (request 309b). On paper only the sheet prints: no buttons, no top
+ * bar, no menu (the shell hides its own parts when printing).
+ */
+
+/* ===== 1. The page ===== */
+.page {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--link);
+  background: var(--card);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--tint-3);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: linear-gradient(180deg, #2a74e6, #1f5fd0);
+  border-color: var(--link);
+  color: #fff;
+}
+
+.muted {
+  color: var(--mut);
+}
+
+/* ===== 2. The sheet ===== */
+.sheet {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.letterhead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.letterhead h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: var(--nv-ink);
+}
+
+.letterhead p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.redLine {
+  height: 3px;
+  background: var(--brand-red);
+  border-radius: 2px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.facts > div:nth-child(even) {
+  text-align: right;
+}
+
+.facts dt {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ===== 3. One test and its results ===== */
+.test {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+.test h3 {
+  margin: 0;
+  font-size: 17px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.test h3 small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.result {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.result small {
+  color: var(--mut);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.out {
+  font-weight: 700;
+}
+
+.signatures {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 36px;
+}
+
+.signatures span {
+  flex: 1;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px solid #333;
+  font-size: 13px;
+}
+
+/* ===== 4. On paper ===== */
+@media print {
+  .actions {
+    display: none;
+  }
+  .sheet {
+    border: 0;
+    padding: 0;
+  }
+  .page {
+    max-width: none;
+  }
+}
+
+/* ===== 5. Small phones: a smaller letterhead ===== */
+@media (max-width: 420px) {
+  .sheet {
+    padding: 18px;
+  }
+  .letterhead img {
+    width: 46px;
+    height: 46px;
+  }
+  .letterhead h1 {
+    font-size: 16px;
+  }
+}

@@ -21,6 +21,17 @@
  * pending, and the request stays on the Lab's list. Opening it again shows
  * what was sent and a box for each test still pending.
  *
+ * A test with several boxes (request 309c, 2026-12-09: "The full blood
+ * count, which has its own PCV box"): the boxes already sent show as Sent,
+ * and only the empty ones are open. When some boxes are still empty, the
+ * Lab says whether the rest come later (the test stays pending) or stay
+ * empty. The rest is sent later without cancelling anything.
+ *
+ * Drafts (request 309a): what is typed is kept on this device for 30
+ * minutes (lib/drafts/drafts.ts), so leaving the screen loses nothing.
+ * Print (request 309b): Print results opens the results on paper for the
+ * patient (app/lab/print).
+ *
  * Never: show the patient's medical history here. The lab sees the
  * patient's name and number, the tests and the note, and nothing else.
  */
@@ -28,7 +39,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Link from 'next/link'
-import { Fragment, Suspense, useEffect, useState } from 'react'
+import { Fragment, Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import PatientPicker from '../_parts/PatientPicker'
 import styles from '../_parts/lab.module.css'
@@ -49,6 +60,9 @@ import { markOf } from '@/lib/lab/ranges'
 import SearchSelect, { type SelectOption } from '@/components/options/SearchSelect'
 import { addOption } from '@/lib/options/options'
 import { choiceKey, loadAddedChoices, saveAddedChoice } from '@/lib/lab/addedChoices'
+import { boxesLeft, sentBoxes } from '@/lib/lab/sentBoxes'
+import { useDraft } from '@/lib/drafts/drafts'
+import DraftBack from '@/components/drafts/DraftBack'
 
 // Every test on the lab menu, under its section, for a walk in result.
 const MENU_OPTIONS: SelectOption[] = LAB_SECTIONS.flatMap((section) =>
@@ -67,7 +81,25 @@ import { useAuth } from '@/lib/auth/session'
 // file: a photo (already shrunk) or PDF chosen for this test, sent when
 // Result ready is tapped.
 // values: what was filled in each box of a test on the lab menu, by box name.
-type Line = { test: string; result: string; values: Record<string, string>; file?: ReadyFile }
+// sent: the boxes sent before, by box name, shown but not open (request 309c).
+// later: with boxes still empty, true when the rest come later, false when
+// they stay empty, null before the Lab has said.
+type Line = {
+  test: string
+  result: string
+  values: Record<string, string>
+  file?: ReadyFile
+  sent?: Record<string, string>
+  later?: boolean | null
+}
+
+// What a draft keeps of a line: the words and the choice. A file is not
+// kept, and the boxes sent come from the database each time.
+type DraftLine = Pick<Line, 'test' | 'result' | 'values' | 'later'>
+
+// The same test, whatever the capitals and spaces.
+const sameTest = (one: string, other: string) =>
+  one.trim().toLowerCase() === other.trim().toLowerCase()
 
 // The words saved for one test: the boxes written out, then the comment.
 function resultText(line: Line): string {
@@ -92,6 +124,8 @@ function EnterResults() {
   const [sentBefore, setSentBefore] = useState<string[]>([])
   // After saving: the tests still pending (request 240h).
   const [stillPending, setStillPending] = useState<string[]>([])
+  // Counts up when a result is cancelled, so the boxes are read again.
+  const [reload, setReload] = useState(0)
 
   // Words the Laboratory added with Other inside a test's box, kept for
   // everybody (request 209e): "test|box" to the words.
@@ -127,23 +161,89 @@ function EnterResults() {
         if (!current) return
         setRequest(found)
         if (!found) return
-        // A box for each test without a result yet (all of them, the first
-        // time). A finished request keeps a box for every test, to correct.
-        const done = earlier
-          .filter((one) => !one.voided_at)
-          .map((one) => one.test.trim().toLowerCase())
-        setSentBefore(found.status === 'completed' ? [] : done)
+        // A box for each test without its whole result yet (all of them, the
+        // first time). A finished request keeps a box for every test, to
+        // correct. A test sent with boxes left is still open (request 309c).
+        const kept = earlier.filter((one) => !one.voided_at)
+        const resultsFor = (test: string) => kept.filter((one) => sameTest(one.test, test))
+        setSentBefore(
+          found.status === 'completed'
+            ? []
+            : found.tests.filter((test) => resultsFor(test).length > 0),
+        )
         const open =
           found.status === 'completed'
             ? found.tests
-            : found.tests.filter((test) => !done.includes(test.trim().toLowerCase()))
-        setLines(open.map((test) => ({ test, result: '', values: {} })))
+            : found.tests.filter((test) => !resultsFor(test).some((one) => !one.boxes_left))
+        setLines((before) =>
+          open.map((test) => {
+            const menu = findLabTest(test)
+            const sent = menu
+              ? sentBoxes(
+                  menu,
+                  resultsFor(test).map((one) => one.result),
+                )
+              : {}
+            // Read again after a cancel: what was typed stays, except a box
+            // that now shows as sent.
+            const typed = before.find((line) => line.test === test)
+            const values = Object.fromEntries(
+              Object.entries(typed?.values ?? {}).filter(([box]) => !sent[box]),
+            )
+            return {
+              test,
+              result: typed?.result ?? '',
+              values,
+              file: typed?.file,
+              sent,
+              later: typed?.later ?? null,
+            }
+          }),
+        )
       },
     )
     return () => {
       current = false
     }
-  }, [client, requestId, auth.status])
+  }, [client, requestId, auth.status, reload])
+
+  // ===== 1b. Drafts: what is typed stays on this device (request 309a) =====
+  // Named after the request, or after the patient for a walk in. Looked for
+  // only once the boxes are there, so a found draft is put into them.
+  const draftLines = useMemo<DraftLine[]>(
+    () => lines.map(({ test, result, values, later }) => ({ test, result, values, later })),
+    [lines],
+  )
+  const draft = useDraft<DraftLine[]>({
+    staffId: staff?.id,
+    name: requestId ? (request ? `lab-r${request.id}` : null) : walkIn ? `lab-w${walkIn.id}` : null,
+    value: draftLines,
+    isEmpty: (kept) =>
+      kept.every(
+        (line) =>
+          !line.result.trim() &&
+          !Object.values(line.values).some((value) => value.trim()) &&
+          (requestId ? true : !line.test.trim()),
+      ),
+    restore: (kept) => {
+      if (requestId) {
+        // A request: into the boxes of the same test, never into a box
+        // already sent.
+        setLines((all) =>
+          all.map((line) => {
+            const found = kept.find((one) => one.test === line.test)
+            if (!found) return line
+            const values = Object.fromEntries(
+              Object.entries(found.values).filter(([box]) => !line.sent?.[box]),
+            )
+            return { ...line, result: found.result, values, later: found.later ?? null }
+          }),
+        )
+      } else {
+        setLines(kept.map((one) => ({ ...one, values: one.values ?? {} })))
+      }
+    },
+  })
 
   if (auth.status !== 'ready' || !client || !staff) return null
 
@@ -154,10 +254,25 @@ function EnterResults() {
   // (request 214). A walk in needs every line it has.
   const correcting = Boolean(request && request.status === 'completed')
   const filled = (line: Line) => line.test.trim().length >= 2 && (resultText(line) || line.file)
+  // The boxes of a menu test neither sent before nor filled now.
+  const left = (line: Line) => {
+    const menu = findLabTest(line.test)
+    return menu ? boxesLeft(menu, line.sent ?? {}, line.values) : []
+  }
+  // Part of a test sent now, with boxes still empty: the Lab says whether
+  // the rest come later (request 309c).
+  const asking = (line: Line) =>
+    Boolean(request && !correcting && filled(line) && findLabTest(line.test) && left(line).length)
+  const unanswered = lines.filter((line) => asking(line) && line.later == null)
   const complete = request ? lines.some(filled) : lines.every(filled)
-  // The tests that stay pending after this send, named under the button.
+  // The tests that stay pending after this send, named under the button:
+  // not filled, or with the rest of their boxes to come.
   const pending =
-    request && !correcting ? lines.filter((line) => !filled(line)).map((line) => line.test) : []
+    request && !correcting
+      ? lines
+          .filter((line) => !filled(line) || (asking(line) && line.later === true))
+          .map((line) => line.test)
+      : []
   // A walk in: the lines still without details.
   const missing = request
     ? []
@@ -178,6 +293,8 @@ function EnterResults() {
         test: line.test.trim(),
         result: resultText(line) || 'See the attached file.',
       }
+      // The rest of this test's boxes come later (request 309c).
+      if (asking(line) && line.later === true) item.boxes_left = true
       if (line.file) {
         const sent = await uploadFile(client, line.file)
         if (typeof sent === 'string') {
@@ -212,8 +329,14 @@ function EnterResults() {
       setError(problem)
       return
     }
+    draft.clear()
     setStillPending(pending)
     setSaved(true)
+  }
+
+  // The rest later, or leave them empty (request 309c).
+  function setLater(index: number, later: boolean) {
+    setLines((all) => all.map((line, at) => (at === index ? { ...line, later } : line)))
   }
 
   function change(index: number, part: 'test' | 'result', value: string) {
@@ -222,7 +345,8 @@ function EnterResults() {
         if (at !== index) return line
         // A new test starts with empty boxes, so one test's answer (such as
         // AA for Genotype) never shows in another test's box (request 209c).
-        if (part === 'test' && value !== line.test) return { ...line, test: value, values: {} }
+        if (part === 'test' && value !== line.test)
+          return { ...line, test: value, values: {}, later: null }
         return { ...line, [part]: value }
       }),
     )
@@ -278,6 +402,12 @@ function EnterResults() {
                 has Send to room, so the patient goes back to the doctor or
                 anywhere else. ----- */}
             <div className={styles.buttons}>
+              {/* On paper for the patient (request 309b). */}
+              {request ? (
+                <Link className={styles.button} href={`/lab/print/?r=${request.id}`}>
+                  Print results
+                </Link>
+              ) : null}
               {donePatientId ? (
                 <Link
                   className={`${styles.button} ${styles.primary}`}
@@ -313,6 +443,25 @@ function EnterResults() {
               </div>
             </div>
             {request?.note ? <p className={styles.muted}>Note: {request.note}</p> : null}
+            {draft.restoredAt ? (
+              <DraftBack
+                savedAt={draft.restoredAt}
+                what="lab results"
+                onContinue={draft.keep}
+                onDiscard={() => {
+                  draft.clear()
+                  setLines((all) =>
+                    all.map((line) => ({
+                      ...line,
+                      result: '',
+                      values: {},
+                      later: null,
+                      ...(requestId ? {} : { test: '' }),
+                    })),
+                  )
+                }}
+              />
+            ) : null}
             {/* Not paid yet: the result can still be entered (request 232). */}
             {request && request.status === 'awaiting_payment' ? (
               <p className={styles.muted}>Not paid yet. The Front Desk will take the payment.</p>
@@ -322,6 +471,7 @@ function EnterResults() {
                 client={client}
                 requestId={request.id}
                 partial={request.status !== 'completed'}
+                onCancelled={() => setReload((count) => count + 1)}
               />
             ) : null}
 
@@ -351,6 +501,7 @@ function EnterResults() {
                         test={findLabTest(line.test) as LabTest}
                         at={index}
                         values={line.values}
+                        sent={line.sent ?? {}}
                         added={added}
                         onChange={(box, value) => setValue(index, box, value)}
                         onAdd={(box, words) => addChoice(index, line.test, box, words)}
@@ -379,6 +530,35 @@ function EnterResults() {
                       file={line.file}
                       onChange={(file) => setFile(index, file)}
                     />
+                    {/* Boxes still empty: the rest later, or left empty
+                        (request 309c). */}
+                    {asking(line) ? (
+                      <div className={styles.later}>
+                        <span>
+                          {left(line).length === 1
+                            ? `1 box of ${line.test} is empty.`
+                            : `${left(line).length} boxes of ${line.test} are empty.`}
+                        </span>
+                        <div className={styles.chips}>
+                          <button
+                            type="button"
+                            className={styles.chip}
+                            aria-pressed={line.later === true}
+                            onClick={() => setLater(index, true)}
+                          >
+                            Send the rest later
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.chip}
+                            aria-pressed={line.later === false}
+                            onClick={() => setLater(index, false)}
+                          >
+                            Leave them empty
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 ))
               : null}
@@ -404,6 +584,12 @@ function EnterResults() {
                 Pending after this: {pending.join(', ')}. Send them when they are ready.
               </p>
             ) : null}
+            {ready && unanswered.length > 0 ? (
+              <p className={styles.warning}>
+                Choose for {unanswered.map((line) => line.test).join(', ')}: send the rest later, or
+                leave them empty.
+              </p>
+            ) : null}
             {ready && request && !complete ? (
               <p className={styles.muted}>Type the results that are ready, then send them.</p>
             ) : null}
@@ -411,7 +597,7 @@ function EnterResults() {
               <button
                 className={`${styles.button} ${styles.primary}`}
                 onClick={save}
-                disabled={!complete || busy}
+                disabled={!complete || unanswered.length > 0 || busy}
               >
                 {busy
                   ? 'Saving…'
@@ -436,6 +622,7 @@ function ResultBoxes({
   test,
   at,
   values,
+  sent,
   added,
   onChange,
   onAdd,
@@ -443,6 +630,8 @@ function ResultBoxes({
   test: LabTest
   at: number
   values: Record<string, string>
+  // Boxes sent before: shown with their value, not open (request 309c).
+  sent: Record<string, string>
   added: Record<string, string[]>
   onChange: (box: string, value: string) => void
   onAdd: (box: string, words: string) => void
@@ -464,6 +653,25 @@ function ResultBoxes({
         const id = `box-${at}-${place}`
         const value = values[field.name] ?? ''
         const typed = typing.includes(field.name)
+        const sentValue = sent[field.name]
+        if (sentValue) {
+          // Sent before: the value, marked Sent, nothing to type.
+          return (
+            <Fragment key={field.name}>
+              {field.heading ? <b className={styles.fieldsHeading}>{field.heading}</b> : null}
+              <div className={styles.field}>
+                <span className={styles.sentLabel}>{field.name}</span>
+                <div className={styles.sentValue}>
+                  <span>
+                    {sentValue}
+                    {field.unit && !field.choices ? ` ${field.unit}` : ''}
+                  </span>
+                  <small>Sent</small>
+                </div>
+              </div>
+            </Fragment>
+          )
+        }
         return (
           <Fragment key={field.name}>
             {field.heading ? <b className={styles.fieldsHeading}>{field.heading}</b> : null}
@@ -604,11 +812,14 @@ function EarlierResults({
   client,
   requestId,
   partial = false,
+  onCancelled,
 }: {
   client: SupabaseClient
   requestId: number
   // Some tests sent, the rest pending (request 240h).
   partial?: boolean
+  // A result was cancelled: the boxes above are read again (request 309c).
+  onCancelled?: () => void
 }) {
   const [results, setResults] = useState<RequestResult[] | null>(null)
   const [cancelling, setCancelling] = useState<number | null>(null)
@@ -635,6 +846,7 @@ function EarlierResults({
     setReason('')
     setProblem(null)
     setResults(await loadRequestResults(client, requestId))
+    onCancelled?.()
   }
 
   return (
@@ -644,6 +856,12 @@ function EarlierResults({
           ? 'Sent already, and in the record. The tests below are still pending.'
           : 'These results are in the record. To correct one, cancel it with a reason, then add the right one below.'}
       </p>
+      {/* On paper for the patient (request 309b). */}
+      <div className={styles.buttons}>
+        <Link className={styles.button} href={`/lab/print/?r=${requestId}`}>
+          Print results
+        </Link>
+      </div>
       {results === null ? <p className={styles.muted}>Loading the results…</p> : null}
       {(results ?? []).map((line) => (
         <div key={line.id} className={styles.earlierLine}>

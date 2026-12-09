@@ -829,6 +829,123 @@ module.exports.SCREENS = [
       'Type the results that are ready, then send them.',
     ],
   },
+  // Request 309c: a Full Blood Count with its PCV box sent, the rest later.
+  {
+    path: '/lab/result/?r=6',
+    waitFor: 'Enter results',
+    role: 'laboratory',
+    extra: {
+      'rest/v1/lab_requests': (req) => {
+        const one = {
+          id: 6,
+          patient_id: 1,
+          tests: ['Full Blood Count (FBC)', 'Widal'],
+          note: null,
+          status: 'awaiting_test',
+          requested_at: hoursAgo(6),
+          completed_at: null,
+          sample_taken_at: hoursAgo(5),
+          expired_at: null,
+          results_at: hoursAgo(4),
+          patient: { full_name: 'Adaeze Okafor', patient_number: 'RMC-000001' },
+          requester: DOCTOR,
+        }
+        return (req.headers().accept || '').includes('vnd.pgrst.object') ? one : [one]
+      },
+      'rest/v1/lab_results': [
+        {
+          id: 11,
+          request_id: 6,
+          test: 'Full Blood Count (FBC)',
+          result: 'PCV: 35 % (normal M 40 to 54, F 36 to 46)',
+          file_key: null,
+          file_name: null,
+          file_type: null,
+          file_size: null,
+          recorded_at: hoursAgo(4),
+          voided_at: null,
+          void_reason: null,
+          boxes_left: true,
+          recorder: { full_name: 'Lab Tunde' },
+        },
+      ],
+    },
+    mustSee: ['Sent', 'WBC', 'Widal', 'Print results'],
+  },
+  // Request 309b: one request's results on paper for the patient.
+  {
+    path: '/lab/print/?r=6',
+    waitFor: 'Laboratory results',
+    role: 'laboratory',
+    extra: {
+      'rest/v1/lab_requests': (req) => {
+        const one = {
+          id: 6,
+          patient_id: 1,
+          tests: ['Full Blood Count (FBC)', 'Widal', 'Malaria Parasite (MP)'],
+          note: null,
+          status: 'awaiting_test',
+          requested_at: hoursAgo(6),
+          completed_at: null,
+          sample_taken_at: hoursAgo(5),
+          expired_at: null,
+          results_at: hoursAgo(1),
+          patient: { full_name: 'Adaeze Okafor', patient_number: 'RMC-000001' },
+          requester: DOCTOR,
+        }
+        return (req.headers().accept || '').includes('vnd.pgrst.object') ? one : [one]
+      },
+      'rest/v1/lab_results': [
+        {
+          id: 11,
+          request_id: 6,
+          test: 'Full Blood Count (FBC)',
+          result: 'PCV: 35 % (normal M 40 to 54, F 36 to 46)',
+          file_key: null,
+          file_name: null,
+          file_type: null,
+          file_size: null,
+          recorded_at: hoursAgo(4),
+          voided_at: null,
+          void_reason: null,
+          boxes_left: true,
+          recorder: { full_name: 'Lab Tunde' },
+        },
+        {
+          id: 12,
+          request_id: 6,
+          test: 'Full Blood Count (FBC)',
+          result:
+            'WBC: 12.5 x10³/mm³ (normal 4 to 10)\nHB: 11 g/dl (normal M 14 to 18, F 12 to 14)\nPlatelets: 250 x10³/mm³ (normal 100 to 300)',
+          file_key: null,
+          file_name: null,
+          file_type: null,
+          file_size: null,
+          recorded_at: hoursAgo(1),
+          voided_at: null,
+          void_reason: null,
+          boxes_left: false,
+          recorder: { full_name: 'Lab Tunde' },
+        },
+        {
+          id: 13,
+          request_id: 6,
+          test: 'Widal',
+          result: 'S. typhi O 1/80',
+          file_key: null,
+          file_name: null,
+          file_type: null,
+          file_size: null,
+          recorded_at: hoursAgo(1),
+          voided_at: null,
+          void_reason: null,
+          boxes_left: false,
+          recorder: { full_name: 'Lab Tunde' },
+        },
+      ],
+    },
+    mustSee: ['Laboratory results', 'Adaeze Okafor', 'Pending', 'Print results', '↑ High'],
+  },
   // Every test, no patient (2026-11-16).
   { path: '/lab/tests/', waitFor: 'Lab test list', role: 'laboratory' },
   // Find a patient's paid tests, to correct (request 214).

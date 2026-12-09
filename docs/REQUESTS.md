@@ -30,6 +30,15 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
        again."
     Also (2026-12-09): the website photo of Midwife OJ needed headroom;
     done and live the same day.
+    He confirmed (c) is the Full Blood Count case: "test with several
+    numbers inside it... I think that's what he wants us to fix."
+    Built 2026-12-09 on the feature branch, not on testing yet: the boxes
+    sent show as Sent and only the empty ones are open; with boxes still
+    empty the Lab picks "Send the rest later" or "Leave them empty"; drafts
+    use the 30 minute drafts (request 227j); Print results on the result
+    screen and the Lab's patient page (app/lab/print). Needs one database
+    change (migration 20261209133640_lab_boxes_later): waiting for his yes
+    on the SQL batch before it goes to testing.
 
 308. **Website: the matron's photo** (2026-12-09) He sent her photo: "This
     is the matron's image. She goes by the name Midwife OJ. She's the

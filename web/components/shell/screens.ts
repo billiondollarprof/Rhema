@@ -28,6 +28,7 @@ export const SCREENS_TO_FETCH = [
   '/lab/result/',
   '/lab/tests/',
   '/lab/patient/',
+  '/lab/print/',
   '/pharmacy/list/',
   '/pharmacy/prescribe/',
   '/payments/receipt/',
