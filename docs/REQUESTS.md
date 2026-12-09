@@ -8,6 +8,29 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+309. **Laboratory: drafts, printing, and sending only what is new**
+    (2026-12-09) From the lab scientist, through Anthony:
+    a. Drafts: "he's typing the results. But even if he didn't save the
+       result, like maybe he exited the screen, I want whatever it is he
+       has typed to save as a draft. So if he comes back, he will see the
+       draft and he can continue from where he stopped."
+    b. Printing: "he's not able to print. So after he has sent results,
+       sometimes the patients still want their results. So separate from
+       the medical record, you should be able to print the patient's lab
+       results and give it to them."
+    c. Sending the rest: "even though he's able to send individual results
+       to doctor, but when he wants to send the final results, like if he
+       has sent PCV, maybe when he wants to send wider, the system will be
+       requiring him to put in the numbers again and resend... So if he has
+       sent some result before, when he's sending results again, you should
+       be able to see that he has already sent those other results. So the
+       one he's sending currently will be the only one that goes at that
+       particular time, and the doctor receives it. So the record updates.
+       So he won't come and be writing reasons why he did not enter PCV
+       again."
+    Also (2026-12-09): the website photo of Midwife OJ needed headroom;
+    done and live the same day.
+
 308. **Website: the matron's photo** (2026-12-09) He sent her photo: "This
     is the matron's image. She goes by the name Midwife OJ. She's the
     midwife and matron in the hospital." For the care team on the website.
