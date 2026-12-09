@@ -39,6 +39,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     screen and the Lab's patient page (app/lab/print). Needs one database
     change (migration 20261209133640_lab_boxes_later): waiting for his yes
     on the SQL batch before it goes to testing.
+    Then (2026-12-09): "I think 30 minutes for the draft is too short
+    because he requested for it. Can we give him 24 hours for the draft? So
+    after 24 hours, it expires and disappears." Done: the Lab's results
+    draft lasts 24 hours (keepFor in lib/drafts/drafts.ts); every other
+    draft stays at 30 minutes. Sign out still wipes it.
 
 308. **Website: the matron's photo** (2026-12-09) He sent her photo: "This
     is the matron's image. She goes by the name Midwife OJ. She's the

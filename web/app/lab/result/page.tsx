@@ -27,8 +27,9 @@
  * Lab says whether the rest come later (the test stays pending) or stay
  * empty. The rest is sent later without cancelling anything.
  *
- * Drafts (request 309a): what is typed is kept on this device for 30
- * minutes (lib/drafts/drafts.ts), so leaving the screen loses nothing.
+ * Drafts (request 309a): what is typed is kept on this device for 24
+ * hours (lib/drafts/drafts.ts), so leaving the screen loses nothing. After
+ * 24 hours, or at sign out, it is gone.
  * Print (request 309b): Print results opens the results on paper for the
  * patient (app/lab/print).
  *
@@ -61,7 +62,7 @@ import SearchSelect, { type SelectOption } from '@/components/options/SearchSele
 import { addOption } from '@/lib/options/options'
 import { choiceKey, loadAddedChoices, saveAddedChoice } from '@/lib/lab/addedChoices'
 import { boxesLeft, sentBoxes } from '@/lib/lab/sentBoxes'
-import { useDraft } from '@/lib/drafts/drafts'
+import { HOURS_24, useDraft } from '@/lib/drafts/drafts'
 import DraftBack from '@/components/drafts/DraftBack'
 
 // Every test on the lab menu, under its section, for a walk in result.
@@ -218,6 +219,8 @@ function EnterResults() {
     staffId: staff?.id,
     name: requestId ? (request ? `lab-r${request.id}` : null) : walkIn ? `lab-w${walkIn.id}` : null,
     value: draftLines,
+    // The Lab's draft lasts 24 hours (request 309a).
+    keepFor: HOURS_24,
     isEmpty: (kept) =>
       kept.every(
         (line) =>
