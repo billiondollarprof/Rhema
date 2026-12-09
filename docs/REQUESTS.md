@@ -8,6 +8,12 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+308. **Website: the matron's photo** (2026-12-09) He sent her photo: "This
+    is the matron's image. She goes by the name Midwife OJ. She's the
+    midwife and matron in the hospital." For the care team on the website.
+    Asked first whether she has agreed to her photo being on the website
+    (the website's rule: staff photos need each person's agreement).
+
 307. **Checks: test on testing first, full checks only before live**
     (2026-12-09) "So we are checking every change on testing so that
     without running the minutes. So later we run the minutes and push to
