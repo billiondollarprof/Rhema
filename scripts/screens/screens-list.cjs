@@ -372,7 +372,12 @@ const EXTENDED_ROWS = [
   },
 ]
 const SUGGESTION_ROWS = [
-  { staff_id: '00000000-0000-0000-0000-00000000f02', full_name: 'Celebrate Jacob', hours_on: 24, hours_off: 48 },
+  {
+    staff_id: '00000000-0000-0000-0000-00000000f02',
+    full_name: 'Celebrate Jacob',
+    hours_on: 24,
+    hours_off: 48,
+  },
 ]
 const SHIFT_EXTRA = {
   '/rest/v1/staff_shifts': () => EXTENDED_ROWS,

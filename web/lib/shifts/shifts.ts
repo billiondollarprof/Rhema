@@ -116,7 +116,8 @@ export async function loadMyShift(client: SupabaseClient): Promise<MyShift | nul
     ask_next?: boolean
     usual_hours?: number | null
   }
-  if (!answer.needs_shift) return { needsShift: false, open: null, askNext: false, usualHours: null }
+  if (!answer.needs_shift)
+    return { needsShift: false, open: null, askNext: false, usualHours: null }
   return {
     needsShift: true,
     open: answer.open

@@ -21,7 +21,18 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Found: the Drive's file 10 (layout and alignment rules, and the align
     skill, built in StellaXafe on 2026-12-11) is not in this repository, so
     shared midlines, equal heights, even gaps and "a button looks like a
-    button" are not measured here. Plan given 2026-12-11; waiting for his yes.
+    button" are not measured here. Plan given 2026-12-11.
+    HIS YES 2026-12-11: "go ahead with the plan."
+
+314. **Rhema's testing skills and rules into StellaXafe** (2026-12-11)
+    "when you are done, there are certain things, advantages you have, and
+    the way the REMA repository works that [StellaXafe] will also need. So
+    since you are going to have access to [StellaXafe] repository, you are
+    going to put in those such skill and the rules so they improve
+    themselves as well, so that the session that is working on [StellaXafe]
+    would be able to copy those rules and be able to use it to be working
+    on [StellaXafe] and be able to test its own work and make sure that
+    everything lines up properly."
 
 312. **Messaging automation: WhatsApp, then SMS** (2026-12-11) "I also
     want us to go ahead and work on the messaging, the automation aspect.

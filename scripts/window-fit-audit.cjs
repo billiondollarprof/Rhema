@@ -161,7 +161,9 @@ async function fit(page, label, vw, vh) {
     if (!(await fit(page, 'Shift: Sign out', vw, vh))) bad++
     await ctx.close()
     // 2d. The admin: decide an extended shift, change a pattern, restart
-    const adminHome = S.find((e) => (e.mustSee || []).includes('Akpodiogaga Prisca · Extended shift'))
+    const adminHome = S.find((e) =>
+      (e.mustSee || []).includes('Akpodiogaga Prisca · Extended shift'),
+    )
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })
     await signIn(ctx, { role: 'admin', admin: true })
     page = await ctx.newPage()
