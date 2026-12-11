@@ -1,0 +1,149 @@
+/* components/shifts/shifts.module.css: the shift bar at the top of every
+   screen in the last 30 minutes of a shift, and red in the hour of grace. */
+
+/* ===== 1. The bar ===== */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #f0c98a;
+  background: var(--warn-bg-2);
+  color: var(--ink);
+}
+
+/* The hour of grace: red, so nobody misses it. */
+.barRed {
+  border-color: #e7a5a0;
+  background: var(--bad-bg);
+}
+
+.barText {
+  flex: 1 1 200px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.barText b {
+  font-variant-numeric: tabular-nums;
+}
+
+.barRed .barText b {
+  color: var(--red);
+}
+
+/* ===== 2. Its buttons: End shift is the main one ===== */
+.barButtons {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 240px;
+}
+
+.barButton {
+  font: inherit;
+  font-weight: 700;
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #1f5fd0;
+  background: #fff;
+  color: #1f5fd0;
+  cursor: pointer;
+}
+
+.barPrimary {
+  background: #1f5fd0;
+  color: #fff;
+}
+
+/* ===== 3. Home, for the admin and the matron ===== */
+.watch {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* An extended shift: a red line with a beat, so it is not missed. */
+.redLine {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid #d32f2f;
+  background: var(--bad-bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pulse {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d32f2f;
+  animation: beat 1.2s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(211, 47, 47, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+.lineText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lineText b,
+.lineText small {
+  display: block;
+}
+
+.lineText small {
+  color: var(--ink2);
+}
+
+.lineGo {
+  flex: none;
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* A learned pattern to approve. */
+.suggestion {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.suggestion p {
+  margin: 0;
+}
+
+/* "Your shift has ended." on a line of its own, above the countdown. */
+.barFirst {
+  display: block;
+}

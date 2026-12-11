@@ -280,6 +280,11 @@ button.row {
   cursor: pointer;
 }
 
+/* An extended shift (request 311): a red outline on the Staff list. */
+.row.rowExtended {
+  border: 2px solid #d32f2f;
+}
+
 button.row[aria-current='true'],
 button.row:hover {
   border-color: #8fb4f0;

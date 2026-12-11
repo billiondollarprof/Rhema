@@ -12,6 +12,10 @@
  * menu (app/admin/revoked), where they can be invited again. Nothing is
  * deleted.
  *
+ * Shifts (request 311): an extended shift has a red outline and the tag
+ * "Extended shift"; a person whose shift the admin ended shows "Shift
+ * ended", and Restart (with the admin's PIN) brings them back.
+ *
  * Never: offer suspend or revoke on the admin's own row. Never change a
  * person without the Save button or the PIN box.
  */
@@ -38,6 +42,13 @@ import {
   type StaffRow,
 } from '@/lib/admin/admin'
 import { roleLabel } from '@/lib/auth/roles'
+import PinWindow from '@/components/shifts/PinWindow'
+import {
+  loadExtendedShifts,
+  loadStoppedStaff,
+  restartAfterShift,
+  type ExtendedShift,
+} from '@/lib/shifts/shifts'
 
 type Change = 'suspend' | 'unsuspend' | 'revoke'
 
@@ -93,6 +104,9 @@ export default function StaffTab({
   // Who is online: the latest stretch of everybody, asked again every 15
   // seconds while this tab is open.
   const [stretches, setStretches] = useState<Record<string, SessionRow>>({})
+  const [extended, setExtended] = useState<Record<string, ExtendedShift>>({})
+  const [stopped, setStopped] = useState<Record<string, string>>({})
+  const [restarting, setRestarting] = useState<StaffRow | null>(null)
   useEffect(() => {
     let current = true
     const ask = async () => {
@@ -101,6 +115,15 @@ export default function StaffTab({
         staff.map((person) => person.id),
       )
       if (current) setStretches(found)
+      // Shifts (request 311): extended ones get a red outline; a person the
+      // admin stopped at the end of a shift gets Restart.
+      const [longer, stoppedNow] = await Promise.all([
+        loadExtendedShifts(client),
+        loadStoppedStaff(client),
+      ])
+      if (!current) return
+      setExtended(Object.fromEntries(longer.map((shift) => [shift.staffId, shift])))
+      setStopped(stoppedNow)
     }
     void ask()
     const timer = window.setInterval(() => void ask(), 15_000)
@@ -131,7 +154,7 @@ export default function StaffTab({
             return (
               <button
                 key={person.id}
-                className={styles.row}
+                className={`${styles.row} ${extended[person.id] ? styles.rowExtended : ''}`}
                 aria-current={person.id === chosenId}
                 onClick={() => {
                   setChosenId(person.id)
@@ -155,7 +178,11 @@ export default function StaffTab({
                         : 'Invited, never signed in'}
                   </small>
                 </span>
-                {state === 'active' ? (
+                {stopped[person.id] ? (
+                  <span className={`${styles.tag} ${styles.tagRed}`}>Shift ended</span>
+                ) : extended[person.id] ? (
+                  <span className={`${styles.tag} ${styles.tagRed}`}>Extended shift</span>
+                ) : state === 'active' ? (
                   <SeenTag
                     online={online}
                     seen={stretch ? (stretch.ended_at ?? stretch.last_seen_at) : null}
@@ -171,6 +198,23 @@ export default function StaffTab({
 
       {chosen ? (
         <div>
+          {stopped[chosen.id] ? (
+            <div className={styles.card}>
+              <h3>Shift ended by an admin</h3>
+              <p className={styles.muted}>
+                {chosen.full_name} cannot sign in until you restart them.
+              </p>
+              <div className={styles.buttons}>
+                <button
+                  type="button"
+                  className={`${styles.button} ${styles.primary}`}
+                  onClick={() => setRestarting(chosen)}
+                >
+                  Restart
+                </button>
+              </div>
+            </div>
+          ) : null}
           <HistoryScroll key={`h-${chosen.id}`}>
             <PersonHistory
               client={client}
@@ -198,6 +242,26 @@ export default function StaffTab({
           <p className={styles.muted}>Tap a name to see what they did.</p>
         </div>
       )}
+
+      {restarting ? (
+        <PinWindow
+          title={`Restart ${restarting.full_name}?`}
+          why={`${restarting.full_name} can sign in again and start a new shift. Type your PIN to confirm.`}
+          action="Restart"
+          danger={false}
+          run={(pin) => restartAfterShift(client, restarting.id, pin)}
+          onDone={() => {
+            setStopped((now) => {
+              const left = { ...now }
+              delete left[restarting.id]
+              return left
+            })
+            setRestarting(null)
+            void reload()
+          }}
+          onCancel={() => setRestarting(null)}
+        />
+      ) : null}
     </div>
   )
 }

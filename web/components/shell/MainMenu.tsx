@@ -21,6 +21,7 @@ import styles from './AppShell.module.css'
 import { useAuth } from '@/lib/auth/session'
 import { canSeeDebts } from '@/lib/debts/debts'
 import { readOutbox } from '@/lib/offline/outbox'
+import { askBeforeSignOut } from '@/lib/shifts/shifts'
 import { currentTheme, setTheme, type Theme } from '@/lib/theme/theme'
 
 export default function MainMenu({
@@ -184,6 +185,9 @@ export default function MainMenu({
                 return
               }
               setOpen(false)
+              // During a shift, Sign out first says it ends the shift and
+              // asks when the next one starts (request 311).
+              if (askBeforeSignOut()) return
               void auth.signOut()
             }}
           >

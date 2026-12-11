@@ -19,6 +19,8 @@
  * (components/onboarding).
  *
  * A person with admin access also gets Admin in the menu (request 112).
+ * Everybody else gets the shift (components/shifts, request 311): asked
+ * when it ends, warned 30 minutes before, signed out after the hour of grace.
  *
  * Never: show patient data in the frame itself. It is on every screen.
  */
@@ -41,6 +43,7 @@ import { AttentionMenuContext } from '@/components/attention/AttentionContext'
 import AttentionMenu from '@/components/attention/AttentionMenu'
 import AgreementGate from '@/components/legal/AgreementGate'
 import OnboardingGate from '@/components/onboarding/OnboardingGate'
+import ShiftGate from '@/components/shifts/ShiftGate'
 import { onTestingSite } from '@/lib/brand/site'
 import PersonBadge from '@/components/auth/PersonBadge'
 import Logo from '@/components/brand/Logo'
@@ -338,7 +341,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* ===== 4. The screen itself ===== */}
-          <main className={styles.main}>{children}</main>
+          <main className={styles.main}>
+            {/* The shift: everybody but the admin (request 311). */}
+            {!staff.can_admin ? <ShiftGate client={client} staffId={staff.id} /> : null}
+            {children}
+          </main>
         </div>
 
         {/* ===== 5. Call attention cards, over every screen ===== */}

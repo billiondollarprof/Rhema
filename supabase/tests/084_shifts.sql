@@ -303,15 +303,21 @@ reset role;
 
 
 -- ===== 8. Learn and approve =====
--- Three 12 hour shifts, each with the next one 24 hours later.
-insert into public.staff_shifts (staff_id, started_at, ends_at, ended_at, ended_how, next_start_at)
+-- A clean history: four real 12 hour shifts, 24 hours apart, the last one
+-- ended 2 hours ago. That gives 3 shifts with a next one after them.
+delete from public.staff_shifts where staff_id = '00000000-0000-0000-0000-000000000842';
+insert into public.staff_shifts (staff_id, started_at, ends_at, ended_at, ended_how)
 select '00000000-0000-0000-0000-000000000842',
-       now() - make_interval(days => d * 2, hours => 12),
-       now() - make_interval(days => d * 2),
-       now() - make_interval(days => d * 2),
-       'end_shift',
-       now() - make_interval(days => d * 2) + interval '24 hours'
-from generate_series(1, 3) d;
+       now() - interval '2 hours' - make_interval(hours => (d - 1) * 36 + 12),
+       now() - interval '2 hours' - make_interval(hours => (d - 1) * 36),
+       now() - interval '2 hours' - make_interval(hours => (d - 1) * 36),
+       'end_shift'
+from generate_series(1, 4) d;
+
+-- What the person typed never teaches the system: a wild "next start" on
+-- every shift changes nothing.
+update public.staff_shifts set next_start_at = now() + interval '9 days'
+where staff_id = '00000000-0000-0000-0000-000000000842';
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000842"}', true);
@@ -357,9 +363,6 @@ end $$;
 reset role;
 
 -- She ended a shift 2 hours ago and comes back: that counts as extended.
-insert into public.staff_shifts (staff_id, started_at, ends_at, ended_at, ended_how, next_start_at)
-values ('00000000-0000-0000-0000-000000000842', now() - interval '14 hours', now() - interval '2 hours',
-        now() - interval '2 hours', 'end_shift', now() + interval '22 hours');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000842"}', true);
 do $$
@@ -376,11 +379,10 @@ end $$;
 reset role;
 
 -- After a full rest, a 24 hour shift is longer than her 12: extended too.
-update public.staff_shifts set ended_at = now() - interval '30 hours', started_at = now() - interval '40 hours',
-       ends_at = now() - interval '30 hours'
-where staff_id = '00000000-0000-0000-0000-000000000842' and ended_at > now() - interval '1 hour';
-update public.staff_shifts set ended_at = now() - interval '31 hours'
-where staff_id = '00000000-0000-0000-0000-000000000842' and ended_at between now() - interval '3 hours' and now();
+update public.staff_shifts
+set started_at = started_at - interval '3 days', ends_at = ends_at - interval '3 days',
+    ended_at = ended_at - interval '3 days'
+where staff_id = '00000000-0000-0000-0000-000000000842';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000842"}', true);
 do $$
@@ -393,6 +395,31 @@ begin
 end $$;
 reset role;
 \echo 'PASS 8: the pattern is learned, approved by the matron, and used'
+
+-- ===== 8b. A shift the admin ended is not part of the pattern =====
+-- Nurse B: four 8 hour shifts, 16 hours apart, and in one rest a short
+-- shift the admin ended. The pattern is still 8 on, 16 off.
+delete from public.staff_shifts where staff_id = '00000000-0000-0000-0000-000000000843';
+insert into public.staff_shifts (staff_id, started_at, ends_at, ended_at, ended_how)
+select '00000000-0000-0000-0000-000000000843',
+       now() - make_interval(hours => (d - 1) * 24 + 10),
+       now() - make_interval(hours => (d - 1) * 24 + 2),
+       now() - make_interval(hours => (d - 1) * 24 + 2),
+       'end_shift'
+from generate_series(1, 4) d;
+insert into public.staff_shifts (staff_id, started_at, ends_at, ended_at, ended_how)
+values ('00000000-0000-0000-0000-000000000843', now() - interval '24 hours',
+        now() - interval '20 hours', now() - interval '23 hours', 'admin');
+do $$
+declare learned record;
+begin
+  select * into learned from private.learned_pattern('00000000-0000-0000-0000-000000000843');
+  if learned.hours_on is distinct from 8 or learned.hours_off is distinct from 16 then
+    raise exception 'FAIL 8b: a shift the admin ended changed the pattern: % on, % off',
+      learned.hours_on, learned.hours_off;
+  end if;
+end $$;
+\echo 'PASS 8b: a shift the admin ended is not part of the pattern'
 
 -- ===== 9. Every change is in the activity log =====
 do $$

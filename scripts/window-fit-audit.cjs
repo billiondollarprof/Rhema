@@ -4,7 +4,8 @@
  * Why: Anthony, 2026-12-02: "the window should fit. If it's mobile, it should fit
  * the mobile screen. Everything should be within the viewport. If it's desktop,
  * like landscape, it should fit well." For each window (Write off the debt,
- * Discharge in its three steps, Admit, Disconnect Google Drive) at five sizes
+ * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
+ * windows of request 311) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
  * measures the window against the screen and fails if any part is outside, or
  * the page scrolls sideways. Run with the screens build (scripts/screens/serve.sh).
@@ -12,7 +13,7 @@
  * Add a window here when one is built.
  */
 const { chromium } = require('playwright')
-const { signIn, mockSupabase } = require('./screens/mock.cjs')
+const { signIn, mockSupabase, STAFF_ID } = require('./screens/mock.cjs')
 const list = require('./screens/screens-list.cjs')
 const S = list.SCREENS || list
 const debt = S.find(
@@ -120,6 +121,74 @@ async function fit(page, label, vw, vh) {
     await page.getByRole('button', { name: 'Send invitation' }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Invite revoked again', vw, vh))) bad++
+    await ctx.close()
+    // 2c. The shift windows (request 311), as a nurse
+    const shiftBar = S.find((e) => (e.mustSee || []).includes('Your shift ends in'))
+    const noShift = { needs_shift: true, open: null, ask_next: true, usual_hours: null }
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'nurse', medical: true, roomId: 6 })
+    // Came in without a shift 10 minutes ago: the window shows at once.
+    await ctx.addInitScript(
+      ([id, since]) => localStorage.setItem('rhema-shift-ask-' + id, String(since)),
+      [STAFF_ID, Date.now() - 10 * 60000],
+    )
+    page = await ctx.newPage()
+    await mockSupabase(page, { '/rpc/my_shift': () => noShift })
+    await page.goto('http://127.0.0.1:3100/')
+    await page.getByText('When does your shift end?').waitFor({ timeout: 15000 })
+    await page.getByLabel('Shift ends').selectOption({ label: 'Pick a date and time' })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: when it ends', vw, vh))) bad++
+    await ctx.close()
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'nurse', medical: true, roomId: 6 })
+    page = await ctx.newPage()
+    await mockSupabase(page, shiftBar.extra)
+    await page.goto('http://127.0.0.1:3100/')
+    await page.getByRole('button', { name: 'End shift', exact: true }).click({ timeout: 15000 })
+    await page.getByLabel('Next shift starts').selectOption({ label: 'Pick a date and time' })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: End shift', vw, vh))) bad++
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Extend shift', exact: true }).click()
+    await page.getByLabel('Extend by').selectOption({ label: 'Pick a date and time' })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: Extend', vw, vh))) bad++
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: /^Menu/ }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: Sign out', vw, vh))) bad++
+    await ctx.close()
+    // 2d. The admin: decide an extended shift, change a pattern, restart
+    const adminHome = S.find((e) => (e.mustSee || []).includes('Akpodiogaga Prisca · Extended shift'))
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'admin', admin: true })
+    page = await ctx.newPage()
+    await mockSupabase(page, adminHome.extra)
+    await page.goto('http://127.0.0.1:3100/')
+    await page.getByRole('button', { name: /Extended shift/ }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: Allow or End', vw, vh))) bad++
+    await page.getByRole('dialog').getByRole('button', { name: 'End shift', exact: true }).click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: admin PIN', vw, vh))) bad++
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Change', exact: true }).click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: change pattern', vw, vh))) bad++
+    await ctx.close()
+    const stoppedList = S.find((e) => e.waitFor === 'Shift ended')
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'admin', admin: true })
+    page = await ctx.newPage()
+    await mockSupabase(page, stoppedList.extra)
+    await page.goto('http://127.0.0.1:3100' + stoppedList.path)
+    await page.getByRole('button', { name: /Dr\. Evans/ }).click({ timeout: 15000 })
+    await page.getByText('Shift ended by an admin').waitFor({ timeout: 15000 })
+    await page.getByRole('button', { name: 'Restart', exact: true }).click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Shift: Restart', vw, vh))) bad++
     await ctx.close()
     // 3. Admit
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })

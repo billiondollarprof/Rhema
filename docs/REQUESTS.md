@@ -64,6 +64,17 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     back before the rest is over too. Extend shift always works with the
     person's PIN (never a hard lock-out in an emergency); the admin decides
     afterwards. No rota setting by the admin, nothing at invite.
+    HIS YES 2026-12-11 to the SQL batch: "Yes". Built the same day:
+    migration 20261211124945_shifts (tests 084, 22 deliberate breaks all
+    caught). The learning uses the real sign in and sign out times, never
+    what the person types (as promised in the design), and a shift the
+    admin ended does not count. Screens: components/shifts (the shift
+    window 5 minutes after sign in, the bar 30 minutes before the end, the
+    red hour of grace, End shift, Extend shift with the PIN, Sign out with
+    Skip), Home for the admin (red pulsing line, Allow or End shift with
+    the admin PIN) and for the admin and matron (learned pattern: Approve
+    or Change), Admin Staff (red outline, "Shift ended", Restart with the
+    admin PIN).
 
 310. **Revoked staff on their own list** (2026-12-11)
     HIS YES 2026-12-11: "On the revoked staff, you are correct." "once you revoke

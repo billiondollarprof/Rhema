@@ -3,7 +3,8 @@
  *
  * Why: the RHEMA demo's home screen, made real. In order, top to bottom:
  *   1. greeting, with role and room;
- *   2. the closing time banner (front desk, after 5pm);
+ *   2. the closing time banner (front desk, after 5pm), then, for the admin
+ *      and the matron, extended shifts and shift patterns (request 311);
  *   3. the four quick action buttons for this role;
  *   4. today's count tiles;
  *   5. the "Patients seen" chart;
@@ -34,6 +35,8 @@ import PharmacyCard from '@/components/work/PharmacyCard'
 import QueueCard from './_home/QueueCard'
 import QuickActions from './_home/QuickActions'
 import SeenChart from './_home/SeenChart'
+import ShiftWatchCard from '@/components/shifts/ShiftWatchCard'
+import { askBeforeSignOut } from '@/lib/shifts/shifts'
 import styles from './_home/home.module.css'
 import { roleLabel, worksWithPatients } from '@/lib/auth/roles'
 import { useRightPage } from '@/lib/auth/routes'
@@ -117,11 +120,21 @@ export default function HomePage() {
               <b>It is closing time</b>
               <small>Please sign out so the next shift can sign in with their own account.</small>
             </div>
-            <button className={styles.button} onClick={auth.signOut}>
+            <button
+              className={styles.button}
+              onClick={() => {
+                // During a shift, Sign out asks first (request 311).
+                if (!askBeforeSignOut()) void auth.signOut()
+              }}
+            >
               Sign out
             </button>
           </div>
         ) : null}
+
+        {/* ===== 2b. Extended shifts and shift patterns, for the admin and
+            the matron (request 311) ===== */}
+        <ShiftWatchCard client={client} staff={staff} />
 
         {/* ===== 3 to 6 ===== */}
         {/* Announcements first, until each person taps Got it. */}

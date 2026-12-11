@@ -351,6 +351,33 @@ const REVOKED_ROWS = [
     revoked_at: '2026-12-03T10:00:00Z',
   },
 ]
+// Request 311: made up shifts. Nurse Prisca's shift is extended; Dr. Evans
+// was stopped by the admin at the end of his shift; the system has learned
+// Celebrate Jacob's pattern.
+const inMinutes = (minutes) => new Date(NOW + minutes * 60000).toISOString()
+const myShift = (endsInMinutes) => ({
+  needs_shift: true,
+  open: { id: 41, started_at: ago(11 * 60), ends_at: inMinutes(endsInMinutes), extended: false },
+  ask_next: true,
+  usual_hours: null,
+})
+const EXTENDED_ROWS = [
+  {
+    id: 42,
+    staff_id: '00000000-0000-0000-0000-00000000f01',
+    started_at: ago(13 * 60),
+    ends_at: inMinutes(120),
+    extended_why: 'extended',
+    person: { full_name: 'Akpodiogaga Prisca', role: 'nurse' },
+  },
+]
+const SUGGESTION_ROWS = [
+  { staff_id: '00000000-0000-0000-0000-00000000f02', full_name: 'Celebrate Jacob', hours_on: 24, hours_off: 48 },
+]
+const SHIFT_EXTRA = {
+  '/rest/v1/staff_shifts': () => EXTENDED_ROWS,
+  '/rpc/shift_suggestions': () => SUGGESTION_ROWS,
+}
 const STAFF_SESSIONS = [
   { staff_id: STAFF_ROWS[0].id, started_at: ago(120), last_seen_at: ago(1), ended_at: null },
   { staff_id: STAFF_ROWS[1].id, started_at: ago(500), last_seen_at: ago(380), ended_at: ago(380) },
@@ -394,6 +421,34 @@ const STAFF_LINES = [
 
 module.exports.SCREENS = [
   { path: '/', waitFor: 'Registered today' },
+  // Request 311: the last 30 minutes of a shift, then the hour of grace.
+  {
+    path: '/',
+    waitFor: 'Your shift ends in',
+    role: 'nurse',
+    medical: true,
+    roomId: 6,
+    extra: { '/rpc/my_shift': () => myShift(20) },
+    mustSee: ['Your shift ends in', 'End shift', 'Extend shift'],
+  },
+  {
+    path: '/',
+    waitFor: 'You are signed out in',
+    role: 'nurse',
+    medical: true,
+    roomId: 6,
+    extra: { '/rpc/my_shift': () => myShift(-15) },
+    mustSee: ['You are signed out in', 'End shift', 'Extend shift'],
+  },
+  // The admin's Home: the red line, and a learned pattern to approve.
+  {
+    path: '/',
+    waitFor: 'Extended shift',
+    role: 'admin',
+    admin: true,
+    extra: SHIFT_EXTRA,
+    mustSee: ['Akpodiogaga Prisca · Extended shift', 'Decide', 'Approve', 'Change'],
+  },
   // Home is different for every role (review pass, 2026-11-02).
   { path: '/', waitFor: 'Registered today', role: 'doctor', medical: true },
   { path: '/', waitFor: 'Registered today', role: 'laboratory' },
@@ -1163,6 +1218,21 @@ module.exports.SCREENS = [
       '/rest/v1/activity_log': () => STAFF_LINES,
     },
     mustSee: ['Online', 'Last seen', 'Tap a name'],
+  },
+  // Request 311: the Staff list with an extended shift (red outline) and a
+  // person the admin stopped at the end of a shift (Restart).
+  {
+    path: '/admin/',
+    waitFor: 'Shift ended',
+    admin: true,
+    extra: {
+      ...SHIFT_EXTRA,
+      shift_stopped_at: () => [{ id: STAFF_ROWS[2].id, shift_stopped_at: ago(30) }],
+      __staffList: STAFF_ROWS.map((row, at) => (at === 2 ? { ...row, is_active: false } : row)),
+      '/rest/v1/staff_sessions': sessionsFor,
+      '/rest/v1/activity_log': () => STAFF_LINES,
+    },
+    mustSee: ['Extended shift', 'Shift ended'],
   },
   { path: '/admin/?tab=invite', waitFor: 'Invite a new staff member', admin: true },
   // Request 310: revoked people on their own page, behind the menu.

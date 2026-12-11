@@ -156,9 +156,12 @@ create trigger shift_patterns_activity
 
 
 -- ===== 6. What the system has learned about a person ========================
--- From their last 3 shifts ended by themselves with a next start given:
--- if the 3 lengths agree within 1 hour and the 3 rests agree within 1 hour,
--- that is their pattern. Otherwise nothing is learned yet.
+-- From the REAL times, never what the person typed: each shift's length is
+-- its real start to its real end, and the rest after it is the real gap to
+-- the next shift's start. From the last 3 shifts that have a next one: if
+-- the 3 lengths agree within 1 hour and the 3 rests agree within 1 hour,
+-- that is their pattern. Otherwise nothing is learned yet. A shift the
+-- admin ended does not count.
 
 create function private.learned_pattern(person uuid, out hours_on numeric, out hours_off numeric)
 language plpgsql
@@ -172,12 +175,19 @@ declare
 begin
   select array_agg(len), array_agg(rest) into lengths, rests
   from (
-    select extract(epoch from (ends_at - started_at)) / 3600 as len,
-           extract(epoch from (next_start_at - ended_at)) / 3600 as rest
-    from public.staff_shifts
-    where staff_id = person and ended_how in ('end_shift', 'sign_out')
-      and next_start_at is not null
-    order by ended_at desc
+    select extract(epoch from (this_shift.ended_at - this_shift.started_at)) / 3600 as len,
+           extract(epoch from (next_shift.started_at - this_shift.ended_at)) / 3600 as rest
+    from public.staff_shifts this_shift
+    cross join lateral (
+      select started_at from public.staff_shifts later
+      where later.staff_id = person and later.started_at >= this_shift.ended_at
+        and later.ended_how is distinct from 'admin'
+      order by later.started_at
+      limit 1
+    ) next_shift
+    where this_shift.staff_id = person and this_shift.ended_at is not null
+      and this_shift.ended_how <> 'admin'
+    order by this_shift.ended_at desc
     limit 3
   ) last_three;
 
