@@ -66,3 +66,10 @@ that up"). When it misses a fault, or flags something that was fine:
   and controls are only compared with neighbours in the same panel (a Save
   button at the foot of one card was compared with a row in the card
   beside it, on Admin, Prices).
+- 2026-12-11, Rhema, first whole walk (136 faults): two more misreadings
+  fixed. A bar that stays put while the page scrolls (the Save bar on the
+  consultation) is no longer compared with the panel above it. Gaps are
+  measured only between whole boxes, because a row drawn with only a line
+  above it has no bottom edge to see (the medicine rows on the Pharmacy
+  list, 80 false faults). Left: real faults, listed in `CURRENT.md` under
+  request 313 for Anthony's yes.

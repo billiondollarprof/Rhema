@@ -28,6 +28,10 @@ goes in both: one line here, his words and the notes there.
 
 
 - 313. Always test my own work by myself; the align skill from the Drive (file 10) into this repository, run every time, improving, so every session uses it (2026-12-11). HIS YES 2026-12-11: "go ahead with the plan"
+  - Built and pushed to the feature branch: the align skill, the measurer, the walk over every screen (4 widths, light and dark), CLAUDE.md section 5. First whole walk: 136 faults; 84 were the measurer misreading, now fixed. 52 real faults wait for his yes, because he would see the change:
+    1. Typing boxes are 42px tall and the pick buttons beside them 45px (Register, Edit, Old file, record). One fix in the shared style: make them one height.
+    2. A button label that wraps to two lines makes it taller than its neighbour: "Save consultation" at 320, the vitals boxes at 320, "Pick or type" at 320, "Choose the local government" at 1280.
+    3. On Admin at desktop width, cards side by side are different heights (Staff and "Tap a name", Invite and Invitations, Rooms and Add a room, Data, Prices).
 - 314. After 313: put Rhema's testing skills and rules that StellaXafe needs into the StellaXafe repository, self-improving, so the StellaXafe session can use them to test its own work (2026-12-11)
 - 312. Messaging automation: WhatsApp first on his WhatsApp Business account (templates drafted together, a new number from them), then SMS; cost first (2026-12-11)
 - 311. Shifts: ask the shift at sign in, 30 min warning, 1 hour red grace, End shift / Extend shift (PIN); admin sees extended shifts, confirms or ends them (admin PIN); learns each person's pattern (2026-12-11). Design agreed with changes (drop down; next shift asked at End shift, optional at Sign out; back early counts as extended); refined design agreed ("yes 311", 2026-12-11); SQL batch YES 2026-12-11; built and checked locally, pushed to testing; goes live at the next 21:00 go-live once GitHub runs again

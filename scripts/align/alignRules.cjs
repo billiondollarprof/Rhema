@@ -19,11 +19,13 @@
      MIDLINE   controls side by side on one line share a midline (1px).
      HEIGHT    buttons side by side, or a box and the button beside it,
                are the same height (1px). Icon buttons are let off.
-     PANELS    boxed panels side by side share a top and a bottom (1px).
+     PANELS    boxed panels side by side share a top and a bottom (1px). A
+               bar that stays put while the page scrolls is left out.
      EDGES     boxes stacked in one column share a left and a right edge.
                Only a near miss counts (over 0.5 and up to 6px apart),
                because a bigger difference is an indent somebody chose.
-     GAPS      three or more boxes in a list are evenly spaced. Again only
+     GAPS      three or more whole boxes in a list are evenly spaced (a row
+               with only a line above it is left out). Again only
                a near miss counts (gaps 1 to 4px apart).
      BUTTONS   a button that sends a form, or adds something ("+ Add"),
                looks like a button in every state, even before the form
@@ -243,6 +245,10 @@ function measure() {
     for (let i = 0; i < kids.length; i += 1) {
       for (let j = i + 1; j < kids.length; j += 1) {
         if (isCtl(kids[i]) || isCtl(kids[j])) continue
+        /* A bar that stays put while the page scrolls (the Save bar on the
+           consultation) meets the panel above it only by chance (Rhema,
+           2026-12-11). */
+        if (pinnedTo(kids[i]) !== pinnedTo(kids[j])) continue
         const a = rs[i],
           b = rs[j]
         if (a.width < 120 || b.width < 120) continue
@@ -270,7 +276,20 @@ function measure() {
         }
       }
     }
-    if (order.length >= 3) {
+    /* A row drawn with only a line above it has no bottom edge to see,
+       so the gap under it cannot be seen either: gaps are measured only
+       between whole boxes (Rhema, 2026-12-11, the medicine rows on the
+       Pharmacy list and the button under them). */
+    const whole = (k) => {
+      const s = getComputedStyle(k)
+      const sides = ['Top', 'Right', 'Bottom', 'Left'].every(
+        (side) => parseFloat(s[`border${side}Width`]) > 0 && alpha(s[`border${side}Color`]) > 0.05,
+      )
+      const fill =
+        alpha(s.backgroundColor) > 0.03 || (s.backgroundImage && s.backgroundImage !== 'none')
+      return sides || fill || (s.boxShadow && s.boxShadow !== 'none')
+    }
+    if (order.length >= 3 && order.every((x) => whole(x.k))) {
       const gaps = order.slice(1).map((x, i) => x.r.top - order[i].r.bottom)
       const spread = Math.max(...gaps) - Math.min(...gaps)
       if (spread >= 1 && spread <= 4)
