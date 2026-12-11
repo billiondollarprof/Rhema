@@ -485,3 +485,12 @@ check (16146eb), waiting on his site key. Decided: main at most about twice
 a day. New: 285 (debts page signed out), 286 (medicine list arrow menu),
 287 (complete pharmacy, demo first): research done, say back sent, waiting
 for his yes.
+
+2026-12-11 (later, same chat): 313 built: skill `align`, the walk over every
+screen at 4 widths in both looks, CLAUDE.md section 5 (every session checks
+its own work by itself). First walk 136 faults: 84 misreadings fixed in the
+measurer, Admin cards made one height (his "Make them same", f0c3800 on
+testing). Left for his yes: typing boxes 42px beside pick buttons 45px, and
+labels that wrap to two lines (CURRENT.md, 313). 314: StellaXafe got skill
+`self-check` and four checks, on its testing (a82f9ab). The contrast check's
+colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
