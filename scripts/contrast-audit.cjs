@@ -41,20 +41,28 @@ function faintText(floor) {
     }
     return 0.2126 * one(r) + 0.7152 * one(g) + 0.0722 * one(b)
   }
-  // The solid colour behind an element: its own background, or the first
-  // one found going outwards. Half see through ones are mixed in.
+  // The colour behind an element, as a person sees it: every see through
+  // fill going outwards is collected until the first solid one, then they
+  // are laid over it from the outside in. (Laying them the other way made
+  // two faint white fills on a dark page read as white: found by the
+  // StellaXafe copy, 2026-12-11.) A picture or gradient behind it cannot be
+  // measured, so it is let off.
   const behind = (el) => {
-    let colour = null
+    const layers = []
     for (let node = el; node; node = node.parentElement) {
-      const bg = parse(getComputedStyle(node).backgroundColor)
-      if (getComputedStyle(node).backgroundImage !== 'none' && bg[3] === 0) return null
+      const style = getComputedStyle(node)
+      const bg = parse(style.backgroundColor)
+      if (style.backgroundImage !== 'none' && bg[3] < 1) return null
       if (bg[3] === 0) continue
-      if (!colour) colour = bg
-      else colour = colour.map((c, i) => (i < 3 ? c * colour[3] + bg[i] * (1 - colour[3]) : 1))
-      if (colour[3] >= 1) return colour
-      colour[3] = 1 - (1 - colour[3]) * (1 - bg[3])
+      layers.push(bg)
+      if (bg[3] >= 1) break
     }
-    return colour
+    let base = [255, 255, 255]
+    if (layers.length && layers[layers.length - 1][3] >= 1) base = layers.pop().slice(0, 3)
+    for (const [r, g, b, a] of layers.reverse()) {
+      base = [r * a + base[0] * (1 - a), g * a + base[1] * (1 - a), b * a + base[2] * (1 - a)]
+    }
+    return [...base, 1]
   }
   const found = []
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
