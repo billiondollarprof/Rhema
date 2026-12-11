@@ -39,6 +39,9 @@
   --nv-ink: #0a2a5e;
   --grn-2: #1f6b4a;
   --field-line: #cbd5e1;
+  /* One height for every typing box and every pick box, so a box and the
+     pick button beside it line up (Anthony, 2026-12-11: "Yes"). */
+  --field-height: 46px;
   color-scheme: light;
   /* --c-xxxxxx is the colour #xxxxxx of the light look, with its dark
      partner below (made 2026-11-16 for the dark look). */

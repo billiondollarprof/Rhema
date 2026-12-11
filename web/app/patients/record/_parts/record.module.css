@@ -335,6 +335,28 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* On the narrowest phones two boxes side by side are too tight for their
+   hints ("e.g. 120" broke onto two lines), so one box per line there
+   (Anthony, 2026-12-11). */
+@media (max-width: 340px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A field is its name over its box, with the box at the bottom: when one
+   name takes two lines and the one beside it one, the two boxes still sit
+   on one line (Anthony, 2026-12-11). */
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.field > label + * {
+  margin-top: auto;
+}
+
 .fieldWide {
   grid-column: 1 / -1;
 }
@@ -352,7 +374,7 @@
   color: var(--ink);
   width: 100%;
   padding: 9px 10px;
-  min-height: 40px;
+  min-height: var(--field-height);
   border: 1px solid var(--field-line);
   border-radius: 10px;
   background: var(--card);
@@ -1005,7 +1027,9 @@ a.small {
   display: flex;
   gap: 12px;
   margin-left: auto;
-  align-items: center;
+  /* Stretch, so Cancel stays as tall as Save when "Save consultation"
+     wraps onto two lines on a small phone (Anthony, 2026-12-11). */
+  align-items: stretch;
 }
 
 /* Cancel and Save the same height, side by side. */

@@ -110,7 +110,7 @@
   color: var(--ink);
   width: 100%;
   padding: 10px;
-  min-height: 42px;
+  min-height: var(--field-height);
   border: 1px solid var(--field-line);
   border-radius: 10px;
   background: var(--card);
@@ -1046,6 +1046,11 @@
 
 .dispenseInput {
   width: 80px;
+}
+
+/* Dispense beside the number box: one height (Anthony, 2026-12-11). */
+.dispenseRow .button {
+  min-height: var(--field-height);
 }
 
 /* The Pharmacy's chart line: Last given and Next due (request 247). */

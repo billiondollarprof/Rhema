@@ -114,7 +114,7 @@ export default function FamilyDetailsForm({ value, onChange, shown, client, staf
         {text('phone', 'Family phone (optional)', '0803 555 0126', 'tel')}
         {text('address', 'Address', 'House number and street')}
         {pick('town', 'Town / City', 'Choose the town')}
-        {pick('lga', 'Local government (LGA)', 'Choose the local government')}
+        {pick('lga', 'Local government (LGA)', 'Choose the LGA')}
         {pick('state', 'State', 'Choose the State')}
         {text('country', 'Country')}
       </div>

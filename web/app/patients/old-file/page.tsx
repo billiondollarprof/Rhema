@@ -792,7 +792,7 @@ export default function OldFilePage() {
                     id="old-lga"
                     value={more.lga}
                     onChange={setMorePart('lga')}
-                    placeholder="Choose the local government"
+                    placeholder="Choose the LGA"
                     otherLabel="Type the local government"
                   />
                 </div>

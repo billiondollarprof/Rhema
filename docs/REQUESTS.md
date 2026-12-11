@@ -26,6 +26,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     Asked 2026-12-11: on Admin at desktop width, 5 pairs of cards side by
     side are different heights. Make each pair the same height?
     HIS ANSWER 2026-12-11: "Make them same".
+    Asked 2026-12-11: (1) typing boxes 42px beside pick buttons 45px, make
+    them one height? (2) labels that wrap to two lines on a small phone,
+    fix so each pair stays one height? (3) StellaXafe: a darker green for
+    text only in the light theme (the brand green is 2.8 to 1 on white)?
+    HIS ANSWER 2026-12-11: "1. Yes 2. Yes 3. Yes".
 
 314. **Rhema's testing skills and rules into StellaXafe** (2026-12-11)
     "when you are done, there are certain things, advantages you have, and

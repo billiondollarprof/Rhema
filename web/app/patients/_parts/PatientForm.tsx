@@ -463,7 +463,7 @@ export default function PatientForm({
               {text('email', 'Email (optional)', 'name@example.com', 'email')}
               {text('address', 'Address', 'House number and street')}
               {pick('town', 'Town / City', 'town', 'Choose the town')}
-              {pick('lga', 'Local government (LGA)', 'lga', 'Choose the local government')}
+              {pick('lga', 'Local government (LGA)', 'lga', 'Choose the LGA')}
               {pick('state', 'State', 'state', 'Choose the State')}
               {text('country', 'Country')}
             </div>
