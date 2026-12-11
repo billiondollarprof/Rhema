@@ -529,3 +529,44 @@ textarea.input {
   color: var(--c-b42318);
   font-weight: 600;
 }
+
+/* ===== A box sent before: its value, marked Sent (request 309c) ===== */
+.sentLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.sentValue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  background: var(--tint-3);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sentValue small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--grn);
+}
+
+/* Boxes still empty: the rest later, or left empty. */
+.later {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tint-3);
+}
+
+.later span {
+  font-size: 14px;
+  font-weight: 600;
+}

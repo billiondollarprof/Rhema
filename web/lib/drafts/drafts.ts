@@ -19,12 +19,19 @@
  *      minutes: not used, and deleted. Sign out: the key and every draft of
  *      that person go.
  *
- * Never: keep a draft after sign out or for more than 30 minutes, keep it
+ * The Laboratory's results keep for 24 hours instead (Anthony, 2026-12-09,
+ * request 309a: "Can we give him 24 hours for the draft? So after 24 hours,
+ * it expires and disappears"): a form can pass keepFor.
+ *
+ * Never: keep a draft after sign out or past its time (30 minutes, or the
+ * form's keepFor), keep it
  * unscrambled, or show one person's draft to another.
  */
 import { useEffect, useRef, useState } from 'react'
 
 const MINUTES_30 = 30 * 60 * 1000
+// For a form that keeps its draft longer, such as the Lab's results.
+export const HOURS_24 = 24 * 60 * 60 * 1000
 const DB_NAME = 'rhema-drafts'
 
 type Sealed = { iv: Uint8Array; sealed: ArrayBuffer; savedAt: number }
@@ -107,13 +114,15 @@ export async function saveDraft(staffId: string, name: string, value: unknown): 
 }
 
 // The draft and when it was saved, or null (none, too old, or unreadable).
+// keepFor: how long a draft lasts, 30 minutes unless the form says longer.
 export async function readDraft<T>(
   staffId: string,
   name: string,
+  keepFor: number = MINUTES_30,
 ): Promise<{ value: T; savedAt: number } | null> {
   const kept = await storeGet<Sealed>(`draft-${staffId}-${name}`)
   if (!kept) return null
-  if (Date.now() - kept.savedAt > MINUTES_30) {
+  if (Date.now() - kept.savedAt > keepFor) {
     await clearDraft(staffId, name)
     return null
   }
@@ -154,12 +163,15 @@ export function useDraft<T>({
   value,
   isEmpty,
   restore,
+  keepFor,
 }: {
   staffId: string | null | undefined
   name: string | null
   value: T
   isEmpty: (value: T) => boolean
   restore: (value: T) => void
+  // How long the draft lasts; 30 minutes when not given.
+  keepFor?: number
 }): { restoredAt: number | null; clear: () => void; keep: () => void } {
   const [restoredAt, setRestoredAt] = useState<number | null>(null)
   // Saving waits until the draft has been looked for, so an empty form
@@ -175,7 +187,7 @@ export function useDraft<T>({
     looked.current = false
     if (!staffId || !name) return
     let current = true
-    void readDraft<T>(staffId, name).then((found) => {
+    void readDraft<T>(staffId, name, keepFor).then((found) => {
       if (!current) return
       if (found) {
         restoreRef.current(found.value)
@@ -186,7 +198,7 @@ export function useDraft<T>({
     return () => {
       current = false
     }
-  }, [staffId, name])
+  }, [staffId, name, keepFor])
 
   // Keep what is typed, a moment after typing stops.
   useEffect(() => {

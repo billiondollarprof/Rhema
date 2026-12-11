@@ -11,7 +11,9 @@
  * edit or cancel."
  *
  * Each request opens Enter results: a waiting one to enter its results, a
- * finished one to cancel a wrong result and add the right one.
+ * finished one to cancel a wrong result and add the right one. A request
+ * with results sent also has Print results, on paper for the patient
+ * (request 309b).
  *
  * Never: show a cancelled request, or anything about the patient beyond the
  * name and number. The database decides what the Lab may read.
@@ -102,6 +104,12 @@ export default function LabPatientPage() {
                 >
                   {request.status === 'completed' ? 'Correct or add a result' : 'Enter results'}
                 </Link>
+                {/* Results sent: on paper for the patient (request 309b). */}
+                {request.status === 'completed' || request.results_at ? (
+                  <Link className={styles.button} href={`/lab/print/?r=${request.id}`}>
+                    Print results
+                  </Link>
+                ) : null}
               </div>
             ))}
           </div>
