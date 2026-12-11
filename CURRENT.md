@@ -13,13 +13,18 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
 
 ### Open (index)
 
-**BLOCKED 2026-12-11 11:30 UTC: GitHub Actions does not run.** The repository
-is private, and GitHub says: "The job was not started because recent account
-payments have failed or your spending limit needs to be increased." So no
-CI, no deploys, no database migrations, and no backups: the last good
-backup ran 2026-12-10 23:17 UTC; the 2-hourly backups have failed since.
-Request 309 is on testing as code only (not deployed, not on the testing
-database). Anthony fixes the GitHub billing; then re-run the failed runs.
+**2026-12-11 21:30 WAT: GitHub runs again; the day went live.** Testing:
+CI, deploy and testing database green (migrations lab_boxes_later and
+shifts, 0 security warnings). Main b200da6: CI green, live database took
+both migrations (0 warnings, 5 checks passed), live smoke test passed on
+rhemamedical.app. Backup run by hand: green. Demos synced (5a519eb).
+309, 310, 311 and the Admin cards are LIVE, waiting for his check on live.
+NEW, not started: the demos' Deploy has ended red since 2026-12-06 at its
+last step, "Check the demo database answers": Cloudflare shows the GitHub
+machine its robot page ("Just a moment...", 403) on
+mascap-app.stellaxafe.com/rest/v1. The demos are up; only that check is
+blocked. A fix is a Cloudflare setting (let that check through), so it is
+his decision.
 
 One line per open request, newest first. "Notes say BUILT" means work was done
 but he has not yet confirmed it live, so it is still open.
@@ -35,9 +40,9 @@ goes in both: one line here, his words and the notes there.
 - 314. After 313: put Rhema's testing skills and rules that StellaXafe needs into the StellaXafe repository, self-improving, so the StellaXafe session can use them to test its own work (2026-12-11)
   - Built 2026-12-11 on StellaXafe branch `claude/self-check-from-rhema`, merged into its `testing` (a82f9ab): skill `self-check`, one list of screens, visible, contrast, window fit and click through checks, the four align measurer fixes. Visible and window fit run in its `npm run flow`. Waiting there for his decision: its brand green as text in the light theme is 2.8 to 1 (written in its docs/state/OPEN.md). The contrast check's colour mixing fault was found there and fixed in Rhema too.
 - 312. Messaging automation: WhatsApp first on his WhatsApp Business account (templates drafted together, a new number from them), then SMS; cost first (2026-12-11)
-- 311. Shifts: ask the shift at sign in, 30 min warning, 1 hour red grace, End shift / Extend shift (PIN); admin sees extended shifts, confirms or ends them (admin PIN); learns each person's pattern (2026-12-11). Design agreed with changes (drop down; next shift asked at End shift, optional at Sign out; back early counts as extended); refined design agreed ("yes 311", 2026-12-11); SQL batch YES 2026-12-11; built and checked locally, pushed to testing; goes live at the next 21:00 go-live once GitHub runs again
-- 310. Revoked staff on their own list behind the menu, out of the admin staff list; re-invite from there; inviting a revoked email reminds and shows the old role and room (2026-12-11). HIS YES 2026-12-11: "you are correct". Built and checked locally (no database change), pushed to testing; goes live at the next 21:00 go-live
-- 309. Laboratory: (a) what is typed is kept as a draft when he leaves the screen; (b) print a patient's lab results to hand over; (c) send only the results not sent yet, showing what was sent before, with no reasons asked for the ones already sent (2026-12-09). Lab draft 24 hours (his words: "after 24 hours, it expires and disappears"). Built on the feature branch; waiting for his yes on the SQL batch (column boxes_left), then testing
+- 311. Shifts: ask the shift at sign in, 30 min warning, 1 hour red grace, End shift / Extend shift (PIN); admin sees extended shifts, confirms or ends them (admin PIN); learns each person's pattern (2026-12-11). Design agreed with changes (drop down; next shift asked at End shift, optional at Sign out; back early counts as extended); refined design agreed ("yes 311", 2026-12-11); SQL batch YES 2026-12-11; built and checked locally, LIVE 2026-12-11 21:30 WAT, waiting for his check
+- 310. Revoked staff on their own list behind the menu, out of the admin staff list; re-invite from there; inviting a revoked email reminds and shows the old role and room (2026-12-11). HIS YES 2026-12-11: "you are correct". Built and checked locally (no database change), LIVE 2026-12-11 21:30 WAT, waiting for his check
+- 309. Laboratory: (a) what is typed is kept as a draft when he leaves the screen; (b) print a patient's lab results to hand over; (c) send only the results not sent yet, showing what was sent before, with no reasons asked for the ones already sent (2026-12-09). Lab draft 24 hours (his words: "after 24 hours, it expires and disappears"). Built on the feature branch; SQL yes given; LIVE 2026-12-11 21:30 WAT (migration lab_boxes_later), waiting for his check
 - 308. Website: Midwife OJ, midwife and matron, photo in the care team. Her agreement given; live 2026-12-09, headroom added the same day
 - 307. Checks: every push goes to testing without the full checks; the full checks run before going live (2026-12-09). Waiting on which repositories
 - 306. Pharmacy: preload every medicine (all of Rhema's list and more, up to about 1,000) and a supplies list; all "Not checked" until the pharmacy confirms (2026-12-08)
