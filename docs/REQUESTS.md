@@ -8,6 +8,53 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+312. **Messaging automation: WhatsApp, then SMS** (2026-12-11) "I also
+    want us to go ahead and work on the messaging, the automation aspect.
+    Once we are done with this one... work on it through the weekend. I
+    want to use my existing WhatsApp business account. Since the messages,
+    we can draft it, and it's a template... I get a new phone number from
+    them... do the WhatsApp first, then find out how we are going to do the
+    SMS." A new service: cost first (CLAUDE.md 2, 13).
+
+311. **Shifts: end, grace, extend, and the admin's view** (2026-12-11)
+    "if a person is logging in... as long as the person is not admin, you
+    should ask them when is their session expiring... some people are
+    working 24 hours, while some are working 48 hours... maybe 5 minutes
+    later, that screen appears... even if their screen get locked and they
+    open it, the only screen they are seeing is the floated window that is
+    asking them when is their session expiring... select the shift... 24
+    hours... morning shift, day shift... 48 hours... 30 minutes to their
+    shift expiry... show them that they should get ready to close... with a
+    countdown... a grace of 1 hour... countdown in red. Once that 1 hour is
+    done, the system automatically log them out... a button to extend the
+    shift and a button to end the shift... end the shift becomes the
+    primary button... end the shift works like sign out... extend the
+    shift... asks them for their PIN... at the admin, where you have
+    staffs... online... a red outline... extended shift... the admin should
+    be able to... leave it extended... [or] end that shift... the system
+    also asks them when the next shift is going to start... the system just
+    learns... after 2 to 3 times... at the home screen, the admin should be
+    seeing... a red line beeping of people in extended shifts... if the
+    admin confirmed their shift... their name goes out of that place... if
+    the admin stop it... they will not have access again until admin will
+    restart them... the admin cannot stop any shift until the admin enter
+    their own PIN... every time a window asks for something, it should
+    always float and come to the middle... design how it's going to look."
+
+310. **Revoked staff on their own list** (2026-12-11) "once you revoke
+    somebody, their name is still showing at the bottom of... the list of
+    staffs... and then there's a button... invite again... we are not
+    deleting it... they will be on a different [page]... not under the
+    admin. Maybe... behind the hamburger menu... revoked staffs... just
+    once they are revoked, they go there... if I want to re-invite someone
+    I have revoked, I'll just go there and invite the person again. And if
+    you have revoked someone, but you now enter the person's name and try
+    to invite the person again, the system will remind you... this person
+    has been revoked before. Do you want to invite them again? And even if
+    you are inviting them with a different role, the system will remind you
+    that the previous time the person was invited as... [role and] room. Do
+    you want to keep their previous listing or use this new role?"
+
 309. **Laboratory: drafts, printing, and sending only what is new**
     (2026-12-09) From the lab scientist, through Anthony:
     a. Drafts: "he's typing the results. But even if he didn't save the
