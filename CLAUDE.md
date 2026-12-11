@@ -221,8 +221,8 @@ is used." This is the design everywhere, not a feature to ask about.
 1. Work on the feature branch. Push it to `testing`. CI runs every check.
 2. `testing` deploys to the testing address on its own. A migration on
    `testing` goes onto the testing database on its own (`db-testing.yml`).
-3. **Once everything on testing is green, merge `testing` into `main`
-   without asking again.** Green means: CI, the testing deploy and its
+3. **At the daily go-live (step 10), once everything on testing is green,
+   merge `testing` into `main` without asking again.** Green means: CI, the testing deploy and its
    smoke test, and for a database change, the testing database took it
    with 0 new security warnings.
 4. `main` deploys live, and `db-live.yml` puts the same migrations on the
@@ -243,6 +243,23 @@ is used." This is the design everywhere, not a feature to ask about.
    reaches `main`, run skill `sync-demos`: it copies the new migrations into
    the demos, rebuilds each demo app from the latest `main`, and pushes. A
    change that cannot be copied is written in `CURRENT.md` with the reason.
+
+10. **Go live once a day, at 21:00 West African time, with the checks run
+    by hand** (Anthony, 2026-12-11: "we push to testing, then 21 o'clock...
+    West African time... we run all this thing by hand... everything that we
+    did for that day goes live"; and the same day: "Even if we start
+    subscribing, should be working this way"). It saves GitHub Actions
+    minutes, so it stays after GitHub is paid for.
+    - During the day: work on the feature branch and push to `testing`.
+      The GitHub checks may not run on each push; do not wait for them.
+    - Before pushing, run the local checks yourself: `npm run verify`,
+      `scripts/local-db.sh` for a database change, and the screen checks
+      (section 5).
+    - At 21:00 WAT a scheduled reminder fires. Run the GitHub checks on
+      `testing` by hand (Actions, the CI, testing deploy and testing
+      database workflows), wait for green, then steps 3 to 9 take the day's
+      work live, and report.
+    - A red check at 21:00: stop and say so, as in step 7.
 
 Hotfixes straight to `main` only when the live system is broken.
 

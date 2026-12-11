@@ -163,8 +163,10 @@ These never come off the list.
 
 ### Decided
 
-- 2026-12-11: go live once a day, by hand, to save GitHub minutes until he
-  subscribes. "we push to testing, then 21 o'clock... West African time...
+- 2026-12-11: go live once a day, by hand, to save GitHub minutes, and keep
+  it that way after subscribing ("Even if we start subscribing, should be
+  working this way"). Now a rule: CLAUDE.md section 9, step 10, and the
+  Drive rules file. "we push to testing, then 21 o'clock... West African time...
   we run all this thing by hand... when we subscribe, it will automatically
   be running. So once a day, remind me... everything that we did for that
   day goes live." During the day: push to testing (the checks may not run).
