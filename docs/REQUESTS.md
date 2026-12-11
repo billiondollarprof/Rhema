@@ -8,6 +8,21 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 
 ---
 
+313. **Always test my own work; the align skill in the repository** (2026-12-11)
+    "how do I make you always test your own work, go through it? But you
+    already clicked through the works in testing, right? You already have
+    access to click through the work, view, visualize buttons, and make
+    sure everything aligns properly. If not, how would you plan that? And
+    there's I think there's a skill or rule in the drive for checking
+    buttons, making sure things align properly... I also want you to always
+    be checking what you have done... by yourself. And that skill should be
+    a skill that improves also in your repository, so any other session can
+    also take that up."
+    Found: the Drive's file 10 (layout and alignment rules, and the align
+    skill, built in StellaXafe on 2026-12-11) is not in this repository, so
+    shared midlines, equal heights, even gaps and "a button looks like a
+    button" are not measured here. Plan given 2026-12-11; waiting for his yes.
+
 312. **Messaging automation: WhatsApp, then SMS** (2026-12-11) "I also
     want us to go ahead and work on the messaging, the automation aspect.
     Once we are done with this one... work on it through the weekend. I
