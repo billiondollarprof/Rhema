@@ -163,6 +163,15 @@ These never come off the list.
 
 ### Decided
 
+- 2026-12-11: go live once a day, by hand, to save GitHub minutes until he
+  subscribes. "we push to testing, then 21 o'clock... West African time...
+  we run all this thing by hand... when we subscribe, it will automatically
+  be running. So once a day, remind me... everything that we did for that
+  day goes live." During the day: push to testing (the checks may not run).
+  At 21:00 WAT: remind him; once he has made it possible, run the GitHub
+  checks by hand, then the day's work goes live by CLAUDE.md section 9
+  (all green first). Daily reminder set as a scheduled task.
+
 - 2026-12-11: shifts (311) are "learn and approve": the system learns each
   person's pattern from real sign-in and sign-out times, the admin or matron
   approves it with one tap; default 12 hours; Extend shift always works with
