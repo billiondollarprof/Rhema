@@ -12,8 +12,8 @@
  * Add a window here when one is built.
  */
 const { chromium } = require('playwright')
-const { signIn, mockSupabase } = require('/home/user/Rhema/scripts/screens/mock.cjs')
-const list = require('/home/user/Rhema/scripts/screens/screens-list.cjs')
+const { signIn, mockSupabase } = require('./screens/mock.cjs')
+const list = require('./screens/screens-list.cjs')
 const S = list.SCREENS || list
 const debt = S.find(
   (e) =>
