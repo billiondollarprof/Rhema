@@ -163,6 +163,11 @@ These never come off the list.
 
 ### Decided
 
+- 2026-12-11: shifts (311) are "learn and approve": the system learns each
+  person's pattern from real sign-in and sign-out times, the admin or matron
+  approves it with one tap; default 12 hours; Extend shift always works with
+  the person's PIN.
+
 - 2026-12-08: **pharmacy customer details are kept by default**; the pharmacy owner can switch it off (request 304).
 
 - 2026-12-08: **the pharmacy has a store keeper**: roles are owner, pharmacist, sales and store keeper (request 303).

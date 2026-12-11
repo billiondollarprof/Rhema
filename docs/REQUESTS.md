@@ -56,6 +56,14 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     and still put the red line mark."
     HIS YES 2026-12-11 to the refined design: "yes 311". Next: show the SQL
     batch before building.
+    DECIDED 2026-12-11 after his questions on rotas: "learn and approve".
+    New staff get a default 12-hour shift; the system learns the pattern
+    from real sign-in and sign-out times (about 3 shifts), then suggests it
+    to the admin or matron ("usually 24 hours on, 48 off: use this?") with
+    Approve or Change; once approved, longer counts as extended, and coming
+    back before the rest is over too. Extend shift always works with the
+    person's PIN (never a hard lock-out in an emergency); the admin decides
+    afterwards. No rota setting by the admin, nothing at invite.
 
 310. **Revoked staff on their own list** (2026-12-11)
     HIS YES 2026-12-11: "On the revoked staff, you are correct." "once you revoke
