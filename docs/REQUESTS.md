@@ -23,6 +23,9 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     shared midlines, equal heights, even gaps and "a button looks like a
     button" are not measured here. Plan given 2026-12-11.
     HIS YES 2026-12-11: "go ahead with the plan."
+    Asked 2026-12-11: on Admin at desktop width, 5 pairs of cards side by
+    side are different heights. Make each pair the same height?
+    HIS ANSWER 2026-12-11: "Make them same".
 
 314. **Rhema's testing skills and rules into StellaXafe** (2026-12-11)
     "when you are done, there are certain things, advantages you have, and
