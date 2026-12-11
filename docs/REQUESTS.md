@@ -54,6 +54,8 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     for them until after [a] time period, maybe 12 hours. But before 12
     hours... if they log in again, the system sees it as an extended shift
     and still put the red line mark."
+    HIS YES 2026-12-11 to the refined design: "yes 311". Next: show the SQL
+    batch before building.
 
 310. **Revoked staff on their own list** (2026-12-11)
     HIS YES 2026-12-11: "On the revoked staff, you are correct." "once you revoke
@@ -74,8 +76,8 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     2026-12-11: checked, NOT live and not on testing (migration
     20261209133640_lab_boxes_later is on branch
     claude/lab-309-17968246601965 only; testing database does not have
-    it). Joined to claude/front-desk-228, all checks green; waiting for his
-    "yes 309" to the 3-statement batch.
+    it). Joined to claude/front-desk-228, all checks green. HIS YES
+    2026-12-11: "yes 309". Shipping.
     (2026-12-09) From the lab scientist, through Anthony:
     a. Drafts: "he's typing the results. But even if he didn't save the
        result, like maybe he exited the screen, I want whatever it is he
