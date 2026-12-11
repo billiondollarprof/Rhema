@@ -42,6 +42,15 @@ looking without a real database, so no patient data can reach a picture.
    fit the screen whole at a small phone, a phone, a phone on its side, a
    tablet and a desktop. Since 2026-12-02 ("everything should be within the
    viewport"). Add each new window to the script.
+2g. **Run the align check** (skill `align`, request 313, 2026-12-11):
+   ```
+   node scripts/align-audit.cjs
+   ONLY=/admin/ node scripts/align-audit.cjs   # one area, quick
+   ```
+   Things of the same kind line up: one midline on a line, same heights,
+   panels side by side of one height, shared edges, even gaps, buttons that
+   look like buttons, at 320, 390, 768 and 1280, light and dark. The rules
+   are `docs/rules/LAYOUT.md`. Read the `align` skill before fixing a fault.
 2e. **Run the speed check** after changing the menu, the shell or a screen's loading:
    ```
    node scripts/speed-check.cjs            # after the app has settled

@@ -42,3 +42,4 @@ section 14). No outside source.
 | `screens` | made up data, screenshots at phone and desktop, overflow check | `scripts/screens/serve.sh`, `scripts/screens/mock.cjs`, `scripts/overflow-audit.cjs` |
 | `new-migration` | migration, undo file and tests from a template; local run; deliberate break check | `scripts/new-migration.sh`, `scripts/local-db.sh`, `scripts/mutate.sh` |
 | `switch-role` | switches Anthony's testing account to another role | `.github/workflows/testing-role.yml` |
+| `align` | measures that everything lines up on every screen, 4 widths, light and dark (2026-12-11, request 313; copied from StellaXafe, our own project) | `scripts/align-audit.cjs`, `scripts/align/alignRules.cjs` |

@@ -115,8 +115,11 @@ So the agents can work fast without guessing.
    `screens`). The app has one look today. If a dark look is ever added,
    check both.
 3. Run the layout check at phone (320, 360, 390), tablet portrait, tablet
-   landscape and desktop widths, and press every button with the
-   click-through check (skills `screens` and `clickthrough`).
+   landscape and desktop widths, measure that everything lines up (skill
+   `align`, rules in `docs/rules/LAYOUT.md`), and press every button with
+   the click-through check (skills `screens` and `clickthrough`). Every
+   session checks its own work this way, by itself, without being asked
+   (Anthony, 2026-12-11).
 4. Judge it as somebody who was never told how it works. If a control
    needs explaining, the control is wrong.
 5. Run `npm run verify`. Then say what you actually checked.
@@ -339,8 +342,8 @@ Skills live in `.claude/skills/`, with sources and licences in
 `.claude/skills/SOURCES.md`. A skill from outside is read whole before it
 is added.
 
-**Our own skills:** `ship`, `screens`, `clickthrough`, `new-migration`,
-`switch-role`, `pitch-client`.
+**Our own skills:** `ship`, `screens`, `clickthrough`, `align`,
+`new-migration`, `switch-role`, `pitch-client`.
 
 **Anything an agent does more than twice becomes a skill**, so the next
 agent runs it instead of working it out again.
