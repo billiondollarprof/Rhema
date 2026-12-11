@@ -40,8 +40,23 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     restart them... the admin cannot stop any shift until the admin enter
     their own PIN... every time a window asks for something, it should
     always float and come to the middle... design how it's going to look."
+    HIS ANSWER 2026-12-11 to the design: "you are also right. And the
+    choices should be like a drop-down list... with the drop-down arrow...
+    they can select... or at the bottom... if it's not in the list, then
+    they will now choose a date... and the day... and press enter." The
+    next shift: "when they click end shift, then the system asks them when
+    is the next shift going to start. Then after 2 to 3 times, the system
+    learns the pattern and it will not ask them again... when they click on
+    sign out, the system tells them that they are about to end this shift.
+    When is the next shift going to start? They can put it and they can
+    ignore... But if they click end shift, they cannot ignore." And: "if
+    they end the shift, the system automatically doesn't start any shift
+    for them until after [a] time period, maybe 12 hours. But before 12
+    hours... if they log in again, the system sees it as an extended shift
+    and still put the red line mark."
 
-310. **Revoked staff on their own list** (2026-12-11) "once you revoke
+310. **Revoked staff on their own list** (2026-12-11)
+    HIS YES 2026-12-11: "On the revoked staff, you are correct." "once you revoke
     somebody, their name is still showing at the bottom of... the list of
     staffs... and then there's a button... invite again... we are not
     deleting it... they will be on a different [page]... not under the
@@ -56,6 +71,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     you want to keep their previous listing or use this new role?"
 
 309. **Laboratory: drafts, printing, and sending only what is new**
+    2026-12-11: checked, NOT live and not on testing (migration
+    20261209133640_lab_boxes_later is on branch
+    claude/lab-309-17968246601965 only; testing database does not have
+    it). Joined to claude/front-desk-228, all checks green; waiting for his
+    "yes 309" to the 3-statement batch.
     (2026-12-09) From the lab scientist, through Anthony:
     a. Drafts: "he's typing the results. But even if he didn't save the
        result, like maybe he exited the screen, I want whatever it is he

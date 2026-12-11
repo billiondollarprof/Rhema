@@ -20,8 +20,8 @@ goes in both: one line here, his words and the notes there.
 
 
 - 312. Messaging automation: WhatsApp first on his WhatsApp Business account (templates drafted together, a new number from them), then SMS; cost first (2026-12-11)
-- 311. Shifts: ask the shift at sign in, 30 min warning, 1 hour red grace, End shift / Extend shift (PIN); admin sees extended shifts, confirms or ends them (admin PIN); learns each person's pattern (2026-12-11). Design said back, waiting for his yes
-- 310. Revoked staff on their own list behind the menu, out of the admin staff list; re-invite from there; inviting a revoked email reminds and shows the old role and room (2026-12-11). Said back, waiting for his yes
+- 311. Shifts: ask the shift at sign in, 30 min warning, 1 hour red grace, End shift / Extend shift (PIN); admin sees extended shifts, confirms or ends them (admin PIN); learns each person's pattern (2026-12-11). Design agreed with changes (drop down; next shift asked at End shift, optional at Sign out; back early counts as extended); refined design said back, waiting for his yes
+- 310. Revoked staff on their own list behind the menu, out of the admin staff list; re-invite from there; inviting a revoked email reminds and shows the old role and room (2026-12-11). HIS YES 2026-12-11: "you are correct". Next after 309
 - 309. Laboratory: (a) what is typed is kept as a draft when he leaves the screen; (b) print a patient's lab results to hand over; (c) send only the results not sent yet, showing what was sent before, with no reasons asked for the ones already sent (2026-12-09). Lab draft 24 hours (his words: "after 24 hours, it expires and disappears"). Built on the feature branch; waiting for his yes on the SQL batch (column boxes_left), then testing
 - 308. Website: Midwife OJ, midwife and matron, photo in the care team. Her agreement given; live 2026-12-09, headroom added the same day
 - 307. Checks: every push goes to testing without the full checks; the full checks run before going live (2026-12-09). Waiting on which repositories
