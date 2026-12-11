@@ -13,6 +13,14 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
 
 ### Open (index)
 
+**BLOCKED 2026-12-11 11:30 UTC: GitHub Actions does not run.** The repository
+is private, and GitHub says: "The job was not started because recent account
+payments have failed or your spending limit needs to be increased." So no
+CI, no deploys, no database migrations, and no backups: the last good
+backup ran 2026-12-10 23:17 UTC; the 2-hourly backups have failed since.
+Request 309 is on testing as code only (not deployed, not on the testing
+database). Anthony fixes the GitHub billing; then re-run the failed runs.
+
 One line per open request, newest first. "Notes say BUILT" means work was done
 but he has not yet confirmed it live, so it is still open.
 **The full text, in his words, is in `docs/REQUESTS.md`.** A new request
