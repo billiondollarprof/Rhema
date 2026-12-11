@@ -118,7 +118,13 @@ function Admin() {
               <StaffTab client={client} myId={me.id} staff={staff} rooms={rooms} reload={reload} />
             ) : null}
             {staff && tab === 'invite' ? (
-              <InviteTab client={client} invites={invites} rooms={rooms} reload={reload} />
+              <InviteTab
+                client={client}
+                invites={invites}
+                rooms={rooms}
+                staff={staff}
+                reload={reload}
+              />
             ) : null}
             {staff && tab === 'rooms' ? (
               <RoomsTab client={client} rooms={rooms} reload={reload} />

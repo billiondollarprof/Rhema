@@ -121,6 +121,19 @@ export default function MainMenu({
               Outstanding balances
             </Link>
           ) : null}
+          {/* Revoked staff: admins only, where a revoked person can be
+              invited again (request 310, 2026-12-11). */}
+          {auth.staff?.can_admin ? (
+            <Link
+              className={styles.menuItem}
+              role="menuitem"
+              href="/admin/revoked/"
+              onClick={() => setOpen(false)}
+            >
+              <Icon name="shield" size={18} />
+              Revoked staff
+            </Link>
+          ) : null}
           <Link
             className={styles.menuItem}
             role="menuitem"

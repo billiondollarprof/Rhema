@@ -110,6 +110,17 @@ async function fit(page, label, vw, vh) {
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Discharge: the PIN', vw, vh))) bad++
     await ctx.close()
+    // 2b. Inviting a person revoked before (request 310)
+    const revoked = S.find((e) => (e.mustSee || []).includes('This person was revoked before'))
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'admin', admin: true })
+    page = await ctx.newPage()
+    await mockSupabase(page, revoked.extra)
+    await page.goto('http://127.0.0.1:3100' + revoked.path)
+    await page.getByRole('button', { name: 'Send invitation' }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Invite revoked again', vw, vh))) bad++
+    await ctx.close()
     // 3. Admit
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })
     await signIn(ctx, { role: 'front_desk' })

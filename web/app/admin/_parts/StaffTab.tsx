@@ -7,6 +7,11 @@
  * the person can be invited again and starts fresh. All three ask for the
  * admin's PIN.
  *
+ * Revoked people leave this list at once (request 310, 2026-12-11: "once
+ * they are revoked, they go there"): they are on Revoked staff, behind the
+ * menu (app/admin/revoked), where they can be invited again. Nothing is
+ * deleted.
+ *
  * Never: offer suspend or revoke on the admin's own row. Never change a
  * person without the Save button or the PIN box.
  */
@@ -106,20 +111,22 @@ export default function StaffTab({
   }, [client, staff])
   const [editing, setEditing] = useState(false)
   const chosen = staff.find((person) => person.id === chosenId) ?? null
+  // Everybody but the revoked (request 310): they have their own page.
+  const shown = staff.filter((person) => !person.revoked_at)
   const roomName = (id: number | null) => rooms.find((room) => room.id === id)?.name ?? 'No room'
 
   return (
     <div className={styles.split}>
       <div className={styles.card}>
-        <h3>Staff ({staff.length})</h3>
+        <h3>Staff ({shown.length})</h3>
         <div className={styles.list}>
-          {staff.map((person) => {
+          {shown.map((person) => {
             const state = staffState(person)
             const stretch = stretches[person.id]
             const online = isOnline(stretch)
             // Active is the account; what Anthony wants to see on the list
             // is online, or when last seen (requests 299 and 300). Suspended
-            // and revoked still show.
+            // people still show; revoked ones are on Revoked staff (310).
             const [words, colour] = STATE_TAG[state]
             return (
               <button
@@ -277,7 +284,7 @@ function PersonEditor({
 
       {state === 'revoked' ? (
         <p className={styles.muted}>
-          Revoked. To bring them back, invite them again from the Invite tab.
+          Revoked. They are now on Revoked staff, in the menu, where you can invite them again.
         </p>
       ) : (
         <>

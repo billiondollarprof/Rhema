@@ -343,6 +343,14 @@ const STAFF_ROWS = [
   person(3, 'Dr. Evans', 'doctor', 2),
   person(4, 'Esther Ofoesuwa', 'pharmacy', 9),
 ]
+// Request 310: a nurse revoked on 3 December, in Nursing Station 1 (room 6).
+const REVOKED_ROWS = [
+  {
+    ...person(5, 'Blessing Okoro', 'nurse', 6),
+    is_active: false,
+    revoked_at: '2026-12-03T10:00:00Z',
+  },
+]
 const STAFF_SESSIONS = [
   { staff_id: STAFF_ROWS[0].id, started_at: ago(120), last_seen_at: ago(1), ended_at: null },
   { staff_id: STAFF_ROWS[1].id, started_at: ago(500), last_seen_at: ago(380), ended_at: ago(380) },
@@ -1157,6 +1165,23 @@ module.exports.SCREENS = [
     mustSee: ['Online', 'Last seen', 'Tap a name'],
   },
   { path: '/admin/?tab=invite', waitFor: 'Invite a new staff member', admin: true },
+  // Request 310: revoked people on their own page, behind the menu.
+  {
+    path: '/admin/revoked/',
+    waitFor: 'Blessing Okoro',
+    admin: true,
+    extra: { __staffList: [...STAFF_ROWS, ...REVOKED_ROWS] },
+    mustSee: ['Revoked staff', 'Blessing Okoro', 'Invite again'],
+  },
+  // Inviting them again as a doctor: the floating window reminds.
+  {
+    path: '/admin/?tab=invite&name=Blessing+Okoro&email=made-up5%40example.com&role=doctor&room=2',
+    waitFor: 'Invite a new staff member',
+    admin: true,
+    extra: { __staffList: [...STAFF_ROWS, ...REVOKED_ROWS] },
+    press: 'Send invitation',
+    mustSee: ['This person was revoked before', 'Keep Nurse, Nursing Station 1', 'Cancel'],
+  },
   { path: '/admin/?tab=rooms', waitFor: 'Add a room', admin: true },
   {
     path: '/admin/?tab=activity',

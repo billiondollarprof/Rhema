@@ -37,6 +37,8 @@ export const SCREENS_TO_FETCH = [
   '/announce/',
   '/automations/',
   '/admin/',
+  // Revoked staff, behind the menu (request 310).
+  '/admin/revoked/',
 ]
 
 // ===== 2. Not fetched ahead, on purpose =====

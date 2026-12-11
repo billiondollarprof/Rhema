@@ -17,6 +17,9 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import FloatingWindow from '@/components/confirm/FloatingWindow'
+import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import AccessTicks from './AccessTicks'
 import PinCheck from './PinCheck'
@@ -35,6 +38,7 @@ import {
   type Access,
   type InviteRow,
   type RoomRow,
+  type StaffRow,
 } from '@/lib/admin/admin'
 import { roleLabel } from '@/lib/auth/roles'
 
@@ -43,16 +47,19 @@ export default function InviteTab({
   client,
   invites,
   rooms,
+  staff,
   reload,
 }: {
   client: SupabaseClient
   invites: InviteRow[]
   rooms: RoomRow[]
+  // Everybody, revoked too: inviting a revoked email reminds (request 310).
+  staff: StaffRow[]
   reload: () => Promise<void>
 }) {
   return (
     <div className={styles.split}>
-      <InviteForm client={client} rooms={rooms} reload={reload} />
+      <InviteForm client={client} rooms={rooms} staff={staff} reload={reload} />
       <Invitations client={client} invites={invites} reload={reload} />
     </div>
   )
@@ -62,17 +69,25 @@ export default function InviteTab({
 function InviteForm({
   client,
   rooms,
+  staff,
   reload,
 }: {
   client: SupabaseClient
   rooms: RoomRow[]
+  staff: StaffRow[]
   reload: () => Promise<void>
 }) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState('front_desk')
-  const [roomId, setRoomId] = useState<number | null>(null)
-  const [access, setAccess] = useState<Access>(accessForRole('front_desk'))
+  // From Revoked staff's "Invite again" (request 310): the person's name,
+  // email, old role and old room, filled in.
+  const params = useSearchParams()
+  const givenRole = params.get('role') ?? 'front_desk'
+  const [name, setName] = useState(params.get('name') ?? '')
+  const [email, setEmail] = useState(params.get('email') ?? '')
+  const [role, setRole] = useState(givenRole)
+  const [roomId, setRoomId] = useState<number | null>(Number(params.get('room')) || null)
+  const [access, setAccess] = useState<Access>(accessForRole(givenRole))
+  // Inviting an email that was revoked before: the floating window (310).
+  const [revokedBefore, setRevokedBefore] = useState<StaffRow | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<string | null>(null)
@@ -81,15 +96,33 @@ function InviteForm({
   const ready =
     name.trim().length >= 2 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail) && roomId !== null
 
-  async function send() {
+  const roomName = (id: number | null) => rooms.find((room) => room.id === id)?.name ?? 'no room'
+
+  // Send: an email revoked before asks first (request 310: "the system will
+  // remind you... this person has been revoked before... the previous time
+  // the person was invited as... [role and] room").
+  function trySend() {
+    const before = staff.find(
+      (person) => person.revoked_at && person.email.trim().toLowerCase() === cleanEmail,
+    )
+    if (before) setRevokedBefore(before)
+    else void send()
+  }
+
+  async function send(choice?: { role: string; roomId: number | null }) {
+    setRevokedBefore(null)
     setBusy(true)
     setError(null)
+    // Kept the old role and room: their starting access too.
+    const useRole = choice?.role ?? role
+    const useRoom = choice ? choice.roomId : roomId
+    const useAccess = choice ? accessForRole(choice.role) : access
     const problem = await inviteStaff(client, {
       email: cleanEmail,
       full_name: name.trim(),
-      role,
-      room_id: roomId,
-      ...access,
+      role: useRole,
+      room_id: useRoom,
+      ...useAccess,
     })
     if (problem) {
       setBusy(false)
@@ -197,12 +230,87 @@ function InviteForm({
 
       <button
         className={`${styles.button} ${styles.primary}`}
-        onClick={send}
+        onClick={trySend}
         disabled={!ready || busy}
       >
         {busy ? 'Sending…' : 'Send invitation'}
       </button>
+
+      {/* ----- Revoked before: remind, and offer the old role (310) ----- */}
+      {revokedBefore ? (
+        <RevokedBefore
+          person={revokedBefore}
+          role={role}
+          roomId={roomId}
+          roomName={roomName}
+          onCancel={() => setRevokedBefore(null)}
+          onSend={(choice) => void send(choice)}
+        />
+      ) : null}
     </div>
+  )
+}
+
+// ===== 2b. "This person was revoked before" (request 310) =====
+// Same role and room as before: Invite again. Different: keep the old ones,
+// or use the new ones. Cancel changes nothing.
+function RevokedBefore({
+  person,
+  role,
+  roomId,
+  roomName,
+  onCancel,
+  onSend,
+}: {
+  person: StaffRow
+  role: string
+  roomId: number | null
+  roomName: (id: number | null) => string
+  onCancel: () => void
+  // No choice: the role and room on the form.
+  onSend: (choice?: { role: string; roomId: number | null }) => void
+}) {
+  const oldWords = `${roleLabel(person.role)}, ${roomName(person.room_id)}`
+  const newWords = `${roleLabel(role)}, ${roomName(roomId)}`
+  const same = person.role === role && person.room_id === roomId
+  const day = new Date(person.revoked_at as string).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+  })
+  return (
+    <FloatingWindow
+      title="This person was revoked before"
+      why={`${person.full_name} was revoked on ${day}. Last time: ${oldWords}. ${same ? 'Invite them again?' : 'Keep that, or use the new role?'}`}
+      onClose={onCancel}
+    >
+      <div className={windowStyles.buttons}>
+        <button type="button" className={windowStyles.button} onClick={onCancel}>
+          Cancel
+        </button>
+        {same ? (
+          <button
+            type="button"
+            className={`${windowStyles.button} ${windowStyles.primary}`}
+            onClick={() => onSend()}
+          >
+            Invite again
+          </button>
+        ) : (
+          <>
+            <button type="button" className={windowStyles.button} onClick={() => onSend()}>
+              Use {newWords}
+            </button>
+            <button
+              type="button"
+              className={`${windowStyles.button} ${windowStyles.primary}`}
+              onClick={() => onSend({ role: person.role, roomId: person.room_id })}
+            >
+              Keep {oldWords}
+            </button>
+          </>
+        )}
+      </div>
+    </FloatingWindow>
   )
 }
 

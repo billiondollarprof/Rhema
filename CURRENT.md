@@ -29,7 +29,7 @@ goes in both: one line here, his words and the notes there.
 
 - 312. Messaging automation: WhatsApp first on his WhatsApp Business account (templates drafted together, a new number from them), then SMS; cost first (2026-12-11)
 - 311. Shifts: ask the shift at sign in, 30 min warning, 1 hour red grace, End shift / Extend shift (PIN); admin sees extended shifts, confirms or ends them (admin PIN); learns each person's pattern (2026-12-11). Design agreed with changes (drop down; next shift asked at End shift, optional at Sign out; back early counts as extended); refined design agreed ("yes 311", 2026-12-11); SQL batch to show before building
-- 310. Revoked staff on their own list behind the menu, out of the admin staff list; re-invite from there; inviting a revoked email reminds and shows the old role and room (2026-12-11). HIS YES 2026-12-11: "you are correct". Next after 309
+- 310. Revoked staff on their own list behind the menu, out of the admin staff list; re-invite from there; inviting a revoked email reminds and shows the old role and room (2026-12-11). HIS YES 2026-12-11: "you are correct". Built and checked locally (no database change), pushed to testing; goes live at the next 21:00 go-live
 - 309. Laboratory: (a) what is typed is kept as a draft when he leaves the screen; (b) print a patient's lab results to hand over; (c) send only the results not sent yet, showing what was sent before, with no reasons asked for the ones already sent (2026-12-09). Lab draft 24 hours (his words: "after 24 hours, it expires and disappears"). Built on the feature branch; waiting for his yes on the SQL batch (column boxes_left), then testing
 - 308. Website: Midwife OJ, midwife and matron, photo in the care team. Her agreement given; live 2026-12-09, headroom added the same day
 - 307. Checks: every push goes to testing without the full checks; the full checks run before going live (2026-12-09). Waiting on which repositories
@@ -172,7 +172,10 @@ These never come off the list.
   day goes live." During the day: push to testing (the checks may not run).
   At 21:00 WAT: remind him; once he has made it possible, run the GitHub
   checks by hand, then the day's work goes live by CLAUDE.md section 9
-  (all green first). Daily reminder set as a scheduled task.
+  (all green first). Daily reminder set as a scheduled task. Drive rules
+  file updated the same day (rule 10 made permanent, rule 13: a new
+  version replaces the old one, which goes to the trash); the old copies
+  are in the trash.
 
 - 2026-12-11: shifts (311) are "learn and approve": the system learns each
   person's pattern from real sign-in and sign-out times, the admin or matron

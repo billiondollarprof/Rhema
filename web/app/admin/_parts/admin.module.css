@@ -271,6 +271,9 @@
   padding: 10px;
   color: var(--ink);
   flex-wrap: wrap;
+  /* In a grid list a row would grow to its longest line; this lets a long
+     email shorten with "…" instead of spilling off a phone. */
+  min-width: 0;
 }
 
 button.row {
