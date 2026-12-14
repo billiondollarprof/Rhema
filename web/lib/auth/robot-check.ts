@@ -15,6 +15,11 @@
  * the moment the check passes. Cancel sends nothing. Copied from
  * StellaXafe's src/shared/HumanCheck.jsx.
  *
+ * When (request 319, 2026-12-14, Anthony: "As soon as the sign-in page
+ * opens, let the download start... so people don't wait"): the sign in page
+ * calls warmRobotCheck() when it opens, so Cloudflare's script is already
+ * here when Send me a code is pressed. Our design from now on.
+ *
  * How: the site key (public, like the Supabase publishable key) is baked in
  * at build time. No key: no check, and sign in works as before. The secret
  * key lives only in Supabase's Auth settings, never here.
@@ -68,6 +73,13 @@ function loadScript(): Promise<Turnstile> {
     document.head.appendChild(tag)
   })
   return loading
+}
+
+// Start the download early, from the sign in page. A failure here is
+// quiet: robotPass() tries again and says so if it still cannot load.
+export function warmRobotCheck(): void {
+  if (!TURNSTILE_SITE_KEY || typeof window === 'undefined') return
+  loadScript().catch(() => undefined)
 }
 
 // ===== 3. The card that covers the sign in box =====

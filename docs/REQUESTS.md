@@ -42,6 +42,19 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+319. **Start the human check early; SMS company; next messages** (2026-12-14)
+    "The message, the lab result is ready, and child immunization
+    reminder. I think that's important, because especially child
+    immunization reminder... It's still something that brings the patient
+    back to the hospital, especially for the antenatal patients, and this
+    hospital, they have a lot of it. You're talking about two-way number.
+    What do you mean by two-way number?... is the company will give us the
+    number, or what? And like you said... Africa's talking, we'll use that
+    one. You can push to testing once everything is green... once the npm
+    run verify is green. Okay now, to avoid that delay, let the download
+    start. As soon as the sign-in page opens, let the download start for
+    the tracker. So that's our method of design now, so people don't wait."
+
 318. **Check the server, and the human check at sign in** (2026-12-14)
     "Please, I need you to check the server for Rema Medical... check if
     there's any bug or anything, and check that everything is fine...

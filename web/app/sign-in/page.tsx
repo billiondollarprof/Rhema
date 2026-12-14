@@ -40,7 +40,7 @@ import styles from '@/components/auth/Auth.module.css'
 import { CODE_LENGTH, PIN_LENGTH } from '@/lib/auth/config'
 import { listAccounts, type DeviceAccount } from '@/lib/auth/device-accounts'
 import { forgetEmail, knownEmails } from '@/lib/auth/known-emails'
-import { CHECK_CANCELLED } from '@/lib/auth/robot-check'
+import { CHECK_CANCELLED, warmRobotCheck } from '@/lib/auth/robot-check'
 import { roleLabel } from '@/lib/auth/roles'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
@@ -76,6 +76,12 @@ export default function SignInPage() {
   useEffect(() => {
     router.prefetch('/')
   }, [router])
+
+  // Cloudflare's human check starts downloading as soon as this page opens,
+  // so its box shows at once after Send me a code (request 319).
+  useEffect(() => {
+    warmRobotCheck()
+  }, [])
 
   // Take the email out of the address once it is in the box, so it does
   // not stay in the browser's history. If the link is opened while this

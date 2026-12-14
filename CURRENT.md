@@ -32,6 +32,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 319. Human check: start Cloudflare's download as soon as the sign in page opens, so people do not wait; this is our design from now on. Also: Lab results ready and Child immunisation reminders are important (many antenatal patients; it brings them back). What is a two-way number for SMS STOP? Use Africa's Talking. Push messaging to testing once npm run verify is green (2026-12-14)
 - 318. Check the Rhema server for bugs: once the site said "server cannot be found" while other sites worked, then loaded later; and the human check at sign in shows its words, the Cloudflare box appears about 1 second later, spins, and goes away by itself without a tick box, then the code is sent. Is that a bug? (2026-12-14)
   - Checked 2026-12-14 09:25 WAT, read only: the live database is healthy (0 server errors in 24 hours, 0 database errors, traffic steady through the morning); 0 fault notes from staff phones on live or testing (Error reports run by hand, it had failed on 12 and 13 Dec from the GitHub billing); the last live deploy and smoke test (05:03 UTC) were green. "Server cannot be found" is the phone failing to look up the address (DNS), so most likely the network at that moment. The uptime watcher in AWS checks the site every 5 minutes and emails if it is down.
   - The human check behaves as Cloudflare designed: in Managed mode it passes most real people by itself, with a spin and no tick box. The 1 second wait is Cloudflare's script being fetched only after Send me a code. Offered: fetch it as soon as the sign in page opens, so the box shows at once. Waiting for his yes.
@@ -185,6 +186,10 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+- **SMS company: Africa's Talking** (Anthony, 2026-12-14, request 319).
+  - To do when the two-way code is set up: with a shared short code the patient types the keyword first ("RHEMA STOP"). The STOP check in messenger_incoming reads only "STOP" or "UNSUBSCRIBE", and the SMS ends "Reply STOP". Both change with the code's keyword and number.
+- **The human check downloads as soon as the sign in page opens** (Anthony, 2026-12-14: "So that's our method of design now, so people don't wait"). The same for any later page with a human check.
+- **Next messages after the first 6: Lab results ready, then Child immunisation reminders** (Anthony, 2026-12-14: "especially child immunization reminder, it's important... it brings the patient back to the hospital"). Not started; on the list.
 - 2026-12-14, messaging: SMS goes in seconds when WhatsApp reports failed, never after a wait. No consent form at registration: the first message says it is not promotion, and every message lets the patient opt out (quick reply buttons, as on Amara). The first 4 messages: antenatal reminder, birthday, 3 day check-in, appointment reminder.
 - 2026-12-14: Rhema sessions work only on Rhema, never the StellaXafe (nwobosi) repo (his words: "I don't think you should work on that repo anymore. Just focus on Rema"). StellaXafe work stays on a branch and its testing; he takes it live himself. What this session left there: testing holds the self-checks and the darker green (b0362ff); branch claude/self-check-from-rhema holds 1 more commit (5557ac2, navy switch and darker amber), not on testing; main untouched. Recorded in that repo's docs/state/OPEN.md for its own session.
 
