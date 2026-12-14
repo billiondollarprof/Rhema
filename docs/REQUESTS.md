@@ -42,6 +42,19 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+318. **Check the server, and the human check at sign in** (2026-12-14)
+    "Please, I need you to check the server for Rema Medical... check if
+    there's any bug or anything, and check that everything is fine...
+    Initially it didn't load. It said server cannot be found. Then other
+    platform was working... it started working. Maybe network was not good
+    at the time I loaded it. That's one. Then second is... the human checker
+    at the login. So when you click send me a code, it loads... before the
+    Cloudflare checkbox appears, it takes almost about 1 second... And when
+    it appears, the thing will keep turning, and then it will just go. It
+    will not even show you the checkbox. So it's as if it will automatically
+    check by itself and then send the code itself... So you have to check
+    that out, whether that's a bug or something."
+
 317. **Messaging: final rules, and build it now** (2026-12-14) "For the
     antenatal, antenatal is very, very much prioritized... we are going to
     use time base for all of them. It doesn't matter whether it's 3 days or
