@@ -33,6 +33,8 @@ goes in both: one line here, his words and the notes there.
 
 
 - 315. Finish up, then check live and hunt for any error so the platform is fine; then the messaging automation: list what the database needs, build the architecture; WhatsApp on his existing WABA (the Amara one) with the new number and new templates; SMS when a WhatsApp message is not delivered within about 1 hour (2026-12-13)
+  - Live check 2026-12-14, read only: the live database has all 88 migrations; no database or server errors in 24 hours; 2 normal sign-in warnings (a refused code, too many tries); only the accepted password warning and 4 speed notes (two read rules on one table). FAULT: the Nightly backup and Keep databases awake have not run since 2026-12-12, because GitHub refuses every job until the billing is fixed. The site could not be opened from this session (its network blocks rhemamedical.app).
+  - Plan written: docs/MESSAGING-PLAN.md. Waiting for his answers to its section 7.
 - 313. Always test my own work by myself; the align skill from the Drive (file 10) into this repository, run every time, improving, so every session uses it (2026-12-11). HIS YES 2026-12-11: "go ahead with the plan"
   - Built and pushed to the feature branch: the align skill, the measurer, the walk over every screen (4 widths, light and dark), CLAUDE.md section 5. First whole walk: 136 faults; 84 were the measurer misreading, now fixed. 52 real faults wait for his yes, because he would see the change:
     1. Typing boxes are 42px tall and the pick buttons beside them 45px (Register, Edit, Old file, record). One fix in the shared style: make them one height. HIS ANSWER 2026-12-11: "Yes".
