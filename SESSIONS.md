@@ -4,6 +4,16 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-14: LIVE at the 21:00 go-live (bffceb4): messaging 316/317
+  (6 messages, all switched off; Comes back on the note; Stop messages on
+  the file; Automations with the Messages inbox), the security fix for
+  the messenger doors (0 warnings on testing and live), and 319 (the
+  human check downloads when the sign in page opens). 318 server check:
+  healthy, no bug; the human check passing by itself is Cloudflare's
+  design. Demos rebuilt (465d87b). Next: his answers on the plan for Lab
+  results ready and Child immunisation (docs/MESSAGING-PLAN.md section 9),
+  then WhatsApp setup with him.
+
 - 2026-11-27: LIVE: 259 (PIN locked after 5 tries now goes to an email
   code and a new PIN; Forgot PIN? on the lock screen; a new PIN over an
   old one needs an email code from the last 15 minutes). Also the blue

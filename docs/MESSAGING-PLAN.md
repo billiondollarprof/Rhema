@@ -113,3 +113,36 @@ already matches `rhema_push_secret` in the database vault.
 3. Point the number's webhook at `/api/whatsapp/webhook` (an override for
    this number only, because the account is shared with Amara).
 4. Choose the SMS company and register the sender name.
+
+## 9. Next: the 2 messages Anthony chose (request 319, plan written 2026-12-14)
+
+Not started. Waiting for his answers to the questions below.
+
+### 9a. Lab results ready
+
+- **When:** the moment the lab sends a patient's results to the doctor
+  (the same "send" the lab already presses). Once per send, so a second
+  send of the remaining tests gives a second message.
+- **Words:** "Dear {name}, your test results are ready. Please see the
+  doctor at RHEMA Medical Center." Never the test name or the result.
+- **How:** WhatsApp first, SMS at once if it fails, like the other 6.
+- **Database:** one new kind (`lab_ready`), switched off, and the queue
+  gets the row when the lab sends. Nothing new on the lab's screen.
+- **Question:** should it also go when the results go to the front desk
+  only (no doctor on the request)?
+
+### 9b. Child immunisation reminders
+
+- **Today the app does not record vaccines.** So there are 2 ways:
+  1. **By the child's age only:** a reminder on the days the national
+     schedule says a vaccine is due (to confirm with the hospital's nurses:
+     at birth, 6, 10 and 14 weeks, 6 months, 9 months, 15 months). Simple,
+     but a child who already had the vaccine elsewhere still gets it.
+  2. **The nurse ticks the vaccine given** on the child's file (pick, never
+     type: the vaccines as buttons). The next one is worked out from the
+     schedule, and the reminder goes the day before. Right every time, and
+     the file shows the child's vaccines. Needs a new table and a screen.
+- **Who gets it:** the parent's phone, from the child's family on the file.
+- **Question:** way 1 or way 2? (Way 2 is better for the hospital; it is
+  more work and adds what the app stores about a child, so it is his yes
+  under the Nigeria Data Protection Act.)
