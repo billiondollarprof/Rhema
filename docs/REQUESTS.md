@@ -42,6 +42,40 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+316. **Messaging decisions, and run GitHub again** (2026-12-14) "you can
+    try the GitHub run again. It's open... For the SMS, okay, run it only
+    on failed... once it fails, let's go to SMS in seconds. No need for 1
+    hour... It occurred to me that WhatsApp shows failed messages... make
+    sure to build it well, so there are no complications. There's nothing
+    like a retry. Idempotency... and double this thing is checked for.
+    Then for the consent for messaging... when the patient receives the
+    message for the first time, or each time they receive a message, there
+    will be a opt-out button... they can decide at any point that they
+    want to unsubscribe... we can make it a quick reply. If they like the
+    message, they will put like. If they don't like it, they put thumbs
+    down. Then the system automatically, if they put thumbs down, system
+    can ask them if they want to opt out or remain with a quick reply...
+    We have used that shape on Amara... It's not just antenatal... A
+    person who has an appointment with the doctor that is not antenatal
+    still gets a reminder a day before, especially when their appointment
+    is like in 7 days time... 7 calendar days, not working days. The
+    messages that go first... antenatal reminder, birthday, 3-day
+    check-in, and appointment reminder... the hospital don't do booking
+    for now... Even if they do booking, it's still appointment reminder...
+    these messages will require us to have extra 1 or 2 extra fields in
+    the forms... for the front desk or the doctor. I think the doctor most
+    especially. And... the midwife... check where it's appropriate for
+    them to add 1 extra field or not, or we can still use it without them
+    adding extra field. Nigeria data protection... when we go to bank...
+    they don't used to tell us before they start sending us messages...
+    the first message, they ask you if you want to opt out or not... since
+    it's the front desk, you can't be asking all the time. You might be
+    registering somebody for emergency... the first message can come
+    with... a note... that all these messages is not for promotion...
+    It's just reminder, check-in, and all of that... you can compare the
+    prices. Meta's price, you can compare everything you want to compare.
+    Do your proper research."
+
 315. **Finish up, check live, then the messaging automation** (2026-12-13)
     "Once you are done, let's finish up, and you can run the whatever check
     you want to run to live and make sure everything is fine. You can hunt

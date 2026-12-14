@@ -32,9 +32,11 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 316. Messaging decisions: SMS at once when WhatsApp says failed (no 1 hour wait); built with no double sends; no consent form, the first message says it is never promotion and every message has quick replies (thumbs up, thumbs down, then "opt out or stay"), opt out any time; 4 messages first: antenatal reminder, birthday, 3 day check-in, appointment reminder the day before for any appointment 7 or more calendar days away; find where the doctor or midwife sets the return date; compare Meta and SMS prices properly. Also: run GitHub again (2026-12-14)
 - 315. Finish up, then check live and hunt for any error so the platform is fine; then the messaging automation: list what the database needs, build the architecture; WhatsApp on his existing WABA (the Amara one) with the new number and new templates; SMS when a WhatsApp message is not delivered within about 1 hour (2026-12-13)
   - Live check 2026-12-14, read only: the live database has all 88 migrations; no database or server errors in 24 hours; 2 normal sign-in warnings (a refused code, too many tries); only the accepted password warning and 4 speed notes (two read rules on one table). FAULT: the Nightly backup and Keep databases awake have not run since 2026-12-12, because GitHub refuses every job until the billing is fixed. The site could not be opened from this session (its network blocks rhemamedical.app).
-  - Plan written: docs/MESSAGING-PLAN.md. Waiting for his answers to its section 7.
+  - 2026-12-14 ~07:00 WAT: GitHub runs again. Testing green; Nightly backup and Keep databases awake green; main fast-forwarded to testing; CI and Deploy (smoke test) green on live. The box heights (c31b5f5) are live.
+  - Plan rewritten with his 316 decisions and prices: docs/MESSAGING-PLAN.md. Waiting for his yes on its section 5 (the database batch).
 - 313. Always test my own work by myself; the align skill from the Drive (file 10) into this repository, run every time, improving, so every session uses it (2026-12-11). HIS YES 2026-12-11: "go ahead with the plan"
   - Built and pushed to the feature branch: the align skill, the measurer, the walk over every screen (4 widths, light and dark), CLAUDE.md section 5. First whole walk: 136 faults; 84 were the measurer misreading, now fixed. 52 real faults wait for his yes, because he would see the change:
     1. Typing boxes are 42px tall and the pick buttons beside them 45px (Register, Edit, Old file, record). One fix in the shared style: make them one height. HIS ANSWER 2026-12-11: "Yes".
@@ -177,6 +179,7 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+- 2026-12-14, messaging: SMS goes in seconds when WhatsApp reports failed, never after a wait. No consent form at registration: the first message says it is not promotion, and every message lets the patient opt out (quick reply buttons, as on Amara). The first 4 messages: antenatal reminder, birthday, 3 day check-in, appointment reminder.
 - 2026-12-14: Rhema sessions work only on Rhema, never the StellaXafe (nwobosi) repo (his words: "I don't think you should work on that repo anymore. Just focus on Rema"). StellaXafe work stays on a branch and its testing; he takes it live himself. What this session left there: testing holds the self-checks and the darker green (b0362ff); branch claude/self-check-from-rhema holds 1 more commit (5557ac2, navy switch and darker amber), not on testing; main untouched. Recorded in that repo's docs/state/OPEN.md for its own session.
 
 - 2026-12-11: go live once a day, by hand, to save GitHub minutes, and keep
