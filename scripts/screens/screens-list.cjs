@@ -171,6 +171,8 @@ const RECORD_DAY = {
       findings: 'Febrile, not pale, chest clear',
       assessment: 'Malaria',
       plan: 'Out-patient treatment, give medicines as charted, encourage oral fluids, review in 48 hours',
+      // The day the doctor asked the patient to come back (request 317).
+      come_back_on: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
       created_at: hoursAgo(14),
       // Written by the signed in doctor, so Void shows (request 229).
       written_by: '00000000-0000-0000-0000-0000000000e1',
@@ -320,6 +322,106 @@ const MANY_MEDICINES = Array.from({ length: 160 }, (_, at) => ({
 }))
 
 // ===== Made up staff for the Admin screen (request 268) =====
+// Made up messages to patients (request 317): the 6 kinds, a week of counts,
+// two conversations and one thread. Phone numbers are not real.
+const MESSAGE_KINDS = [
+  ['antenatal_tomorrow', 'Antenatal visit, the day before', 'whatsapp', true],
+  ['antenatal_today', 'Antenatal visit, the morning of the day', 'whatsapp', true],
+  ['appointment_tomorrow', 'Appointment, the day before', 'whatsapp', false],
+  ['appointment_today', 'Appointment, the morning of the day', 'whatsapp', false],
+  ['check_in', 'Check-in after discharge', 'whatsapp', true],
+  ['birthday', 'Happy birthday', 'sms', false],
+].map(([key, title, channel, on], at) => ({ key, title, sort: at + 1, channel, switched_on: on }))
+const MESSAGE_COUNTS = [
+  {
+    kind: 'antenatal_tomorrow',
+    waiting: 2,
+    by_whatsapp: 11,
+    by_sms: 3,
+    not_reached: 1,
+    cancelled: 0,
+    likes: 6,
+    dislikes: 1,
+    stops: 0,
+  },
+  {
+    kind: 'check_in',
+    waiting: 0,
+    by_whatsapp: 4,
+    by_sms: 1,
+    not_reached: 0,
+    cancelled: 1,
+    likes: 3,
+    dislikes: 0,
+    stops: 1,
+  },
+]
+const INBOX = [
+  {
+    phone: '+2348000000001',
+    names: 'Adaeze Okafor',
+    last_words: 'Thank you, I will come tomorrow morning.',
+    last_button: null,
+    last_at: new Date(Date.now() - 20 * 60000).toISOString(),
+    last_direction: 'in',
+    unread: 2,
+    can_answer: true,
+    stopped: false,
+  },
+  {
+    phone: '+2348000000002',
+    names: null,
+    last_words: null,
+    last_button: 'stop',
+    last_at: new Date(Date.now() - 26 * 3600000).toISOString(),
+    last_direction: 'in',
+    unread: 0,
+    can_answer: false,
+    stopped: true,
+  },
+]
+const THREAD = [
+  {
+    id: 1,
+    direction: 'out',
+    channel: 'whatsapp',
+    body: 'Dear Adaeze, your antenatal visit is tomorrow, Tuesday 15 December. We look forward to seeing you.',
+    button: null,
+    status: 'read',
+    sent_by_name: null,
+    created_at: new Date(Date.now() - 3 * 3600000).toISOString(),
+    about_kind: 'antenatal_tomorrow',
+  },
+  {
+    id: 2,
+    direction: 'in',
+    channel: 'whatsapp',
+    body: null,
+    button: 'like',
+    status: null,
+    sent_by_name: null,
+    created_at: new Date(Date.now() - 2 * 3600000).toISOString(),
+    about_kind: null,
+  },
+  {
+    id: 3,
+    direction: 'in',
+    channel: 'whatsapp',
+    body: 'Thank you, I will come tomorrow morning.',
+    button: null,
+    status: null,
+    sent_by_name: null,
+    created_at: new Date(Date.now() - 20 * 60000).toISOString(),
+    about_kind: null,
+  },
+]
+const MESSAGES_EXTRA = {
+  'rest/v1/message_kinds': MESSAGE_KINDS,
+  '/rpc/messages_summary': MESSAGE_COUNTS,
+  '/rpc/messages_inbox': INBOX,
+  '/rpc/messages_thread': THREAD,
+}
+
 const NOW = Date.now()
 const ago = (minutes) => new Date(NOW - minutes * 60000).toISOString()
 const person = (n, name, role, room) => ({
@@ -659,6 +761,34 @@ module.exports.SCREENS = [
   { path: '/', waitFor: 'Registered today', role: 'admin', admin: true, medical: true },
   { path: '/patients/', waitFor: 'Find patient' },
   { path: '/patients/?p=1', waitFor: 'Adaeze Okafor' },
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Adaeze Okafor',
+    extra: {
+      '/rpc/patient_messages_state': {
+        has_phone: true,
+        stopped: false,
+        how: null,
+        changed_at: null,
+        can_change: true,
+      },
+    },
+    mustSee: ['Stop messages'],
+  },
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Adaeze Okafor',
+    extra: {
+      '/rpc/patient_messages_state': {
+        has_phone: true,
+        stopped: true,
+        how: 'admin',
+        changed_at: '2026-12-10T09:00:00Z',
+        can_change: true,
+      },
+    },
+    mustSee: ['Start messages'],
+  },
   { path: '/patients/register/', waitFor: 'Register patient' },
   { path: '/patients/edit/?p=1', waitFor: 'Edit patient' },
   { path: '/patients/record/?p=1', waitFor: 'Current medications', medical: true },
@@ -1184,7 +1314,15 @@ module.exports.SCREENS = [
       },
     },
   },
-  { path: '/automations/', waitFor: 'Happy birthday' },
+  { path: '/automations/', waitFor: 'Messages to patients', extra: MESSAGES_EXTRA },
+  {
+    path: '/automations/',
+    waitFor: 'Messages from patients',
+    role: 'admin',
+    admin: true,
+    extra: MESSAGES_EXTRA,
+    mustSee: ['Adaeze Okafor', 'Switch'],
+  },
   {
     path: '/payments/receipt/?id=1',
     waitFor: 'RHEMA MEDICAL CENTRE',

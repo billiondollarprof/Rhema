@@ -57,6 +57,32 @@ import { ROUTES } from '@/lib/record/signers'
 import { useDraft } from '@/lib/drafts/drafts'
 import DraftBack from '@/components/drafts/DraftBack'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
+import { serverNow } from '@/lib/time/serverTime'
+
+// "Comes back" (request 317): the day the doctor wants the patient back.
+// The patient gets a reminder: the day before when it is 7 or more days
+// away, else on the morning of the day. Today is the hospital's today.
+const COME_BACK: [string, number][] = [
+  ['In 1 week', 7],
+  ['In 2 weeks', 14],
+  ['In 1 month', 30],
+  ['In 3 months', 91],
+]
+const hospitalToday = () =>
+  serverNow().toLocaleDateString('en-CA', { timeZone: HOSPITAL_TIME_ZONE })
+function afterDays(days: number): string {
+  const day = new Date(`${hospitalToday()}T12:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + days)
+  return day.toISOString().slice(0, 10)
+}
+const comeBackWords = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 
 type Props = {
   client: SupabaseClient
@@ -121,7 +147,7 @@ export default function ConsultationsSection({
   canPrescribe = false,
   canRequestLab = false,
 }: Props) {
-  const empty = { title: '', complaint: '', findings: '', assessment: '', plan: '' }
+  const empty = { title: '', complaint: '', findings: '', assessment: '', plan: '', comeBack: '' }
   // On the full page the note is open to write at once.
   const [adding, setAdding] = useState(fullPage && canWrite)
   // Seen by: the person signed in, with their room (request 225); never
@@ -181,6 +207,7 @@ export default function ConsultationsSection({
         patient_id: patientId,
         title: parts.title.trim() || null,
         ...values,
+        come_back_on: parts.comeBack || null,
         written_by: staffId,
       })
       if (result) {
@@ -295,6 +322,44 @@ export default function ConsultationsSection({
               />
             </div>
           ))}
+
+          {/* ===== 3b. Comes back (request 317) =====
+              Pick a common gap, or a date. Tap the chosen one again to clear. */}
+          <div className={`${styles.field} ${fullPage ? styles.sheetRow : ''}`}>
+            <span id="consult-come-back">Comes back</span>
+            <div className={styles.phrases} role="group" aria-labelledby="consult-come-back">
+              {COME_BACK.map(([words, days]) => {
+                const day = afterDays(days)
+                return (
+                  <button
+                    key={words}
+                    type="button"
+                    className={styles.phrase}
+                    aria-pressed={parts.comeBack === day}
+                    onClick={() =>
+                      setParts({ ...parts, comeBack: parts.comeBack === day ? '' : day })
+                    }
+                  >
+                    {words}
+                  </button>
+                )
+              })}
+              <input
+                aria-label="Comes back on another date"
+                className={styles.input}
+                type="date"
+                min={afterDays(1)}
+                max={afterDays(366)}
+                value={parts.comeBack}
+                onChange={(event) => setParts({ ...parts, comeBack: event.target.value })}
+              />
+            </div>
+            {parts.comeBack ? (
+              <p className={styles.muted}>
+                Comes back {comeBackWords(parts.comeBack)}. The patient gets a reminder.
+              </p>
+            ) : null}
+          </div>
 
           {/* ===== 4. Medicines for the chart, in their own box ===== */}
           <div className={styles.medicinesCard}>
@@ -580,6 +645,7 @@ export default function ConsultationsSection({
                           findings: line.findings ?? '',
                           assessment: line.assessment ?? '',
                           plan: line.plan ?? '',
+                          comeBack: line.come_back_on ?? '',
                         })
                         setMedicines([])
                         setSaved(false)
@@ -597,6 +663,12 @@ export default function ConsultationsSection({
                 <dd className={styles.note}>{line[part.key]}</dd>
               </div>
             ))}
+            {line.come_back_on ? (
+              <div>
+                <dt>Comes back</dt>
+                <dd>{comeBackWords(line.come_back_on)}</dd>
+              </div>
+            ) : null}
           </dl>
         </Line>
       ))}

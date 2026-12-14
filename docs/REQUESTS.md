@@ -42,6 +42,42 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+317. **Messaging: final rules, and build it now** (2026-12-14) "For the
+    antenatal, antenatal is very, very much prioritized... we are going to
+    use time base for all of them. It doesn't matter whether it's 3 days or
+    their visit is in 2 days' time. They will still have this. For those
+    whose visit is in 7 days or something like that, they will still have
+    that 24 hours to reminder. It's a standard for all appointments
+    reminder. But for antenatal, they'll have an extra one that... comes on
+    the morning of their appointment... If there's time, you put the
+    time... For the SMS, the message that comes underneath it is like,
+    reply stop if you would want to opt out... The quick reply talks with
+    our platform now. So on the automation section, we'll always see their
+    quick reply... when they type on the WhatsApp, the admin can respond...
+    the same thing with replies from patients... they'll be able to see all
+    the patient's responses and the message they sent to the number... the
+    messages can carry... the doctor's or matron's number... But for now,
+    let's keep it simple... when somebody sends a message on WhatsApp,
+    they'll read it inside the app. So we'll section that place as a
+    messaging place, make it easy. It looks nice... inside of the
+    automation section... is there any other type of message that is there
+    apart from these 4? And do we really need those? ...the 3-day check-in
+    is it marketing? It's not marketing. It's utility... It's called
+    checkup... it depends on how we design both... if it's going to be that
+    costly, then now we are going to use SMS... for other messages that
+    fall under utility, we'll use WhatsApp. Then the one that is going to
+    fall under marketing, if we don't have a way to force it to be utility,
+    then we are just going to use SMS for only that one... if somebody say
+    that they don't want to send message, front desk should be able to
+    switch it off. Admin should also be able to switch it off for them. So
+    for the database bash, yes, you can carry on. Every antenatal return
+    gets a reminder. But for the ones that extend their return up to 7
+    days, gets that 24 hours before. And they don't get [the morning]
+    reminder anymore because they've gotten the 24-hour reminder. Then
+    every other one gets [the morning] reminder... so that we don't send
+    you 2 reminders, which can be annoying. I will add and verify the
+    number later. Just build the things you need to build now."
+
 316. **Messaging decisions, and run GitHub again** (2026-12-14) "you can
     try the GitHub run again. It's open... For the SMS, okay, run it only
     on failed... once it fails, let's go to SMS in seconds. No need for 1

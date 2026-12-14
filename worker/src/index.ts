@@ -186,7 +186,10 @@ export async function handleApi(request: Request, env: Partial<Env> = {}): Promi
 
   // Messages to patients (request 317): see messaging.ts. Meta's webhook,
   // the SMS company's two calls, and the admin's answer to a patient.
-  if (url.pathname === '/api/whatsapp/webhook' && (request.method === 'GET' || request.method === 'POST')) {
+  if (
+    url.pathname === '/api/whatsapp/webhook' &&
+    (request.method === 'GET' || request.method === 'POST')
+  ) {
     return whatsappWebhook(request, env)
   }
   if (url.pathname === '/api/sms/report' && request.method === 'POST') {
@@ -236,7 +239,9 @@ export default {
     ctx.waitUntil(
       runMessages(env, when)
         .then((words) => console.log(words))
-        .catch((fault: unknown) => console.log(`Messages: stopped, ${String(fault).slice(0, 120)}`)),
+        .catch((fault: unknown) =>
+          console.log(`Messages: stopped, ${String(fault).slice(0, 120)}`),
+        ),
     )
   },
 }

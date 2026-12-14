@@ -32,6 +32,9 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 317. Messaging, final rules and BUILD NOW: antenatal always gets one reminder (the day before if the return was set 7 or more days ahead, else the morning of the day; never both), the same standard for every appointment; SMS ends "Reply STOP"; quick replies show in Automations; a Messages place in Automations to read patients' WhatsApp and SMS and reply; birthday by SMS if Meta calls it marketing, check-in worded as utility on WhatsApp; front desk and admin can stop messages for a patient; yes to the database batch; he adds and verifies the number later. Asked: which other automations are on that page and do we need them (2026-12-14)
+  - BUILT 2026-12-14, on the branch, not yet on testing: the database (6 kinds, all switched off; queue; stops by phone; the patients' messages; 11 tests pass, 18 deliberate breaks caught), the Worker (timer, WhatsApp, SMS at once on failure, webhook, STOP, the answer from the inbox; 99 tests pass), and the screens ("Comes back" on the consultation note, Messages on the patient file with Stop and Start, Automations with the 6 messages and the Messages place). Plan: docs/MESSAGING-PLAN.md.
+  - Waiting on him: the number on Meta, the 10 templates, the SMS company (a two-way number for STOP costs extra), and whether appointments need a time.
 - 316. Messaging decisions: SMS at once when WhatsApp says failed (no 1 hour wait); built with no double sends; no consent form, the first message says it is never promotion and every message has quick replies (thumbs up, thumbs down, then "opt out or stay"), opt out any time; 4 messages first: antenatal reminder, birthday, 3 day check-in, appointment reminder the day before for any appointment 7 or more calendar days away; find where the doctor or midwife sets the return date; compare Meta and SMS prices properly. Also: run GitHub again (2026-12-14)
 - 315. Finish up, then check live and hunt for any error so the platform is fine; then the messaging automation: list what the database needs, build the architecture; WhatsApp on his existing WABA (the Amara one) with the new number and new templates; SMS when a WhatsApp message is not delivered within about 1 hour (2026-12-13)
   - Live check 2026-12-14, read only: the live database has all 88 migrations; no database or server errors in 24 hours; 2 normal sign-in warnings (a refused code, too many tries); only the accepted password warning and 4 speed notes (two read rules on one table). FAULT: the Nightly backup and Keep databases awake have not run since 2026-12-12, because GitHub refuses every job until the billing is fixed. The site could not be opened from this session (its network blocks rhemamedical.app).
@@ -407,6 +410,14 @@ These never come off the list.
   check is GitHub's smoke test plus the local screenshots of the same build.
   Adding a Playwright screenshot of the live address to the deploy workflow
   is on the list.
+
+- **Messaging key (request 317, 2026-12-14):** the Worker reaches the
+  messaging functions with the existing `PUSH_SECRET` (the same value as
+  `rhema_push_secret` in the database vault). No new database key. Why
+  least access holds: each `messenger_*` door checks that secret and does
+  one job (fill the queue, claim a row, record what happened, store a
+  reply); none can read a patient file or a table. The WhatsApp and SMS
+  keys go in as Cloudflare secrets on the Worker when he connects them.
 
 ### Waiting on Anthony
 

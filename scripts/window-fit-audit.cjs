@@ -5,7 +5,8 @@
  * the mobile screen. Everything should be within the viewport. If it's desktop,
  * like landscape, it should fit well." For each window (Write off the debt,
  * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
- * windows of request 311) at five sizes
+ * windows of request 311, Stop messages and Switch on a message of request
+ * 317) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
  * measures the window against the screen and fails if any part is outside, or
  * the page scrolls sideways. Run with the screens build (scripts/screens/serve.sh).
@@ -223,6 +224,38 @@ async function fit(page, label, vw, vh) {
       .click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Disconnect Drive', vw, vh))) bad++
+    await ctx.close()
+    // 5. Stop messages for one patient (request 317)
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'front_desk' })
+    page = await ctx.newPage()
+    await mockSupabase(page, {
+      'rpc/patient_messages_state': {
+        has_phone: true,
+        stopped: false,
+        how: null,
+        changed_at: null,
+        can_change: true,
+      },
+    })
+    await page.goto('http://127.0.0.1:3100/patients/?p=1')
+    await page.getByRole('button', { name: 'Stop messages', exact: true }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Stop messages', vw, vh))) bad++
+    await ctx.close()
+    // 6. Switch on a message to patients (request 317)
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'admin', admin: true, medical: true })
+    page = await ctx.newPage()
+    await mockSupabase(page, {
+      'rest/v1/message_kinds': [
+        { key: 'birthday', title: 'Happy birthday', sort: 1, channel: 'sms', switched_on: false },
+      ],
+    })
+    await page.goto('http://127.0.0.1:3100/automations/')
+    await page.getByRole('button', { name: 'Switch on', exact: true }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Switch on a message', vw, vh))) bad++
     await ctx.close()
   }
   await b.close()

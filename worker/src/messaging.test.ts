@@ -42,7 +42,8 @@ const BIRTHDAY: Claimed = {
   about_on: '2026-12-15',
   kind: 'appointment_tomorrow',
   template: 'rhema_appointment_tomorrow_first',
-  sms_text: 'RHEMA Medical Center: Dear {name}, your appointment with the doctor is tomorrow, {date}.',
+  sms_text:
+    'RHEMA Medical Center: Dear {name}, your appointment with the doctor is tomorrow, {date}.',
   first_message: true,
 }
 
@@ -71,7 +72,9 @@ function pretend(
     if (url.includes('africastalking')) {
       return Response.json({
         SMSMessageData: {
-          Recipients: [{ status: opts.smsOk === false ? 'InvalidPhoneNumber' : 'Success', messageId: 'ATX1' }],
+          Recipients: [
+            { status: opts.smsOk === false ? 'InvalidPhoneNumber' : 'Success', messageId: 'ATX1' },
+          ],
         },
       })
     }
@@ -130,8 +133,12 @@ describe('the words', () => {
   })
 
   it('reads a quick reply, a button answer and a photo', () => {
-    expect(readIncoming({ type: 'button', button: { payload: 'dislike:5', text: '👎' } }).button).toBe('dislike')
-    expect(readIncoming({ type: 'interactive', interactive: { button_reply: { id: 'stop' } } }).button).toBe('stop')
+    expect(
+      readIncoming({ type: 'button', button: { payload: 'dislike:5', text: '👎' } }).button,
+    ).toBe('dislike')
+    expect(
+      readIncoming({ type: 'interactive', interactive: { button_reply: { id: 'stop' } } }).button,
+    ).toBe('stop')
     expect(readIncoming({ type: 'image' }).words).toBe('(sent a photo)')
   })
 })
@@ -140,12 +147,15 @@ describe('the testing site', () => {
   it('messages only the listed numbers when a list is set', () => {
     expect(allowedHere({}, '2348030008505')).toBe(true)
     expect(allowedHere({ MESSAGES_ONLY_TO: '2348000000001' }, '2348030008505')).toBe(false)
-    expect(allowedHere({ MESSAGES_ONLY_TO: '2348000000001, 2348030008505' }, '2348030008505')).toBe(true)
+    expect(allowedHere({ MESSAGES_ONLY_TO: '2348000000001, 2348030008505' }, '2348030008505')).toBe(
+      true,
+    )
   })
 
   it('never calls WhatsApp or the SMS company for a number not on the list', async () => {
     const world = pretend({
-      messenger_sent: (a) => (a.accepted ? { result: 'sent' } : { result: 'send_sms', ...BIRTHDAY }),
+      messenger_sent: (a) =>
+        a.accepted ? { result: 'sent' } : { result: 'send_sms', ...BIRTHDAY },
     })
     await sendOne({ ...ENV, MESSAGES_ONLY_TO: '2348000000001' }, world.send, BIRTHDAY)
     expect(world.to('graph.facebook.com')).toHaveLength(0)
@@ -204,7 +214,9 @@ describe('the timer', () => {
 
   it('does nothing until it is set up', async () => {
     const world = pretend({})
-    expect(await runMessages({}, new Date('2026-12-14T07:17:00Z'), world.send)).toContain('not set up')
+    expect(await runMessages({}, new Date('2026-12-14T07:17:00Z'), world.send)).toContain(
+      'not set up',
+    )
     expect(world.calls).toHaveLength(0)
   })
 })
@@ -215,20 +227,39 @@ describe("Meta's webhook", () => {
       'https://x/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=check-word&hub.challenge=42',
     )
     expect(await (await whatsappWebhook(good, ENV)).text()).toBe('42')
-    const bad = new Request('https://x/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=no&hub.challenge=42')
+    const bad = new Request(
+      'https://x/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=no&hub.challenge=42',
+    )
     expect((await whatsappWebhook(bad, ENV)).status).toBe(403)
   })
 
   it('refuses a call Meta did not sign', async () => {
     const world = pretend({})
-    const response = await whatsappWebhook(await metaCall(ours({}), 'sha256=' + '0'.repeat(64)), ENV, world.send)
+    const response = await whatsappWebhook(
+      await metaCall(ours({}), 'sha256=' + '0'.repeat(64)),
+      ENV,
+      world.send,
+    )
     expect(response.status).toBe(401)
     expect(world.calls).toHaveLength(0)
   })
 
   it('ignores news for the other business on the shared account', async () => {
     const world = pretend({})
-    const other = { entry: [{ changes: [{ value: { metadata: { phone_number_id: '999' }, statuses: [{ id: 'w', status: 'failed' }] } }] }] }
+    const other = {
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                metadata: { phone_number_id: '999' },
+                statuses: [{ id: 'w', status: 'failed' }],
+              },
+            },
+          ],
+        },
+      ],
+    }
     expect((await whatsappWebhook(await metaCall(other), ENV, world.send)).status).toBe(200)
     expect(world.calls).toHaveLength(0)
   })
@@ -238,7 +269,9 @@ describe("Meta's webhook", () => {
       messenger_whatsapp_status: () => ({ result: 'send_sms', ...BIRTHDAY }),
       messenger_sent: () => ({ result: 'sms_sent' }),
     })
-    const call = await metaCall(ours({ statuses: [{ id: 'wamid.X', status: 'failed', errors: [{ code: 131026 }] }] }))
+    const call = await metaCall(
+      ours({ statuses: [{ id: 'wamid.X', status: 'failed', errors: [{ code: 131026 }] }] }),
+    )
     expect((await whatsappWebhook(call, ENV, world.send)).status).toBe(200)
     expect(JSON.parse(world.to('rpc/messenger_whatsapp_status')[0].body)).toMatchObject({
       provider_id: 'wamid.X',
@@ -254,7 +287,17 @@ describe("Meta's webhook", () => {
       messenger_auto_reply: () => 'done',
     })
     const call = await metaCall(
-      ours({ messages: [{ from: '2348030008505', id: 'in.1', type: 'button', button: { payload: 'dislike:5' }, context: { id: 'wamid.A' } }] }),
+      ours({
+        messages: [
+          {
+            from: '2348030008505',
+            id: 'in.1',
+            type: 'button',
+            button: { payload: 'dislike:5' },
+            context: { id: 'wamid.A' },
+          },
+        ],
+      }),
     )
     await whatsappWebhook(call, ENV, world.send)
     expect(JSON.parse(world.to('rpc/messenger_incoming')[0].body)).toMatchObject({
@@ -278,7 +321,10 @@ describe("Meta's webhook", () => {
 describe('the SMS company', () => {
   it('refuses a report without our key', async () => {
     const world = pretend({})
-    const request = new Request('https://x/api/sms/report?key=wrong', { method: 'POST', body: 'id=ATX1&status=Failed' })
+    const request = new Request('https://x/api/sms/report?key=wrong', {
+      method: 'POST',
+      body: 'id=ATX1&status=Failed',
+    })
     expect((await smsReport(request, ENV, world.send)).status).toBe(401)
     expect(world.calls).toHaveLength(0)
   })
@@ -286,24 +332,43 @@ describe('the SMS company', () => {
   it('passes on a final report and ignores the in between ones', async () => {
     const world = pretend({ messenger_sms_status: () => 'done' })
     const url = 'https://x/api/sms/report?key=callback-key-made-up'
-    await smsReport(new Request(url, { method: 'POST', body: 'id=ATX1&status=Buffered' }), ENV, world.send)
-    await smsReport(new Request(url, { method: 'POST', body: 'id=ATX1&status=Success' }), ENV, world.send)
+    await smsReport(
+      new Request(url, { method: 'POST', body: 'id=ATX1&status=Buffered' }),
+      ENV,
+      world.send,
+    )
+    await smsReport(
+      new Request(url, { method: 'POST', body: 'id=ATX1&status=Success' }),
+      ENV,
+      world.send,
+    )
     expect(world.to('rpc/messenger_sms_status')).toHaveLength(1)
     expect(JSON.parse(world.to('rpc/messenger_sms_status')[0].body).delivered).toBe(true)
   })
 })
 
 describe('the admin answers a patient', () => {
-  const ask = (body: unknown, headers: Record<string, string> = { Authorization: `Bearer ${TOKEN}` }) =>
-    new Request('https://x/api/messages/answer', { method: 'POST', headers, body: JSON.stringify(body) })
+  const ask = (
+    body: unknown,
+    headers: Record<string, string> = { Authorization: `Bearer ${TOKEN}` },
+  ) =>
+    new Request('https://x/api/messages/answer', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    })
 
   it('needs a signed in person', async () => {
-    expect((await answerPatient(ask({ phone: '08030008505', words: 'Hi' }, {}), ENV)).status).toBe(401)
+    expect((await answerPatient(ask({ phone: '08030008505', words: 'Hi' }, {}), ENV)).status).toBe(
+      401,
+    )
   })
 
   it('passes on "too late to answer" without sending anything', async () => {
     const world = pretend({ messages_answer_start: () => ({ result: 'window_closed' }) })
-    const answer = await (await answerPatient(ask({ phone: '08030008505', words: 'Hi' }), ENV, world.send)).json()
+    const answer = await (
+      await answerPatient(ask({ phone: '08030008505', words: 'Hi' }), ENV, world.send)
+    ).json()
     expect(answer).toEqual({ result: 'window_closed' })
     expect(world.to('graph.facebook.com')).toHaveLength(0)
   })
@@ -313,9 +378,13 @@ describe('the admin answers a patient', () => {
       messages_answer_start: () => ({ result: 'send', id: 9, to: '2348030008505' }),
       messages_answer_result: () => 'done',
     })
-    const answer = await (await answerPatient(ask({ phone: '08030008505', words: 'Yes, Friday' }), ENV, world.send)).json()
+    const answer = await (
+      await answerPatient(ask({ phone: '08030008505', words: 'Yes, Friday' }), ENV, world.send)
+    ).json()
     expect(answer).toEqual({ result: 'sent' })
     expect(world.to('rpc/messages_answer_start')[0].headers.Authorization).toBe(`Bearer ${TOKEN}`)
-    expect(JSON.parse(world.to('rpc/messages_answer_result')[0].body).provider_id).toMatch(/^wamid\./)
+    expect(JSON.parse(world.to('rpc/messages_answer_result')[0].body).provider_id).toMatch(
+      /^wamid\./,
+    )
   })
 })

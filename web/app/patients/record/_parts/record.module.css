@@ -674,6 +674,13 @@ a.small {
   background: var(--tint-2);
 }
 
+/* The chosen "Comes back" gap (request 317). */
+.phrase[aria-pressed='true'] {
+  border-color: var(--link);
+  background: var(--tint-2);
+  font-weight: 600;
+}
+
 .medicineLine {
   display: grid;
   gap: 8px;

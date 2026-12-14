@@ -149,11 +149,15 @@ const worker = (env: MessagingEnv) => ({ secret: env.PUSH_SECRET })
 type Sent = { ok: true; id: string } | { ok: false; error: string }
 
 async function whatsapp(env: MessagingEnv, send: Send, body: unknown): Promise<Sent> {
-  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return { ok: false, error: 'WhatsApp not set up' }
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID)
+    return { ok: false, error: 'WhatsApp not set up' }
   try {
     const response = await send(`${GRAPH}/${env.WHATSAPP_PHONE_ID}/messages`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${env.WHATSAPP_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(body),
     })
     const answer = (await response.json().catch(() => ({}))) as {
@@ -240,7 +244,8 @@ async function sms(env: MessagingEnv, send: Send, to: string, words: string): Pr
       SMSMessageData?: { Recipients?: { status?: string; messageId?: string }[] }
     }
     const first = answer.SMSMessageData?.Recipients?.[0]
-    if (response.ok && first?.status === 'Success' && first.messageId) return { ok: true, id: first.messageId }
+    if (response.ok && first?.status === 'Success' && first.messageId)
+      return { ok: true, id: first.messageId }
     return { ok: false, error: `SMS ${first?.status ?? response.status}` }
   } catch {
     return { ok: false, error: 'SMS could not be reached' }
@@ -289,9 +294,14 @@ export async function sendOne(env: MessagingEnv, send: Send, message: Claimed): 
 // ===== 5. The timer: fill today's queue and send it =====
 // Only between 07:00 and 18:59 UTC (08:00 to 19:59 in Lagos), so nobody is
 // messaged at night. Answers a line for the log: counts only.
-export async function runMessages(env: MessagingEnv, when: Date, send: Send = fetch): Promise<string> {
+export async function runMessages(
+  env: MessagingEnv,
+  when: Date,
+  send: Send = fetch,
+): Promise<string> {
   if (!ready(env)) return 'Messages: not set up, nothing sent.'
-  if (!env.WHATSAPP_TOKEN && !env.SMS_API_KEY) return 'Messages: no WhatsApp or SMS key yet, nothing sent.'
+  if (!env.WHATSAPP_TOKEN && !env.SMS_API_KEY)
+    return 'Messages: no WhatsApp or SMS key yet, nothing sent.'
   const hour = when.getUTCHours()
   if (hour < 7 || hour > 18) return 'Messages: night time, nothing sent.'
 
@@ -312,7 +322,11 @@ export async function runMessages(env: MessagingEnv, when: Date, send: Send = fe
 // ===== 6. Meta's webhook =====
 
 // Meta signs every call with the app secret (X-Hub-Signature-256).
-export async function signedByMeta(raw: string, header: string | null, appSecret: string): Promise<boolean> {
+export async function signedByMeta(
+  raw: string,
+  header: string | null,
+  appSecret: string,
+): Promise<boolean> {
   const given = (header ?? '').replace(/^sha256=/, '')
   if (!/^[0-9a-f]{64}$/.test(given)) return false
   const key = await crypto.subtle.importKey(
@@ -346,7 +360,10 @@ export function readIncoming(m: MetaMessage): { words: string | null; button: st
     return { words: m.button?.text ?? null, button: pressed || null }
   }
   if (m.type === 'interactive') {
-    return { words: m.interactive?.button_reply?.title ?? null, button: m.interactive?.button_reply?.id ?? null }
+    return {
+      words: m.interactive?.button_reply?.title ?? null,
+      button: m.interactive?.button_reply?.id ?? null,
+    }
   }
   if (m.type === 'text') return { words: m.text?.body ?? null, button: null }
   const kinds: Record<string, string> = {
@@ -392,7 +409,9 @@ export async function whatsappWebhook(
 
   if (!ready(env) || !env.WHATSAPP_APP_SECRET) return new Response('Not set up', { status: 503 })
   const raw = await request.text()
-  if (!(await signedByMeta(raw, request.headers.get('X-Hub-Signature-256'), env.WHATSAPP_APP_SECRET)))
+  if (
+    !(await signedByMeta(raw, request.headers.get('X-Hub-Signature-256'), env.WHATSAPP_APP_SECRET))
+  )
     return new Response('Not allowed', { status: 401 })
 
   let payload: {
@@ -442,10 +461,12 @@ export async function whatsappWebhook(
           answers_provider_id: m.context?.id ?? null,
         })) as { reply?: string; to?: string }
         if (!answer.to) continue
-        if (answer.reply === 'ask_stop') await autoReply(env, send, answer.to, askStopBody(answer.to), WORDS.askStop)
+        if (answer.reply === 'ask_stop')
+          await autoReply(env, send, answer.to, askStopBody(answer.to), WORDS.askStop)
         if (answer.reply === 'stopped')
           await autoReply(env, send, answer.to, textBody(answer.to, WORDS.stopped), WORDS.stopped)
-        if (answer.reply === 'kept') await autoReply(env, send, answer.to, textBody(answer.to, WORDS.kept), WORDS.kept)
+        if (answer.reply === 'kept')
+          await autoReply(env, send, answer.to, textBody(answer.to, WORDS.kept), WORDS.kept)
       }
     }
   }
@@ -463,7 +484,11 @@ async function smsCaller(request: Request, env: MessagingEnv): Promise<URLSearch
   return new URLSearchParams(await request.text())
 }
 
-export async function smsReport(request: Request, env: MessagingEnv, send: Send = fetch): Promise<Response> {
+export async function smsReport(
+  request: Request,
+  env: MessagingEnv,
+  send: Send = fetch,
+): Promise<Response> {
   const form = await smsCaller(request, env)
   if (form instanceof Response) return form
   const id = form.get('id')
@@ -474,13 +499,17 @@ export async function smsReport(request: Request, env: MessagingEnv, send: Send 
       ...worker(env),
       provider_id: id,
       delivered: status === 'Success',
-      error: status === 'Success' ? null : form.get('failureReason') ?? status,
+      error: status === 'Success' ? null : (form.get('failureReason') ?? status),
     })
   }
   return new Response('OK', { status: 200 })
 }
 
-export async function smsIncoming(request: Request, env: MessagingEnv, send: Send = fetch): Promise<Response> {
+export async function smsIncoming(
+  request: Request,
+  env: MessagingEnv,
+  send: Send = fetch,
+): Promise<Response> {
   const form = await smsCaller(request, env)
   if (form instanceof Response) return form
   const from = form.get('from')
@@ -509,8 +538,13 @@ function tokenFrom(request: Request): string | null {
   return match ? match[1] : null
 }
 
-export async function answerPatient(request: Request, env: MessagingEnv, send: Send = fetch): Promise<Response> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return Response.json({ result: 'not_set_up' }, { status: 503 })
+export async function answerPatient(
+  request: Request,
+  env: MessagingEnv,
+  send: Send = fetch,
+): Promise<Response> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_KEY)
+    return Response.json({ result: 'not_set_up' }, { status: 503 })
   const token = tokenFrom(request)
   if (!token) return Response.json({ result: 'sign_in' }, { status: 401 })
   let phone = ''
@@ -527,15 +561,28 @@ export async function answerPatient(request: Request, env: MessagingEnv, send: S
 
   let start: { result?: string; id?: number; to?: string }
   try {
-    start = (await rpc(env, send, 'messages_answer_start', { to_phone: phone, words }, token)) as typeof start
+    start = (await rpc(
+      env,
+      send,
+      'messages_answer_start',
+      { to_phone: phone, words },
+      token,
+    )) as typeof start
   } catch {
     return Response.json({ result: 'not_allowed' }, { status: 403 })
   }
-  if (start.result !== 'send' || !start.id || !start.to) return Response.json({ result: start.result })
+  if (start.result !== 'send' || !start.id || !start.to)
+    return Response.json({ result: start.result })
 
   const sent = allowedHere(env, start.to)
     ? await whatsapp(env, send, textBody(start.to, words.trim()))
     : ({ ok: false, error: 'testing: not on the allowed list' } as Sent)
-  await rpc(env, send, 'messages_answer_result', { answer_id: start.id, provider_id: sent.ok ? sent.id : null }, token)
+  await rpc(
+    env,
+    send,
+    'messages_answer_result',
+    { answer_id: start.id, provider_id: sent.ok ? sent.id : null },
+    token,
+  )
   return Response.json({ result: sent.ok ? 'sent' : 'failed' })
 }

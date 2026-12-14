@@ -1,58 +1,43 @@
 /*
- * app/automations/page.tsx: Automations, the messages and alerts that will
- * send themselves, shown as coming soon.
+ * app/automations/page.tsx: Automations, the messages and alerts that send
+ * themselves.
  *
  * Why: request 150 (Anthony, 2026-11-04), for showing the system to a new
  * client: "at the back of the hamburger menu, put automations there...
  * the WhatsApp messaging stuff that we are going to automate, the birthday,
- * happy birthday... put them as coming soon. So when I open it, it's
- * looking like I already have a demo for them."
+ * happy birthday... put them as coming soon." Then request 317
+ * (2026-12-14): the 4 messages to patients are real (reminders, birthday,
+ * the 3 day check-in), with the Messages place where the admin reads what
+ * patients send and answers. The rest stay "coming soon".
  *
- * Then, when testing went back to Rhema: "the automation section, don't
- * remove it... Keep it at the menu icon there... they will see that that's
- * the next thing on the line." So it is in the menu on every build.
+ * Who sees what: everybody sees the messages and whether each is On. The
+ * admin switches them, sees the last 7 days, and reads the Messages place.
  *
- * Never: send anything from here. Nothing on this page is switched on yet.
+ * Never: send anything from the "coming soon" cards; show patients'
+ * messages to anybody but the admin (the database refuses anyway).
  */
 'use client'
 
+import { useCallback, useEffect, useState } from 'react'
 import styles from './automations.module.css'
 import AppShell from '@/components/shell/AppShell'
+import Conversations from './_parts/Conversations'
+import MessageKinds from './_parts/MessageKinds'
+import { loadCounts, loadKinds, type Counts, type Kind } from './_parts/data'
 import Icon from '@/components/shell/Icon'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 
-// ===== 1. What will send itself =====
+// ===== 1. Coming soon: what will send itself later =====
 type Automation = { icon: string; title: string; when: string; does: string; by: string[] }
 
 const FOR_PATIENTS: Automation[] = [
-  {
-    icon: 'cake',
-    title: 'Happy birthday',
-    when: 'On the patient’s birthday, at 8 am',
-    does: 'Sends a warm birthday message from the hospital.',
-    by: ['WhatsApp', 'SMS'],
-  },
-  {
-    icon: 'calendar',
-    title: 'Appointment reminders',
-    when: 'The day before, and 2 hours before',
-    does: 'Reminds the patient of the date, the time and the room.',
-    by: ['WhatsApp', 'SMS'],
-  },
   {
     icon: 'lab',
     title: 'Lab results ready',
     when: 'As soon as the lab saves a result',
     does: 'Tells the patient the result is ready to discuss with the doctor.',
     by: ['WhatsApp'],
-  },
-  {
-    icon: 'heart',
-    title: 'Antenatal check reminders',
-    when: 'When each antenatal visit is due',
-    does: 'Reminds the mother of her next check, by the week of her pregnancy.',
-    by: ['WhatsApp', 'SMS'],
   },
   {
     icon: 'baby',
@@ -66,13 +51,6 @@ const FOR_PATIENTS: Automation[] = [
     title: 'Medicine refill reminders',
     when: 'A few days before a prescription runs out',
     does: 'Reminds the patient to come back for a refill.',
-    by: ['WhatsApp'],
-  },
-  {
-    icon: 'msg',
-    title: 'After-visit check-in',
-    when: '2 days after a visit',
-    does: 'Asks the patient how they are feeling. Their reply goes to the Front Desk.',
     by: ['WhatsApp'],
   },
   {
@@ -111,8 +89,29 @@ const FOR_THE_HOSPITAL: Automation[] = [
 export default function AutomationsPage() {
   const auth = useAuth()
   useRightPage(auth.status, '/automations/')
+  const { client, staff: me } = auth
+  const isAdmin = Boolean(me?.can_admin)
 
-  if (auth.status !== 'ready') return null
+  // ===== 2. The messages to patients, and their last 7 days =====
+  const [kinds, setKinds] = useState<Kind[] | null>(null)
+  const [counts, setCounts] = useState<Counts[] | null>(null)
+  const reload = useCallback(async () => {
+    if (!client) return
+    const [found, numbers] = await Promise.all([
+      loadKinds(client),
+      isAdmin ? loadCounts(client) : null,
+    ])
+    if (found) setKinds(found)
+    setCounts(numbers)
+  }, [client, isAdmin])
+
+  useEffect(() => {
+    if (auth.status !== 'ready') return
+    const timer = window.setTimeout(() => void reload(), 0)
+    return () => window.clearTimeout(timer)
+  }, [auth.status, reload])
+
+  if (auth.status !== 'ready' || !client) return null
 
   return (
     <AppShell>
@@ -128,8 +127,18 @@ export default function AutomationsPage() {
             </p>
           </div>
         </div>
-        <Group title="For patients" list={FOR_PATIENTS} />
-        <Group title="For the hospital" list={FOR_THE_HOSPITAL} />
+        {kinds ? (
+          <MessageKinds
+            client={client}
+            kinds={kinds}
+            counts={counts}
+            isAdmin={isAdmin}
+            onChanged={() => void reload()}
+          />
+        ) : null}
+        {isAdmin ? <Conversations client={client} /> : null}
+        <Group title="Coming soon, for patients" list={FOR_PATIENTS} />
+        <Group title="Coming soon, for the hospital" list={FOR_THE_HOSPITAL} />
       </div>
     </AppShell>
   )

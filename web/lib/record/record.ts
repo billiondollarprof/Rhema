@@ -125,6 +125,9 @@ export type Consultation = Voidable & {
   findings: string | null
   assessment: string | null
   plan: string | null
+  // The day the doctor wants the patient back (request 317). Missing in a
+  // device copy made before 2026-12-14.
+  come_back_on?: string | null
   created_at: string
   author: { full_name: string } | null
   // The clinician who saw the patient (request 224).
@@ -303,7 +306,7 @@ export async function loadRecord(
     ).limit(50),
     byPatient(
       'consultation_notes',
-      `${VOID}, title, complaint, findings, assessment, plan, created_at, written_by, signed_by, author:staff!written_by(full_name), signer:staff!signed_by(full_name)`,
+      `${VOID}, title, complaint, findings, assessment, plan, come_back_on, created_at, written_by, signed_by, author:staff!written_by(full_name), signer:staff!signed_by(full_name)`,
       'created_at',
     ).limit(30),
     byPatient(
