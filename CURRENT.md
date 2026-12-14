@@ -177,6 +177,7 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+- 2026-12-14: Rhema sessions work only on Rhema, never the StellaXafe (nwobosi) repo (his words: "I don't think you should work on that repo anymore. Just focus on Rema"). StellaXafe work stays on a branch and its testing; he takes it live himself. What this session left there: testing holds the self-checks and the darker green (b0362ff); branch claude/self-check-from-rhema holds 1 more commit (5557ac2, navy switch and darker amber), not on testing; main untouched. Recorded in that repo's docs/state/OPEN.md for its own session.
 
 - 2026-12-11: go live once a day, by hand, to save GitHub minutes, and keep
   it that way after subscribing ("Even if we start subscribing, should be
