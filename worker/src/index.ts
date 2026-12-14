@@ -23,10 +23,18 @@ import { emailInvite, type InvitesEnv } from './invites'
 import { emailReceipt, type ReceiptsEnv } from './receipts'
 import { emailRecord, type RecordsEnv } from './records'
 import { sendToAll, type Device, safeAppPath, safeTag } from './push'
+import {
+  answerPatient,
+  runMessages,
+  smsIncoming,
+  smsReport,
+  whatsappWebhook,
+  type MessagingEnv,
+} from './messaging'
 
 // ===== 1. What the Worker is given by Cloudflare =====
 export interface Env
-  extends FilesEnv, InvitesEnv, ReceiptsEnv, RecordsEnv, BackupTimerEnv, DriveEnv {
+  extends FilesEnv, InvitesEnv, ReceiptsEnv, RecordsEnv, BackupTimerEnv, DriveEnv, MessagingEnv {
   // The built screens (web/out), served as static files.
   ASSETS: Fetcher
   // Call attention push (set by the push-keys workflow). Until they are
@@ -176,6 +184,21 @@ export async function handleApi(request: Request, env: Partial<Env> = {}): Promi
     return receiveError(request)
   }
 
+  // Messages to patients (request 317): see messaging.ts. Meta's webhook,
+  // the SMS company's two calls, and the admin's answer to a patient.
+  if (url.pathname === '/api/whatsapp/webhook' && (request.method === 'GET' || request.method === 'POST')) {
+    return whatsappWebhook(request, env)
+  }
+  if (url.pathname === '/api/sms/report' && request.method === 'POST') {
+    return smsReport(request, env)
+  }
+  if (url.pathname === '/api/sms/incoming' && request.method === 'POST') {
+    return smsIncoming(request, env)
+  }
+  if (url.pathname === '/api/messages/answer' && request.method === 'POST') {
+    return answerPatient(request, env)
+  }
+
   // Invitation emails (2026-11-07): see invites.ts.
   if (url.pathname === '/api/invites/email' && request.method === 'POST') {
     return emailInvite(request, env)
@@ -209,5 +232,11 @@ export default {
     ctx.waitUntil(startBackup(env, when).then((words) => console.log(words)))
     // The monthly Google Drive backup, at the end of the month (226b).
     ctx.waitUntil(startDriveBackup(env, when).then((words) => console.log(words)))
+    // Messages to patients (request 317), in the day time only.
+    ctx.waitUntil(
+      runMessages(env, when)
+        .then((words) => console.log(words))
+        .catch((fault: unknown) => console.log(`Messages: stopped, ${String(fault).slice(0, 120)}`)),
+    )
   },
 }
