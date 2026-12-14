@@ -42,6 +42,28 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+315. **Finish up, check live, then the messaging automation** (2026-12-13)
+    "Once you are done, let's finish up, and you can run the whatever check
+    you want to run to live and make sure everything is fine. You can hunt
+    for any error or anything and make sure the platform, everything is
+    fine and good... so we can move to the automation. So you let me know
+    the things you will need in the database side, and then let's go on
+    with the automation. You can build the architecture down. The number
+    is ready now, but I'll still have to go to WhatsApp and make this
+    WhatsApp API Waba and make the setups. And then I'm using the same Waba
+    account that I've used before for Amara, so I'll just add the phone
+    number to reduce the stress of verification, but we'll do that any
+    separate account later... we are going to add the phone number and the
+    new templates and everything... then we'll set off the one for SMS. So
+    anytime someone is not using WhatsApp, how we know that someone does
+    not use WhatsApp, I think, is when the message I've sent and it
+    expires, the person doesn't get the message within the next, I think
+    we are going to set it for 1 hour or something. So if the person
+    doesn't get the message, the system takes it and then uses SMS. I think
+    that's the right call, right?"
+    His go to check live: given here ("run whatever check you want to run
+    to live"). Read only; no patient rows.
+
 312. **Messaging automation: WhatsApp, then SMS** (2026-12-11) "I also
     want us to go ahead and work on the messaging, the automation aspect.
     Once we are done with this one... work on it through the weekend. I
