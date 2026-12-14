@@ -42,6 +42,18 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+320. **Run the fixes; is the lab done; explain early news** (2026-12-14)
+    "The everything about the lab that we talked about, has it been done?...
+    drafts and sending a part of a singular test and sending the
+    remaining... I believe, is live already... you have to just wait for
+    me, or write the next plan and wait for me... I'll possibly set up the
+    WhatsApp, so that when we write the templates, we'll not just paste
+    everything. Message early news. That SQL means what's Meta sends or
+    what? And what does the entire listing mean?... I'm learning SQL and
+    Python to read them, especially what is in my code... Once you do, you
+    can run all the fixes that need to be run on the database. And check
+    everything is fine. Fix everything, make sure everything is okay."
+
 319. **Start the human check early; SMS company; next messages** (2026-12-14)
     "The message, the lab result is ready, and child immunization
     reminder. I think that's important, because especially child
