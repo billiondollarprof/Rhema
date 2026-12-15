@@ -42,6 +42,29 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+334. **A PIN before the "just say yes" actions** (2026-12-15) "For
+    stopping the messages... on the patient's record, when you click stop
+    messages... request the PIN, front desk or the admin PIN, before the
+    message actually stops. I think the same thing should be done for admit,
+    after they click yes admit... so nobody admits or takes any sensitive
+    action by mistake... someone can easily click a button... and be
+    talking... the moment they want to enter PIN, their mind will try to
+    reason." Then: "I didn't mean all the places... where you have to put in
+    [details]... no need... The only places is a place where they don't even
+    need to select any detail... they just need to say yes... very few
+    places."
+
+335. **Naming the baby, and the family** (2026-12-15) "what if they want to
+    edit the name of the baby, eventually the baby now has a name and maybe
+    the person has more babies in our hospital... if an antenatal patient
+    gives birth... they automatically have a family... the babies [join]
+    the mother... when they add the baby's name... it should not be showing
+    'Baby of'... the time when they want to add the name is the best time to
+    ask for family name... the system can just fill the mother's surname to
+    become the family [name]... they can change it... keep everything
+    straightforward... The baby currently now has its own number." And:
+    "check the structure you designed with what I explained."
+
 328. **The server checks the PIN lock too** (2026-12-15) "You said the pin
     lock is kept only on the phone, if the server should check it too.
     Will that make it more secure? If yes then do that." Notes: big, touches

@@ -25,6 +25,8 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 334. A PIN before the few "just say yes" actions, so nothing sensitive is done by mistake while talking: Stop messages (front desk or admin PIN), Admit after "Yes, admit", and the other yes-only places; not where details are filled in. List said back to him, waiting for his yes (2026-12-15)
+- 335. Babies after a birth: a place to add the baby's name; asked then for the family name, filled in from the mother's surname and changeable; once named, the record shows the baby's name, not "Baby of"; mother and babies become a family by themselves, like the families feature; each baby keeps its own number. Plan said back to him, waiting for his yes (2026-12-15)
 - 328. The server checks the PIN lock too, not only the phone. Plan approved 2026-12-15. Built and checked (database tests, 13 breaks caught, browser test with the storage attack) on testing; the follow-up rule (no direct use of the unlocked list, his yes 2026-12-15) on testing with 0 warnings. Goes live at 21:00 (2026-12-15)
 - 329. Encrypt (a) the phone's copy of patients, (b) the monthly Drive copy with a monthly password got by the admin through email code then PIN; more from him on (b) (2026-12-15)
 - 330. Sign out after 12 hours without use (was 24). On testing (2026-12-15)
