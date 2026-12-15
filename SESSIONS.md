@@ -10,7 +10,8 @@ Log of each work session. Newest at the top. Keep entries short.
   only) and Pregnancy ended another way, Due for birth on Home, the
   overdue notice, Vaccines on a child's record, Admin Vaccines, the Lab's
   Tell the patient button, and the 3 messages' wording. Next: the 21:00
-  go-live, then his check. 326: Baby born shows at any time.
+  go-live, then his check. 326: Baby born shows at any time. Handover:
+  docs/HANDOVER-2026-12-15-next-session.md. Moved 312, 315 to 322 to DONE.
 
 - 2026-12-14: LIVE at the 21:00 go-live (bffceb4): messaging 316/317
   (6 messages, all switched off; Comes back on the note; Stop messages on
