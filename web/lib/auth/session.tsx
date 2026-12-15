@@ -46,7 +46,7 @@ import { isNetworkFailure } from '@/lib/offline/outbox'
 import { rememberEmail } from '@/lib/auth/known-emails'
 import { forgetAll } from '@/lib/cache/memory'
 import { adoptSession, clientFor, dropClient, pendingClient } from './clients'
-import { forgetThisDevice } from '@/lib/attention/push'
+import { endDeviceAlerts, forgetThisDevice } from '@/lib/attention/push'
 import {
   type DeviceAccount,
   getAccount,
@@ -211,6 +211,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // And what the screens kept in memory (request 145).
     forgetAll(id)
     removeAccount(id)
+    // Nobody left on this device: its alerts end too (request 327c).
+    if (listAccounts().length === 0) void endDeviceAlerts()
     setAccount(null)
     setStaff(null)
     setClient(null)
@@ -367,9 +369,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     touched()
 
+    // Locked here after 15 minutes, or locked in another tab of this browser
+    // (request 327c: Lock in one tab left the others open).
     function checkIdle() {
       const remembered = getAccount(id)
-      if (remembered && Date.now() - remembered.lastActive > LOCK_AFTER_MS) {
+      if (remembered && (remembered.locked || Date.now() - remembered.lastActive > LOCK_AFTER_MS)) {
         updateAccount(id, { locked: true })
         setStatus('locked')
       }
@@ -385,11 +389,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener('pointerdown', touched)
     window.addEventListener('keydown', touched)
     document.addEventListener('visibilitychange', cameBack)
+    // Another tab changed the remembered accounts (a lock or a switch):
+    // check at once instead of waiting for the timer.
+    window.addEventListener('storage', checkIdle)
     const timer = window.setInterval(checkIdle, 15000)
     return () => {
       window.removeEventListener('pointerdown', touched)
       window.removeEventListener('keydown', touched)
       document.removeEventListener('visibilitychange', cameBack)
+      window.removeEventListener('storage', checkIdle)
       window.clearInterval(timer)
     }
   }, [status, account])

@@ -48,19 +48,26 @@ for n in $(seq 1 "$STAFF"); do
     -H "apikey: $SECRET" -H "Authorization: Bearer $SECRET" -H "Content-Type: application/json" \
     -d "{\"email\":\"load$n@test.rhema\",\"password\":\"$LOAD_PASSWORD\",\"email_confirm\":true}" > /dev/null
 done
-psql "$DB_URL" -v ON_ERROR_STOP=1 -v patients="$PATIENTS" -q <<'SQL'
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
 update public.staff_invites set status = 'accepted', accepted_at = now() where email like 'load%@test.rhema';
 insert into public.staff (id, full_name, email, role, room_id)
 select u.id, i.full_name, u.email, i.role, (select id from public.rooms where name = 'Consultant Room 1')
 from auth.users u join public.staff_invites i on i.email = u.email
 where u.email like 'load%@test.rhema';
--- PATIENTS made up patients (5,000 by default), so the lists are the size
--- of a busy hospital's.
+SQL
+# The made up patients (PATIENTS, 5,000 by default), so the lists are the
+# size of a busy hospital's. In batches of 2,000: the double-tap guard takes
+# one small lock per new row, and one step that adds 50,000 rows runs out of
+# lock room (found 2026-12-15, request 327b). Staff add one at a time.
+STAFF1=$(psql "$DB_URL" -At -c "select id from public.staff where email = 'load1@test.rhema'")
+for start in $(seq 1 2000 "$PATIENTS"); do
+  finish=$(( start + 1999 < PATIENTS ? start + 1999 : PATIENTS ))
+  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -c "
 insert into public.patients (full_name, date_of_birth, sex, created_by)
 select 'Made Up Patient ' || n, date '1960-01-01' + (n % 20000), (case when n % 2 = 0 then 'male' else 'female' end)::public.patient_sex,
-       (select id from public.staff where email = 'load1@test.rhema')
-from generate_series(1, :patients) as n;
-SQL
+       '$STAFF1'
+from generate_series($start, $finish) as n;"
+done
 ROOM_ID=$(psql "$DB_URL" -At -c "select id from public.rooms where name = 'Consultant Room 1'")
 
 # ===== 3. Everybody at once =====

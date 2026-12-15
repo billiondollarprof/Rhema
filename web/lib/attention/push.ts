@@ -188,3 +188,18 @@ export async function forgetThisDevice(client: SupabaseClient): Promise<void> {
     // Offline: the row stays until the next sign out. Nothing breaks.
   }
 }
+
+// When nobody is left signed in on this device, the browser's own alert
+// subscription is ended too (request 327c, 2026-12-15). Otherwise a device
+// that was offline or slow at sign out keeps receiving the last person's
+// alerts, which can carry a patient's name, on its lock screen.
+export async function endDeviceAlerts(): Promise<void> {
+  if (!pushSupported()) return
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('/sw.js')
+    const subscription = await reg?.pushManager.getSubscription()
+    await subscription?.unsubscribe()
+  } catch {
+    // Nothing to end, or the browser refused: nothing breaks.
+  }
+}
