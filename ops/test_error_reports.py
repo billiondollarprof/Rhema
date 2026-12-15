@@ -59,7 +59,7 @@ if __name__ == "__main__":
 # ===== The email (request 327a) =====
 
 # email_text is the part of the email we can check without sending.
-from error_reports import email_text, email_request
+from error_reports import email_text, email_request, email_lines
 
 
 class EmailText(unittest.TestCase):
@@ -75,3 +75,23 @@ class EmailRequest(unittest.TestCase):
         # Resend turns away Python's default name, so the request names itself.
         request = email_request("key", "reports@example.com", 1, ["# Fault notes"])
         self.assertEqual(request.get_header("User-agent"), "rhema-error-reports")
+
+    def test_the_subject_says_note_for_one(self):
+        # One fault note is "1 fault note", not "1 fault notes".
+        request = email_request("key", "reports@example.com", 1, [])
+        self.assertIn("1 fault note from", json.loads(request.data)["subject"])
+
+
+class EmailLines(unittest.TestCase):
+    def test_a_fault_is_short_lines_not_a_table(self):
+        # The live site's fault reads as plain lines, with no table bars.
+        rows = [{"count": 1, "screen": "/install/", "message": "Script error.", "where": [], "builds": "bffceb4", "browsers": "Safari iPhone"}]
+        lines = email_lines("rhema-hospital", rows)
+        self.assertEqual(lines[0], "Live site")
+        self.assertEqual(lines[1], "1 time, on /install/: Script error.")
+        self.assertEqual(lines[2], "   Safari iPhone, version bffceb4")
+        self.assertNotIn("|", "".join(lines))
+
+    def test_no_faults_says_so(self):
+        # A quiet site says so in one line.
+        self.assertEqual(email_lines("rhema-hospital-testing", []), ["Testing site", "No faults reported in the last 24 hours."])

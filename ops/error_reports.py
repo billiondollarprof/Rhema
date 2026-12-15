@@ -178,20 +178,43 @@ def report(worker, rows):
 
 # ===== 7. Emailing the list =====
 
-def email_text(summary):
-    # The email is the same list as the summary page, as plain text, with a
-    # line on top saying where to see it in GitHub.
+# The plain name of each site, for the email (a dictionary: each Worker's
+# name looks up the words a person reads).
+SITE_NAMES = {"rhema-hospital": "Live site", "rhema-hospital-testing": "Testing site"}
+
+
+def email_lines(worker, rows):
+    # The same list as the summary page, but as short lines a phone shows
+    # well, because a table arrives in an email as bars and dashes.
+    lines = [SITE_NAMES.get(worker, worker)]
+    if not rows:
+        lines.append("No faults reported in the last 24 hours.")
+        return lines
+    for row in rows:
+        # "1 time" or "3 times", so the words read right.
+        times = str(row["count"]) + (" time" if row["count"] == 1 else " times")
+        lines.append(times + ", on " + row["screen"] + ": " + row["message"])
+        lines.append("   " + row["browsers"] + ", version " + row["builds"])
+        # Where in the code, only when the phone said.
+        if row["where"]:
+            lines.append("   Where: " + " ".join(row["where"]))
+    return lines
+
+
+def email_text(lines):
+    # The email: a line on top, then the list.
     top = "The staff phones reported faults in the last 24 hours. The list is below."
-    return top + "\n\n" + "\n".join(summary) + "\n"
+    return top + "\n\n" + "\n".join(lines) + "\n"
 
 
-def email_request(key, to, total, summary):
+def email_request(key, to, total, lines):
     # The email itself: from, to, a subject with the count, and the text.
     body = {
         "from": SENDER,
         "to": [to],
-        "subject": "Rhema: " + str(total) + " fault notes from staff phones in 24 hours",
-        "text": email_text(summary),
+        # "1 fault note" or "3 fault notes", so the subject reads right.
+        "subject": "Rhema: " + str(total) + (" fault note" if total == 1 else " fault notes") + " from staff phones in 24 hours",
+        "text": email_text(lines),
     }
     # Build the web request with the Resend key, and send it.
     request = urllib.request.Request(
@@ -211,9 +234,9 @@ def email_request(key, to, total, summary):
     return request
 
 
-def send_email(key, to, total, summary):
+def send_email(key, to, total, lines):
     # Build the request, then send it.
-    request = email_request(key, to, total, summary)
+    request = email_request(key, to, total, lines)
     with urllib.request.urlopen(request, timeout=30) as answer:
         # 200 means Resend took the email.
         return answer.status == 200
@@ -231,6 +254,8 @@ def main():
     # Now, in milliseconds.
     now_ms = int(time.time() * 1000)
     summary = ["# Fault notes from the staff phones, last 24 hours", ""]
+    # The same list in short lines, for the email.
+    email = []
     # How many fault notes in all, to decide whether to email.
     total = 0
     for worker in WORKERS:
@@ -245,6 +270,7 @@ def main():
         rows = group_notes(notes)
         total += len(notes)
         summary += report(worker, rows) + [""]
+        email += email_lines(worker, rows) + [""]
         print(worker + ": " + str(len(notes)) + " fault notes, " + str(len(rows)) + " different faults")
         for row in rows:
             # A warning line GitHub shows on the run's page.
@@ -266,7 +292,7 @@ def main():
         print("::notice::The email secrets are not set, so the list was not emailed.")
     else:
         try:
-            sent = send_email(key, to, total, summary)
+            sent = send_email(key, to, total, email)
         except Exception as problem:
             sent = False
             # The error's type, and its number when there is one (a web
