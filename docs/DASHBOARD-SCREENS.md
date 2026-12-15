@@ -134,3 +134,14 @@ Never: put a key, a secret or a client secret in this file.
      another business).
   3. Link a WhatsApp Business account (one used by the WhatsApp Business
      app).
+
+### Meta Business, WhatsApp account: "Choose the number you would like to use" (2026-12-15, his iPad screenshot)
+
+A window with steps down the left: Details (ticked), Phone number, Phone
+verification, Messaging account. On the right: "Use a display name only",
+or "Add a new number" (Verification is required), a country box (NG +234)
+and the number box, then "Choose how you would like to verify your number":
+Text message or Phone call (for a landline). Back and Continue at the foot.
+If the number is still on another WhatsApp account, a red box says "This
+phone number is already in use by another WhatsApp account. Moving a phone
+number between WhatsApp accounts isn't supported."

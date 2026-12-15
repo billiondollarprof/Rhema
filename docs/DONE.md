@@ -2936,3 +2936,8 @@ Messaging (live, switched off until WhatsApp is connected), the messenger doors 
   - 2026-12-14 ~07:00 WAT: GitHub runs again. Testing green; Nightly backup and Keep databases awake green; main fast-forwarded to testing; CI and Deploy (smoke test) green on live. The box heights (c31b5f5) are live.
   - Plan rewritten with his 316 decisions and prices: docs/MESSAGING-PLAN.md. Waiting for his yes on its section 5 (the database batch).
 - 312. Messaging automation: WhatsApp first on his WhatsApp Business account (templates drafted together, a new number from them), then SMS; cost first (2026-12-11)
+
+## Moved 2026-12-15 evening (live and checked): 333
+
+- 333. Maintenance notice on screen before and during the 21:00 go-live, gone after 21:45. LIVE 2026-12-15 17:40 WAT (55c5c98, only the notice, his word "make the warning go live first"). Deploy green, smoke test passed on rhemamedical.app, the notice words found in the live site's code, live health ok; main merged back into testing.
+
