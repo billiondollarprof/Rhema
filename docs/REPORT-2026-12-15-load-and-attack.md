@@ -126,12 +126,12 @@ No critical faults were found.
 
 | # | Fault | Severity | What happened |
 |---|---|---|---|
-| W1 | The SMS callback key was compared in a way that leaks timing | Medium | **Fixed** (a safe comparison, `worker/src/secrets.ts`) |
+| W1 | The SMS callback key was compared in a way that leaks timing | Medium | Fixed (a safe comparison, `worker/src/secrets.ts`) |
 | W2 | The SMS callback key sits in the address, so it is in Cloudflare's logs | Medium | Decision: rotate the key now and then, or move it to a header |
 | W3 | One shared push secret also opens the messaging functions | Medium | Decision: a separate secret for messaging |
-| W4 | An alert could be sent to any https address | Medium | **Fixed** in the Worker (only Google, Mozilla, Apple, Microsoft push services). The database half is in the SQL fix |
-| W5 | The WhatsApp check token was compared in a way that leaks timing | Low | **Fixed** |
-| W6 | The error door took calls with no site named | Low | **Fixed** (refused now). A rate limit rule is a Cloudflare setting |
+| W4 | An alert could be sent to any https address | Medium | Fixed in the Worker (only Google, Mozilla, Apple, Microsoft push services). The database half is in the SQL fix |
+| W5 | The WhatsApp check token was compared in a way that leaks timing | Low | Fixed |
+| W6 | The error door took calls with no site named | Low | Fixed (refused now). A rate limit rule is a Cloudflare setting |
 | W7 | A Meta message could be sent twice by a replay | Low | Noted. Harmless today |
 | W8 | Uploads have no limit per person, and leftover files are not cleared | Low | Decision |
 | W9 | The workers.dev addresses are still open | Low | Decision: switch them off in Cloudflare |
@@ -145,10 +145,10 @@ No critical faults were found.
 | A2 | Up to 3,000 patients' registration details are kept on the device without encryption, for offline use | High | Decision: encrypt the device copy. It changes how patient data is stored (NDPA 2023) |
 | A3 | The offline outbox and the list of offline views are not encrypted, and not wiped at sign out | Medium | Decision, with A2 |
 | A4 | The device's encryption key sits next to the data | Medium | Limit of any web app. Noted |
-| A5 | Alerts could keep coming to a device after sign out | Medium | **Fixed**: when the last person signs out, the device's alerts end |
+| A5 | Alerts could keep coming to a device after sign out | Medium | Fixed: when the last person signs out, the device's alerts end |
 | A6 | The server has no time box on a sign in | Medium | Decision: a Supabase setting (sessions end after, say, 12 hours) |
 | A7 | Sign in links use the older link style (implicit flow) | Low | Decision: move to PKCE (a safer sign in link) |
-| A8 | Locking one tab left other tabs open | Low | **Fixed**: a lock in one tab locks every tab |
+| A8 | Locking one tab left other tabs open | Low | Fixed: a lock in one tab locks every tab |
 | A9 | A fault report could carry a name typed on the screen | Low | Noted |
 | A10 | Small header settings (inline styles, COOP header, one redirect) | Low | Noted |
 
@@ -156,11 +156,11 @@ No critical faults were found.
 
 | # | Fault | Severity | What happened |
 |---|---|---|---|
-| D1 | A clinician could clear somebody else's void (bring a struck out entry back), or void with no name | Medium | **Fixed and proved, waiting for yes** |
-| D2 | A new entry could carry its own date, so it could be backdated | Medium | **Fixed and proved, waiting for yes** |
+| D1 | A clinician could clear somebody else's void (bring a struck out entry back), or void with no name | Medium | Fixed and proved, waiting for yes |
+| D2 | A new entry could carry its own date, so it could be backdated | Medium | Fixed and proved, waiting for yes |
 | D3 | Marking an offline save can reach back 30 days | Low | Noted: phones can be offline for days, so it stays |
 | D4 | An admin can change a staff role without a PIN | Low | Decision |
-| D5 | An alert device could be any https address | Low | **Fixed and proved, waiting for yes** |
+| D5 | An alert device could be any https address | Low | Fixed and proved, waiting for yes |
 | D6 | The queue can be changed directly, not only through "move patient" | Low | Stays: the app itself changes the queue this way |
 | D7 | Opening antenatal details writes no activity log line | Low | Decision (changes a function he built) |
 | D8 | Every role can see the patient list; every staff member can read bills | Design | His decision, flagged for NDPA |
@@ -232,7 +232,7 @@ needs written policies, a risk list, staff training, and a yearly audit. It
 costs money for the auditor; the build itself is already close to what
 they ask for.
 
-**Did agents attacking the platform help?** Yes. They found 2 high, 9 medium
+**Did agents attacking the platform help?** Yes. They found 2 high, 10 medium
 and many low faults that the normal tests did not, because normal tests
 check that the right person can, and attackers look for the wrong person
 who also can. It should be repeated before each big release, and for
