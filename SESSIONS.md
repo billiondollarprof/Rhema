@@ -4,6 +4,20 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-15: request 327 tests. (a) Error reports email him daily
+  (needs GitHub secret ERROR_REPORT_EMAIL). (b) Load test 500 staff with
+  50,000 patients on a throwaway copy: held, nothing lost, but slower
+  than our limit on a 4 processor test machine; 50 staff on the same
+  machine under 0.05 s. Bulk imports must go 2,000 at a time. (c) Three
+  agents attacked the Worker, app and database: no critical fault. Fixed
+  on testing: safe secret checks, push only to real push services, error
+  door, lock every tab, alerts end at sign out. SQL fix for voids,
+  backdating and push addresses is on local branch void-guard-327c,
+  tested and broken 8 ways (all caught), waiting for his yes. (d) Report
+  in docs/REPORT-2026-12-15-load-and-attack.md and his Drive. Next: his
+  yes on the SQL, his decisions, then the births handover checks and the
+  21:00 go-live.
+
 - 2026-12-15: births and vaccines (323 to 325). The SQL went on the
   testing database with his yes (0 warnings). Screens built: Pregnancy
   card with the due date worked out as the nurse picks, Baby born (alive
