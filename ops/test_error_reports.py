@@ -59,7 +59,7 @@ if __name__ == "__main__":
 # ===== The email (request 327a) =====
 
 # email_text is the part of the email we can check without sending.
-from error_reports import email_text
+from error_reports import email_text, email_request
 
 
 class EmailText(unittest.TestCase):
@@ -68,3 +68,10 @@ class EmailText(unittest.TestCase):
         text = email_text(["# Fault notes", "", "| 2 | /lab/result/ | boom |"])
         self.assertIn("| 2 | /lab/result/ | boom |", text)
         self.assertTrue(text.startswith("The staff phones reported faults"))
+
+
+class EmailRequest(unittest.TestCase):
+    def test_the_request_gives_its_own_name(self):
+        # Resend turns away Python's default name, so the request names itself.
+        request = email_request("key", "reports@example.com", 1, ["# Fault notes"])
+        self.assertEqual(request.get_header("User-agent"), "rhema-error-reports")

@@ -185,7 +185,7 @@ def email_text(summary):
     return top + "\n\n" + "\n".join(summary) + "\n"
 
 
-def send_email(key, to, total, summary):
+def email_request(key, to, total, summary):
     # The email itself: from, to, a subject with the count, and the text.
     body = {
         "from": SENDER,
@@ -197,9 +197,23 @@ def send_email(key, to, total, summary):
     request = urllib.request.Request(
         RESEND_URL,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+        # User-Agent is the name a program gives itself when it calls a web
+        # address. Resend's front door turns away Python's own default name
+        # (error 1010), so the email never arrived (found 2026-12-15).
+        headers={
+            "Authorization": "Bearer " + key,
+            "Content-Type": "application/json",
+            "User-Agent": "rhema-error-reports",
+        },
         method="POST",
     )
+    # Hand the finished request back, so a test can look at it unsent.
+    return request
+
+
+def send_email(key, to, total, summary):
+    # Build the request, then send it.
+    request = email_request(key, to, total, summary)
     with urllib.request.urlopen(request, timeout=30) as answer:
         # 200 means Resend took the email.
         return answer.status == 200
@@ -255,7 +269,11 @@ def main():
             sent = send_email(key, to, total, summary)
         except Exception as problem:
             sent = False
-            print("The email could not be sent: " + type(problem).__name__)
+            # The error's type, and its number when there is one (a web
+            # error such as 403), so the run says why. getattr reads a
+            # value that may be missing, giving "" when it is.
+            code = str(getattr(problem, "code", ""))
+            print("The email could not be sent: " + type(problem).__name__ + " " + code)
         print("Emailed the list." if sent else "::warning::The list was not emailed.")
     return 0
 

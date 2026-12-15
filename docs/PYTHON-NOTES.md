@@ -53,3 +53,5 @@ the file where you can see it working. Read this to revise.
 | `set()` and `.add(x)` | A collection that keeps each value once, however often it is added. | `ops/error_reports.py` |
 | `sorted(..., key=..., reverse=True)` | Sort by the value the key picks out, biggest first. | `ops/error_reports.py` |
 | `[x for x in items if x]` | Build a new list from another in one line, keeping only the items that pass the test. | `ops/error_reports.py` |
+| `getattr(thing, "code", "")` | Read a value from something that may not have it, giving the default (here `""`) when it is missing. | `ops/error_reports.py` |
+| `"User-Agent"` header | The name a program gives itself when it calls a web address. Some sites turn away Python's default name. | `ops/error_reports.py` |
