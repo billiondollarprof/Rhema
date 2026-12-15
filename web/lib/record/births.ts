@@ -5,8 +5,8 @@
  * Why: Anthony's design. At antenatal the nurse picks how far gone the
  * mother is (months, then weeks and days if she knows them), and the app
  * shows at once the days left and the probable birth date. From 30 days
- * before, the mother is on the nurses' Due for birth list and her file
- * shows Baby born. Baby born (a baby born alive only) makes the baby's
+ * before, the mother is on the nurses' Due for birth list. Her file shows
+ * Baby born at any time, because a baby can come early (request 326). Baby born (a baby born alive only) makes the baby's
  * file. The baby's record then shows the vaccine visits, like the vital
  * signs reminder, and the mother gets a message before each one.
  *
@@ -69,10 +69,6 @@ export function dayWords(day: string): string {
     timeZone: 'UTC',
   })
 }
-
-// From 30 days before the due date: the Due for birth list and the Baby
-// born button (Anthony, 2026-12-15, Decided).
-export const NEAR_DAYS = 30
 
 // ===== 2. The mother's pregnancy =====
 export type Baby = {

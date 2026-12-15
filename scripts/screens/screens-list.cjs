@@ -605,7 +605,7 @@ const BIRTH_SCREENS = [
     extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': EXPECTING(20) },
     mustSee: ['Baby born', 'Change how far gone', 'Pregnancy ended another way'],
   },
-  // 45 days to go: the countdown, no Baby born yet.
+  // 45 days to go: the countdown, and Baby born already (request 326).
   {
     path: '/patients/record/?p=1',
     waitFor: 'Due in 45 days',
@@ -613,7 +613,7 @@ const BIRTH_SCREENS = [
     role: 'nurse',
     roomId: 6,
     extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': EXPECTING(45) },
-    mustSee: ['Change how far gone'],
+    mustSee: ['Baby born', 'Change how far gone'],
   },
   // The Baby born window.
   {

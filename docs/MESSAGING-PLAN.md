@@ -150,9 +150,10 @@ screens were built the same day. The 3 new messages start switched off.
 2. **30 days before the due date.** She goes on the nurses' **Due for
    birth** list on Home, the nearest first, with the nurse who last saw
    her. Any nurse may deliver, so every nurse and the admin see it (no
-   midwife role). Her file shows **Baby born**. Past the due date with no
+   midwife role). Past the due date with no
    birth recorded, the nurses are told on Notifications.
-3. **Baby born** is for a baby born alive only. The day (Today, Yesterday,
+3. **Baby born** shows on her file at any time, because a baby can come
+   early (request 326). It is for a baby born alive only. The day (Today, Yesterday,
    or another day in the last 3 months), the time, girl or boy, and the
    weight (picked). Twins: Add another baby. Each baby gets a file, "Baby
    of <mother>", in her family, with her phone and address. Anything else

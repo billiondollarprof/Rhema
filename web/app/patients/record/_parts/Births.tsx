@@ -5,8 +5,8 @@
  *
  * Why: Anthony's design. The nurse picks how far gone the mother is
  * (months, then weeks and days if she knows them) and the app shows at
- * once the days left and the probable birth date. From 30 days before the
- * due date the card shows Baby born. Baby born is for a baby born alive
+ * once the days left and the probable birth date. Baby born shows at any
+ * time while she is expecting (request 326: a baby can come early). Baby born is for a baby born alive
  * only and makes each baby's file. Anything else is "Pregnancy ended
  * another way", with no reason and no record of the child. The baby's
  * record shows the vaccine visits, which is due and which was given.
@@ -31,7 +31,6 @@ import { serverNow } from '@/lib/time/serverTime'
 import { HOSPITAL_TIME_ZONE, hospitalDay } from '@/lib/time/zone'
 import { onChange } from '@/lib/live/changes'
 import {
-  NEAR_DAYS,
   dayWords,
   daysBetween,
   dueFromGone,
@@ -129,13 +128,13 @@ export function PregnancyCard({ client, patientId }: Props) {
 
   const expecting = pregnancy?.state === 'expecting' ? pregnancy : null
   const left = expecting ? daysBetween(today(), expecting.due_on) : null
-  const near = left !== null && left <= NEAR_DAYS
 
   return (
     <section className={styles.planBanner} aria-label="Pregnancy">
       <span>Pregnancy</span>
 
-      {/* The countdown, and Baby born from 30 days before. */}
+      {/* The countdown, and Baby born at any time (Anthony, 2026-12-15,
+          request 326: a baby can come early). */}
       {expecting && left !== null ? (
         <>
           <b className={left < 0 ? styles.overdue : undefined}>
@@ -148,15 +147,13 @@ export function PregnancyCard({ client, patientId }: Props) {
             {left < 0 ? ' Record the birth when the baby is born.' : ''}
           </small>
           <div className={buttons.buttons}>
-            {near ? (
-              <button
-                type="button"
-                className={`${buttons.button} ${buttons.primary}`}
-                onClick={() => setAsking('born')}
-              >
-                Baby born
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className={`${buttons.button} ${buttons.primary}`}
+              onClick={() => setAsking('born')}
+            >
+              Baby born
+            </button>
             <button type="button" className={buttons.button} onClick={() => setChanging(true)}>
               Change how far gone
             </button>

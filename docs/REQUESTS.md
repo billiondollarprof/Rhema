@@ -42,6 +42,12 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+326. **Baby born at any time** (2026-12-15) "Yes", to: "a baby born more
+    than 30 days early has no Baby born button, because the button starts
+    at 30 days. Should Baby born show at any time during the pregnancy?"
+    Done: Baby born shows whenever she is expecting; the Due for birth list
+    still starts 30 days before.
+
 325. **Births SQL approved; due date shown at once** (2026-12-15) "Yes, this
     thing is okay. And showing due in 50 days after they type the app is
     doing the calculation immediately... it's counting down on the app.
