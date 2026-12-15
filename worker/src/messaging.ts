@@ -30,6 +30,8 @@
  * twice; log a phone, a name or the words.
  */
 
+import { sameSecret } from './secrets'
+
 // ===== 1. What this part is given =====
 export interface MessagingEnv {
   SUPABASE_URL?: string
@@ -404,10 +406,14 @@ export async function whatsappWebhook(
 
   // Meta checks the address once, when it is set up.
   if (request.method === 'GET') {
+    // The token is compared without leaking timing (request 327c).
     const ok =
-      env.WHATSAPP_VERIFY_TOKEN &&
+      Boolean(env.WHATSAPP_VERIFY_TOKEN) &&
       url.searchParams.get('hub.mode') === 'subscribe' &&
-      url.searchParams.get('hub.verify_token') === env.WHATSAPP_VERIFY_TOKEN
+      (await sameSecret(
+        url.searchParams.get('hub.verify_token') ?? '',
+        env.WHATSAPP_VERIFY_TOKEN ?? '',
+      ))
     return ok
       ? new Response(url.searchParams.get('hub.challenge') ?? '', { status: 200 })
       : new Response('Not allowed', { status: 403 })
@@ -485,7 +491,8 @@ export async function whatsappWebhook(
 async function smsCaller(request: Request, env: MessagingEnv): Promise<URLSearchParams | Response> {
   if (!ready(env) || !env.SMS_CALLBACK_KEY) return new Response('Not set up', { status: 503 })
   const key = new URL(request.url).searchParams.get('key') ?? ''
-  if (key.length !== env.SMS_CALLBACK_KEY.length || key !== env.SMS_CALLBACK_KEY)
+  // Compared without leaking timing or length (request 327c).
+  if (!(await sameSecret(key, env.SMS_CALLBACK_KEY)))
     return new Response('Not allowed', { status: 401 })
   return new URLSearchParams(await request.text())
 }

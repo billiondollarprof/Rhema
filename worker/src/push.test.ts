@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { handleApi } from './index'
 import {
   encryptFor,
+  isPushService,
   fromBase64Url,
   safeAppPath,
   safeTag,
@@ -47,7 +48,7 @@ async function makePhone() {
     publicRaw,
     auth,
     device: {
-      endpoint: 'https://push.example/abc',
+      endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
       p256dh: toBase64Url(publicRaw),
       auth: toBase64Url(auth),
     },
@@ -229,5 +230,37 @@ describe('safeAppPath and safeTag', () => {
     expect(safeTag('lab-12')).toBe('lab-12')
     expect(safeTag('Lab 12')).toBeUndefined()
     expect(safeTag('x'.repeat(41))).toBeUndefined()
+  })
+})
+
+describe('isPushService (request 327c)', () => {
+  it('takes the browsers push services', () => {
+    expect(isPushService('https://fcm.googleapis.com/fcm/send/x')).toBe(true)
+    expect(isPushService('https://updates.push.services.mozilla.com/wpush/v2/x')).toBe(true)
+    expect(isPushService('https://web.push.apple.com/x')).toBe(true)
+    expect(isPushService('https://wns2-par02p.notify.windows.com/w/?token=x')).toBe(true)
+  })
+  it('refuses any other address', () => {
+    expect(isPushService('https://attacker.example/x')).toBe(false)
+    expect(isPushService('https://fcm.googleapis.com.attacker.example/x')).toBe(false)
+    expect(isPushService('http://fcm.googleapis.com/x')).toBe(false)
+    expect(isPushService('not an address')).toBe(false)
+  })
+  it('never calls an address that is not a push service', async () => {
+    const { keys } = await makeVapid()
+    const phone = await makePhone()
+    let called = 0
+    const post = (async () => {
+      called += 1
+      return new Response(null, { status: 201 })
+    }) as unknown as typeof fetch
+    const result = await sendToAll(
+      [{ ...phone.device, endpoint: 'https://attacker.example/x' }],
+      { title: 't', body: 'b', call_id: 1 },
+      keys,
+      post,
+    )
+    expect(called).toBe(0)
+    expect(result).toEqual({ sent: 0, gone: 0, failed: 1 })
   })
 })

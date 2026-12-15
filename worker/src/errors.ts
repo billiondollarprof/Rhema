@@ -40,12 +40,22 @@ export function clean(value: unknown, max: number): string {
 }
 
 // ===== 3. Receiving a note =====
+function fromThisSite(request: Request): boolean {
+  const origin = request.headers.get('Origin')
+  if (!origin) return false
+  try {
+    return new URL(origin).host === new URL(request.url).host
+  } catch {
+    return false
+  }
+}
+
 export async function receiveError(request: Request): Promise<Response> {
   // Only from our own screens: a browser always says which site sent it.
-  const origin = request.headers.get('Origin')
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
-    return new Response(null, { status: 403 })
-  }
+  // A call with no site named, or a name that is not an address (such as
+  // "null"), is refused too (request 327c: curl skipped the check, and
+  // "null" made the Worker fail).
+  if (!fromThisSite(request)) return new Response(null, { status: 403 })
   const text = await request.text()
   if (text.length > MAX_BYTES) return new Response(null, { status: 413 })
   let note: Record<string, unknown>

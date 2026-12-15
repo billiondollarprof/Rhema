@@ -18,6 +18,18 @@ function send(body: string, origin = 'https://rhemamedical.app') {
 afterEach(() => vi.restoreAllMocks())
 
 describe('/api/errors', () => {
+  it('refuses a note with no site named, or a site that is not an address (request 327c)', async () => {
+    const none = await handleApi(
+      new Request('https://rhemamedical.app/api/errors', {
+        method: 'POST',
+        body: '{"message":"x"}',
+      }),
+    )
+    expect(none.status).toBe(403)
+    const nullSite = await send('{"message":"x"}', 'null')
+    expect(nullSite.status).toBe(403)
+  })
+
   it('logs one cleaned line and answers 204', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     const response = await send(

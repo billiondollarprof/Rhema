@@ -167,6 +167,27 @@ export function safeAppPath(path: unknown): string | undefined {
     : undefined
 }
 
+// The push services browsers use (request 327c, 2026-12-15): a device's
+// address must belong to one of them, so a made up address can never make
+// the Worker call another website. Chrome, Android, Edge on Android and
+// Samsung use Google; Firefox uses Mozilla; Safari uses Apple; Edge on
+// Windows uses Microsoft.
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,
+  /^updates\.push\.services\.mozilla\.com$/,
+  /(^|\.)push\.apple\.com$/,
+  /\.notify\.windows\.com$/,
+]
+
+export function isPushService(endpoint: string): boolean {
+  try {
+    const address = new URL(endpoint)
+    return address.protocol === 'https:' && PUSH_HOSTS.some((host) => host.test(address.hostname))
+  } catch {
+    return false
+  }
+}
+
 // ===== 5. Sending to every device =====
 export type PushResult = { sent: number; gone: number; failed: number }
 
@@ -182,6 +203,11 @@ export async function sendToAll(
   const result: PushResult = { sent: 0, gone: 0, failed: 0 }
   await Promise.all(
     devices.map(async (device) => {
+      // Not a push service: never called (request 327c).
+      if (!isPushService(device.endpoint)) {
+        result.failed += 1
+        return
+      }
       try {
         const response = await post(device.endpoint, {
           method: 'POST',
@@ -194,6 +220,9 @@ export async function sendToAll(
             Urgency: 'high',
           },
           body: await encryptFor(device, words),
+          // A push service that does not answer in 10 seconds is given up on,
+          // so one slow address never holds up the others.
+          signal: AbortSignal.timeout(10000),
         })
         if (response.ok) result.sent += 1
         // 404 or 410: the device turned alerts off or the browser was reset.

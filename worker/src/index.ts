@@ -19,6 +19,7 @@ import {
   type FilesEnv,
 } from './files'
 import { receiveError } from './errors'
+import { sameSecret } from './secrets'
 import { emailInvite, type InvitesEnv } from './invites'
 import { emailReceipt, type ReceiptsEnv } from './receipts'
 import { emailRecord, type RecordsEnv } from './records'
@@ -48,16 +49,8 @@ export interface Env
 const VAPID_SUBJECT = 'mailto:rhemamedical7@gmail.com'
 
 // ===== 2. Checking the shared secret =====
-// Compares two strings without leaking, through timing, how much matched:
-// both are hashed first, then every byte is compared.
-async function sameSecret(given: string, expected: string): Promise<boolean> {
-  const hash = async (text: string) =>
-    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
-  const [a, b] = await Promise.all([hash(given), hash(expected)])
-  let difference = 0
-  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i]
-  return difference === 0
-}
+// sameSecret (secrets.ts) compares without leaking, through timing, how much
+// matched.
 
 // ===== 3. Routes =====
 export async function handleApi(request: Request, env: Partial<Env> = {}): Promise<Response> {
