@@ -2941,3 +2941,11 @@ Messaging (live, switched off until WhatsApp is connected), the messenger doors 
 
 - 333. Maintenance notice on screen before and during the 21:00 go-live, gone after 21:45. LIVE 2026-12-15 17:40 WAT (55c5c98, only the notice, his word "make the warning go live first"). Deploy green, smoke test passed on rhemamedical.app, the notice words found in the live site's code, live health ok; main merged back into testing.
 
+## Moved 2026-12-15 night (live and checked): 327, 328, 330
+
+Live 2026-12-15 23:25 WAT (6f95c81): Deploy and smoke test green on rhemamedical.app, live database 0 security warnings, error report email received by him.
+
+- 327. Tests, run and recorded: (a) the daily error reports by email to him; (b) a load test of 500 staff with 50,000 patients on a throwaway copy; (c) agents attacking a throwaway copy to find holes; plan and run a fix for each fault found; then a detailed report in GitHub and his Google Drive, to reuse for the multi-tenant system. After that, take over from the other session's handover note (2026-12-15). Progress: (a) built, on testing; he added the GitHub secret ERROR_REPORT_EMAIL 2026-12-15; first send refused (Resend blocks Python's default name, error 1010), fixed, the run by hand then said "Emailed the list". (c) Worker fixes, app fixes and the SQL fix (voids, backdating, push addresses; his yes 2026-12-15) on testing; testing database took it with 0 warnings. (b) run: 500 staff held, nothing lost, but slower than our limit on a 4 processor test machine (2 s for the slowest 5 in 100); 50 staff on the same machine under 0.05 s. (d) report in docs/REPORT-2026-12-15-load-and-attack.md and his Drive
+- 328. The server checks the PIN lock too, not only the phone. Plan approved 2026-12-15. Built and checked (database tests, 13 breaks caught, browser test with the storage attack) on testing; the follow-up rule (no direct use of the unlocked list, his yes 2026-12-15) on testing with 0 warnings. Goes live at 21:00 (2026-12-15)
+- 330. Sign out after 12 hours without use (was 24). On testing (2026-12-15)
+

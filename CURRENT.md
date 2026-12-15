@@ -13,6 +13,8 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
 
 ### Open (index)
 
+**LIVE 2026-12-15 23:25 WAT: main = 6f95c81** (births and vaccines, PIN lock on the server, 12 hours, security fixes, error report email). Live Deploy and smoke test green, live database took 4 migrations with 0 warnings. CI on main RED: test 087 "a birth later than now" fails between 23:00 and midnight, because the birth time check wraps past midnight (a real fault in record_birth too, 23:55 to 00:00). Fix needs his SQL yes; then through testing. Demos not yet synced.
+
 **2026-12-15: NEXT SESSION, READ `docs/HANDOVER-2026-12-15-next-session.md`
 FIRST.** Births and vaccines (323 to 326) are on testing, all checks green,
 going live at the 21:00 WAT go-live. Live is bffceb4 (messaging, 2026-12-14).
@@ -26,13 +28,11 @@ goes in both: one line here, his words and the notes there.
 
 
 - 334. A PIN before the few "just say yes" actions, so nothing sensitive is done by mistake while talking: Stop messages (front desk or admin PIN), Admit after "Yes, admit", and the other yes-only places; not where details are filled in. List said back to him, waiting for his yes (2026-12-15)
+- 336. Fix: the birth time check wraps past midnight (record_birth compares times, not date and time); CI on main red 23:00 to 00:00. SQL to him for his yes (2026-12-15)
 - 335. Babies after a birth: a place to add the baby's name; asked then for the family name, filled in from the mother's surname and changeable; once named, the record shows the baby's name, not "Baby of"; mother and babies become a family by themselves, like the families feature; each baby keeps its own number. Plan said back to him, waiting for his yes (2026-12-15)
-- 328. The server checks the PIN lock too, not only the phone. Plan approved 2026-12-15. Built and checked (database tests, 13 breaks caught, browser test with the storage attack) on testing; the follow-up rule (no direct use of the unlocked list, his yes 2026-12-15) on testing with 0 warnings. Goes live at 21:00 (2026-12-15)
 - 329. Encrypt (a) the phone's copy of patients, (b) the monthly Drive copy with a monthly password got by the admin through email code then PIN; more from him on (b) (2026-12-15)
-- 330. Sign out after 12 hours without use (was 24). On testing (2026-12-15)
 - 331. Switch off the workers.dev addresses if nothing uses them (2026-12-15). Found: the Deploy smoke test uses the workers.dev address (deploy.yml, step deploy, url); change that first
 - 332. WhatsApp account for the hospital: guiding him from his screens; today only register and verify the number (2026-12-15). 20:07 WAT: Meta says the number is still in use by another WhatsApp account, after that account was deleted; he waits until tomorrow and tries again
-- 327. Tests, run and recorded: (a) the daily error reports by email to him; (b) a load test of 500 staff with 50,000 patients on a throwaway copy; (c) agents attacking a throwaway copy to find holes; plan and run a fix for each fault found; then a detailed report in GitHub and his Google Drive, to reuse for the multi-tenant system. After that, take over from the other session's handover note (2026-12-15). Progress: (a) built, on testing; he added the GitHub secret ERROR_REPORT_EMAIL 2026-12-15; first send refused (Resend blocks Python's default name, error 1010), fixed, the run by hand then said "Emailed the list". (c) Worker fixes, app fixes and the SQL fix (voids, backdating, push addresses; his yes 2026-12-15) on testing; testing database took it with 0 warnings. (b) run: 500 staff held, nothing lost, but slower than our limit on a 4 processor test machine (2 s for the slowest 5 in 100); 50 staff on the same machine under 0.05 s. (d) report in docs/REPORT-2026-12-15-load-and-attack.md and his Drive
 
 - 326. Yes: Baby born shows at any time while she is expecting, because a baby can come early (asked: the button started 30 days before the due date) (2026-12-15)
   - Done on the branch 2026-12-15, with the births screens.
