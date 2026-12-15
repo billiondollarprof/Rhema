@@ -26,6 +26,7 @@
  */
 'use client'
 
+import MaintenanceNotice from './MaintenanceNotice'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -342,6 +343,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* ===== 4. The screen itself ===== */}
           <main className={styles.main}>
+            {/* A planned short maintenance, only around its time. */}
+            <MaintenanceNotice />
             {/* The shift: everybody but the admin (request 311). */}
             {!staff.can_admin ? <ShiftGate client={client} staffId={staff.id} /> : null}
             {children}
