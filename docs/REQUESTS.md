@@ -67,7 +67,17 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
 332. **WhatsApp account for the hospital** (2026-12-15) "I'm setting up the
     Waba and requesting a new account for the business... under my own
     account that I previously have... Amara. So now, which option am I
-    going to choose?"
+    going to choose?" Then: "I want to just register the phone number so
+    that I can verify it right now."
+
+333. **Maintenance notice** (2026-12-15) "we have to put a notification
+    on the screen that around that time there will be a server maintenance
+    on the live site... for a couple of minutes, so they know if they
+    experience a pause, so they can refresh. After that time the
+    notification disappears." Then: "you can make the warning go live
+    first, so the [staff] will know that okay, they have to refresh the
+    screen at that time." And on the unlocked list rule: "yes... I've
+    approved."
 
 327. **Run the tests, fix what they find, report** (2026-12-15) "I think
     you should run it and record it and drop into my Google Drive. All of
