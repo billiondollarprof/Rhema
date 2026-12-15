@@ -120,16 +120,16 @@ Not started. Waiting for his answers to the questions below.
 
 ### 9a. Lab results ready
 
-- **When:** the moment the lab sends a patient's results to the doctor
-  (the same "send" the lab already presses). Once per send, so a second
-  send of the remaining tests gives a second message.
+- **When:** the moment the whole request is complete (every test has its
+  whole result). A part sent with the rest to come is only recorded, and
+  the patient gets no message (Anthony, 2026-12-15, request 322).
 - **Words:** "Dear {name}, your test results are ready. Please see the
   doctor at RHEMA Medical Center." Never the test name or the result.
 - **How:** WhatsApp first, SMS at once if it fails, like the other 6.
 - **Database:** one new kind (`lab_ready`), switched off, and the queue
   gets the row when the lab sends. Nothing new on the lab's screen.
-- **Question:** should it also go when the results go to the front desk
-  only (no doctor on the request)?
+- Today results never go to the front desk: they are saved in the
+  patient's record, and the doctor who asked gets a phone alert.
 
 ### 9b. Child immunisation reminders (redesigned for request 321, 2026-12-15)
 

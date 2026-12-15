@@ -32,6 +32,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 322. Lab results ready message: a result that is not complete does not go to the front desk, it is only recorded. Asked: did results ever go to the front desk, or only to the doctor who asked, and into the patient's record? (2026-12-15)
 - 321. Immunisation: when does a child start immunisations after birth? Design it so the hospital catches every child born there by being the first to send a reminder, even before the child takes any (2026-12-15)
 - 320. Yes: run all the database fixes needed, check everything is fine, fix everything. Asked: is everything about the lab done and live (drafts, sending only part of the results then the rest)? Explain message_early_news and the listing in plain words (he is learning SQL and Python). Then write the next plan and wait for him; he will set up WhatsApp so templates are not pasted by hand (2026-12-14)
   - 2026-12-14 ~22:00 WAT: his yes; the fix ran on testing (security warnings 0); CI, Deploy, Database (testing) green; main fast-forwarded to testing (bffceb4); live CI, Deploy (smoke test passed on rhemamedical.app) and Database (live: both messaging migrations applied, security warnings 0) green. LIVE: messaging (switched off until he connects WhatsApp and switches each on), Comes back, Stop messages, Automations inbox, and the early human check (319). Demos rebuilt from bffceb4 (demos 465d87b); the demo databases built on a throwaway PostgreSQL. Not in the demos: WhatsApp and SMS sending (needs the real Worker secrets and Meta).
@@ -192,6 +193,7 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+- **Lab results ready message goes only when the whole request is complete** (Anthony, 2026-12-15, request 322: "A result that's not complete doesn't go to the front desk, it is only recorded"). A part sent with the rest to come sends no message to the patient.
 - **SMS company: Africa's Talking** (Anthony, 2026-12-14, request 319).
   - To do when the two-way code is set up: with a shared short code the patient types the keyword first ("RHEMA STOP"). The STOP check in messenger_incoming reads only "STOP" or "UNSUBSCRIBE", and the SMS ends "Reply STOP". Both change with the code's keyword and number.
 - **The human check downloads as soon as the sign in page opens** (Anthony, 2026-12-14: "So that's our method of design now, so people don't wait"). The same for any later page with a human check.

@@ -42,6 +42,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+322. **Incomplete lab results** (2026-12-15) "A result that's not complete
+    doesn't go to the front desk, it is only recorded. As was results from a
+    test going to the front desk before or it only goes to the doctor who
+    requested it and updates in the patient's records?"
+
 321. **Immunisation from birth** (2026-12-15) "At what point does a child
     start to get immunizations after birth? I want to design it so the
     hospital is able to catch all children born in that hospital by being
