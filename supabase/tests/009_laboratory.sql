@@ -37,8 +37,8 @@ grant select on t to authenticated;
 select vault.create_secret('https://push-test.invalid', 'rhema_push_url');
 select vault.create_secret('test-secret-not-real', 'rhema_push_secret');
 insert into public.push_devices (staff_id, endpoint, p256dh, auth_key) values
-  ('00000000-0000-0000-0000-0000000000c1', 'https://push.example/doctor-phone',  repeat('k', 87), repeat('a', 22)),
-  ('00000000-0000-0000-0000-0000000000c2', 'https://push.example/doctor2-phone', repeat('k', 87), repeat('a', 22));
+  ('00000000-0000-0000-0000-0000000000c1', 'https://fcm.googleapis.com/fcm/send/doctor-phone',  repeat('k', 87), repeat('a', 22)),
+  ('00000000-0000-0000-0000-0000000000c2', 'https://fcm.googleapis.com/fcm/send/doctor2-phone', repeat('k', 87), repeat('a', 22));
 
 
 -- ===== 1. Only medical staff request; a double tap sends one =====
@@ -216,7 +216,7 @@ begin
   end if;
   select convert_from(body, 'UTF8')::jsonb into sent from net.http_request_queue;
   if jsonb_array_length(sent -> 'targets') <> 1
-     or sent -> 'targets' -> 0 ->> 'endpoint' <> 'https://push.example/doctor-phone' then
+     or sent -> 'targets' -> 0 ->> 'endpoint' <> 'https://fcm.googleapis.com/fcm/send/doctor-phone' then
     raise exception 'FAIL 5: the alert did not go to the doctor who asked, and only to them';
   end if;
   if sent::text like '%Lab Made Up%' or sent::text like '%Malaria%' then
