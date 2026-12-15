@@ -25,7 +25,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
-- 327. Tests, run and recorded: (a) the daily error reports by email to him; (b) a load test of 500 staff with 50,000 patients on a throwaway copy; (c) agents attacking a throwaway copy to find holes; plan and run a fix for each fault found; then a detailed report in GitHub and his Google Drive, to reuse for the multi-tenant system. After that, take over from the other session's handover note (2026-12-15)
+- 327. Tests, run and recorded: (a) the daily error reports by email to him; (b) a load test of 500 staff with 50,000 patients on a throwaway copy; (c) agents attacking a throwaway copy to find holes; plan and run a fix for each fault found; then a detailed report in GitHub and his Google Drive, to reuse for the multi-tenant system. After that, take over from the other session's handover note (2026-12-15). Progress: (a) built, on testing, needs the GitHub secret ERROR_REPORT_EMAIL from him. (c) Worker fixes and app fixes (lock every tab, alerts end at sign out) on testing; the SQL fix (voids, backdating, push addresses) is on local branch void-guard-327c, tested and proved, waiting for his yes. (b) run: 500 staff held, nothing lost, but slower than our limit on a 4 processor test machine (2 s for the slowest 5 in 100); 50 staff on the same machine under 0.05 s. (d) report in docs/REPORT-2026-12-15-load-and-attack.md and his Drive
 
 - 326. Yes: Baby born shows at any time while she is expecting, because a baby can come early (asked: the button started 30 days before the due date) (2026-12-15)
   - Done on the branch 2026-12-15, with the births screens.
