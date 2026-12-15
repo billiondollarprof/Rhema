@@ -25,9 +25,10 @@ export const isConfigured = SUPABASE_URL !== '' && SUPABASE_KEY !== ''
 // network does not lock people out while a page is loading. On 2026-11-08
 // he moved it to 15 minutes: "I think 1 hour is too long."
 export const LOCK_AFTER_MS = 15 * 60 * 1000
-// No use for 24 hours: that person is signed out of this device and must
-// use an email code again.
-export const EXPIRE_AFTER_MS = 24 * 60 * 60 * 1000
+// No use for 12 hours: that person is signed out of this device and must
+// use an email code again. It was 24 hours until 2026-12-15, when Anthony
+// said: "It was 24 but we can make it 12 now".
+export const EXPIRE_AFTER_MS = 12 * 60 * 60 * 1000
 
 // ===== 3. PIN and code rules =====
 export const PIN_LENGTH = 4

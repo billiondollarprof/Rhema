@@ -19,7 +19,7 @@
  *   ready           signed in and unlocked
  *
  * Rules from Anthony (2026-10-28 and 29): lock after 15 minutes without use (10 minutes until 2026-10-31, 1 hour until 2026-11-08);
- * signed out of the device after 24 hours without use; 5 wrong PINs means
+ * signed out of the device after 12 hours without use (24 until 2026-12-15); 5 wrong PINs means
  * confirm it is you with an email code, then choose a new PIN. The PIN is
  * checked by the database, and only an email code from the last 15 minutes
  * lets a new PIN replace an old one (migration pin_reset_by_email_code).
@@ -328,7 +328,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      // Anybody unused for 24 hours is signed out of this device.
+      // Anybody unused for 12 hours is signed out of this device.
       for (const remembered of listAccounts()) {
         if (Date.now() - remembered.lastActive > EXPIRE_AFTER_MS) {
           await signOutHere(remembered.id, null)

@@ -118,3 +118,19 @@ Never: put a key, a secret or a client secret in this file.
 - With the switch on, two more rows appear: "Choose Captcha Provider" (a
   drop down that starts on hCaptcha; pick Turnstile) and "Captcha secret"
   (a box with Reveal). Then Cancel and Save changes.
+
+## Meta Business (business.facebook.com), seen 2026-12-15 on an iPad, Chrome
+
+- Settings, business portfolio "StellaXafe Technologies Limited". Left
+  list: Accounts (Pages, Ad accounts, Business assets, Apps, Instagram,
+  WhatsApp accounts, Messaging, Threads), then Data sources, Requests.
+- WhatsApp accounts page: a search box "Search by phone number" and a blue
+  "+ Add" button at the top right. "People with full access" lists Amara
+  (a system user) and Anthony Nwobosi.
+- "+ Add" opens "Choose an account setup option" with 3 choices:
+  1. Create a new WhatsApp account (connect to the WhatsApp Business
+     Platform, owned by this portfolio).
+  2. Request a WhatsApp Business account for a client (a new account for
+     another business).
+  3. Link a WhatsApp Business account (one used by the WhatsApp Business
+     app).

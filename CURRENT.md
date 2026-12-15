@@ -25,6 +25,11 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 328. The server checks the PIN lock too, not only the phone. Said back to him, waiting for his yes on the plan (2026-12-15)
+- 329. Encrypt (a) the phone's copy of patients, (b) the monthly Drive copy with a monthly password got by the admin through email code then PIN; more from him on (b) (2026-12-15)
+- 330. Sign out after 12 hours without use (was 24). On testing (2026-12-15)
+- 331. Switch off the workers.dev addresses if nothing uses them (2026-12-15)
+- 332. WhatsApp account for the hospital: guiding him from his screens (2026-12-15)
 - 327. Tests, run and recorded: (a) the daily error reports by email to him; (b) a load test of 500 staff with 50,000 patients on a throwaway copy; (c) agents attacking a throwaway copy to find holes; plan and run a fix for each fault found; then a detailed report in GitHub and his Google Drive, to reuse for the multi-tenant system. After that, take over from the other session's handover note (2026-12-15). Progress: (a) built, on testing, needs the GitHub secret ERROR_REPORT_EMAIL from him. (c) Worker fixes and app fixes (lock every tab, alerts end at sign out) on testing; the SQL fix (voids, backdating, push addresses) is on local branch void-guard-327c, tested and proved, waiting for his yes. (b) run: 500 staff held, nothing lost, but slower than our limit on a 4 processor test machine (2 s for the slowest 5 in 100); 50 staff on the same machine under 0.05 s. (d) report in docs/REPORT-2026-12-15-load-and-attack.md and his Drive
 
 - 326. Yes: Baby born shows at any time while she is expecting, because a baby can come early (asked: the button started 30 days before the due date) (2026-12-15)
@@ -176,6 +181,8 @@ These never come off the list.
     small to tap, and Back on the receipt (now Back to patient).
 
 ### Decided
+
+- Error reports go to reports@stellaxafe.com (GitHub secret ERROR_REPORT_EMAIL, he adds it when his network allows), 2026-12-15.
 - **Births: Baby born is only for a baby born alive; anything else is "Pregnancy ended another way", no reason, no records of the child. No midwife role: any nurse. The due list starts 30 days before the due date; Baby born shows at any time while she is expecting (2026-12-15, request 326). The due date shows as days left and the probable date, worked out as the nurse types** (Anthony, 2026-12-15, requests 324 and 325).
 - **Lab results ready message goes only when the whole request is complete** (Anthony, 2026-12-15, request 322: "A result that's not complete doesn't go to the front desk, it is only recorded"). A part sent with the rest to come sends no message to the patient.
 - **SMS company: Africa's Talking** (Anthony, 2026-12-14, request 319).

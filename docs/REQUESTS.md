@@ -42,6 +42,33 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+328. **The server checks the PIN lock too** (2026-12-15) "You said the pin
+    lock is kept only on the phone, if the server should check it too.
+    Will that make it more secure? If yes then do that." Notes: big, touches
+    every read rule; said back to him for his yes first.
+
+329. **Encrypt the copies** (2026-12-15) "I think the copy should be
+    encrypted. More so, the copy that even goes into the Google Drive... a
+    password... which is different for every month and they can only access
+    the password as an admin, a button beside that button that they normally
+    would download their documents from... it will pre-fill your email
+    already as the admin... you get your OTP... after that it will ask for
+    your pin and finally opens, so you search the month and copy the
+    password for that file. (more on this later)." Notes: two parts, (a)
+    the phone's copy of patients encrypted, (b) the monthly Drive copy with a
+    monthly password; he will say more on (b). Changes patient data storage.
+
+330. **Sign out after 12 hours without use** (2026-12-15) "It was 24 but
+    we can make it 12 now".
+
+331. **Switch off the workers.dev addresses** (2026-12-15) "Probably
+    especially if we don't need them for anything anymore".
+
+332. **WhatsApp account for the hospital** (2026-12-15) "I'm setting up the
+    Waba and requesting a new account for the business... under my own
+    account that I previously have... Amara. So now, which option am I
+    going to choose?"
+
 327. **Run the tests, fix what they find, report** (2026-12-15) "I think
     you should run it and record it and drop into my Google Drive. All of
     them. Email. Do the email for the reports. Then run the 500 staff load
