@@ -132,6 +132,15 @@ describe('the words', () => {
     expect(today).not.toContain('December')
   })
 
+  it('puts the date in the baby vaccine messages, but not in lab results ready', () => {
+    for (const kind of ['vaccine_tomorrow', 'vaccine_missed']) {
+      expect(JSON.stringify(templateBody({ ...BIRTHDAY, kind }))).toContain('Tuesday 15 December')
+    }
+    expect(JSON.stringify(templateBody({ ...BIRTHDAY, kind: 'lab_ready' }))).not.toContain(
+      'December',
+    )
+  })
+
   it('reads a quick reply, a button answer and a photo', () => {
     expect(
       readIncoming({ type: 'button', button: { payload: 'dislike:5', text: '👎' } }).button,

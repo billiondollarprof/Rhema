@@ -32,6 +32,8 @@
  * 24 hours, or at sign out, it is gone.
  * Print (request 309b): Print results opens the results on paper for the
  * patient (app/lab/print).
+ * Tell the patient (request 323): once every result is in, the lab
+ * scientist can send the outpatient a "results ready" message the same day.
  *
  * Never: show the patient's medical history here. The lab sees the
  * patient's name and number, the tests and the note, and nothing else.
@@ -78,6 +80,7 @@ import { prepareFile, sizeWords, uploadFile, type ReadyFile } from '@/lib/lab/fi
 import type { PatientResult } from '@/lib/patients/patients'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
+import { tellResultReady } from '@/lib/lab/tell'
 
 // file: a photo (already shrunk) or PDF chosen for this test, sent when
 // Result ready is tapped.
@@ -404,6 +407,11 @@ function EnterResults() {
             {/* ----- Send the patient on (request 209b): the patient's card
                 has Send to room, so the patient goes back to the doctor or
                 anywhere else. ----- */}
+            {/* Results ready the same day (request 323): the lab scientist
+                tells an outpatient by message. A later day goes by itself. */}
+            {request && stillPending.length === 0 ? (
+              <TellPatient client={client} requestId={request.id} />
+            ) : null}
             <div className={styles.buttons}>
               {/* On paper for the patient (request 309b). */}
               {request ? (
@@ -899,6 +907,31 @@ function EarlierResults({
         </div>
       ))}
       {problem ? <p className={styles.error}>{problem}</p> : null}
+    </div>
+  )
+}
+
+// ===== Tell the patient the results are ready (request 323) =====
+// One message a day at most; the database says why when none is sent (in
+// the hospital, no phone, messages stopped, or switched off).
+function TellPatient({ client, requestId }: { client: SupabaseClient; requestId: number }) {
+  const [busy, setBusy] = useState(false)
+  const [answer, setAnswer] = useState<string | null>(null)
+  if (answer) return <p className={styles.muted}>{answer}</p>
+  return (
+    <div className={styles.buttons}>
+      <button
+        type="button"
+        className={styles.button}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          setAnswer(await tellResultReady(client, requestId))
+          setBusy(false)
+        }}
+      >
+        {busy ? 'Sending…' : 'Tell the patient the results are ready'}
+      </button>
     </div>
   )
 }

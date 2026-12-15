@@ -4,6 +4,14 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-15: births and vaccines (323 to 325). The SQL went on the
+  testing database with his yes (0 warnings). Screens built: Pregnancy
+  card with the due date worked out as the nurse picks, Baby born (alive
+  only) and Pregnancy ended another way, Due for birth on Home, the
+  overdue notice, Vaccines on a child's record, Admin Vaccines, the Lab's
+  Tell the patient button, and the 3 messages' wording. Next: the 21:00
+  go-live, then his check. Open question: Baby born before 30 days.
+
 - 2026-12-14: LIVE at the 21:00 go-live (bffceb4): messaging 316/317
   (6 messages, all switched off; Comes back on the note; Stop messages on
   the file; Automations with the Messages inbox), the security fix for

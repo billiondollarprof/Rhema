@@ -1,7 +1,8 @@
 /*
  * app/admin/page.tsx: Admin. Staff, invitations, rooms, prices, the
- * activity log and Data (download our data), in six tabs (Prices added 2026-11-16, Settings
- * part 1; Data added 2026-11-16, request 217a).
+ * activity log, Data (download our data) and Vaccines, in seven tabs (Prices added
+ * 2026-11-16, Settings part 1; Data added 2026-11-16, request 217a; Vaccines
+ * added 2026-12-15, request 324).
  *
  * Why: build step 7 and request 112 (Anthony, 2026-10-30). "Super simple
  * system to use... easy flow." So one page, a few tabs, and the tab is kept
@@ -24,6 +25,7 @@ import InviteTab from './_parts/InviteTab'
 import PricesTab from './_parts/PricesTab'
 import RoomsTab from './_parts/RoomsTab'
 import StaffTab from './_parts/StaffTab'
+import VaccinesTab from './_parts/VaccinesTab'
 import styles from './_parts/admin.module.css'
 import AppShell from '@/components/shell/AppShell'
 import {
@@ -45,6 +47,8 @@ const TABS = [
   ['rooms', 'Rooms'],
   // Settings part 1 (2026-11-16): the price list.
   ['prices', 'Prices'],
+  // Request 324 (2026-12-15): the vaccine list for each visit.
+  ['vaccines', 'Vaccines'],
   ['activity', 'Activity'],
   // Request 217a (2026-11-16): download everything, admin and PIN only.
   ['data', 'Data'],
@@ -130,6 +134,7 @@ function Admin() {
               <RoomsTab client={client} rooms={rooms} reload={reload} />
             ) : null}
             {staff && tab === 'prices' ? <PricesTab client={client} /> : null}
+            {staff && tab === 'vaccines' ? <VaccinesTab client={client} /> : null}
             {staff && tab === 'activity' ? <ActivityTab client={client} staff={staff} /> : null}
             {staff && tab === 'data' ? <DataTab client={client} /> : null}
           </>

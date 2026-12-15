@@ -42,6 +42,11 @@ export const WHEN: Record<string, string> = {
     'On the morning of the "Comes back" day, when it was set less than 7 days ahead.',
   check_in: '3 days after discharge.',
   birthday: 'On the patient’s birthday.',
+  vaccine_tomorrow:
+    'The day before each of the baby’s vaccines, once the first vaccine is recorded here.',
+  vaccine_missed: '7 days after a vaccine day, when the vaccines were not recorded.',
+  lab_ready:
+    'The day the results are complete, when the test was asked for on an earlier day. Outpatients only. On the same day, the Lab’s button sends it.',
 }
 
 export async function loadKinds(client: SupabaseClient): Promise<Kind[] | null> {

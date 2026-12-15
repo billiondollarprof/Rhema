@@ -32,6 +32,10 @@
  * (lib/offline/recordCopy.ts), under a banner saying so. That opening is
  * noted and written in the activity log when the network is back.
  *
+ * Births (requests 323 to 325): an antenatal mother's file shows the
+ * pregnancy card at the top (the due date, and Baby born from 30 days
+ * before); a child under 5 shows Vaccines under the vital signs.
+ *
  * Never: show any part of the record before openRecord succeeds, except
  * the device copy, whose saving was itself logged.
  */
@@ -41,6 +45,10 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { markDispensedSeenFor } from '@/lib/pharmacy/pharmacy'
 import { noteOfflineView, readSavedRecord, type SavedRecord } from '@/lib/offline/recordCopy'
 import { AntenatalSection, ConsentSection } from './_parts/Antenatal'
+import { PregnancyCard, VaccinesSection } from './_parts/Births'
+import { isYoungChild } from '@/lib/record/births'
+import { hospitalDay } from '@/lib/time/zone'
+import { serverNow } from '@/lib/time/serverTime'
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { onChange } from '@/lib/live/changes'
@@ -446,6 +454,11 @@ function PatientRecord() {
             ) : null}
             <AllergyBanner record={props.record} />
             <SummaryCard record={props.record} />
+            {/* The due date and Baby born, for an antenatal mother
+                (requests 323 to 325). */}
+            {patient.category === 'antenatal' && patient.sex === 'female' && !saved ? (
+              <PregnancyCard client={client} patientId={props.patientId} />
+            ) : null}
             {/* The doctor's plan, at the top for everybody but the doctor
                 writing it (request 217c). */}
             {!inConsultingRoom ? <PlanBanner record={props.record} /> : null}
@@ -471,6 +484,11 @@ function PatientRecord() {
                   <PrescriptionsSection client={client} patientId={props.patientId} />
                   <MedicationChart {...props} />
                   <VitalsSection {...props} />
+                  {/* A young child's vaccines, like the vital signs
+                      (request 323). */}
+                  {isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) && !saved ? (
+                    <VaccinesSection client={client} patientId={props.patientId} />
+                  ) : null}
                   <NursingNotesSection {...props} />
                   <VisitsSection record={props.record} />
                   <FilesSection
@@ -486,6 +504,11 @@ function PatientRecord() {
                 <div className={styles.column}>
                   <MedicationChart {...props} />
                   <VitalsSection {...props} />
+                  {/* A young child's vaccines, like the vital signs
+                      (request 323). */}
+                  {isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) && !saved ? (
+                    <VaccinesSection client={client} patientId={props.patientId} />
+                  ) : null}
                   <NursingNotesSection {...props} />
                   <ConsultationsSection
                     {...props}

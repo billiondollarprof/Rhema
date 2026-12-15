@@ -18,8 +18,11 @@
   font-size: 22px;
 }
 
+/* Seven tabs since Vaccines (request 324): on a phone they wrap onto a
+   second row instead of squeezing their words together. */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -29,8 +32,9 @@
 
 .tabs button {
   font: inherit;
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 0;
+  padding: 0 10px;
   min-height: 40px;
   border: 0;
   background: none;

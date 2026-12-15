@@ -6,7 +6,8 @@
  * like landscape, it should fit well." For each window (Write off the debt,
  * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
  * windows of request 311, Stop messages and Switch on a message of request
- * 317) at five sizes
+ * 317, and Baby born, Pregnancy ended another way and Remove vaccines of
+ * requests 324 and 325) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
  * measures the window against the screen and fails if any part is outside, or
  * the page scrolls sideways. Run with the screens build (scripts/screens/serve.sh).
@@ -27,6 +28,10 @@ const debt = S.find(
 const stay = S.find(
   (e) => e.press === 'Discharge' && e.mustSee && e.mustSee[0] === 'Discharge this patient?',
 )
+// The births windows (request 325): the mother 20 days from her due date,
+// and the baby with a vaccine visit recorded.
+const born = S.find((e) => e.press === 'Baby born')
+const baby = S.find((e) => e.path === '/patients/record/?p=31' && !e.press)
 const detail = {
   patient_id: 11,
   full_name: 'Ada Obi',
@@ -256,6 +261,37 @@ async function fit(page, label, vw, vh) {
     await page.getByRole('button', { name: 'Switch on', exact: true }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Switch on a message', vw, vh))) bad++
+    await ctx.close()
+    // 7. Baby born, with twins (request 325): the tallest window.
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'nurse', medical: true, roomId: 6 })
+    page = await ctx.newPage()
+    await mockSupabase(page, born.extra)
+    await page.goto('http://127.0.0.1:3100/patients/record/?p=1')
+    await page.getByRole('button', { name: 'Baby born', exact: true }).click({ timeout: 15000 })
+    await page.getByRole('button', { name: '+ Add another baby (twins)', exact: true }).click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Baby born', vw, vh))) bad++
+    // 8. Pregnancy ended another way (request 325).
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Pregnancy ended another way', exact: true })
+      .click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Pregnancy ended another way', vw, vh))) bad++
+    await ctx.close()
+    // 9. A vaccine visit recorded by mistake (request 324).
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'nurse', medical: true, roomId: 6 })
+    page = await ctx.newPage()
+    await mockSupabase(page, baby.extra)
+    await page.goto('http://127.0.0.1:3100/patients/record/?p=31')
+    await page
+      .getByRole('button', { name: 'Recorded by mistake', exact: true })
+      .click({ timeout: 15000 })
+    await page.getByRole('button', { name: 'Other', exact: true }).last().click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Remove vaccines', vw, vh))) bad++
     await ctx.close()
   }
   await b.close()

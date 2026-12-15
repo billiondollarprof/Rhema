@@ -66,8 +66,14 @@ export const WORDS = {
   kept: 'Thank you. You will keep getting your reminders.',
 }
 
-// The kinds whose template carries the date as its second gap.
-const WITH_DATE = new Set(['antenatal_tomorrow', 'appointment_tomorrow'])
+// The kinds whose template carries the date as its second gap. The baby's
+// vaccines, the day before and when missed, carry it too (request 323).
+const WITH_DATE = new Set([
+  'antenatal_tomorrow',
+  'appointment_tomorrow',
+  'vaccine_tomorrow',
+  'vaccine_missed',
+])
 
 type Send = typeof fetch
 

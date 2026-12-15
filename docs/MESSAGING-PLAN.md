@@ -114,54 +114,67 @@ already matches `rhema_push_secret` in the database vault.
    this number only, because the account is shared with Amara).
 4. Choose the SMS company and register the sender name.
 
-## 9. Next: the 2 messages Anthony chose (request 319, plan written 2026-12-14)
+## 9. Lab results ready, births and vaccines (requests 319 to 325)
 
-Not started. Waiting for his answers to the questions below.
+Built 2026-12-15. The database went onto the testing database the same day
+with his yes ("your SQL bash is approved") and 0 security warnings. The
+screens were built the same day. The 3 new messages start switched off.
 
 ### 9a. Lab results ready
 
-- **When:** the moment the whole request is complete (every test has its
-  whole result). A part sent with the rest to come is only recorded, and
-  the patient gets no message (Anthony, 2026-12-15, request 322).
-- **Words:** "Dear {name}, your test results are ready. Please see the
-  doctor at RHEMA Medical Center." Never the test name or the result.
-- **How:** WhatsApp first, SMS at once if it fails, like the other 6.
-- **Database:** one new kind (`lab_ready`), switched off, and the queue
-  gets the row when the lab sends. Nothing new on the lab's screen.
-- Today results never go to the front desk: they are saved in the
-  patient's record, and the doctor who asked gets a phone alert.
+- **Only outpatients**, never a patient in the hospital (Anthony, request
+  323).
+- **Only when the whole request is complete.** A part sent with the rest
+  to come is only recorded (request 322).
+- **A test asked for on an earlier day:** the message goes by itself the
+  day the results are complete.
+- **Ready the same day:** the lab scientist's button, "Tell the patient the
+  results are ready", on the Saved screen after the last result. The
+  screen says plainly when no message goes (in the hospital, no phone,
+  messages stopped, already told today, or switched off).
+- **Words:** "Dear {name}, your test results are ready. Please come and see
+  the doctor." Never the test name or the result.
+- Results never go to the front desk. The front desk sees only the request
+  and the payment.
+- **Email of the result:** only to a patient who asks, later, with its own
+  yes.
 
-### 9b. Child immunisation reminders (redesigned for request 321, 2026-12-15)
+### 9b. Births and the baby's vaccines (requests 323, 324, 325)
 
-Anthony: "catch all children born in that hospital by being the first to
-send a reminder even before the child ever takes any."
+**No message before the birth** (Anthony, 323).
 
-**The schedule** (national programme, from published summaries; to be
-checked against the card the hospital's nurses use): at birth (BCG, oral
-polio, hepatitis B), 6 weeks, 10 weeks, 14 weeks, 6 months (vitamin A),
-9 months (measles, yellow fever), 15 months (second measles). The birth
-doses are the first ones: hepatitis B is best in the first 24 hours.
+1. **At antenatal.** The nurse picks how far gone the mother is: the
+   months, then the weeks and days if she knows them. The app shows at
+   once "Due in 50 days" and the probable birth date (280 days from the
+   start), and counts down from then on. It sits at the top of her file.
+2. **30 days before the due date.** She goes on the nurses' **Due for
+   birth** list on Home, the nearest first, with the nurse who last saw
+   her. Any nurse may deliver, so every nurse and the admin see it (no
+   midwife role). Her file shows **Baby born**. Past the due date with no
+   birth recorded, the nurses are told on Notifications.
+3. **Baby born** is for a baby born alive only. The day (Today, Yesterday,
+   or another day in the last 3 months), the time, girl or boy, and the
+   weight (picked). Twins: Add another baby. Each baby gets a file, "Baby
+   of <mother>", in her family, with her phone and address. Anything else
+   is **Pregnancy ended another way**: no reason, and no record of the
+   child.
+4. **The baby's record** shows Vaccines under the vital signs: the next
+   visit and whether it is due now or missed, like a reminder. The nurse
+   ticks what was given from the visit's list; a vaccine not on the list is
+   typed with Other and joins the list for everybody. A wrong one is
+   removed with a reason and stays in the log.
+5. **After discharge** the mother gets a message the day before each
+   vaccine visit, once the first vaccine is recorded here, and one missed
+   reminder 7 days after a visit not recorded.
+6. **The admin** changes each visit's vaccines in Admin, Vaccines.
 
-**The design: 3 catch points, so no child is missed.**
-1. **Before the birth.** The mother is already on file for antenatal,
-   with her phone and her last period. Her due date is worked out (last
-   period plus 280 days). About 2 weeks before it, one message: "When your
-   baby is born, the first vaccines are given at birth, before you go home.
-   RHEMA Medical Center will remind you of each one." The first reminder,
-   before the child has any.
-2. **At the birth.** A "Baby born" button on the mother's file: the date,
-   boy or girl, the weight (picked). The baby's file is made in the
-   mother's family at once, with her phone. The baby's file shows "Birth
-   vaccines due" until the nurse ticks them, so no baby leaves without
-   them, or the front desk sees it.
-3. **Every vaccine after.** The nurse ticks each vaccine given (buttons,
-   never typed). The next one is worked out, and the parent gets a
-   reminder the day before. Not ticked a week after it was due: one
-   "missed" reminder. A baby born elsewhere and registered later joins at
-   step 3 from the date of birth.
+**The schedule** it starts with (national programme, from published
+summaries; the nurses check it against their card): at birth (BCG, oral
+polio 0, hepatitis B 0), 6, 10 and 14 weeks, 6 months (vitamin A), 9
+months (measles, yellow fever, meningitis A), 15 months (second measles).
 
-**Database (for his yes, as SQL):** a births table (mother, baby, date,
-weight); a vaccines table (baby, vaccine, given on, by whom); the
-schedule as a pick list; new message kinds, all switched off at first.
-**Data protection:** it stores each baby's vaccines, so it is his yes
-under the Nigeria Data Protection Act.
+**Data protection:** his yes under the Nigeria Data Protection Act, given
+up front with the design (request 323).
+
+**Messages, switched off until he switches them on and Meta approves the
+templates:** `vaccine_tomorrow`, `vaccine_missed`, `lab_ready`.

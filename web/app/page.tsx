@@ -13,6 +13,8 @@
  *      (request 115);
  *   8. the Pharmacy card: drugs to pay for, or prescriptions to dispense
  *      (request 123).
+ * Due for birth (request 324) sits under the queue, for the nurses and the
+ * admin, when a mother is due in the next 30 days.
  * The parts live in app/_home/, one file each. The data code is shared, in
  * lib/queue/queue.ts.
  *
@@ -31,6 +33,7 @@ import AnnouncementsCard from './_home/AnnouncementsCard'
 import CountTiles from './_home/CountTiles'
 import LabCard from '@/components/work/LabCard'
 import BillsCard from '@/components/work/BillsCard'
+import BirthsDueCard from '@/components/work/BirthsDueCard'
 import PharmacyCard from '@/components/work/PharmacyCard'
 import QueueCard from './_home/QueueCard'
 import QuickActions from './_home/QuickActions'
@@ -149,6 +152,8 @@ export default function HomePage() {
         <CountTiles counts={counts} />
         <SeenChart client={client} staffId={staff.id} />
         <QueueCard client={client} staff={staff} entries={entries} onChanged={refresh} />
+        {/* Due for birth (request 324): the nurses and the admin. */}
+        <BirthsDueCard client={client} staff={staff} />
         <LabCard client={client} staff={staff} />
         <PharmacyCard client={client} staff={staff} />
         {/* Bills to pay (request 235, part 3): the Front Desk, only when there is one. */}

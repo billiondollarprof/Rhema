@@ -526,6 +526,173 @@ const STAFF_LINES = [
   line(5, 60 * 27, 'patients', 'update', ['phone', 'address']),
 ]
 
+// ===== Births and vaccines (requests 323 to 325) =====
+// A day from today, as YYYY-MM-DD (negative is past).
+const dayFromNow = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
+const ANTENATAL = () => ({ ...require('./mock.cjs').PATIENT, category: 'antenatal' })
+const EXPECTING = (daysLeft) => ({
+  id: 4,
+  state: 'expecting',
+  due_on: dayFromNow(daysLeft),
+  gone_months: 8,
+  gone_weeks: 2,
+  gone_days: 0,
+  ended_on: null,
+  babies: [],
+})
+const DELIVERED = {
+  ...EXPECTING(0),
+  state: 'delivered',
+  ended_on: dayFromNow(-2),
+  babies: [
+    { baby_id: 31, sex: 'female', born_on: dayFromNow(-2), born_time: '04:35:00', weight_kg: 3.2 },
+    { baby_id: 32, sex: 'male', born_on: dayFromNow(-2), born_time: '04:52:00', weight_kg: 2.9 },
+  ],
+}
+const BABY = () => ({
+  ...require('./mock.cjs').PATIENT,
+  full_name: 'Baby of Adaeze Okafor',
+  date_of_birth: dayFromNow(-44),
+  category: 'family',
+})
+const VISITS = [
+  ['birth', 'At birth', 0, ['BCG', 'Oral polio 0', 'Hepatitis B 0']],
+  ['weeks_6', '6 weeks', 42, ['Pentavalent 1', 'Oral polio 1', 'PCV 1', 'Rotavirus 1']],
+  ['weeks_10', '10 weeks', 70, ['Pentavalent 2', 'Oral polio 2', 'PCV 2', 'Rotavirus 2']],
+  ['weeks_14', '14 weeks', 98, ['Pentavalent 3', 'Oral polio 3', 'PCV 3', 'IPV']],
+]
+const VACCINES = VISITS.map(([key, title, age, vaccines]) => ({
+  visit_key: key,
+  title,
+  vaccines,
+  due_on: dayFromNow(age - 44),
+  vaccination_id: key === 'birth' ? 9 : null,
+  given: key === 'birth' ? vaccines : null,
+  given_on: key === 'birth' ? dayFromNow(-44) : null,
+}))
+const DUE_MOTHERS = [
+  ['Ngozi Eze', 'RMC-000003', -3, 'Nurse Bisi Ade'],
+  ['Adaeze Okafor', 'RMC-000001', 12, null],
+  ['Funmi Bello', 'RMC-000007', 29, 'Nurse Bisi Ade'],
+].map(([name, number, left, midwife], at) => ({
+  pregnancy_id: at + 1,
+  mother_id: at + 1,
+  full_name: name,
+  patient_number: number,
+  due_on: dayFromNow(left),
+  days_left: left,
+  midwife_id: midwife ? 'made-up' : null,
+  midwife_name: midwife,
+}))
+const BIRTH_SCREENS = [
+  // At antenatal: how far gone, and the due date as she picks.
+  {
+    path: '/patients/record/?p=1',
+    waitFor: 'How far gone is she?',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': null },
+    mustSee: ['Months', 'Weeks, if she knows', 'Days, if she knows', 'Save due date'],
+  },
+  // 20 days to go: the countdown and Baby born.
+  {
+    path: '/patients/record/?p=1',
+    waitFor: 'Due in 20 days',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': EXPECTING(20) },
+    mustSee: ['Baby born', 'Change how far gone', 'Pregnancy ended another way'],
+  },
+  // 45 days to go: the countdown, no Baby born yet.
+  {
+    path: '/patients/record/?p=1',
+    waitFor: 'Due in 45 days',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': EXPECTING(45) },
+    mustSee: ['Change how far gone'],
+  },
+  // The Baby born window.
+  {
+    path: '/patients/record/?p=1',
+    waitFor: 'Due in 20 days',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    press: 'Baby born',
+    extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': EXPECTING(20) },
+    mustSee: ['Day of birth', 'Time of birth', 'Girl', 'Boy', 'Record the birth'],
+  },
+  // Twins born: each baby, and the way to its record.
+  {
+    path: '/patients/record/?p=1',
+    waitFor: 'Baby born',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    extra: { 'rest/v1/patients': ANTENATAL(), '/rpc/pregnancy_state': DELIVERED },
+    mustSee: ['New pregnancy', 'Open record'],
+  },
+  // The baby's record: the vaccines, 6 weeks due now.
+  {
+    path: '/patients/record/?p=31',
+    waitFor: 'Due now: 6 weeks',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    extra: { 'rest/v1/patients': BABY(), '/rpc/vaccines_state': VACCINES },
+    mustSee: ['Record vaccines given', 'Recorded by mistake'],
+  },
+  {
+    path: '/patients/record/?p=31',
+    waitFor: 'Due now: 6 weeks',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    press: 'Record vaccines given',
+    extra: { 'rest/v1/patients': BABY(), '/rpc/vaccines_state': VACCINES },
+    mustSee: ['Tick what was given today', 'Other', 'Save vaccines'],
+  },
+  // Home for a nurse: Due for birth.
+  {
+    path: '/',
+    waitFor: 'Due for birth',
+    role: 'nurse',
+    medical: true,
+    roomId: 6,
+    extra: { '/rpc/births_due': DUE_MOTHERS },
+    mustSee: ['3 days past the due date', 'Due in 12 days', 'Last seen by Nurse Bisi Ade'],
+  },
+  // Notifications: a mother past her due date.
+  {
+    path: '/notifications/',
+    waitFor: 'past the due date',
+    role: 'nurse',
+    medical: true,
+    roomId: 6,
+    extra: { '/rpc/births_due': DUE_MOTHERS },
+  },
+  // The admin's vaccine lists.
+  {
+    path: '/admin/?tab=vaccines',
+    waitFor: 'At birth',
+    role: 'admin',
+    admin: true,
+    extra: {
+      'rest/v1/vaccine_visits': VISITS.map(([key, title, age, vaccines]) => ({
+        key,
+        title,
+        age_days: age,
+        vaccines,
+      })),
+    },
+    mustSee: ['6 weeks', 'Add'],
+  },
+]
+
 module.exports.SCREENS = [
   { path: '/', waitFor: 'Registered today' },
   // Request 311: the last 30 minutes of a shift, then the hour of grace.
@@ -891,6 +1058,7 @@ module.exports.SCREENS = [
     mustSee: ['Consent for an operation'],
     extra: { 'rest/v1/patients': { ...require('./mock.cjs').PATIENT, category: 'antenatal' } },
   },
+  ...BIRTH_SCREENS,
   { path: '/install/', waitFor: 'Get RHEMA on every device', mustSee: ['Back to the app'] },
   // Request 228c: the Front Desk's Take vitals, and its form.
   {

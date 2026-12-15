@@ -33,6 +33,9 @@
  * The last list is kept in memory, so opening Notifications shows it at
  * once while a fresh one loads (request 145).
  *
+ * Births (request 323): nurses and the admin are told of a mother past
+ * her due date with no birth recorded.
+ *
  * Never: send anybody to Home for something that has its own place.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -61,6 +64,7 @@ import { loadOpenQueue } from '../queue/queue'
 import { knownMedicines, loadMedicines } from '../medicines/medicines'
 import { actsAsDoctor, worksWithPatients } from '../auth/roles'
 import { recall, remember } from '../cache/memory'
+import { dayWords, dueWords, loadBirthsDue } from '../record/births'
 
 // ===== 1. The shapes =====
 // One thing waiting, shown when its notice is unfolded.
@@ -363,6 +367,27 @@ export async function loadNotices(client: SupabaseClient, staff: StaffMember): P
         action: { label: 'Dispense', href: '/#pharmacy' },
       })),
     })
+  }
+
+  // ----- e. Mothers past the due date with no birth recorded (request 323),
+  // for the nurses, any of whom may deliver, and the admin -----
+  if (staff.role === 'nurse' || staff.role === 'admin') {
+    const due = (await loadBirthsDue(client)) ?? []
+    const late = due.filter((mother) => mother.days_left < 0)
+    if (late.length) {
+      notices.push({
+        key: 'births-late',
+        count: late.length,
+        words: `${many(late.length, 'mother is', 'mothers are')} past the due date with no birth recorded.`,
+        items: late.map((mother) => ({
+          key: `birth-${mother.pregnancy_id}`,
+          title: `${mother.full_name} · ${mother.patient_number}`,
+          detail: mother.midwife_name ? `Last seen by ${mother.midwife_name}` : null,
+          time: `${dueWords(mother.days_left)} (${dayWords(mother.due_on)})`,
+          action: { label: 'Open record', href: `/patients/record/?p=${mother.mother_id}` },
+        })),
+      })
+    }
   }
 
   return remember(staff.id, 'notices', notices)
