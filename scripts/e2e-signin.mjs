@@ -614,6 +614,23 @@ try {
   await page.reload()
   await page.getByText('Tap anywhere to unlock').waitFor()
 
+  step('Switching the lock off on the phone itself does not open the app (request 328)')
+  // The attack found on 2026-12-15: edit the phone's storage to say
+  // "unlocked". The database still knows the PIN was not typed, refuses
+  // with 423, and the PIN screen comes back.
+  await page.waitForTimeout(1000)
+  await page.evaluate(() => {
+    const list = JSON.parse(localStorage.getItem('rhema-device-accounts') ?? '[]')
+    for (const account of list) {
+      account.locked = false
+      account.lastActive = Date.now()
+    }
+    localStorage.setItem('rhema-device-accounts', JSON.stringify(list))
+  })
+  await page.reload()
+  await page.getByText('Tap anywhere to unlock').waitFor({ timeout: 20000 })
+  await shot(page, 'lock-after-storage-edit')
+
   step('Nurse Two signs in on the same device')
   await openLockCard(page)
   await page.getByRole('button', { name: 'Sign in as someone else' }).click()

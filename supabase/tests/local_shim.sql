@@ -24,7 +24,15 @@ begin
   if not exists (select 1 from pg_roles where rolname = 'service_role') then
     create role service_role nologin bypassrls;
   end if;
+  -- PostgREST signs in as authenticator, and its settings live on that
+  -- role (the PIN lock's pre-request check, 2026-12-15).
+  if not exists (select 1 from pg_roles where rolname = 'authenticator') then
+    create role authenticator noinherit login;
+  end if;
 end $$;
+-- A role's settings outlive a dropped database, so start each run as a
+-- fresh Supabase would: with none.
+alter role authenticator reset all;
 
 -- Supabase's sign in service connects as supabase_auth_admin and adds
 -- every new sign in account to auth.users (Admin invites, 2026-10-30).
