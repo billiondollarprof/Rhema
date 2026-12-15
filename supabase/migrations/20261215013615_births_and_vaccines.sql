@@ -18,12 +18,16 @@
 --
 -- What it adds:
 --   1. pregnancies: one row per pregnancy, with the due date worked out from
---      the months gone at antenatal registration.
---   2. births: one row per baby born, with the time if known. A live baby
---      gets its own file at once, with the mother's phone.
+--      how far gone she is at antenatal registration: months, and weeks and
+--      days when she knows them (request 324).
+--   2. births: one row per baby born, with the time if known. Each baby gets
+--      its own file at once, with the mother's phone.
 --   3. vaccine_visits: the schedule (at birth, 6, 10, 14 weeks, 6 and 9
---      months, 15 months). The admin can change the vaccines in a visit.
+--      months, 15 months), pre-filled. The admin adds and removes vaccines;
+--      a vaccine the nurse gives that is not on the list joins it.
 --   4. vaccinations: each visit's vaccines given to a baby.
+--   Ending a pregnancy another way needs no reason (Anthony, 2026-12-15:
+--   "just say pregnancy ended another way, no explanation").
 --   5. The functions the screens use, each checked in the database.
 --   6. 3 new messages, switched off: vaccines due tomorrow, vaccines missed,
 --      lab results ready. Who is due each day now includes them.
@@ -37,24 +41,25 @@
 
 
 -- ===== 1. Pregnancies =======================================================
--- months_at_booking: how many months gone at antenatal registration (1 to 9).
+-- gone_months, gone_weeks, gone_days: how far gone at antenatal registration.
+-- Months always; weeks and days when she knows them.
 -- due_on: worked out from it (40 weeks in all), and correctable.
 -- state: expecting, delivered (a birth is recorded), or ended another way.
 
 create table public.pregnancies (
   id                 bigint generated always as identity primary key,
   mother_id          bigint not null references public.patients (id),
-  months_at_booking  smallint check (months_at_booking between 1 and 9),
+  gone_months        smallint not null check (gone_months between 0 and 9),
+  gone_weeks         smallint not null default 0 check (gone_weeks between 0 and 4),
+  gone_days          smallint not null default 0 check (gone_days between 0 and 6),
   due_on             date not null,
   state              text not null default 'expecting'
                      check (state in ('expecting', 'delivered', 'ended')),
   ended_on           date,
-  end_reason         text check (end_reason in ('delivered_elsewhere', 'pregnancy_loss', 'moved_away')),
   created_by         uuid not null default auth.uid() references public.staff (id),
   created_at         timestamptz not null default now(),
   updated_by         uuid references public.staff (id),
   updated_at         timestamptz,
-  constraint ended_has_reason check ((state = 'ended') = (end_reason is not null)),
   constraint finished_has_day check ((state = 'expecting') = (ended_on is null))
 );
 
@@ -69,22 +74,19 @@ create policy no_direct_use on public.pregnancies
 
 
 -- ===== 2. Births ============================================================
--- One row per baby. baby_id is the baby's own file; empty for a baby not
--- born alive, who gets no file and no messages.
+-- One row per baby. baby_id is the baby's own file.
 
 create table public.births (
   id            bigint generated always as identity primary key,
   pregnancy_id  bigint not null references public.pregnancies (id),
   mother_id     bigint not null references public.patients (id),
-  baby_id       bigint unique references public.patients (id),
+  baby_id       bigint not null unique references public.patients (id),
   born_on       date not null,
   born_time     time,
   sex           public.patient_sex not null,
   weight_kg     numeric(3,2) check (weight_kg between 0.3 and 7),
-  born_alive    boolean not null default true,
   recorded_by   uuid not null default auth.uid() references public.staff (id),
-  recorded_at   timestamptz not null default now(),
-  constraint alive_has_file check (born_alive = (baby_id is not null))
+  recorded_at   timestamptz not null default now()
 );
 
 create index births_pregnancy_idx on public.births (pregnancy_id);
@@ -175,11 +177,13 @@ revoke execute on function private.check_record(bigint) from public, anon, authe
 
 
 -- ===== 6. The due date ======================================================
--- Set at antenatal registration from the months gone, or corrected later.
--- 9 months is counted as 280 days (40 weeks), so 3 months gone is due in
--- about 189 days. Answers the pregnancy's id.
+-- Set at antenatal registration from how far gone she is, or corrected
+-- later. 9 months is counted as 280 days (40 weeks) and a month as 30.44
+-- days, so 3 months and 2 weeks gone is due in 280 - 91 - 14 = 175 days.
+-- Answers the pregnancy's id.
 
-create function private.set_due_date(mother bigint, months_gone smallint)
+create function private.set_due_date(mother bigint, months_gone smallint,
+                                     weeks_gone smallint default 0, days_gone smallint default 0)
 returns bigint
 language plpgsql
 security definer
@@ -192,26 +196,29 @@ declare
   found_id bigint;
 begin
   perform private.check_record(mother);
-  if months_gone is null or months_gone not between 1 and 9 then
-    raise exception 'Pick how many months gone' using errcode = '22023';
+  if months_gone is null or months_gone not between 0 and 9
+     or coalesce(weeks_gone, 0) not between 0 and 4 or coalesce(days_gone, 0) not between 0 and 6
+     or months_gone * 30.44 + coalesce(weeks_gone, 0) * 7 + coalesce(days_gone, 0) not between 7 and 300 then
+    raise exception 'Pick how far gone: months, then weeks and days if known' using errcode = '22023';
   end if;
   if not exists (select 1 from public.patients where id = mother and sex = 'female' and voided_at is null) then
     raise exception 'Only a woman''s file can have a due date' using errcode = '22023';
   end if;
-  due := today + (280 - round(months_gone * 30.44))::integer;
+  due := today + (280 - round(months_gone * 30.44) - coalesce(weeks_gone, 0) * 7 - coalesce(days_gone, 0))::integer;
 
   -- One lock per mother, so two taps at once make one pregnancy.
   perform pg_advisory_xact_lock(hashtext('pregnancy:' || mother::text));
   select id into found_id from public.pregnancies where mother_id = mother and state = 'expecting';
   if found_id is null then
-    insert into public.pregnancies (mother_id, months_at_booking, due_on)
-    values (mother, months_gone, due)
+    insert into public.pregnancies (mother_id, gone_months, gone_weeks, gone_days, due_on)
+    values (mother, months_gone, coalesce(weeks_gone, 0), coalesce(days_gone, 0), due)
     returning id into found_id;
     insert into public.activity_log (actor_id, action, table_name, record_id, patient_id, changed_fields)
     values (me, 'insert', 'pregnancies', found_id::text, mother, array['due_on']);
   else
     update public.pregnancies
-    set months_at_booking = months_gone, due_on = due, updated_by = me, updated_at = now()
+    set gone_months = months_gone, gone_weeks = coalesce(weeks_gone, 0), gone_days = coalesce(days_gone, 0),
+        due_on = due, updated_by = me, updated_at = now()
     where id = found_id;
     insert into public.activity_log (actor_id, action, table_name, record_id, patient_id, changed_fields)
     values (me, 'update', 'pregnancies', found_id::text, mother, array['due_on']);
@@ -221,11 +228,11 @@ end;
 $$;
 
 
--- ===== 7. A pregnancy that ended without a birth here ======================
--- Delivered elsewhere, a pregnancy loss, or moved away: the tracking stops
--- and nothing about a baby is ever sent.
+-- ===== 7. A pregnancy that ended another way ===============================
+-- No reason is asked (Anthony, 2026-12-15). The tracking stops and nothing
+-- about a baby is ever sent.
 
-create function private.end_pregnancy(pregnancy bigint, reason text)
+create function private.end_pregnancy(pregnancy bigint)
 returns text
 language plpgsql
 security definer
@@ -240,14 +247,11 @@ begin
     raise exception 'No such pregnancy' using errcode = '22023';
   end if;
   perform private.check_record(row_now.mother_id);
-  if reason is null or reason not in ('delivered_elsewhere', 'pregnancy_loss', 'moved_away') then
-    raise exception 'Pick what happened' using errcode = '22023';
-  end if;
   if row_now.state <> 'expecting' then
     return 'already';
   end if;
   update public.pregnancies
-  set state = 'ended', end_reason = reason, ended_on = private.lagos_today(),
+  set state = 'ended', ended_on = private.lagos_today(),
       updated_by = me, updated_at = now()
   where id = pregnancy;
   insert into public.activity_log (actor_id, action, table_name, record_id, patient_id, changed_fields)
@@ -259,8 +263,7 @@ $$;
 
 -- ===== 8. Baby born =========================================================
 -- babies: a list, one item per baby (twins are 2): sex (female or male),
--- weight_kg (may be empty), born_alive (true if left out). Each live baby
--- gets a file named "Baby of <mother>", in the mother's family, with her
+-- weight_kg (may be empty). Each baby gets a file named "Baby of <mother>", in the mother's family, with her
 -- phone and address, so the messages reach her. Answers the new files' ids.
 
 create function private.record_birth(pregnancy bigint, p_born_on date, p_born_time time, babies jsonb)
@@ -276,7 +279,6 @@ declare
   mum public.patients;
   baby jsonb;
   baby_sex public.patient_sex;
-  alive boolean;
   weight numeric;
   new_baby bigint;
   new_birth bigint;
@@ -309,26 +311,21 @@ begin
       raise exception 'Pick boy or girl for each baby' using errcode = '22023';
     end if;
     baby_sex := (baby ->> 'sex')::public.patient_sex;
-    alive := coalesce((baby ->> 'born_alive')::boolean, true);
     weight := nullif(baby ->> 'weight_kg', '')::numeric;
-    new_baby := null;
-
-    if alive then
-      insert into public.patients (
+    insert into public.patients (
         full_name, date_of_birth, sex, category, phone, email, address, town, lga, state, country,
         next_of_kin_name, next_of_kin_relationship, next_of_kin_phone, family_id, created_by
       )
-      values (
-        left('Baby of ' || mum.full_name, 120), p_born_on, baby_sex, 'family', mum.phone, null,
-        mum.address, mum.town, mum.lga, mum.state, mum.country,
-        mum.full_name, 'Mother', mum.phone, mum.family_id, me
-      )
-      returning id into new_baby;
-      made := made || new_baby;
-    end if;
+    values (
+      left('Baby of ' || mum.full_name, 120), p_born_on, baby_sex, 'family', mum.phone, null,
+      mum.address, mum.town, mum.lga, mum.state, mum.country,
+      mum.full_name, 'Mother', mum.phone, mum.family_id, me
+    )
+    returning id into new_baby;
+    made := made || new_baby;
 
-    insert into public.births (pregnancy_id, mother_id, baby_id, born_on, born_time, sex, weight_kg, born_alive)
-    values (pregnancy, row_now.mother_id, new_baby, p_born_on, p_born_time, baby_sex, weight, alive)
+    insert into public.births (pregnancy_id, mother_id, baby_id, born_on, born_time, sex, weight_kg)
+    values (pregnancy, row_now.mother_id, new_baby, p_born_on, p_born_time, baby_sex, weight)
     returning id into new_birth;
     insert into public.activity_log (actor_id, action, table_name, record_id, patient_id, changed_fields)
     values (me, 'insert', 'births', new_birth::text, row_now.mother_id, array['born_on']);
@@ -344,8 +341,9 @@ $$;
 
 
 -- ===== 9. Vaccines given ====================================================
--- The nurse ticks the vaccines of one visit. Each must be on that visit's
--- list. given_on: the day given (today unless said).
+-- The nurse ticks the vaccines of one visit from its list. A vaccine not on
+-- the list is typed with Other and joins the list for everybody (CLAUDE.md
+-- 7, "pick, never type"). given_on: the day given (today unless said).
 
 create function private.record_vaccines(baby bigint, visit text, given text[], p_given_on date)
 returns bigint
@@ -358,6 +356,7 @@ declare
   today date := private.lagos_today();
   born date;
   allowed text[];
+  clean text[];
   new_id bigint;
 begin
   perform private.check_record(baby);
@@ -369,7 +368,9 @@ begin
   if allowed is null then
     raise exception 'Pick the visit' using errcode = '22023';
   end if;
-  if given is null or cardinality(given) = 0 or not (given <@ allowed) then
+  select array_agg(distinct regexp_replace(trim(x), '\s+', ' ', 'g')) into clean
+  from unnest(given) x where length(trim(x)) between 1 and 60;
+  if clean is null or cardinality(clean) <> cardinality(given) or cardinality(clean) > 12 then
     raise exception 'Tick the vaccines given' using errcode = '22023';
   end if;
   if p_given_on is null or p_given_on > today or p_given_on < born then
@@ -377,11 +378,19 @@ begin
   end if;
   begin
     insert into public.vaccinations (baby_id, visit_key, vaccines, given_on)
-    values (baby, visit, given, p_given_on)
+    values (baby, visit, clean, p_given_on)
     returning id into new_id;
   exception when unique_violation then
     raise exception 'already recorded' using errcode = '23505';
   end;
+  -- A vaccine typed with Other joins this visit's list for everybody.
+  -- (Only while the visit's list stays at 12 or fewer.)
+  if not (clean <@ allowed) then
+    update public.vaccine_visits
+    set vaccines = allowed || array(select x from unnest(clean) x where not x = any(allowed))
+    where key = visit
+      and cardinality(allowed) + (select count(*) from unnest(clean) x where not x = any(allowed)) <= 12;
+  end if;
   insert into public.activity_log (actor_id, action, table_name, record_id, patient_id, changed_fields)
   values (me, 'insert', 'vaccinations', new_id::text, baby, array['vaccines']);
   return new_id;
@@ -460,13 +469,12 @@ begin
   perform private.check_record(mother);
   select jsonb_build_object(
            'id', p.id, 'state', p.state, 'due_on', p.due_on,
-           'months_at_booking', p.months_at_booking, 'ended_on', p.ended_on,
-           'end_reason', p.end_reason,
+           'gone_months', p.gone_months, 'gone_weeks', p.gone_weeks, 'gone_days', p.gone_days,
+           'ended_on', p.ended_on,
            'babies', coalesce((
              select jsonb_agg(jsonb_build_object(
                       'baby_id', b.baby_id, 'sex', b.sex, 'born_on', b.born_on,
-                      'born_time', b.born_time, 'weight_kg', b.weight_kg,
-                      'born_alive', b.born_alive) order by b.id)
+                      'born_time', b.born_time, 'weight_kg', b.weight_kg) order by b.id)
              from public.births b where b.pregnancy_id = p.id), '[]'::jsonb))
   into answer
   from public.pregnancies p
@@ -480,8 +488,9 @@ end;
 $$;
 
 -- Due for birth: every pregnancy due in the next 4 weeks or overdue, with the
--- midwife who last saw the mother at antenatal. For medical staff only; names
--- and numbers only, no notes.
+-- midwife who last saw the mother at antenatal. For the nurses (the
+-- midwives, any of whom may deliver the baby) and the admin (Anthony,
+-- 2026-12-15, request 324); names and numbers only, no notes.
 create function private.births_due()
 returns table (pregnancy_id bigint, mother_id bigint, full_name text, patient_number text,
                due_on date, days_left integer, midwife_id uuid, midwife_name text)
@@ -491,7 +500,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.has_permission('medical') then
+  if not exists (select 1 from public.staff
+                 where id = (select auth.uid()) and is_active and role in ('nurse', 'admin')) then
     raise exception 'Not allowed' using errcode = '42501';
   end if;
   return query
@@ -710,8 +720,8 @@ $$;
 
 -- ===== 15. Grants, and the public doors the screens call ====================
 
-revoke execute on function private.set_due_date(bigint, smallint)                from public, anon;
-revoke execute on function private.end_pregnancy(bigint, text)                    from public, anon;
+revoke execute on function private.set_due_date(bigint, smallint, smallint, smallint)                from public, anon;
+revoke execute on function private.end_pregnancy(bigint)                    from public, anon;
 revoke execute on function private.record_birth(bigint, date, time, jsonb)        from public, anon;
 revoke execute on function private.record_vaccines(bigint, text, text[], date)    from public, anon;
 revoke execute on function private.void_vaccines(bigint, text)                    from public, anon;
@@ -720,8 +730,8 @@ revoke execute on function private.pregnancy_state(bigint)                      
 revoke execute on function private.births_due()                                   from public, anon;
 revoke execute on function private.set_vaccine_visit(text, text[])                from public, anon;
 revoke execute on function private.tell_result_ready(bigint)                      from public, anon;
-grant  execute on function private.set_due_date(bigint, smallint)                to authenticated;
-grant  execute on function private.end_pregnancy(bigint, text)                    to authenticated;
+grant  execute on function private.set_due_date(bigint, smallint, smallint, smallint)                to authenticated;
+grant  execute on function private.end_pregnancy(bigint)                    to authenticated;
 grant  execute on function private.record_birth(bigint, date, time, jsonb)        to authenticated;
 grant  execute on function private.record_vaccines(bigint, text, text[], date)    to authenticated;
 grant  execute on function private.void_vaccines(bigint, text)                    to authenticated;
@@ -731,13 +741,14 @@ grant  execute on function private.births_due()                                 
 grant  execute on function private.set_vaccine_visit(text, text[])                to authenticated;
 grant  execute on function private.tell_result_ready(bigint)                      to authenticated;
 
-create function public.set_due_date(mother bigint, months_gone smallint)
+create function public.set_due_date(mother bigint, months_gone smallint,
+                                    weeks_gone smallint default 0, days_gone smallint default 0)
 returns bigint language sql set search_path = ''
-as $$ select private.set_due_date(mother, months_gone); $$;
+as $$ select private.set_due_date(mother, months_gone, weeks_gone, days_gone); $$;
 
-create function public.end_pregnancy(pregnancy bigint, reason text)
+create function public.end_pregnancy(pregnancy bigint)
 returns text language sql set search_path = ''
-as $$ select private.end_pregnancy(pregnancy, reason); $$;
+as $$ select private.end_pregnancy(pregnancy); $$;
 
 create function public.record_birth(pregnancy bigint, born_on date, born_time time, babies jsonb)
 returns jsonb language sql set search_path = ''
@@ -775,8 +786,8 @@ create function public.tell_result_ready(request bigint)
 returns text language sql set search_path = ''
 as $$ select private.tell_result_ready(request); $$;
 
-revoke execute on function public.set_due_date(bigint, smallint)                from public, anon;
-revoke execute on function public.end_pregnancy(bigint, text)                    from public, anon;
+revoke execute on function public.set_due_date(bigint, smallint, smallint, smallint)                from public, anon;
+revoke execute on function public.end_pregnancy(bigint)                    from public, anon;
 revoke execute on function public.record_birth(bigint, date, time, jsonb)        from public, anon;
 revoke execute on function public.record_vaccines(bigint, text, text[], date)    from public, anon;
 revoke execute on function public.void_vaccines(bigint, text)                    from public, anon;
@@ -785,8 +796,8 @@ revoke execute on function public.pregnancy_state(bigint)                       
 revoke execute on function public.births_due()                                   from public, anon;
 revoke execute on function public.set_vaccine_visit(text, text[])                from public, anon;
 revoke execute on function public.tell_result_ready(bigint)                      from public, anon;
-grant  execute on function public.set_due_date(bigint, smallint)                to authenticated;
-grant  execute on function public.end_pregnancy(bigint, text)                    to authenticated;
+grant  execute on function public.set_due_date(bigint, smallint, smallint, smallint)                to authenticated;
+grant  execute on function public.end_pregnancy(bigint)                    to authenticated;
 grant  execute on function public.record_birth(bigint, date, time, jsonb)        to authenticated;
 grant  execute on function public.record_vaccines(bigint, text, text[], date)    to authenticated;
 grant  execute on function public.void_vaccines(bigint, text)                    to authenticated;

@@ -6,8 +6,8 @@
 -- =============================================================================
 
 -- ===== 1. The public doors =====
-drop function if exists public.set_due_date(bigint, smallint);
-drop function if exists public.end_pregnancy(bigint, text);
+drop function if exists public.set_due_date(bigint, smallint, smallint, smallint);
+drop function if exists public.end_pregnancy(bigint);
 drop function if exists public.record_birth(bigint, date, time, jsonb);
 drop function if exists public.record_vaccines(bigint, text, text[], date);
 drop function if exists public.void_vaccines(bigint, text);
@@ -18,8 +18,8 @@ drop function if exists public.set_vaccine_visit(text, text[]);
 drop function if exists public.tell_result_ready(bigint);
 
 -- ===== 2. The private functions =====
-drop function if exists private.set_due_date(bigint, smallint);
-drop function if exists private.end_pregnancy(bigint, text);
+drop function if exists private.set_due_date(bigint, smallint, smallint, smallint);
+drop function if exists private.end_pregnancy(bigint);
 drop function if exists private.record_birth(bigint, date, time, jsonb);
 drop function if exists private.record_vaccines(bigint, text, text[], date);
 drop function if exists private.void_vaccines(bigint, text);

@@ -42,6 +42,23 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+324. **Changes to the births design** (2026-12-15) "some of them can
+    register the week, the month, the week, and the day... if someone just
+    states the number of months, no problem. But it's good to extract at
+    least number of months and weeks... the mother's file shows a
+    countdown. From 4 weeks before the due date. Which is a good one...
+    for the midwives, they get the due for birth list. Only midwife...
+    You say that a nurse can be given a midwife role. No problem. So now it
+    means that all nurses will be seeing that button. Because you can't just
+    do it for only the person who is seeing the mother... all nurses now
+    will have access to see the records. No problem anyway... I think it's
+    better not to say... just say pregnancy ended another way, no
+    explanation. Covers for all of them... Email results only to patients
+    who ask for it... the vaccine list can be changed in the app... they can
+    add and remove as an admin. And during the vaccine self, the nurses can
+    add what type of vaccine they are giving if they did not find the type
+    in the selection field."
+
 323. **Births, immunisation and lab results ready: his design** (2026-12-15)
     "I think we'll start from 2. I don't think any mother is interested
     about sending them a message 2 weeks before their birth. At that time,

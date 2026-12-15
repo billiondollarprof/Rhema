@@ -5,17 +5,18 @@
 --   1. Nobody reads or writes the 4 new tables directly.
 --   2. The due date: only medical staff with the record open; 3 months gone
 --      is due in about 189 days; a second tap corrects, never makes two.
---   3. Baby born: twins make 2 baby files with the mother's phone; a baby
---      not born alive gets no file; a second tap is refused; it is logged.
---   4. Vaccines: only the visit's own vaccines; once per visit; a void needs
---      a reason; the front desk cannot record them.
+--   3. Baby born: twins make 2 baby files with the mother's phone; a second
+--      tap is refused; a time later than now is refused; it is logged.
+--   4. Vaccines: once per visit; a vaccine typed with Other joins the list;
+--      a void needs a reason; the front desk cannot record them.
 --   5. Messages: no vaccine message before the first vaccine is recorded;
 --      then the day before each visit, and 7 days after a missed one.
 --   6. Lab results ready: the next day for an outpatient, never for an
 --      admitted patient, never the same day by itself.
 --   7. Tell the patient: only the Lab; once; not while admitted.
---   8. Due for birth: medical staff only; shows the midwife who last saw her.
---   9. Ended another way: no baby, tracking stops.
+--   8. Due for birth: nurses and the admin only (not a doctor, not the
+--      front desk); shows the midwife who last saw her.
+--   9. Ended another way, with no reason: no baby, tracking stops.
 --
 -- Runs inside one transaction that is rolled back. Made up people only.
 -- =============================================================================
@@ -97,7 +98,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$
 begin
-  perform public.set_due_date((select id from t where name = 'Mum Twins'), 3::smallint);
+  perform public.set_due_date((select id from t where name = 'Mum Twins'), 3::smallint, 0::smallint, 0::smallint);
   raise exception 'FAIL 2: the front desk set a due date';
 exception when insufficient_privilege then null;
 end $$;
@@ -107,8 +108,14 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000871"}', true);
 set local role authenticated;
 insert into t select 'pregnancy twins', public.set_due_date((select id from t where name = 'Mum Twins'), 3::smallint);
-insert into t select 'pregnancy twins again', public.set_due_date((select id from t where name = 'Mum Twins'), 8::smallint);
+insert into t select 'pregnancy twins again', public.set_due_date((select id from t where name = 'Mum Twins'), 7::smallint, 2::smallint, 3::smallint);
 insert into t select 'pregnancy ended', public.set_due_date((select id from t where name = 'Mum Ended'), 5::smallint);
+do $$
+begin
+  perform public.set_due_date((select id from t where name = 'Mum Ended'), 3::smallint, 5::smallint, 0::smallint);
+  raise exception 'FAIL 2: 5 weeks was accepted as part of a month';
+exception when sqlstate '22023' then null;
+end $$;
 do $$
 begin
   perform public.set_due_date((select id from t where name = 'Lab Out'), 3::smallint);
@@ -124,9 +131,10 @@ begin
     raise exception 'FAIL 2: a second tap made a second pregnancy';
   end if;
   select due_on into due from public.pregnancies where id = (select id from t where name = 'pregnancy twins');
-  -- 8 months gone: 280 - round(8 x 30.44) = 280 - 244 = 36 days.
-  if due <> (select today from d) + 36 then
-    raise exception 'FAIL 2: 8 months gone should be due in 36 days, got %', due - (select today from d);
+  -- 7 months, 2 weeks and 3 days gone: 280 - round(7 x 30.44) - 14 - 3
+  -- = 280 - 213 - 17 = 50 days.
+  if due <> (select today from d) + 50 then
+    raise exception 'FAIL 2: 7 months, 2 weeks and 3 days should be due in 50 days, got %', due - (select today from d);
   end if;
   if (select count(*) from public.activity_log where table_name = 'pregnancies') < 3 then
     raise exception 'FAIL 2: setting the due date was not logged';
@@ -136,7 +144,7 @@ end $$;
 
 
 -- ===== 8. Due for birth (before the birth) =====
--- The nurse saw Mum Twins at antenatal; she is due in 36 days, so not yet
+-- The nurse saw Mum Twins at antenatal; she is due in 50 days, so not yet
 -- on the 4 week list. Moved to 10 days, she is, with the nurse's name.
 insert into public.antenatal_visits (patient_id, systolic, diastolic, recorded_by)
 values ((select id from t where name = 'Mum Twins'), 110, 70, '00000000-0000-0000-0000-000000000871');
@@ -163,7 +171,19 @@ begin
 exception when insufficient_privilege then null;
 end $$;
 reset role;
-\echo 'PASS 8: due for birth is for medical staff and names the midwife'
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000875', 't087-doctor@test.rhema');
+insert into public.staff (id, full_name, email, role)
+values ('00000000-0000-0000-0000-000000000875', 'T87 Doctor', 't087-doctor@test.rhema', 'doctor');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000875"}', true);
+set local role authenticated;
+do $$
+begin
+  perform * from public.births_due();
+  raise exception 'FAIL 8: a doctor read the due for birth list';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+\echo 'PASS 8: due for birth is for the nurses and the admin, and names the midwife'
 
 
 -- ===== 3. Baby born =====
@@ -172,7 +192,7 @@ set local role authenticated;
 insert into t
 select 'birth answer', jsonb_array_length(public.record_birth(
   (select id from t where name = 'pregnancy twins'), (select today from d) - 1, '06:30',
-  '[{"sex":"female","weight_kg":"2.9"},{"sex":"male","weight_kg":"2.7"},{"sex":"male","born_alive":false}]'::jsonb) -> 'babies');
+  '[{"sex":"female","weight_kg":"2.9"},{"sex":"male","weight_kg":"2.7"}]'::jsonb) -> 'babies');
 do $$
 begin
   perform public.record_birth((select id from t where name = 'pregnancy twins'), (select today from d), null,
@@ -189,8 +209,8 @@ begin
   if (select id from t where name = 'birth answer') <> 2 then
     raise exception 'FAIL 3: 2 live babies should make 2 files';
   end if;
-  if (select count(*) from public.births where mother_id = mum.id) <> 3 then
-    raise exception 'FAIL 3: 3 babies should make 3 birth rows';
+  if (select count(*) from public.births where mother_id = mum.id) <> 2 then
+    raise exception 'FAIL 3: 2 babies should make 2 birth rows';
   end if;
   if exists (select 1 from public.births b join public.patients p on p.id = b.baby_id
              where b.mother_id = mum.id and (p.phone is distinct from mum.phone
@@ -198,13 +218,10 @@ begin
                                             or p.date_of_birth <> (select today from d) - 1)) then
     raise exception 'FAIL 3: a baby''s file is missing the mother''s phone, the name or the day';
   end if;
-  if exists (select 1 from public.births where mother_id = mum.id and not born_alive and baby_id is not null) then
-    raise exception 'FAIL 3: a baby not born alive got a file';
-  end if;
   if (select state from public.pregnancies where mother_id = mum.id) <> 'delivered' then
     raise exception 'FAIL 3: the pregnancy is not marked delivered';
   end if;
-  if (select count(*) from public.activity_log where table_name = 'births') <> 3 then
+  if (select count(*) from public.activity_log where table_name = 'births') <> 2 then
     raise exception 'FAIL 3: each birth was not logged';
   end if;
 end $$;
@@ -249,10 +266,12 @@ begin
   raise exception 'FAIL 4: the same visit was recorded twice';
 exception when unique_violation then null;
 end $$;
+insert into t select 'twin jab', public.record_vaccines((select id from t where name = 'Twin Girl'), 'birth',
+  array['BCG', ' Vitamin  K '], (select today from d));
 do $$
 begin
-  perform public.record_vaccines((select id from t where name = 'Twin Girl'), 'birth', array['Measles 1'], (select today from d));
-  raise exception 'FAIL 4: a vaccine from another visit was accepted';
+  perform public.record_vaccines((select id from t where name = 'Twin Girl'), 'weeks_6', array['   '], (select today from d));
+  raise exception 'FAIL 4: an empty vaccine name was accepted';
 exception when sqlstate '22023' then null;
 end $$;
 do $$
@@ -278,7 +297,17 @@ begin
 exception when insufficient_privilege then null;
 end $$;
 reset role;
-\echo 'PASS 4: vaccines are the visit''s own, once per visit, and only by medical staff'
+do $$
+begin
+  if not exists (select 1 from public.vaccine_visits where key = 'birth' and 'Vitamin K' = any(vaccines)) then
+    raise exception 'FAIL 4: a vaccine typed with Other did not join the visit''s list';
+  end if;
+  if (select vaccines from public.vaccinations where id = (select id from t where name = 'twin jab'))
+     <> array['BCG', 'Vitamin K'] then
+    raise exception 'FAIL 4: the typed vaccine was not tidied';
+  end if;
+end $$;
+\echo 'PASS 4: vaccines once per visit, Other joins the list, only by medical staff'
 
 
 -- ===== 5b. Then the day before each visit, and 7 days after a missed one =====
@@ -376,7 +405,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$
 begin
-  if public.end_pregnancy((select id from t where name = 'pregnancy ended'), 'pregnancy_loss') <> 'ended' then
+  if public.end_pregnancy((select id from t where name = 'pregnancy ended')) <> 'ended' then
     raise exception 'FAIL 9: the pregnancy could not be ended';
   end if;
   begin
@@ -390,6 +419,6 @@ begin
   end if;
 end $$;
 reset role;
-\echo 'PASS 9: a pregnancy ended another way stops the tracking'
+\echo 'PASS 9: a pregnancy ended another way, with no reason, stops the tracking'
 
 rollback;
