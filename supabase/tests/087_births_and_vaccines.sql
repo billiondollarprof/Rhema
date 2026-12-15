@@ -145,10 +145,21 @@ end $$;
 
 -- ===== 8. Due for birth (before the birth) =====
 -- The nurse saw Mum Twins at antenatal; she is due in 50 days, so not yet
--- on the 4 week list. Moved to 10 days, she is, with the nurse's name.
+-- on the 30 day list. Moved to 30 days exactly, she is, with the nurse's name.
 insert into public.antenatal_visits (patient_id, systolic, diastolic, recorded_by)
 values ((select id from t where name = 'Mum Twins'), 110, 70, '00000000-0000-0000-0000-000000000871');
-update public.pregnancies set due_on = (select today from d) + 10
+update public.pregnancies set due_on = (select today from d) + 31
+where id = (select id from t where name = 'pregnancy twins');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000871"}', true);
+set local role authenticated;
+do $$
+begin
+  if exists (select 1 from public.births_due() where mother_id = (select id from t where name = 'Mum Twins')) then
+    raise exception 'FAIL 8: a mother due in 31 days is already on the list';
+  end if;
+end $$;
+reset role;
+update public.pregnancies set due_on = (select today from d) + 30
 where id = (select id from t where name = 'pregnancy twins');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000871"}', true);
 set local role authenticated;

@@ -74,7 +74,9 @@ create policy no_direct_use on public.pregnancies
 
 
 -- ===== 2. Births ============================================================
--- One row per baby. baby_id is the baby's own file.
+-- One row per baby born alive (Anthony, 2026-12-15: "born alive should be
+-- the one to take all those records"). Anything else is "Pregnancy ended
+-- another way", with no records of the child. baby_id is the baby's own file.
 
 create table public.births (
   id            bigint generated always as identity primary key,
@@ -487,7 +489,7 @@ begin
 end;
 $$;
 
--- Due for birth: every pregnancy due in the next 4 weeks or overdue, with the
+-- Due for birth: every pregnancy due in the next 30 days or overdue, with the
 -- midwife who last saw the mother at antenatal. For the nurses (the
 -- midwives, any of whom may deliver the baby) and the admin (Anthony,
 -- 2026-12-15, request 324); names and numbers only, no notes.
@@ -517,7 +519,7 @@ begin
     ) last_visit on true
     left join public.staff s on s.id = last_visit.recorded_by
     where p.state = 'expecting'
-      and p.due_on <= private.lagos_today() + 28
+      and p.due_on <= private.lagos_today() + 30
     order by p.due_on;
 end;
 $$;

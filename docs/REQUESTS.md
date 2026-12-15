@@ -42,6 +42,19 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+325. **Births SQL approved; due date shown at once** (2026-12-15) "Yes, this
+    thing is okay. And showing due in 50 days after they type the app is
+    doing the calculation immediately... it's counting down on the app.
+    Then 30 days before the due date, it is now showing at the top of the
+    list for the person... You can even calculate it not just during 50
+    days, but also calculate probable birthday with dates... There's no
+    need for the separate midwife role... your list is correct, and your
+    SQL bash is approved. Births should have born alive... if you are not
+    recording it, let it just show the end pregnancy or whatever, the
+    pregnancy that ended in a different way. Then born alive should be the
+    one to take all those records... you don't have to be taking records of
+    a child who was not born alive."
+
 324. **Changes to the births design** (2026-12-15) "some of them can
     register the week, the month, the week, and the day... if someone just
     states the number of months, no problem. But it's good to extract at
