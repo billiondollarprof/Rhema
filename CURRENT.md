@@ -32,6 +32,7 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 321. Immunisation: when does a child start immunisations after birth? Design it so the hospital catches every child born there by being the first to send a reminder, even before the child takes any (2026-12-15)
 - 320. Yes: run all the database fixes needed, check everything is fine, fix everything. Asked: is everything about the lab done and live (drafts, sending only part of the results then the rest)? Explain message_early_news and the listing in plain words (he is learning SQL and Python). Then write the next plan and wait for him; he will set up WhatsApp so templates are not pasted by hand (2026-12-14)
   - 2026-12-14 ~22:00 WAT: his yes; the fix ran on testing (security warnings 0); CI, Deploy, Database (testing) green; main fast-forwarded to testing (bffceb4); live CI, Deploy (smoke test passed on rhemamedical.app) and Database (live: both messaging migrations applied, security warnings 0) green. LIVE: messaging (switched off until he connects WhatsApp and switches each on), Comes back, Stop messages, Automations inbox, and the early human check (319). Demos rebuilt from bffceb4 (demos 465d87b); the demo databases built on a throwaway PostgreSQL. Not in the demos: WhatsApp and SMS sending (needs the real Worker secrets and Meta).
   - Lab (309, drafts, print, send only what was not sent): LIVE since 2026-12-11, waiting for his check.

@@ -131,18 +131,37 @@ Not started. Waiting for his answers to the questions below.
 - **Question:** should it also go when the results go to the front desk
   only (no doctor on the request)?
 
-### 9b. Child immunisation reminders
+### 9b. Child immunisation reminders (redesigned for request 321, 2026-12-15)
 
-- **Today the app does not record vaccines.** So there are 2 ways:
-  1. **By the child's age only:** a reminder on the days the national
-     schedule says a vaccine is due (to confirm with the hospital's nurses:
-     at birth, 6, 10 and 14 weeks, 6 months, 9 months, 15 months). Simple,
-     but a child who already had the vaccine elsewhere still gets it.
-  2. **The nurse ticks the vaccine given** on the child's file (pick, never
-     type: the vaccines as buttons). The next one is worked out from the
-     schedule, and the reminder goes the day before. Right every time, and
-     the file shows the child's vaccines. Needs a new table and a screen.
-- **Who gets it:** the parent's phone, from the child's family on the file.
-- **Question:** way 1 or way 2? (Way 2 is better for the hospital; it is
-  more work and adds what the app stores about a child, so it is his yes
-  under the Nigeria Data Protection Act.)
+Anthony: "catch all children born in that hospital by being the first to
+send a reminder even before the child ever takes any."
+
+**The schedule** (national programme, from published summaries; to be
+checked against the card the hospital's nurses use): at birth (BCG, oral
+polio, hepatitis B), 6 weeks, 10 weeks, 14 weeks, 6 months (vitamin A),
+9 months (measles, yellow fever), 15 months (second measles). The birth
+doses are the first ones: hepatitis B is best in the first 24 hours.
+
+**The design: 3 catch points, so no child is missed.**
+1. **Before the birth.** The mother is already on file for antenatal,
+   with her phone and her last period. Her due date is worked out (last
+   period plus 280 days). About 2 weeks before it, one message: "When your
+   baby is born, the first vaccines are given at birth, before you go home.
+   RHEMA Medical Center will remind you of each one." The first reminder,
+   before the child has any.
+2. **At the birth.** A "Baby born" button on the mother's file: the date,
+   boy or girl, the weight (picked). The baby's file is made in the
+   mother's family at once, with her phone. The baby's file shows "Birth
+   vaccines due" until the nurse ticks them, so no baby leaves without
+   them, or the front desk sees it.
+3. **Every vaccine after.** The nurse ticks each vaccine given (buttons,
+   never typed). The next one is worked out, and the parent gets a
+   reminder the day before. Not ticked a week after it was due: one
+   "missed" reminder. A baby born elsewhere and registered later joins at
+   step 3 from the date of birth.
+
+**Database (for his yes, as SQL):** a births table (mother, baby, date,
+weight); a vaccines table (baby, vaccine, given on, by whom); the
+schedule as a pick list; new message kinds, all switched off at first.
+**Data protection:** it stores each baby's vaccines, so it is his yes
+under the Nigeria Data Protection Act.

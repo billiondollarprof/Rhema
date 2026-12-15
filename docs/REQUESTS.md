@@ -42,6 +42,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+321. **Immunisation from birth** (2026-12-15) "At what point does a child
+    start to get immunizations after birth? I want to design it so the
+    hospital is able to catch all children born in that hospital by being
+    the first to send a reminder even before the child ever takes any."
+
 320. **Run the fixes; is the lab done; explain early news** (2026-12-14)
     "The everything about the lab that we talked about, has it been done?...
     drafts and sending a part of a singular test and sending the
