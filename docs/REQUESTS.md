@@ -42,6 +42,41 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+323. **Births, immunisation and lab results ready: his design** (2026-12-15)
+    "I think we'll start from 2. I don't think any mother is interested
+    about sending them a message 2 weeks before their birth. At that time,
+    they are anxious... if someone has registered for antenatal, the app is
+    supposed to ask for the month that they are in... so that the app will
+    start tracking when the person is supposed to give birth... when they
+    open the person's file, the app is showing reminder like a clocking...
+    a button at the top to record the childbirth at the 9th month... if by
+    the 2nd week the childbirth was not registered... a notification coming
+    on the midwife screen that is in charge of the patients... another
+    section of antenatal patients who are due for birth... as you click it,
+    you now ask when the child was born, the day... if they also should
+    record the time, it should also be there... the sex of the child... the
+    system records the first immunization given to the child. From the
+    first immunization given to the child, the system starts tracking the
+    rest... just like the way the system is showing reminder for vital
+    signs... even if the parents have been discharged, the system starts
+    sending... a vaccination message for the mother to come back for their
+    child vaccination... So you get my yes up front, a yes under the data
+    protection act, and the design... Check it very well and then bring it,
+    then I'll give the permission. About the results on the lab... Front
+    desk only see the lab request and who has not paid... their job is to
+    collect money, not to see results... When the patient is still within
+    the hospital, there's no point sending them SMS messages that their
+    result is ready. Result is ready only goes to a patient who is not in
+    the hospital and whose result got ready the next day... If your result
+    got ready the same day, then it is left for the lab scientist to click
+    the button to probably send the message for the patient if the patient
+    is no longer in the hospital... I think the result is supposed to go to
+    the patient's email address, right?... make front desk to be collecting
+    email address... Sending result through WhatsApp, I don't know how safe
+    that is... We keep the WhatsApp message simple, just like the SMS
+    message... that birthday wish is supposed to carry a card... if it is
+    marketing, we'll just shift it to SMS."
+
 322. **Incomplete lab results** (2026-12-15) "A result that's not complete
     doesn't go to the front desk, it is only recorded. As was results from a
     test going to the front desk before or it only goes to the doctor who
