@@ -42,6 +42,20 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+327. **Run the tests, fix what they find, report** (2026-12-15) "I think
+    you should run it and record it and drop into my Google Drive. All of
+    them. Email. Do the email for the reports. Then run the 500 staff load
+    test with the throwaway copy. And then the agent attack with the
+    throwaway copy as well. Whatever fix you find... you should plan a fix
+    for them and run the fix. After running the fix, write a detailed
+    report, put it inside the GitHub and also inside my drive, so that we
+    can reuse it when we are doing the multi-tenant system." Then: another
+    session writes a handover note; "by the time you are done with your
+    test and fixes, you take over from the session."
+    Also settled: the lab SQL for 309 was already approved and is live
+    (2026-12-11). Asked earlier, his answer: error reports should come by
+    email, like the AWS uptime watcher does when the site is down.
+
 326. **Baby born at any time** (2026-12-15) "Yes", to: "a baby born more
     than 30 days early has no Baby born button, because the button starts
     at 30 days. Should Baby born show at any time during the pregnancy?"

@@ -32,6 +32,8 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
+- 327. Tests, run and recorded: (a) the daily error reports by email to him; (b) a load test of 500 staff with 50,000 patients on a throwaway copy; (c) agents attacking a throwaway copy to find holes; plan and run a fix for each fault found; then a detailed report in GitHub and his Google Drive, to reuse for the multi-tenant system. After that, take over from the other session's handover note (2026-12-15)
+
 - 326. Yes: Baby born shows at any time while she is expecting, because a baby can come early (asked: the button started 30 days before the due date) (2026-12-15)
   - Done on the branch 2026-12-15, with the births screens.
 - 325. SQL batch APPROVED ("your SQL bash is approved"). As the nurse fills in how far gone, the app works out at once and shows "Due in 50 days" and the probable birth date, counting down; 30 days before the due date the mother goes to the top of the list; no separate midwife role (any nurse); Baby born is for a baby born alive and takes all the records; anything else is "Pregnancy ended another way", with no records of the child (2026-12-15)
