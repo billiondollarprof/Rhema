@@ -32,6 +32,11 @@ dashes. Name the model tier on the first line. Give the answer first.
 - **Moved to `docs/DONE.md` today:** 312 and 315 to 322 (messaging,
   security fix, human check, server check, lab and immunisation answers).
 
+- **Another session is already on testing** with request 327 ("run the
+  tests, fix what they find, report"; 327a: Error reports email the day's
+  faults to Anthony, commit eeb76cd). Read 327 in `CURRENT.md` before
+  going live, because it goes live with the same 21:00 merge.
+
 ## 2. What this session built (requests 323 to 326)
 
 Anthony's design, in his words, is in `docs/REQUESTS.md` (323 to 326).
