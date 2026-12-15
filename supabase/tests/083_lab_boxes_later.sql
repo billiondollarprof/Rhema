@@ -32,7 +32,7 @@ values ('T83 Patient', '1980-08-08', 'female', '00000000-0000-0000-0000-00000000
 select vault.create_secret('https://push-test.invalid', 'rhema_push_url');
 select vault.create_secret('test-secret-not-real', 'rhema_push_secret');
 insert into public.push_devices (staff_id, endpoint, p256dh, auth_key) values
-  ('00000000-0000-0000-0000-000000000831', 'https://push.example/t83-phone', repeat('k', 87), repeat('a', 22));
+  ('00000000-0000-0000-0000-000000000831', 'https://fcm.googleapis.com/fcm/send/t83-phone', repeat('k', 87), repeat('a', 22));
 
 -- The doctor asks for one Full Blood Count, and one more with Widal.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000831"}', true);

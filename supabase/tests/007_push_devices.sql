@@ -76,14 +76,14 @@ end $$;
 
 
 -- ===== 2. You add your own device, once, and only you can see it =====
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b01', 'https://push.example/desk-phone');
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b01', 'https://push.example/desk-phone');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b01', 'https://fcm.googleapis.com/fcm/send/desk-phone');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b01', 'https://fcm.googleapis.com/fcm/send/desk-phone');
 do $$
 begin
-  if (select count(*) from public.push_devices where endpoint = 'https://push.example/desk-phone') <> 1 then
+  if (select count(*) from public.push_devices where endpoint = 'https://fcm.googleapis.com/fcm/send/desk-phone') <> 1 then
     raise exception 'FAIL 2: turning on twice made two rows';
   end if;
-  if (select staff_id from public.push_devices where endpoint = 'https://push.example/desk-phone')
+  if (select staff_id from public.push_devices where endpoint = 'https://fcm.googleapis.com/fcm/send/desk-phone')
      <> '00000000-0000-0000-0000-000000000b01' then
     raise exception 'FAIL 2: the device was saved under the wrong person';
   end if;
@@ -105,7 +105,7 @@ update public.staff set is_active = false where email = 'p-gone@test.rhema';
 do $$
 begin
   begin
-    perform pg_temp.turn_on('00000000-0000-0000-0000-000000000b05', 'https://push.example/gone');
+    perform pg_temp.turn_on('00000000-0000-0000-0000-000000000b05', 'https://fcm.googleapis.com/fcm/send/gone');
     raise exception 'FAIL 3: somebody who has left turned alerts on';
   exception when insufficient_privilege then null;
   end;
@@ -114,7 +114,7 @@ set local role anon;
 do $$
 begin
   begin
-    perform public.register_push_device('https://push.example/anon', repeat('k', 87), repeat('a', 22));
+    perform public.register_push_device('https://fcm.googleapis.com/fcm/send/anon', repeat('k', 87), repeat('a', 22));
     raise exception 'FAIL 3: somebody not signed in turned alerts on';
   exception when insufficient_privilege then null;
   end;
@@ -140,14 +140,14 @@ end $$;
 select vault.create_secret('https://push-test.invalid', 'rhema_push_url');
 select vault.create_secret('test-secret-not-real', 'rhema_push_secret');
 -- The second front desk person shares the desk computer, and has a phone.
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b02', 'https://push.example/desk-phone');
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b02', 'https://push.example/noroom-phone');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b02', 'https://fcm.googleapis.com/fcm/send/desk-phone');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b02', 'https://fcm.googleapis.com/fcm/send/noroom-phone');
 -- The lab and the doctor have devices too; neither should get this call.
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b04', 'https://push.example/lab-pc');
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b03', 'https://push.example/doctor-phone');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b04', 'https://fcm.googleapis.com/fcm/send/lab-pc');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b03', 'https://fcm.googleapis.com/fcm/send/doctor-phone');
 -- The person who left still has an old device row from before.
 insert into public.push_devices (staff_id, endpoint, p256dh, auth_key)
-values ('00000000-0000-0000-0000-000000000b05', 'https://push.example/gone-phone', repeat('k', 87), repeat('a', 22));
+values ('00000000-0000-0000-0000-000000000b05', 'https://fcm.googleapis.com/fcm/send/gone-phone', repeat('k', 87), repeat('a', 22));
 
 -- The doctor in Consultant Room 1 calls the pharmacy first, nobody has a
 -- device there, so nothing is sent...
@@ -171,7 +171,7 @@ begin
   select p into push from pg_temp.pushes() p;
   select array_agg(t ->> 'endpoint' order by t ->> 'endpoint') into endpoints
   from jsonb_array_elements(push -> 'targets') t;
-  if endpoints <> array['https://push.example/desk-phone', 'https://push.example/noroom-phone'] then
+  if endpoints <> array['https://fcm.googleapis.com/fcm/send/desk-phone', 'https://fcm.googleapis.com/fcm/send/noroom-phone'] then
     raise exception 'FAIL 5: wrong devices %', endpoints;
   end if;
   if push ->> 'body' <> 'Laboratory is calling Front Desk' then
@@ -191,7 +191,7 @@ end $$;
 -- ===== 6. Never the caller's own device, even on a shared computer =====
 -- The front desk person calls the lab from the shared desk computer. The
 -- lab person has also signed in on that same computer once.
-select pg_temp.turn_on('00000000-0000-0000-0000-000000000b04', 'https://push.example/desk-phone');
+select pg_temp.turn_on('00000000-0000-0000-0000-000000000b04', 'https://fcm.googleapis.com/fcm/send/desk-phone');
 do $$
 declare push jsonb;
 begin
@@ -210,16 +210,16 @@ end $$;
 -- ===== 7. Turning off removes only your own row =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000b02"}', true);
 set local role authenticated;
-select public.forget_push_device('https://push.example/desk-phone');
+select public.forget_push_device('https://fcm.googleapis.com/fcm/send/desk-phone');
 reset role;
 do $$
 begin
   if exists (select 1 from public.push_devices
-             where staff_id = '00000000-0000-0000-0000-000000000b02' and endpoint = 'https://push.example/desk-phone') then
+             where staff_id = '00000000-0000-0000-0000-000000000b02' and endpoint = 'https://fcm.googleapis.com/fcm/send/desk-phone') then
     raise exception 'FAIL 7: turning off did not remove the row';
   end if;
   if not exists (select 1 from public.push_devices
-                 where staff_id = '00000000-0000-0000-0000-000000000b01' and endpoint = 'https://push.example/desk-phone') then
+                 where staff_id = '00000000-0000-0000-0000-000000000b01' and endpoint = 'https://fcm.googleapis.com/fcm/send/desk-phone') then
     raise exception 'FAIL 7: turning off removed another person''s row on the same computer';
   end if;
 end $$;
