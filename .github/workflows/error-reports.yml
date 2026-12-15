@@ -2,7 +2,9 @@
 # in the last 24 hours (request 291). Runs ops/error_reports.py with the
 # Cloudflare key the deploy already uses. The list is on the run's summary
 # page; each fault is also a warning on the run. Faults do not turn the run
-# red: only failing to read the logs does.
+# red: only failing to read the logs does. On a day with faults, the list
+# is also emailed to Anthony (request 327a), to the GitHub secret
+# ERROR_REPORT_EMAIL, through Resend with the live site's key.
 name: Error reports
 
 on:
@@ -30,4 +32,6 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_KEY_LIVE }}
+          ERROR_REPORT_EMAIL: ${{ secrets.ERROR_REPORT_EMAIL }}
         run: python3 ops/error_reports.py

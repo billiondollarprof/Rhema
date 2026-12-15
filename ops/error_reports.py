@@ -15,6 +15,14 @@
 #   warning, so it shows on the run in GitHub. Faults never turn the run
 #   red; a run goes red only if the logs could not be read.
 #
+# The email (request 327a, 2026-12-15: "Do the email for the reports"):
+#   on a day with at least one fault, the same list is emailed to Anthony
+#   through Resend, the way the AWS uptime watcher emails him when the site
+#   is down. A day with no faults sends nothing. The address is the GitHub
+#   secret ERROR_REPORT_EMAIL (the repository is public, so it is not in the
+#   code); the key is RESEND_KEY_LIVE. Without either, it says so and only
+#   the summary page is written.
+#
 # What it must never do:
 #   Print the key, or print anything from a log line other than the five
 #   fields of a note. The notes were cleaned on the phone and again in the
@@ -47,6 +55,11 @@ WORKERS = ["rhema-hospital", "rhema-hospital-testing"]
 
 # How far back to look: 24 hours, in milliseconds (Cloudflare counts in ms).
 WINDOW_MS = 24 * 60 * 60 * 1000
+
+# Resend's address for sending one email, and who the email says it is from
+# (the address the app already sends invitations from).
+RESEND_URL = "https://api.resend.com/emails"
+SENDER = "Rhema fault reports <no-reply@rhemamedical.app>"
 
 # Cloudflare's address for running a query on the Workers logs.
 QUERY_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/workers/observability/telemetry/query"
@@ -163,7 +176,36 @@ def report(worker, rows):
     return lines
 
 
-# ===== 7. Putting it together =====
+# ===== 7. Emailing the list =====
+
+def email_text(summary):
+    # The email is the same list as the summary page, as plain text, with a
+    # line on top saying where to see it in GitHub.
+    top = "The staff phones reported faults in the last 24 hours. The list is below."
+    return top + "\n\n" + "\n".join(summary) + "\n"
+
+
+def send_email(key, to, total, summary):
+    # The email itself: from, to, a subject with the count, and the text.
+    body = {
+        "from": SENDER,
+        "to": [to],
+        "subject": "Rhema: " + str(total) + " fault notes from staff phones in 24 hours",
+        "text": email_text(summary),
+    }
+    # Build the web request with the Resend key, and send it.
+    request = urllib.request.Request(
+        RESEND_URL,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        # 200 means Resend took the email.
+        return answer.status == 200
+
+
+# ===== 8. Putting it together =====
 
 def main():
     # The key and the account id, from GitHub's secrets. Never printed.
@@ -175,6 +217,8 @@ def main():
     # Now, in milliseconds.
     now_ms = int(time.time() * 1000)
     summary = ["# Fault notes from the staff phones, last 24 hours", ""]
+    # How many fault notes in all, to decide whether to email.
+    total = 0
     for worker in WORKERS:
         try:
             events = fetch_events(account, token, worker, now_ms)
@@ -185,6 +229,7 @@ def main():
         # Turn each log line into a note, and drop lines that are not notes.
         notes = [note for note in (note_from_event(event) for event in events) if note]
         rows = group_notes(notes)
+        total += len(notes)
         summary += report(worker, rows) + [""]
         print(worker + ": " + str(len(notes)) + " fault notes, " + str(len(rows)) + " different faults")
         for row in rows:
@@ -197,6 +242,21 @@ def main():
             handle.write("\n".join(summary) + "\n")
     else:
         print("\n".join(summary))
+    # A day with faults: email the list. A failed email is said on the run,
+    # but the run stays green, because the list is still on the page.
+    key = os.environ.get("RESEND_API_KEY", "")
+    to = os.environ.get("ERROR_REPORT_EMAIL", "")
+    if total == 0:
+        print("No faults, so no email.")
+    elif not key or not to:
+        print("::notice::The email secrets are not set, so the list was not emailed.")
+    else:
+        try:
+            sent = send_email(key, to, total, summary)
+        except Exception as problem:
+            sent = False
+            print("The email could not be sent: " + type(problem).__name__)
+        print("Emailed the list." if sent else "::warning::The list was not emailed.")
     return 0
 
 

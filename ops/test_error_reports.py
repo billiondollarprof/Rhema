@@ -54,3 +54,17 @@ class GroupAndReport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ===== The email (request 327a) =====
+
+# email_text is the part of the email we can check without sending.
+from error_reports import email_text
+
+
+class EmailText(unittest.TestCase):
+    def test_email_text_carries_the_list(self):
+        # The email holds the same lines as the summary page.
+        text = email_text(["# Fault notes", "", "| 2 | /lab/result/ | boom |"])
+        self.assertIn("| 2 | /lab/result/ | boom |", text)
+        self.assertTrue(text.startswith("The staff phones reported faults"))
