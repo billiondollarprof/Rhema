@@ -420,3 +420,15 @@
     cursor: pointer;
   }
 }
+
+/* Planned short maintenance (Anthony, 2026-12-15): a calm strip above the
+   screen, in the warning colour, never covering anything. */
+.maintenance {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--warn-bg-1);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
