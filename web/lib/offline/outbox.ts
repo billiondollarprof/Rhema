@@ -203,5 +203,8 @@ export function wipeOutbox(staffId: string) {
 export function isNetworkFailure(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true
+  // The PIN lock is on in the database (request 328): the save waits here,
+  // like a save with no network, and goes once the PIN is typed.
+  if (error.code === 'PT423') return true
   return !error.code && /fetch|network|load failed/i.test(error.message ?? '')
 }

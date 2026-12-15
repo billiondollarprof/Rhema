@@ -32,6 +32,10 @@
  * email, and the database refuses one with no waiting invitation. The
  * first sign in uses the invitation. The app also tells the database when
  * a person is using it, for the admin's activity log.
+ *
+ * The database keeps the lock too (request 328, 2026-12-15): a session is
+ * unlocked there only by the PIN, stays unlocked while "seen" comes every 3
+ * minutes, and is locked by "end". A call refused with 423 shows the PIN.
  */
 'use client'
 
@@ -45,7 +49,7 @@ import { wipeCopy } from '@/lib/offline/patientCopy'
 import { isNetworkFailure } from '@/lib/offline/outbox'
 import { rememberEmail } from '@/lib/auth/known-emails'
 import { forgetAll } from '@/lib/cache/memory'
-import { adoptSession, clientFor, dropClient, pendingClient } from './clients'
+import { SERVER_LOCKED, adoptSession, clientFor, dropClient, pendingClient } from './clients'
 import { endDeviceAlerts, forgetThisDevice } from '@/lib/attention/push'
 import {
   type DeviceAccount,
@@ -400,6 +404,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('storage', checkIdle)
       window.clearInterval(timer)
     }
+  }, [status, account])
+
+  // ----- 3e1b. The database says the PIN lock is on (request 328) -----
+  // The session's PIN was not typed with the database, or its 20 minutes
+  // ran out: the PIN screen shows. Waiting saves stay in the outbox.
+  useEffect(() => {
+    if (status !== 'ready' || !account) return
+    const id = account.id
+    function serverLocked(event: Event) {
+      if ((event as CustomEvent<string>).detail !== id) return
+      updateAccount(id, { locked: true })
+      setStatus('locked')
+    }
+    window.addEventListener(SERVER_LOCKED, serverLocked)
+    return () => window.removeEventListener(SERVER_LOCKED, serverLocked)
   }, [status, account])
 
   // ----- 3e2. Fresh staff details: on request, and on coming back -----

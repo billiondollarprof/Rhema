@@ -11,6 +11,9 @@
  * never refreshes the session itself: two connections refreshing the same
  * session would cancel each other out.
  *
+ * Each connection also tells the app when the database says the PIN lock
+ * is on (423, request 328), so the PIN screen shows.
+ *
  * Never: create a connection with the secret key. Only the publishable key
  * from lib/auth/config.ts is used in the browser.
  */
@@ -20,6 +23,10 @@ import { noteSave } from '../live/changes'
 
 // ===== 1. Each person's own connection, made once and reused =====
 const clients = new Map<string, SupabaseClient>()
+
+// Sent when the database refuses a call because the PIN lock is on (the
+// person's id is in "detail"). lib/auth/session.tsx shows the PIN screen.
+export const SERVER_LOCKED = 'rhema-server-locked'
 
 export function storageKeyFor(id: string) {
   return `rhema-auth-${id}`
@@ -32,11 +39,16 @@ export function clientFor(id: string): SupabaseClient {
   // Every save this person makes is noticed (savedSomething), so every
   // other open app updates at once (request 157). The connection itself
   // only fetches; whether a request was a save is decided in lib/live.
+  // The database answers 423 ("Locked") when this person's session has not
+  // had its PIN typed (request 328): the app is told, and shows the PIN.
   let made: SupabaseClient | null = null
   const watchedFetch: typeof fetch = async (input, init) => {
     const answer = await fetch(input, init)
     if (made && answer.ok)
       noteSave(made, String(input instanceof Request ? input.url : input), init?.method ?? 'GET')
+    if (answer.status === 423) {
+      window.dispatchEvent(new CustomEvent(SERVER_LOCKED, { detail: id }))
+    }
     return answer
   }
   const client = createClient(SUPABASE_URL, SUPABASE_KEY, {

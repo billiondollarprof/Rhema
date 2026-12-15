@@ -69,6 +69,13 @@ async function work(index) {
     return
   }
   const staffId = signIn.data.user.id
+  // The database keeps the PIN lock too (request 328): a fresh sign in
+  // sets a PIN, which unlocks this session, as the app does.
+  const pinSet = await client.rpc('set_my_pin', { pin: '2468' })
+  if (pinSet.error) {
+    ;(failures['set PIN'] ??= []).push(pinSet.error.message)
+    return
+  }
   // load-test.sh makes odd numbers front desk and even numbers nurses. Each does
   // only their own role's work: the database refuses the rest, on purpose
   // (front desk may not open a medical record; a nurse does not register).
