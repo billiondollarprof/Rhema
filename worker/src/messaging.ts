@@ -599,3 +599,34 @@ export async function answerPatient(
   )
   return Response.json({ result: sent.ok ? 'sent' : 'failed' })
 }
+
+// ===== 9. Testing only: send the waiting messages now (request 337) =====
+// The testing site has no timer (wrangler.jsonc), so Anthony can test a
+// message by hand: queue it (for example "Tell the patient the results are
+// ready"), then the admin presses "Send waiting messages now" in
+// Automations. GET says whether this site offers it; POST runs the timer's
+// work once. Only where MESSAGES_ONLY_TO is set (testing), so only the
+// numbers on that list can ever get a message, and only for a signed in
+// admin (the database's admin check on messages_summary).
+//
+// Never: answer anything on the live site, where MESSAGES_ONLY_TO is unset.
+export async function runNowOnTesting(
+  request: Request,
+  env: MessagingEnv,
+  send: Send = fetch,
+  now: Date = new Date(),
+): Promise<Response> {
+  if (!env.MESSAGES_ONLY_TO) return Response.json({ error: 'Not found' }, { status: 404 })
+  if (request.method === 'GET') return Response.json({ testing: true })
+  if (!env.SUPABASE_URL || !env.SUPABASE_KEY)
+    return Response.json({ result: 'not_set_up' }, { status: 503 })
+  const token = tokenFrom(request)
+  if (!token) return Response.json({ result: 'sign_in' }, { status: 401 })
+  const today = now.toISOString().slice(0, 10)
+  try {
+    await rpc(env, send, 'messages_summary', { from_day: today, to_day: today }, token)
+  } catch {
+    return Response.json({ result: 'not_allowed' }, { status: 403 })
+  }
+  return Response.json({ result: await runMessages(env, now, send) })
+}

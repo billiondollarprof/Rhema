@@ -96,23 +96,63 @@ Meta charges only for a delivered message. SMS: Africa's Talking ₦5.40 (the
 Worker is written for it), BulkSMSNigeria and Termii about ₦6.49 before
 VAT. The transactional route, with a registered sender name "RHEMA".
 
-## 7. Secrets (Cloudflare secrets on the Worker)
+## 7. Secrets (GitHub secrets, put on the Worker by the deploy)
 
-`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_APP_SECRET` (checks Meta's
-signature), `WHATSAPP_VERIFY_TOKEN` (the webhook check word),
-`SMS_API_KEY`, `SMS_USERNAME`, `SMS_SENDER`, `SMS_CALLBACK_KEY`, and on
-testing `MESSAGES_ONLY_TO`. The database calls reuse `PUSH_SECRET`, which
-already matches `rhema_push_secret` in the database vault.
+Since 2026-12-16 (request 337) every key is a **GitHub secret**, one for
+each site, and each deploy puts it on that site's Worker, as with the email
+key. A key not added yet is named in the deploy log and skipped.
 
-## 8. What Anthony does (later, from his screens)
+| GitHub secret (add `_TESTING` and `_LIVE`) | What it is |
+|---|---|
+| `WHATSAPP_TOKEN` | Meta's permanent access token for the app (a System User token) |
+| `WHATSAPP_PHONE_ID` | The phone number ID (not the phone number) |
+| `WHATSAPP_APP_SECRET` | The app secret, so the Worker can check a call really came from Meta |
+| `WHATSAPP_VERIFY_TOKEN` | A check word we make up and also type into Meta's webhook form |
+| `SMS_API_KEY`, `SMS_USERNAME`, `SMS_SENDER`, `SMS_CALLBACK_KEY` | The SMS company's, once he chooses it |
+| `MESSAGES_ONLY_TO_TESTING` | Testing only: the phones testing may message, `234...`, commas between |
 
-1. Add the new number to the WhatsApp Business account and verify it.
-2. Submit 10 templates: the 5 WhatsApp messages, each with and without the
-   first-message line. Body gaps: {{1}} the name, and {{2}} the date for
-   the two "day before" messages. Buttons: 2 quick replies, 👍 and 👎.
-3. Point the number's webhook at `/api/whatsapp/webhook` (an override for
-   this number only, because the account is shared with Amara).
-4. Choose the SMS company and register the sender name.
+**Testing never gets a messaging key without `MESSAGES_ONLY_TO_TESTING`**,
+so testing can never message a real patient in the testing data.
+
+The database calls reuse `PUSH_SECRET`, which already matches
+`rhema_push_secret` in the database vault. No new database key.
+
+**The timer** is already built: the live Worker runs every 2 hours
+(`wrangler.jsonc`, crons) and sends only from 08:00 to 19:59 WAT. Nothing
+to set up. Testing has no timer: the admin presses **Send waiting messages
+now** in Automations (testing only, request 337).
+
+## 8. Once Meta approves the number (the 24 hour list)
+
+Steps on Meta's screens come from his screenshots at the time
+(`docs/DASHBOARD-SCREENS.md`), never from memory.
+
+1. Submit the 16 templates in `docs/WHATSAPP-TEMPLATES.md` (Utility,
+   English `en`, buttons 👍 👎).
+2. Add the GitHub secrets above, `_LIVE` for the hospital's number.
+3. Point the number's webhook at
+   `https://rhemamedical.app/api/whatsapp/webhook`, with the check word,
+   and subscribe to `messages` (an override for this number only if the
+   account is shared).
+4. Add a payment card in Meta, so templates can go (a free answer within
+   24 hours of a patient's message needs no card).
+5. Deploy (the next go-live puts the keys on), then in Automations the
+   admin switches on each message whose template Meta approved.
+6. SMS: choose the company and register the sender name "RHEMA".
+
+**Testing before the card (his two ways, 2026-12-16):**
+
+- **Free:** on Meta's test number, with the testing site's keys and his
+  phone in `MESSAGES_ONLY_TO_TESTING`, and the webhook pointed at
+  `https://testing.rhemamedical.app/api/whatsapp/webhook`: he sends a WhatsApp to the test
+  number; it shows in Automations, Messages from patients on testing; he
+  answers from there; it lands on his WhatsApp.
+- **A real template:** he registers his own phone as a patient on testing,
+  makes a message due (for example a lab test with results, then "Tell the
+  patient the results are ready"), and presses Send waiting messages now.
+  No date has to be faked. The template must be approved on the account
+  the test number belongs to, and his phone added there as a test
+  recipient.
 
 ## 9. Lab results ready, births and vaccines (requests 319 to 325)
 

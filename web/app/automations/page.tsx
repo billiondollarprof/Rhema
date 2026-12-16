@@ -12,6 +12,8 @@
  *
  * Who sees what: everybody sees the messages and whether each is On. The
  * admin switches them, sees the last 7 days, and reads the Messages place.
+ * On the testing site only, the admin can send waiting messages now
+ * (request 337), because testing has no timer.
  *
  * Never: send anything from the "coming soon" cards; show patients'
  * messages to anybody but the admin (the database refuses anyway).
@@ -23,6 +25,7 @@ import styles from './automations.module.css'
 import AppShell from '@/components/shell/AppShell'
 import Conversations from './_parts/Conversations'
 import MessageKinds from './_parts/MessageKinds'
+import SendNow from './_parts/SendNow'
 import { loadCounts, loadKinds, type Counts, type Kind } from './_parts/data'
 import Icon from '@/components/shell/Icon'
 import { useRightPage } from '@/lib/auth/routes'
@@ -136,6 +139,7 @@ export default function AutomationsPage() {
             onChanged={() => void reload()}
           />
         ) : null}
+        {isAdmin ? <SendNow client={client} onSent={() => void reload()} /> : null}
         {isAdmin ? <Conversations client={client} /> : null}
         <Group title="Coming soon, for patients" list={FOR_PATIENTS} />
         <Group title="Coming soon, for the hospital" list={FOR_THE_HOSPITAL} />

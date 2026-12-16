@@ -141,6 +141,49 @@ jobs:
           printf '%s' "$RESEND_API_KEY" | npx wrangler secret put RESEND_API_KEY $target > /dev/null
           echo "The Worker has its email key."
 
+      # Messages to patients (request 337): the WhatsApp and SMS keys go onto
+      # the Worker from GitHub secrets, each site its own (name_TESTING and
+      # name_LIVE), like the email key above. A key not added yet is skipped
+      # and named, so the site keeps working without it. MESSAGES_ONLY_TO
+      # (the only phones testing may message) is for testing only.
+      - name: Give the Worker its WhatsApp and SMS keys
+        if: steps.gate.outputs.ready == 'yes'
+        env:
+          LIVE: ${{ github.ref_name == 'main' && 'yes' || 'no' }}
+          WHATSAPP_TOKEN: ${{ github.ref_name == 'main' && secrets.WHATSAPP_TOKEN_LIVE || secrets.WHATSAPP_TOKEN_TESTING }}
+          WHATSAPP_PHONE_ID: ${{ github.ref_name == 'main' && secrets.WHATSAPP_PHONE_ID_LIVE || secrets.WHATSAPP_PHONE_ID_TESTING }}
+          WHATSAPP_APP_SECRET: ${{ github.ref_name == 'main' && secrets.WHATSAPP_APP_SECRET_LIVE || secrets.WHATSAPP_APP_SECRET_TESTING }}
+          WHATSAPP_VERIFY_TOKEN: ${{ github.ref_name == 'main' && secrets.WHATSAPP_VERIFY_TOKEN_LIVE || secrets.WHATSAPP_VERIFY_TOKEN_TESTING }}
+          SMS_API_KEY: ${{ github.ref_name == 'main' && secrets.SMS_API_KEY_LIVE || secrets.SMS_API_KEY_TESTING }}
+          SMS_USERNAME: ${{ github.ref_name == 'main' && secrets.SMS_USERNAME_LIVE || secrets.SMS_USERNAME_TESTING }}
+          SMS_SENDER: ${{ github.ref_name == 'main' && secrets.SMS_SENDER_LIVE || secrets.SMS_SENDER_TESTING }}
+          SMS_CALLBACK_KEY: ${{ github.ref_name == 'main' && secrets.SMS_CALLBACK_KEY_LIVE || secrets.SMS_CALLBACK_KEY_TESTING }}
+          MESSAGES_ONLY_TO: ${{ github.ref_name != 'main' && secrets.MESSAGES_ONLY_TO_TESTING || '' }}
+        run: |
+          if [ "$WORKER_NAME" = "rhema-hospital" ]; then target=""; else target="--env testing"; fi
+          names="WHATSAPP_TOKEN WHATSAPP_PHONE_ID WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN SMS_API_KEY SMS_USERNAME SMS_SENDER SMS_CALLBACK_KEY"
+          # Testing without its list of allowed phones could message anybody
+          # in the testing data: then no key goes on at all.
+          if [ "$LIVE" = "no" ] && [ -z "$MESSAGES_ONLY_TO" ]; then
+            echo "::notice::MESSAGES_ONLY_TO_TESTING is not set, so no messaging key goes on the testing site."
+            exit 0
+          fi
+          if [ "$LIVE" = "no" ]; then names="$names MESSAGES_ONLY_TO"; fi
+          missing=""
+          for name in $names; do
+            value="${!name}"
+            if [ -z "$value" ]; then
+              missing="$missing $name"
+              continue
+            fi
+            printf '%s' "$value" | npx wrangler secret put "$name" $target > /dev/null
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Messaging keys not added yet for this site:$missing"
+          else
+            echo "The Worker has all its messaging keys."
+          fi
+
       # The smoke test: the deploy reporting success is not proof the site
       # works, so ask the address that was just deployed for the screen and
       # for the health check.

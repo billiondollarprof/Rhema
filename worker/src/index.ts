@@ -31,6 +31,7 @@ import {
   smsReport,
   whatsappWebhook,
   type MessagingEnv,
+  runNowOnTesting,
 } from './messaging'
 
 // ===== 1. What the Worker is given by Cloudflare =====
@@ -193,6 +194,14 @@ export async function handleApi(request: Request, env: Partial<Env> = {}): Promi
   }
   if (url.pathname === '/api/messages/answer' && request.method === 'POST') {
     return answerPatient(request, env)
+  }
+  // Testing only (request 337): send the waiting messages now, as the
+  // live timer would. Answers 404 on the live site.
+  if (
+    url.pathname === '/api/messages/run-now' &&
+    (request.method === 'GET' || request.method === 'POST')
+  ) {
+    return runNowOnTesting(request, env)
   }
 
   // Invitation emails (2026-11-07): see invites.ts.

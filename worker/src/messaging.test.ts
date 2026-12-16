@@ -8,6 +8,7 @@ import {
   dayWords,
   readIncoming,
   runMessages,
+  runNowOnTesting,
   sendOne,
   signedByMeta,
   smsReport,
@@ -395,5 +396,63 @@ describe('the admin answers a patient', () => {
     expect(JSON.parse(world.to('rpc/messages_answer_result')[0].body).provider_id).toMatch(
       /^wamid\./,
     )
+  })
+})
+
+describe('testing only: send the waiting messages now (request 337)', () => {
+  const TESTING: MessagingEnv = { ...ENV, MESSAGES_ONLY_TO: '2348030008505' }
+  const DAY = new Date('2026-12-16T10:17:00Z')
+  const press = (headers: Record<string, string> = { Authorization: `Bearer ${TOKEN}` }) =>
+    new Request('https://x/api/messages/run-now', { method: 'POST', headers })
+
+  it('does not exist on the live site', async () => {
+    const world = pretend({})
+    const get = new Request('https://x/api/messages/run-now')
+    expect((await runNowOnTesting(get, ENV, world.send, DAY)).status).toBe(404)
+    expect((await runNowOnTesting(press(), ENV, world.send, DAY)).status).toBe(404)
+    expect(world.calls).toHaveLength(0)
+  })
+
+  it('tells the testing screen it is offered', async () => {
+    const get = new Request('https://x/api/messages/run-now')
+    expect(await (await runNowOnTesting(get, TESTING)).json()).toEqual({ testing: true })
+  })
+
+  it('needs a signed in person', async () => {
+    const world = pretend({})
+    expect((await runNowOnTesting(press({}), TESTING, world.send, DAY)).status).toBe(401)
+    expect(world.calls).toHaveLength(0)
+  })
+
+  it('refuses anybody the database does not see as the admin, and sends nothing', async () => {
+    const calls: string[] = []
+    const send = (async (url: string) => {
+      calls.push(url)
+      return new Response('{}', { status: 403 })
+    }) as typeof fetch
+    const answer = await runNowOnTesting(press(), TESTING, send, DAY)
+    expect(answer.status).toBe(403)
+    expect(calls.filter((url) => !url.includes('rpc/messages_summary'))).toHaveLength(0)
+  })
+
+  it('runs the timer once for the admin, to the allowed numbers only', async () => {
+    let left = 2
+    const world = pretend({
+      messages_summary: () => [],
+      messenger_queue_today: () => 0,
+      messenger_claim: () =>
+        left-- > 0
+          ? { ...BIRTHDAY, id: 20 + left, to: left ? '2348030008505' : '2348039999999' }
+          : null,
+      messenger_sent: () => ({ result: 'sent' }),
+    })
+    const answer = (await (await runNowOnTesting(press(), TESTING, world.send, DAY)).json()) as {
+      result: string
+    }
+    expect(answer.result).toMatch(/^Messages: 0 queued/)
+    expect(world.to('rpc/messages_summary')[0].headers.Authorization).toBe(`Bearer ${TOKEN}`)
+    // Only the number on the list reaches WhatsApp.
+    expect(world.to('graph.facebook.com')).toHaveLength(1)
+    expect(world.to('graph.facebook.com')[0].body).toContain('2348030008505')
   })
 })
