@@ -656,6 +656,34 @@ const BIRTH_SCREENS = [
     extra: { 'rest/v1/patients': BABY(), '/rpc/vaccines_state': VACCINES },
     mustSee: ['Tick what was given today', 'Other', 'Save vaccines'],
   },
+  // Add name on a baby born here (request 335): the card, then the window.
+  {
+    path: '/patients/record/?p=31',
+    waitFor: 'Add name',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    extra: {
+      'rest/v1/patients': BABY(),
+      '/rpc/vaccines_state': VACCINES,
+      '/rpc/baby_name_start': { mother_name: 'Adaeze Okafor', family_name: 'Okafor' },
+    },
+    mustSee: ["This baby's name is not added yet."],
+  },
+  {
+    path: '/patients/record/?p=31',
+    waitFor: 'Add name',
+    medical: true,
+    role: 'nurse',
+    roomId: 6,
+    press: 'Add name',
+    extra: {
+      'rest/v1/patients': BABY(),
+      '/rpc/vaccines_state': VACCINES,
+      '/rpc/baby_name_start': { mother_name: 'Adaeze Okafor', family_name: 'Okafor' },
+    },
+    mustSee: ["Baby's name", 'Family name', 'Is this the correct family name? Ask the mother.', 'Save name'],
+  },
   // Home for a nurse: Due for birth.
   {
     path: '/',

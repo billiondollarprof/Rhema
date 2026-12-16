@@ -6,7 +6,7 @@
  * like landscape, it should fit well." For each window (Write off the debt,
  * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
  * windows of request 311, Stop messages and Switch on a message of request
- * 317, and Baby born, Pregnancy ended another way and Remove vaccines of
+ * 317, Add name (request 335), and Baby born, Pregnancy ended another way and Remove vaccines of
  * requests 324 and 325) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
  * measures the window against the screen and fails if any part is outside, or
@@ -32,6 +32,8 @@ const stay = S.find(
 // and the baby with a vaccine visit recorded.
 const born = S.find((e) => e.press === 'Baby born')
 const baby = S.find((e) => e.path === '/patients/record/?p=31' && !e.press)
+// Add name on the baby's file (request 335).
+const naming = S.find((e) => e.press === 'Add name')
 const detail = {
   patient_id: 11,
   full_name: 'Ada Obi',
@@ -292,6 +294,16 @@ async function fit(page, label, vw, vh) {
     await page.getByRole('button', { name: 'Other', exact: true }).last().click()
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Remove vaccines', vw, vh))) bad++
+    await ctx.close()
+    // 10. Add name on a baby's file (request 335).
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'nurse', medical: true, roomId: 6 })
+    page = await ctx.newPage()
+    await mockSupabase(page, naming.extra)
+    await page.goto('http://127.0.0.1:3100/patients/record/?p=31')
+    await page.getByRole('button', { name: 'Add name', exact: true }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Add name', vw, vh))) bad++
     await ctx.close()
   }
   await b.close()

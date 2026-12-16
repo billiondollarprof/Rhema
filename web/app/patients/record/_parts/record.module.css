@@ -1189,3 +1189,19 @@ a.small {
   color: var(--ink2);
   margin: 0 0 4px;
 }
+
+/* Add name on a baby's file (request 335): a label and a small line above
+   a box inside a floating window. */
+.windowLabel {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  margin-bottom: -6px;
+}
+
+.windowHint {
+  margin: 0 0 -6px;
+  font-size: 0.88rem;
+  color: #b54708;
+  font-weight: 600;
+}

@@ -157,6 +157,45 @@ export async function recordBirth(
   return SAVE_FAILED
 }
 
+// ===== 2b. Add name on a baby's file (request 335, 2026-12-16) =====
+// "Add the baby's name. You are adding. You are not giving it." The family
+// name comes filled in with the mother's surname; staff check it with her.
+
+export type BabyNameStart = { mother_name: string; family_name: string }
+
+// What the Add name window needs, or null when the file is not a baby born
+// here waiting for a name (then the button does not show).
+export async function loadBabyNameStart(
+  client: SupabaseClient,
+  babyId: number,
+): Promise<BabyNameStart | null> {
+  const { data, error } = await client.rpc('baby_name_start', { baby: babyId })
+  // Only a real answer opens the button: it carries the family name.
+  const start = data as BabyNameStart | null
+  if (error || typeof start?.family_name !== 'string') return null
+  return start
+}
+
+// Adds the name: answers null when saved, or the words to show.
+export async function addBabyName(
+  client: SupabaseClient,
+  babyId: number,
+  babyName: string,
+  familyName: string,
+): Promise<string | null> {
+  const { data, error } = await client.rpc('add_baby_name', {
+    baby: babyId,
+    baby_name: babyName,
+    family_name: familyName,
+  })
+  if (!error && data === 'named') return null
+  if (!error && data === 'already_named') return 'This baby\'s name is already added. Refresh the page.'
+  if (!error && data === 'not_a_baby') return 'Add name is only for a baby born here.'
+  if (error?.code === '42501') return 'Open the record again, then save.'
+  if (error?.code === '22023') return error.message + '.'
+  return SAVE_FAILED
+}
+
 // ===== 3. Due for birth (nurses and the admin) =====
 export type DueMother = {
   pregnancy_id: number

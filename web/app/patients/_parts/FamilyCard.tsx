@@ -111,6 +111,7 @@ export default function FamilyCard({
     <div className={styles.factGroup}>
       <h3>
         {family?.name ? `${family.name} family` : 'Family'}
+        {family?.kind === 'antenatal' ? ' (antenatal)' : ''}
         {patient.family ? ` · ${patient.family.family_number}` : ''}
       </h3>
       {/* The family's own details (request 228b). */}

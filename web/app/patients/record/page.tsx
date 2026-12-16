@@ -34,7 +34,8 @@
  *
  * Births (requests 323 to 325): an antenatal mother's file shows the
  * pregnancy card at the top (the due date, and Baby born from 30 days
- * before); a child under 5 shows Vaccines under the vital signs.
+ * before); a child under 5 shows Vaccines under the vital signs. A baby
+ * born here, not yet named, shows Add name (request 335).
  *
  * Never: show any part of the record before openRecord succeeds, except
  * the device copy, whose saving was itself logged.
@@ -46,6 +47,7 @@ import { markDispensedSeenFor } from '@/lib/pharmacy/pharmacy'
 import { noteOfflineView, readSavedRecord, type SavedRecord } from '@/lib/offline/recordCopy'
 import { AntenatalSection, ConsentSection } from './_parts/Antenatal'
 import { PregnancyCard, VaccinesSection } from './_parts/Births'
+import { AddNameCard } from './_parts/BabyName'
 import { isYoungChild } from '@/lib/record/births'
 import { hospitalDay } from '@/lib/time/zone'
 import { serverNow } from '@/lib/time/serverTime'
@@ -454,6 +456,15 @@ function PatientRecord() {
             ) : null}
             <AllergyBanner record={props.record} />
             <SummaryCard record={props.record} />
+            {/* Add name on a baby born here (request 335). The database
+                says whether this file is one. */}
+            {patient.full_name.startsWith('Baby of ') && !saved ? (
+              <AddNameCard
+                client={client}
+                patientId={props.patientId}
+                onNamed={(fullName) => setPatient({ ...patient, full_name: fullName })}
+              />
+            ) : null}
             {/* The due date and Baby born, for an antenatal mother
                 (requests 323 to 325). */}
             {patient.category === 'antenatal' && patient.sex === 'female' && !saved ? (

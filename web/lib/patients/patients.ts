@@ -493,6 +493,9 @@ export type FamilyDetails = {
 export type Family = Omit<FamilyDetails, 'name'> & {
   name: string | null
   id: number
+  // 'antenatal' for a family made when a baby born here got its name
+  // (request 335); 'family' for every other.
+  kind?: 'family' | 'antenatal'
   family_number: string
   created_at: string
 }
@@ -508,7 +511,7 @@ export const EMPTY_FAMILY: FamilyDetails = {
 }
 
 const FAMILY_COLUMNS =
-  'id, family_number, name, phone, address, town, lga, state, country, created_at'
+  'id, family_number, name, phone, address, town, lga, state, country, created_at, kind'
 
 export async function loadFamily(client: SupabaseClient, familyId: number): Promise<Family | null> {
   const { data } = await client
