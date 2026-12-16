@@ -543,3 +543,21 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
   added, the family name line) and 334 (PIN on the 7 yes-only places),
   SQL batch to him first. WhatsApp: number still held by an old account,
   he tries again today. 331 workers.dev: the deploy smoke test uses it.
+
+## 2026-12-16: 334 PIN, 335 Add name, 337 messaging ready, go-live
+
+- 334 and 335 built, his yes on the SQL batch, on testing (0 warnings), live
+  at the 21:00 go-live (e169d85), live database 0 warnings, demos synced.
+- 337: the 16 WhatsApp templates in docs/WHATSAPP-TEMPLATES.md; every
+  WhatsApp and SMS key is a GitHub secret the deploy puts on the Worker
+  (`_TESTING` and `_LIVE`; testing gets none without
+  MESSAGES_ONLY_TO_TESTING); Send waiting messages now on testing only; the
+  24 hour list in MESSAGING-PLAN section 8. The live timer was already built.
+- 338 done. A critical Vite notice turned the dependency check red; npm audit
+  fix (lock file only) made it green before the go-live.
+- The go-live push was blocked by the permission check until he allowed it.
+- Waiting on him: 339 (live keys first, test on live with his own phone;
+  whether Send waiting messages now goes on live too; clean up afterwards
+  with his yes), 340 (Website section in the app: his list of the
+  changeable parts, which posting platform), and the end of his cut off
+  sentence "But I need you to". New number for WhatsApp still coming.

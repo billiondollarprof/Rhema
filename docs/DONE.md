@@ -2963,3 +2963,15 @@ Births and vaccines live 2026-12-15 23:25 WAT (6f95c81); the birth time fix live
 - 326. Yes: Baby born shows at any time while she is expecting, because a baby can come early (asked: the button started 30 days before the due date) (2026-12-15)
   - Done on the branch 2026-12-15, with the births screens.
 
+
+## Moved 2026-12-16 night (live and checked): 334, 335, 338
+
+Live 2026-12-16 at the 21:00 WAT go-live (e169d85). Checked: CI, Deploy and
+both smoke tests, live database took both migrations with 0 security
+warnings; the 8 PIN windows pressed with Cancel, a wrong PIN and the right
+PIN; Add name pressed through; every window fits; layout, contrast, align and
+click-through on Patients, Lab, Automations and Admin; demos synced (a8dfbba).
+
+- 334. A PIN before the yes-only actions, on all 7: Admit, Stop and Start messages, Pregnancy ended another way, Cancel this bill, Cancel this lab result, Disconnect Google Drive, switching a message on or off (his decision 2026-12-16: "They all need the PIN"). SQL batch to him first (2026-12-15). Built and checked locally 2026-12-16 (branch pin-334: 6 database tests, 5 breaks caught, the 8 windows pressed with a wrong and the right PIN, all windows fit). His yes on the SQL batch 2026-12-16; to testing, live at 21:00 WAT. Automations' WhatsApp or SMS first also asks the PIN (same database door)
+- 335. Babies: an "Add name" button on the baby's file. Only when the name is added: the baby's name with the family name, filled in from the mother's surname, and a small line above that box, "Is this the correct family name? Ask the mother."; then the mother and babies become one family (marked antenatal), with the family card. Until then nothing new is made. The mother's antenatal record still shows the baby. His yes 2026-12-16. SQL batch to him first (2026-12-15). Built and checked locally 2026-12-16 (branch baby-name-335, under pin-334: 9 database tests, 10 breaks caught, pressed through). His yes on the SQL batch 2026-12-16; to testing, live at 21:00 WAT
+- 338. Take Lab results ready and Child immunisation reminders off "Coming soon" in Automations: "Yes, you have to take them off." (2026-12-16)

@@ -15,9 +15,11 @@ and checked, not when it is planned. (Rule from `CLAUDE.md`, section 1.)
 
 **LIVE 2026-12-16 06:00 WAT: main = 6b9fa12** (the birth time fix on top of the 15 December go-live: births and vaccines, PIN lock on the server, 12 hours, security fixes, error report email). CI, Deploy (smoke test on rhemamedical.app) and Database (live, 0 warnings) all green. Demos synced (demos 3d90ee5: Neon database green; Deploy red only at the known robot-check step).
 
-**2026-12-15: NEXT SESSION, READ `docs/HANDOVER-2026-12-15-next-session.md`
-FIRST.** Births and vaccines (323 to 326) are on testing, all checks green,
-going live at the 21:00 WAT go-live. Live is bffceb4 (messaging, 2026-12-14).
+**Live is e169d85 (2026-12-16, 21:00 go-live):** the PIN on the 7 yes-only
+actions (334), Add name for a baby (335), messaging ready for the new number
+(337), Lab results ready and the vaccine reminders off Coming soon (338), and
+the Vite security fix. Live database 0 security warnings; demos synced
+(a8dfbba).
 The demos' Deploy is still red at its last step (Cloudflare robot page on
 mascap-app.stellaxafe.com); the fix is a Cloudflare setting, his decision.
 
@@ -27,8 +29,6 @@ but he has not yet confirmed it live, so it is still open.
 goes in both: one line here, his words and the notes there.
 
 
-- 334. A PIN before the yes-only actions, on all 7: Admit, Stop and Start messages, Pregnancy ended another way, Cancel this bill, Cancel this lab result, Disconnect Google Drive, switching a message on or off (his decision 2026-12-16: "They all need the PIN"). SQL batch to him first (2026-12-15). Built and checked locally 2026-12-16 (branch pin-334: 6 database tests, 5 breaks caught, the 8 windows pressed with a wrong and the right PIN, all windows fit). His yes on the SQL batch 2026-12-16; to testing, live at 21:00 WAT. Automations' WhatsApp or SMS first also asks the PIN (same database door)
-- 335. Babies: an "Add name" button on the baby's file. Only when the name is added: the baby's name with the family name, filled in from the mother's surname, and a small line above that box, "Is this the correct family name? Ask the mother."; then the mother and babies become one family (marked antenatal), with the family card. Until then nothing new is made. The mother's antenatal record still shows the baby. His yes 2026-12-16. SQL batch to him first (2026-12-15). Built and checked locally 2026-12-16 (branch baby-name-335, under pin-334: 9 database tests, 10 breaks caught, pressed through). His yes on the SQL batch 2026-12-16; to testing, live at 21:00 WAT
 - 329. Encrypt (a) the phone's copy of patients, (b) the monthly Drive copy with a monthly password got by the admin through email code then PIN; more from him on (b) (2026-12-15)
 - 339. Live keys first; test on live: he messages the hospital's number first, answers from Messages, then a made up patient for himself, a made up due date, send one utility template inside the free 24 hours, then the made up data is cleaned up (2026-12-16). Plan to say back and agree
 - 340. The website run from the app: Admin, Website: testimonials, and the changeable parts of the website (photos, times and so on); a link to the social media posting platform he sets up for the matron (one upload goes to Facebook, TikTok, Instagram); TikTok links shown with their picture in Testimonials and in a "what is happening at the hospital" section (2026-12-16). Plan to say back and agree
