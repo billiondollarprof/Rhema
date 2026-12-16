@@ -42,6 +42,27 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+337. **Messaging ready before the new number** (2026-12-16) "Meta has
+    rejected that phone number. It still didn't work after... more than
+    12 hours... we're going to get a new number. But before then, let's
+    set up the things we need to set up. So once the number comes, it will
+    just be to put in the template... And then the secrets, which is the
+    API values from Meta... Set up the, is it cron job or whatever? If we
+    need cron... You'll just set up everything... once the number comes,
+    it's not supposed to take us more than 24 hours to set up everything
+    once Meta approve it." Testing before the card is added: "find the
+    account and be the first to send message, because... the hospital is
+    able to see the patient's message. So I'll send message to that place
+    so that the free message [window] opens... then I'll now from that
+    place to send message back to WhatsApp. If it lands, then this thing
+    works." Or: "register in the testing site my actual phone number as a
+    patient, and then put a date, a fake date. Then we fast forward the
+    date, and then I'll message the hospital first so that the free
+    message window is open, and then we now fire the message." Same
+    message: "run the SQL... test everything, make sure everything is
+    green on the testing. Then we wait. By the time when it's time to push
+    to live, we push to live."
+
 336. **Fix the birth time check at midnight** (2026-12-16) "you can run the
     SQL, and honestly, I think you should run it and put it live
     immediately. Make sure to check everything you've done already and see
