@@ -682,7 +682,12 @@ const BIRTH_SCREENS = [
       '/rpc/vaccines_state': VACCINES,
       '/rpc/baby_name_start': { mother_name: 'Adaeze Okafor', family_name: 'Okafor' },
     },
-    mustSee: ["Baby's name", 'Family name', 'Is this the correct family name? Ask the mother.', 'Save name'],
+    mustSee: [
+      "Baby's name",
+      'Family name',
+      'Is this the correct family name? Ask the mother.',
+      'Save name',
+    ],
   },
   // Home for a nurse: Due for birth.
   {

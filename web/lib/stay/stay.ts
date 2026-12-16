@@ -15,7 +15,7 @@
  * Never: decide access here.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { pinRefusal, type PinResult } from '@/lib/pin/pin'
+import { pinRefusal, type PinResult } from '../pin/pin'
 import { actsAsDoctor } from '@/lib/auth/roles'
 
 // ===== 1. The open stay, or null for an outpatient =====

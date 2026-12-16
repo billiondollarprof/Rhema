@@ -17,7 +17,7 @@
  * Never: send a total. The database adds the lines up itself.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { pinRefusal, type PinResult } from '@/lib/pin/pin'
+import { pinRefusal, type PinResult } from '../pin/pin'
 import type { PaymentMode } from '@/lib/lab/lab'
 
 // ===== 1. The kinds of line, and the name each starts with =====

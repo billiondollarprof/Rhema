@@ -17,7 +17,7 @@
  * (private.set_due_date): the screen shows what will be saved.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { pinRefusal, type PinResult } from '@/lib/pin/pin'
+import { pinRefusal, type PinResult } from '../pin/pin'
 
 // ===== 1. The due date, worked out as the nurse picks =====
 // The same sum as the database: 280 days from the start, less the time
@@ -194,7 +194,8 @@ export async function addBabyName(
     family_name: familyName,
   })
   if (!error && data === 'named') return null
-  if (!error && data === 'already_named') return 'This baby\'s name is already added. Refresh the page.'
+  if (!error && data === 'already_named')
+    return "This baby's name is already added. Refresh the page."
   if (!error && data === 'not_a_baby') return 'Add name is only for a baby born here.'
   if (error?.code === '42501') return 'Open the record again, then save.'
   if (error?.code === '22023') return error.message + '.'

@@ -13,7 +13,7 @@
  * list. Never decide here who may do what.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { pinRefusal, type PinResult } from '@/lib/pin/pin'
+import { pinRefusal, type PinResult } from '../pin/pin'
 import { COMMON_LAB_TESTS } from './catalogue'
 import { EXPIRED_WORDS, isExpiredRefusal, withExpiry } from '@/lib/payments/expiry'
 

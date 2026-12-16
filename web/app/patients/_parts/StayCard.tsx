@@ -88,7 +88,6 @@ export default function StayCard({
     }
   }
 
-
   // The bill is paid and nothing is owed: offer Discharge first.
   // (A bill the deposits already cover counts as paid.)
   const settled =
