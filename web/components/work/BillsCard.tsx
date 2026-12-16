@@ -32,8 +32,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PriceForm from './PriceForm'
 import styles from './work.module.css'
-import FloatingWindow from '@/components/confirm/FloatingWindow'
-import windowStyles from '@/components/confirm/FloatingWindow.module.css'
+import PinWindow from '@/components/confirm/PinWindow'
 import type { StaffMember } from '@/lib/auth/session'
 import { takesPayments } from '@/lib/auth/roles'
 import { recall, remember } from '@/lib/cache/memory'
@@ -153,7 +152,6 @@ function BillEntry({
 }) {
   const [paying, setPaying] = useState(false)
   const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const open = bill.status === 'awaiting_payment'
   // An inpatient's bill: the stay's statement, read when Take payment opens.
@@ -177,15 +175,6 @@ function BillEntry({
     setPaying(true)
   }
   const balance = statement ? Number(statement.balance ?? 0) : null
-
-  async function cancel() {
-    setBusy(true)
-    const failed = await voidBill(client, bill.id)
-    setBusy(false)
-    setProblem(failed)
-    setAsking(false)
-    if (!failed) onDone()
-  }
 
   return (
     <div className={styles.entry}>
@@ -229,30 +218,21 @@ function BillEntry({
         ) : null}
       </div>
 
-      {/* Cancel asks once, in a floating window, so a slip of the finger changes nothing. */}
+      {/* Cancel asks once, in a floating window with the PIN (request 334), so a slip of the finger changes nothing. */}
       {asking ? (
-        <FloatingWindow
+        <PinWindow
           title="Cancel this bill?"
           why="It is marked cancelled and can no longer be paid. It stays on record, with your name."
-          onClose={() => (busy ? undefined : setAsking(false))}
-        >
-          <div className={windowStyles.buttons}>
-            <button
-              className={windowStyles.button}
-              disabled={busy}
-              onClick={() => setAsking(false)}
-            >
-              Keep it
-            </button>
-            <button
-              className={`${windowStyles.button} ${windowStyles.danger}`}
-              disabled={busy}
-              onClick={cancel}
-            >
-              {busy ? 'Saving…' : 'Yes, cancel it'}
-            </button>
-          </div>
-        </FloatingWindow>
+          action="Yes, cancel it"
+          danger
+          keepWords="Keep it"
+          run={(pin) => voidBill(client, bill.id, pin)}
+          onDone={() => {
+            setAsking(false)
+            onDone()
+          }}
+          onCancel={() => setAsking(false)}
+        />
       ) : null}
 
       {problem ? <p className={styles.muted}>{problem}</p> : null}

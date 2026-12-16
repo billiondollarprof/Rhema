@@ -10,17 +10,18 @@
  *
  * How: every message starts Off. The admin switches one On once its
  * WhatsApp template is approved by Meta; that asks first, in the floating
- * window, because it starts sending to every patient who is due. WhatsApp
- * or SMS first is one tap. Anybody else sees the list, read only.
+ * window with the admin's PIN (request 334), because it starts sending to
+ * every patient who is due. WhatsApp or SMS first is one tap, then the same
+ * PIN window, because the database asks the PIN for any change to a
+ * message. Anybody else sees the list, read only.
  *
- * Never: switch a message on without the window.
+ * Never: change a message without the window and the PIN.
  */
 'use client'
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import FloatingWindow from '@/components/confirm/FloatingWindow'
-import windowStyles from '@/components/confirm/FloatingWindow.module.css'
+import PinWindow from '@/components/confirm/PinWindow'
 import Icon from '@/components/shell/Icon'
 import { setKind, WHEN, type Counts, type Kind } from './data'
 import styles from '../automations.module.css'
@@ -48,21 +49,12 @@ export default function MessageKinds({
   isAdmin: boolean
   onChanged: () => void
 }) {
-  const [asking, setAsking] = useState<Kind | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<{ key: string; words: string } | null>(null)
-
-  async function save(kind: Kind, on: boolean, channel: 'whatsapp' | 'sms') {
-    setBusy(true)
-    setProblem(null)
-    const failed = await setKind(client, kind.key, on, channel)
-    setBusy(false)
-    if (failed) setProblem({ key: kind.key, words: failed })
-    else {
-      setAsking(null)
-      onChanged()
-    }
-  }
+  // The change waiting for the PIN: switch on or off, or how it goes first.
+  const [asking, setAsking] = useState<{
+    kind: Kind
+    on: boolean
+    channel: 'whatsapp' | 'sms'
+  } | null>(null)
 
   return (
     <section className={styles.group} aria-label="Messages to patients">
@@ -110,11 +102,10 @@ export default function MessageKinds({
                         type="button"
                         className={styles.chip}
                         aria-pressed={kind.channel === channel}
-                        disabled={busy}
                         onClick={() =>
                           kind.channel === channel
                             ? undefined
-                            : void save(kind, kind.switched_on, channel)
+                            : setAsking({ kind, on: kind.switched_on, channel })
                         }
                       >
                         {channel === 'whatsapp' ? 'WhatsApp first' : 'SMS only'}
@@ -128,17 +119,15 @@ export default function MessageKinds({
                       {count.stops} stopped
                     </p>
                   ) : null}
-                  {problem?.key === kind.key ? (
-                    <p className={styles.error}>{problem.words}</p>
-                  ) : null}
                   <div className={styles.actions}>
                     <button
                       type="button"
                       className={
                         kind.switched_on ? styles.button : `${styles.button} ${styles.primary}`
                       }
-                      disabled={busy}
-                      onClick={() => setAsking(kind)}
+                      onClick={() =>
+                        setAsking({ kind, on: !kind.switched_on, channel: kind.channel })
+                      }
                     >
                       {kind.switched_on ? 'Switch off' : 'Switch on'}
                     </button>
@@ -150,41 +139,42 @@ export default function MessageKinds({
         })}
       </div>
 
-      {/* ===== 3. Asking first ===== */}
+      {/* ===== 3. Asking first, with the PIN ===== */}
       {asking ? (
-        <FloatingWindow
+        <PinWindow
           title={
-            asking.switched_on ? `Switch off "${asking.title}"?` : `Switch on "${asking.title}"?`
+            asking.on === asking.kind.switched_on
+              ? `Change how "${asking.kind.title}" goes?`
+              : asking.on
+                ? `Switch on "${asking.kind.title}"?`
+                : `Switch off "${asking.kind.title}"?`
           }
           why={
-            asking.switched_on
-              ? 'No more of these messages go out. Messages already sent are not affected.'
-              : asking.channel === 'whatsapp'
-                ? 'Patients who are due start getting this message within 2 hours, then every morning at about 8 am: on WhatsApp, or by SMS if WhatsApp cannot deliver it. Each message costs the hospital. Switch it on only after Meta has approved its template.'
-                : 'Patients who are due start getting this message by SMS within 2 hours, then every morning at about 8 am. Each message costs the hospital.'
+            asking.on === asking.kind.switched_on
+              ? asking.channel === 'whatsapp'
+                ? 'It goes on WhatsApp first, and by SMS if WhatsApp cannot deliver it.'
+                : 'It goes by SMS only, to keep the cost low.'
+              : !asking.on
+                ? 'No more of these messages go out. Messages already sent are not affected.'
+                : asking.channel === 'whatsapp'
+                  ? 'Patients who are due start getting this message within 2 hours, then every morning at about 8 am: on WhatsApp, or by SMS if WhatsApp cannot deliver it. Each message costs the hospital. Switch it on only after Meta has approved its template.'
+                  : 'Patients who are due start getting this message by SMS within 2 hours, then every morning at about 8 am. Each message costs the hospital.'
           }
-          onClose={() => (busy ? undefined : setAsking(null))}
-        >
-          {problem?.key === asking.key ? <p className={styles.error}>{problem.words}</p> : null}
-          <div className={windowStyles.buttons}>
-            <button
-              type="button"
-              className={windowStyles.button}
-              disabled={busy}
-              onClick={() => setAsking(null)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={`${windowStyles.button} ${windowStyles.primary}`}
-              disabled={busy}
-              onClick={() => void save(asking, !asking.switched_on, asking.channel)}
-            >
-              {busy ? 'Saving…' : asking.switched_on ? 'Yes, switch off' : 'Yes, switch on'}
-            </button>
-          </div>
-        </FloatingWindow>
+          action={
+            asking.on === asking.kind.switched_on
+              ? 'Yes, change it'
+              : asking.on
+                ? 'Yes, switch on'
+                : 'Yes, switch off'
+          }
+          danger={false}
+          run={(pin) => setKind(client, asking.kind.key, asking.on, asking.channel, pin)}
+          onDone={() => {
+            setAsking(null)
+            onChanged()
+          }}
+          onCancel={() => setAsking(null)}
+        />
       ) : null}
     </section>
   )

@@ -8,7 +8,8 @@
  * this patient... once discharge is clicked the person [goes] to
  * outpatient".
  *
- * Every member of staff sees whether the patient is in. Admit asks once.
+ * Every member of staff sees whether the patient is in. Admit asks once,
+ * with the person's PIN (request 334).
  * Discharge opens the pop-up (DischargeFlow): are you sure, the bill, then the
  * PIN (requests 260 and 273). When the stay's bill is paid and nothing is
  * owed, the person who may discharge sees "The bill is paid. Discharge this
@@ -29,8 +30,7 @@ import type { StaffMember } from '@/lib/auth/session'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { admit, canAdmit, canDischarge, setAdmittedOn, type Stay } from '@/lib/stay/stay'
 import DischargeFlow from './DischargeFlow'
-import FloatingWindow from '@/components/confirm/FloatingWindow'
-import windowStyles from '@/components/confirm/FloatingWindow.module.css'
+import PinWindow from '@/components/confirm/PinWindow'
 import type { Statement } from '@/lib/bills/bills'
 
 const since = (iso: string) =>
@@ -88,14 +88,6 @@ export default function StayCard({
     }
   }
 
-  async function go() {
-    setBusy(true)
-    const failed = await admit(client, patientId)
-    setBusy(false)
-    setProblem(failed)
-    setAsking(null)
-    if (!failed) onChanged()
-  }
 
   // The bill is paid and nothing is owed: offer Discharge first.
   // (A bill the deposits already cover counts as paid.)
@@ -126,30 +118,18 @@ export default function StayCard({
       ) : null}
 
       {asking ? (
-        <FloatingWindow
+        <PinWindow
           title="Admit this patient?"
           why="They become an inpatient from now. Everything given to them during the stay goes on their bill."
-          onClose={() => (busy ? undefined : setAsking(null))}
-        >
-          <div className={windowStyles.buttons}>
-            <button
-              type="button"
-              className={windowStyles.button}
-              disabled={busy}
-              onClick={() => setAsking(null)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={`${windowStyles.button} ${windowStyles.primary}`}
-              disabled={busy}
-              onClick={() => go()}
-            >
-              {busy ? 'Saving…' : 'Yes, admit'}
-            </button>
-          </div>
-        </FloatingWindow>
+          action="Yes, admit"
+          danger={false}
+          run={(pin) => admit(client, patientId, pin)}
+          onDone={() => {
+            setAsking(null)
+            onChanged()
+          }}
+          onCancel={() => setAsking(null)}
+        />
       ) : null}
       {!asking ? (
         <div className={styles.dispenseRow}>

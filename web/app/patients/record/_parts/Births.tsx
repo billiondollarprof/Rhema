@@ -27,6 +27,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import FloatingWindow from '@/components/confirm/FloatingWindow'
 import windowStyles from '@/components/confirm/FloatingWindow.module.css'
+import PinWindow from '@/components/confirm/PinWindow'
 import { serverNow } from '@/lib/time/serverTime'
 import { HOSPITAL_TIME_ZONE, hospitalDay } from '@/lib/time/zone'
 import { onChange } from '@/lib/live/changes'
@@ -325,6 +326,7 @@ function HowFarGone({
 }
 
 // 2b. Pregnancy ended another way: no reason, no record of the child.
+// With the person's PIN (request 334).
 function EndedWindow({
   client,
   pregnancyId,
@@ -336,36 +338,16 @@ function EndedWindow({
   onClose: () => void
   onDone: () => void | Promise<void>
 }) {
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
   return (
-    <FloatingWindow
+    <PinWindow
       title="Pregnancy ended another way?"
       why="The countdown stops and she leaves the Due for birth list. Nothing else is recorded."
-      onClose={() => (busy ? undefined : onClose())}
-    >
-      {problem ? <p className={windowStyles.problem}>{problem}</p> : null}
-      <div className={windowStyles.buttons}>
-        <button type="button" className={windowStyles.button} disabled={busy} onClick={onClose}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className={`${windowStyles.button} ${windowStyles.primary}`}
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true)
-            setProblem(null)
-            const answer = await endPregnancy(client, pregnancyId)
-            setBusy(false)
-            if (answer) setProblem(answer)
-            else await onDone()
-          }}
-        >
-          {busy ? 'Saving…' : 'Yes, it ended'}
-        </button>
-      </div>
-    </FloatingWindow>
+      action="Yes, it ended"
+      danger={false}
+      run={(pin) => endPregnancy(client, pregnancyId, pin)}
+      onDone={() => void onDone()}
+      onCancel={onClose}
+    />
   )
 }
 

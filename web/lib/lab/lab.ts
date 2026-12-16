@@ -13,6 +13,7 @@
  * list. Never decide here who may do what.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 import { COMMON_LAB_TESTS } from './catalogue'
 import { EXPIRED_WORDS, isExpiredRefusal, withExpiry } from '@/lib/payments/expiry'
 
@@ -268,16 +269,21 @@ export async function addResult(
 }
 
 // Cancel a wrong result. It stays in the record, crossed out, with the reason.
+// With the person's PIN (request 334). Answers null, 'locked' or the words.
 export async function cancelResult(
   client: SupabaseClient,
   resultId: number,
   reason: string,
-): Promise<string | null> {
+  pin: string,
+): Promise<PinResult> {
   if (reason.trim().length < 2) return 'Give a short reason.'
   const { data, error } = await client.rpc('cancel_lab_result', {
     result_id: resultId,
     why: reason,
+    pin,
   })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (error) return 'That could not be cancelled. Check the internet and try again.'
   if (data !== 'cancelled') return 'That result was already cancelled.'
   return null

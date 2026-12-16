@@ -6,7 +6,8 @@
  * like landscape, it should fit well." For each window (Write off the debt,
  * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
  * windows of request 311, Stop messages and Switch on a message of request
- * 317, Add name (request 335), and Baby born, Pregnancy ended another way and Remove vaccines of
+ * 317, Add name (request 335), Cancel bill and Cancel this lab result with
+ * the PIN (request 334), and Baby born, Pregnancy ended another way and Remove vaccines of
  * requests 324 and 325) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
  * measures the window against the screen and fails if any part is outside, or
@@ -304,6 +305,37 @@ async function fit(page, label, vw, vh) {
     await page.getByRole('button', { name: 'Add name', exact: true }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Add name', vw, vh))) bad++
+    await ctx.close()
+    // 11. Cancel this bill, with the PIN (request 334): a bill this doctor made.
+    const billScreen = S.find((e) => e.waitFor === 'Not paid yet' && e.press === 'Take payment')
+    const myBill = billScreen.extra['rest/v1/bills'].map((bill) => ({
+      ...bill,
+      created_by: STAFF_ID,
+    }))
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'doctor', medical: true, roomId: 6 })
+    page = await ctx.newPage()
+    await mockSupabase(page, { 'rest/v1/bills': myBill })
+    await page.goto('http://127.0.0.1:3100/patients/?p=1')
+    await page.getByRole('button', { name: 'Cancel bill', exact: true }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Cancel bill', vw, vh))) bad++
+    await ctx.close()
+    // 12. Cancel this lab result, with a reason then the PIN (request 334).
+    const labScreen = S.find((e) => e.path === '/lab/result/?r=5')
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'laboratory' })
+    page = await ctx.newPage()
+    await mockSupabase(page, labScreen.extra)
+    await page.goto('http://127.0.0.1:3100/lab/result/?r=5')
+    await page
+      .getByRole('button', { name: 'Cancel this result', exact: true })
+      .first()
+      .click({ timeout: 15000 })
+    await page.getByLabel('Why Widal is cancelled').fill('Wrong sample read')
+    await page.getByRole('button', { name: 'Cancel it', exact: true }).click()
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Cancel lab result', vw, vh))) bad++
     await ctx.close()
   }
   await b.close()

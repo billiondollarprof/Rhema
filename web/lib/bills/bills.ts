@@ -17,6 +17,7 @@
  * Never: send a total. The database adds the lines up itself.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 import type { PaymentMode } from '@/lib/lab/lab'
 
 // ===== 1. The kinds of line, and the name each starts with =====
@@ -177,8 +178,15 @@ export async function payBill(
   return null
 }
 
-export async function voidBill(client: SupabaseClient, billId: number): Promise<string | null> {
-  const { data, error } = await client.rpc('void_bill', { bill: billId })
+// With the person's PIN (request 334). Answers null, 'locked' or the words.
+export async function voidBill(
+  client: SupabaseClient,
+  billId: number,
+  pin: string,
+): Promise<PinResult> {
+  const { data, error } = await client.rpc('void_bill', { bill: billId, pin })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (data === 'already_paid') return 'This bill is already paid, so it cannot be cancelled.'
   if (error?.code === '42501') return 'Only the person who made a bill can cancel it.'
   if (error || data !== 'voided')

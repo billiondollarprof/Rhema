@@ -17,6 +17,7 @@
  * (private.set_due_date): the screen shows what will be saved.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 
 // ===== 1. The due date, worked out as the nurse picks =====
 // The same sum as the database: 280 days from the start, less the time
@@ -123,11 +124,15 @@ export async function saveDueDate(
   return SAVE_FAILED
 }
 
+// With the person's PIN (request 334). Answers null, 'locked' or the words.
 export async function endPregnancy(
   client: SupabaseClient,
   pregnancyId: number,
-): Promise<string | null> {
-  const { data, error } = await client.rpc('end_pregnancy', { pregnancy: pregnancyId })
+  pin: string,
+): Promise<PinResult> {
+  const { data, error } = await client.rpc('end_pregnancy', { pregnancy: pregnancyId, pin })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (!error && (data === 'ended' || data === 'already')) return null
   if (error?.code === '42501') return 'Open the record again, then save.'
   return SAVE_FAILED

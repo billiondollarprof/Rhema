@@ -27,8 +27,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './admin.module.css'
-import FloatingWindow from '@/components/confirm/FloatingWindow'
-import windowStyles from '@/components/confirm/FloatingWindow.module.css'
+import PinWindow from '@/components/confirm/PinWindow'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 
 // ===== 1. What the database tells the card =====
 type DriveStatus = {
@@ -160,16 +160,18 @@ export default function DriveCard({ client }: { client: SupabaseClient }) {
     window.location.assign(`/api/drive/start?code=${encodeURIComponent(String(data))}`)
   }
 
-  // ===== 4. Disconnect, after one "are you sure" =====
-  async function disconnect() {
-    setBusy(true)
-    const { error } = await client.rpc('disconnect_drive')
-    setBusy(false)
+  // ===== 4. Disconnect, after one "are you sure" with the PIN (request 334) =====
+  // Answers null, 'locked' or the words to show in the window.
+  async function disconnect(pin: string): Promise<PinResult> {
+    const { data, error } = await client.rpc('disconnect_drive', { pin })
+    const refused = pinRefusal(data)
+    if (refused) return refused
+    if (error || data !== 'disconnected') return 'Could not disconnect. Please try again.'
+    return null
+  }
+
+  async function disconnected() {
     setSure(false)
-    if (error) {
-      setNote({ good: false, words: 'Could not disconnect. Please try again.' })
-      return
-    }
     setNote({ good: true, words: 'Google Drive is disconnected. No more monthly copies.' })
     show(await read())
   }
@@ -207,30 +209,15 @@ export default function DriveCard({ client }: { client: SupabaseClient }) {
       ) : null}
 
       {sure ? (
-        <FloatingWindow
+        <PinWindow
           title="Disconnect Google Drive?"
           why="The monthly copy stops. The copies already saved stay in the Drive. You can connect again at any time."
-          onClose={() => (busy ? undefined : setSure(false))}
-        >
-          <div className={windowStyles.buttons}>
-            <button
-              type="button"
-              className={windowStyles.button}
-              disabled={busy}
-              onClick={() => setSure(false)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={`${windowStyles.button} ${windowStyles.danger}`}
-              disabled={busy}
-              onClick={() => void disconnect()}
-            >
-              {busy ? 'Disconnecting…' : 'Disconnect'}
-            </button>
-          </div>
-        </FloatingWindow>
+          action="Disconnect"
+          danger
+          run={disconnect}
+          onDone={() => void disconnected()}
+          onCancel={() => setSure(false)}
+        />
       ) : null}
 
       {loaded && !status?.connected ? (

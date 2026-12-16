@@ -9,6 +9,7 @@
  * that checks who is asking (the admin, for anything a patient wrote).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 
 // ===== 1. The kinds of message =====
 export type Kind = {
@@ -76,12 +77,16 @@ export async function setKind(
   key: string,
   on: boolean,
   channel: 'whatsapp' | 'sms',
-): Promise<string | null> {
+  pin: string,
+): Promise<PinResult> {
   const { data, error } = await client.rpc('set_message_kind', {
     kind_key: key,
     turn_on: on,
     how: channel,
+    pin,
   })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (error || data !== 'done') return 'That did not save. Check the internet and try again.'
   return null
 }

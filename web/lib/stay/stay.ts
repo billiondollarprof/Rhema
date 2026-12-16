@@ -15,6 +15,7 @@
  * Never: decide access here.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 import { actsAsDoctor } from '@/lib/auth/roles'
 
 // ===== 1. The open stay, or null for an outpatient =====
@@ -61,8 +62,15 @@ export function canDischargeOnCredit(staff: Person): boolean {
 }
 
 // ===== 3. Admit and Discharge: the words to show when it did not go =====
-export async function admit(client: SupabaseClient, patientId: number): Promise<string | null> {
-  const { data, error } = await client.rpc('admit_patient', { patient: patientId })
+// With the person's PIN (request 334). Answers null, 'locked' or the words.
+export async function admit(
+  client: SupabaseClient,
+  patientId: number,
+  pin: string,
+): Promise<PinResult> {
+  const { data, error } = await client.rpc('admit_patient', { patient: patientId, pin })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (error?.code === '42501') return 'Only a doctor, the matron or the Front Desk admits.'
   if (error || (data !== 'admitted' && data !== 'already_admitted')) {
     return 'That could not be saved. Check the internet and try again.'

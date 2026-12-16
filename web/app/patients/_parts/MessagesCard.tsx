@@ -9,18 +9,18 @@
  *
  * How: the database says what the file shows (public.patient_messages_state)
  * and whether this person may change it. Stop and Start ask first, in the
- * floating window. A stop belongs to the phone number, so everybody on a
+ * floating window, with the person's PIN (request 334). A stop belongs to the phone number, so everybody on a
  * shared family phone is stopped together; the window says so.
  *
- * Never: change it without the window; show the switch to anybody the
+ * Never: change it without the window and the PIN; show the switch to anybody the
  * database does not allow.
  */
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import FloatingWindow from '@/components/confirm/FloatingWindow'
-import windowStyles from '@/components/confirm/FloatingWindow.module.css'
+import PinWindow from '@/components/confirm/PinWindow'
+import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import styles from './patients.module.css'
 
@@ -59,8 +59,6 @@ export default function MessagesCard({
 }) {
   const [state, setState] = useState<State | null>(null)
   const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     const { data, error } = await client.rpc('patient_messages_state', { patient: patientId })
@@ -72,21 +70,20 @@ export default function MessagesCard({
     return () => window.clearTimeout(timer)
   }, [load])
 
-  async function change() {
-    if (!state) return
-    setBusy(true)
-    setProblem(null)
+  // With the person's PIN. Answers null, 'locked' or the words to show.
+  async function change(pin: string): Promise<PinResult> {
+    if (!state) return null
     const { data, error } = await client.rpc('set_patient_messages', {
       patient: patientId,
       stop: !state.stopped,
+      pin,
     })
-    setBusy(false)
+    const refused = pinRefusal(data)
+    if (refused) return refused
     if (error || (data !== 'stopped' && data !== 'started')) {
-      setProblem('That did not save. Check the internet and try again.')
-      return
+      return 'That did not save. Check the internet and try again.'
     }
-    setAsking(false)
-    await load()
+    return null
   }
 
   // Not loaded yet, or offline: show nothing rather than a guess.
@@ -111,7 +108,6 @@ export default function MessagesCard({
         </span>{' '}
         {words}
       </p>
-      {problem ? <p className={styles.error}>{problem}</p> : null}
       {state.can_change && state.has_phone ? (
         <div className={styles.dispenseRow}>
           <button type="button" className={styles.button} onClick={() => setAsking(true)}>
@@ -121,34 +117,22 @@ export default function MessagesCard({
       ) : null}
 
       {asking ? (
-        <FloatingWindow
+        <PinWindow
           title={state.stopped ? 'Start messages again?' : 'Stop messages to this patient?'}
           why={
             state.stopped
               ? 'Only when the patient asks for them. Reminders and check-ins go to this phone again. Everybody who shares this phone gets them again.'
               : 'No more reminders or check-ins go to this phone, by WhatsApp or SMS. Everybody who shares this phone stops getting them.'
           }
-          onClose={() => (busy ? undefined : setAsking(false))}
-        >
-          <div className={windowStyles.buttons}>
-            <button
-              type="button"
-              className={windowStyles.button}
-              disabled={busy}
-              onClick={() => setAsking(false)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={`${windowStyles.button} ${windowStyles.primary}`}
-              disabled={busy}
-              onClick={() => void change()}
-            >
-              {busy ? 'Saving…' : state.stopped ? 'Yes, start' : 'Yes, stop'}
-            </button>
-          </div>
-        </FloatingWindow>
+          action={state.stopped ? 'Yes, start' : 'Yes, stop'}
+          danger={false}
+          run={change}
+          onDone={() => {
+            setAsking(false)
+            void load()
+          }}
+          onCancel={() => setAsking(false)}
+        />
       ) : null}
     </div>
   )

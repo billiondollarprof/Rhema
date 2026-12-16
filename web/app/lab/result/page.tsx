@@ -48,6 +48,7 @@ import PatientPicker from '../_parts/PatientPicker'
 import styles from '../_parts/lab.module.css'
 import AppShell from '@/components/shell/AppShell'
 import Icon from '@/components/shell/Icon'
+import PinWindow from '@/components/confirm/PinWindow'
 import {
   addResult,
   cancelResult,
@@ -817,8 +818,8 @@ export default function EnterResultsPage() {
 }
 
 // ===== 5. Results already on a finished request, each can be cancelled =====
-// A wrong result is cancelled with a reason; it stays in the record crossed
-// out. The correct one is added with the boxes below (request 214).
+// A wrong result is cancelled with a reason and the person's PIN (request
+// 334); it stays in the record crossed out. The correct one is added with the boxes below (request 214).
 function EarlierResults({
   client,
   requestId,
@@ -836,6 +837,8 @@ function EarlierResults({
   const [cancelling, setCancelling] = useState<number | null>(null)
   const [reason, setReason] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
+  // The reason is typed: the PIN window is open for this result (request 334).
+  const [pinFor, setPinFor] = useState<number | null>(null)
 
   useEffect(() => {
     let current = true
@@ -847,12 +850,18 @@ function EarlierResults({
     }
   }, [client, requestId])
 
-  async function cancel(id: number) {
-    const answer = await cancelResult(client, id, reason)
-    if (answer) {
-      setProblem(answer)
+  // The reason first, then the PIN window.
+  function askPin(id: number) {
+    if (reason.trim().length < 2) {
+      setProblem('Give a short reason.')
       return
     }
+    setProblem(null)
+    setPinFor(id)
+  }
+
+  async function cancelled() {
+    setPinFor(null)
     setCancelling(null)
     setReason('')
     setProblem(null)
@@ -896,7 +905,7 @@ function EarlierResults({
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />
-              <button className={styles.button} onClick={() => cancel(line.id)}>
+              <button className={styles.button} onClick={() => askPin(line.id)}>
                 Cancel it
               </button>
               <button className={styles.button} onClick={() => setCancelling(null)}>
@@ -907,6 +916,18 @@ function EarlierResults({
         </div>
       ))}
       {problem ? <p className={styles.error}>{problem}</p> : null}
+      {pinFor !== null ? (
+        <PinWindow
+          title="Cancel this result?"
+          why="It stays in the record, crossed out, with your reason and your name. Add the right result below."
+          action="Yes, cancel it"
+          danger
+          keepWords="Keep it"
+          run={(pin) => cancelResult(client, pinFor, reason, pin)}
+          onDone={() => void cancelled()}
+          onCancel={() => setPinFor(null)}
+        />
+      ) : null}
     </div>
   )
 }
