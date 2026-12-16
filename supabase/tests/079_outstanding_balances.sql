@@ -45,7 +45,7 @@ grant select on t79 to authenticated;
 -- Admitted (30,000 owed) and Credit (discharged on credit, 30,000 owed).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000792"}', true);
 set local role authenticated;
-select public.admit_patient(admitted), public.admit_patient(credit) from t79;
+select private.admit_patient(admitted), private.admit_patient(credit) from t79;
 select public.take_payment(admitted, 'deposit', '[{"label": "Deposit", "amount": 50000}]', 'cash') from t79;
 select public.take_payment(credit,   'deposit', '[{"label": "Deposit", "amount": 50000}]', 'cash') from t79;
 reset role;

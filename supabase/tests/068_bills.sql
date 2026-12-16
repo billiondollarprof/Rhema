@@ -234,7 +234,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000689"}', true);
   set local role authenticated;
   begin
-    perform public.void_bill(open_one);
+    perform private.void_bill(open_one);
     reset role;
     raise exception 'FAIL 6: another doctor voided the matron''s bill';
   exception when insufficient_privilege then
@@ -243,14 +243,14 @@ begin
   -- The matron voids her own.
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000682"}', true);
   set local role authenticated;
-  if public.void_bill(open_one) <> 'voided' then
+  if private.void_bill(open_one) <> 'voided' then
     raise exception 'FAIL 6: the matron could not void her own bill';
   end if;
   reset role;
   -- The doctor cannot void a paid bill.
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000681"}', true);
   set local role authenticated;
-  if public.void_bill(paid_one) <> 'already_paid' then
+  if private.void_bill(paid_one) <> 'already_paid' then
     raise exception 'FAIL 6: a paid bill was voided';
   end if;
   reset role;

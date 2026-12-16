@@ -57,7 +57,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000713"}', true);
   set local role authenticated;
   begin
-    perform public.admit_patient(patient);
+    perform private.admit_patient(patient);
     reset role;
     raise exception 'FAIL 1: a nurse in a ward admitted a patient';
   exception when insufficient_privilege then
@@ -65,7 +65,7 @@ begin
   end;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000714"}', true);
   set local role authenticated;
-  if public.admit_patient(patient) <> 'admitted' or public.admit_patient(patient) <> 'already_admitted' then
+  if private.admit_patient(patient) <> 'admitted' or private.admit_patient(patient) <> 'already_admitted' then
     raise exception 'FAIL 1: the Front Desk could not admit, or admitted twice';
   end if;
   -- No bill is prepared yet: the Front Desk is refused (request 260).
@@ -338,7 +338,7 @@ begin
     raise exception 'FAIL 8: the matron could not discharge, or the patient still shows admitted';
   end if;
   -- And the matron admits too (a new stay, say for a delivery).
-  if public.admit_patient((select patient from t71)) <> 'admitted' then
+  if private.admit_patient((select patient from t71)) <> 'admitted' then
     raise exception 'FAIL 8: the matron could not admit';
   end if;
   reset role;

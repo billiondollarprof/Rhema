@@ -106,7 +106,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.disconnect_drive();
+    perform private.disconnect_drive();
     raise exception 'FAIL 3: the Front Desk disconnected Drive';
   exception when insufficient_privilege then null;
   end;
@@ -120,7 +120,7 @@ begin
   if state ->> 'google_email' <> 'hospital@example.com' or state ? 'key_sealed' then
     raise exception 'FAIL 3: the admin did not see the link, or saw the key: %', state;
   end if;
-  perform public.disconnect_drive();
+  perform private.disconnect_drive();
   if public.drive_link_status() is not null then
     raise exception 'FAIL 3: disconnect left the link';
   end if;

@@ -420,7 +420,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$
 begin
-  if public.end_pregnancy((select id from t where name = 'pregnancy ended')) <> 'ended' then
+  if private.end_pregnancy((select id from t where name = 'pregnancy ended')) <> 'ended' then
     raise exception 'FAIL 9: the pregnancy could not be ended';
   end if;
   begin

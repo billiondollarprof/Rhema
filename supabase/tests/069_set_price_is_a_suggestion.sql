@@ -43,7 +43,7 @@ select public.add_bill((select id from public.patients where full_name = 'T69 Pa
     {"kind": "bed", "item": "T69 Bed fee", "amount": 6000}]', 'T69 bill');
 select public.add_bill((select id from public.patients where full_name = 'T69 Patient'),
   '[{"kind": "catheter", "item": "T69 Catheter", "amount": 2000}]', 'T69 cancelled');
-select public.void_bill((select id from public.bills where note = 'T69 cancelled'));
+select private.void_bill((select id from public.bills where note = 'T69 cancelled'));
 reset role;
 
 

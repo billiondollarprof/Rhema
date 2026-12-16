@@ -35,7 +35,7 @@ grant select on t72 to authenticated;
 -- home prescription and a lab test, both unpaid.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000723"}', true);
 set local role authenticated;
-select public.admit_patient((select patient from t72));
+select private.admit_patient((select patient from t72));
 reset role;
 update public.admissions set admitted_at = now() - interval '2 days' where patient_id = (select patient from t72);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000721"}', true);
@@ -160,7 +160,7 @@ declare owing bigint := (select id from public.patients where full_name = 'T72 O
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000723"}', true);
   set local role authenticated;
-  perform public.admit_patient(owing);
+  perform private.admit_patient(owing);
   perform public.take_payment(owing, 'deposit', '[{"label": "Deposit", "amount": 5000}]', 'cash');
   reset role;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000721"}', true);

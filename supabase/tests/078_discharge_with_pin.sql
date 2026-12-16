@@ -46,8 +46,8 @@ grant select on t78 to authenticated;
 -- Everybody is admitted by the Front Desk, who also takes a 50,000 deposit.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000782"}', true);
 set local role authenticated;
-select public.admit_patient(owing), public.admit_patient(paid), public.admit_patient(desk_pt),
-       public.admit_patient(admin_pt), public.admit_patient(lock_pt) from t78;
+select private.admit_patient(owing), private.admit_patient(paid), private.admit_patient(desk_pt),
+       private.admit_patient(admin_pt), private.admit_patient(lock_pt) from t78;
 select public.take_payment(owing,   'deposit', '[{"label": "Deposit", "amount": 50000}]', 'cash') from t78;
 select public.take_payment(paid,    'deposit', '[{"label": "Deposit", "amount": 50000}]', 'cash') from t78;
 select public.take_payment(desk_pt, 'deposit', '[{"label": "Deposit", "amount": 50000}]', 'cash') from t78;

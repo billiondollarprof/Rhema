@@ -44,7 +44,7 @@ grant select on t74 to authenticated;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000743"}', true);
 set local role authenticated;
-select public.admit_patient((select patient from t74));
+select private.admit_patient((select patient from t74));
 reset role;
 
 

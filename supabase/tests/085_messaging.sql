@@ -97,7 +97,7 @@ begin
     raise exception 'FAIL 1: the private messaging functions are open';
   end if;
   if has_function_privilege('anon', 'public.messages_inbox()', 'EXECUTE')
-     or has_function_privilege('anon', 'public.set_patient_messages(bigint, boolean)', 'EXECUTE') then
+     or has_function_privilege('anon', 'private.set_patient_messages(bigint, boolean)', 'EXECUTE') then
     raise exception 'FAIL 1: the public can call the staff messaging doors';
   end if;
 end $$;
@@ -421,27 +421,27 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000853"}', true);
 do $$
 begin
-  perform public.set_patient_messages((select id from t where name = 'Appt Far'), true);
+  perform private.set_patient_messages((select id from t where name = 'Appt Far'), true);
   raise exception 'FAIL 9: a nurse stopped a patient''s messages';
 exception when insufficient_privilege then null;
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000852"}', true);
 do $$
 begin
-  if public.set_patient_messages((select id from t where name = 'Appt Far'), true) <> 'stopped' then
+  if private.set_patient_messages((select id from t where name = 'Appt Far'), true) <> 'stopped' then
     raise exception 'FAIL 9: the front desk could not stop messages';
   end if;
   if not (public.patient_messages_state((select id from t where name = 'Appt Far')) ->> 'stopped')::boolean then
     raise exception 'FAIL 9: the file does not show the stop';
   end if;
-  if public.set_patient_messages((select id from t where name = 'No Phone'), true) <> 'no_phone' then
+  if private.set_patient_messages((select id from t where name = 'No Phone'), true) <> 'no_phone' then
     raise exception 'FAIL 9: a patient with no phone was stopped';
   end if;
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000851"}', true);
 do $$
 begin
-  if public.set_patient_messages((select id from t where name = 'Appt Far'), false) <> 'started' then
+  if private.set_patient_messages((select id from t where name = 'Appt Far'), false) <> 'started' then
     raise exception 'FAIL 9: the admin could not start messages again';
   end if;
 end $$;
@@ -539,17 +539,17 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000852"}', true);
 do $$
 begin
-  perform public.set_message_kind('birthday', false, 'sms');
+  perform private.set_message_kind('birthday', false, 'sms');
   raise exception 'FAIL 11: the front desk switched a kind';
 exception when insufficient_privilege then null;
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000851"}', true);
 do $$
 begin
-  if public.set_message_kind('birthday', false, 'whatsapp') <> 'done' then
+  if private.set_message_kind('birthday', false, 'whatsapp') <> 'done' then
     raise exception 'FAIL 11: the admin could not switch a kind';
   end if;
-  if public.set_message_kind('birthday', false, 'pigeon') <> 'bad_channel' then
+  if private.set_message_kind('birthday', false, 'pigeon') <> 'bad_channel' then
     raise exception 'FAIL 11: a made up channel was accepted';
   end if;
 end $$;

@@ -230,11 +230,11 @@ begin
   if public.add_lab_result((select id from t44 where name = 'req'), '{"test":"PCV","result":"PCV: 36 %"}') <> 'saved' then
     raise exception 'FAIL 6: a corrected result could not be added';
   end if;
-  if public.cancel_lab_result((select id from public.lab_results where result = 'PCV: 34 %'), 'Wrong sample read') <> 'cancelled' then
+  if private.cancel_lab_result((select id from public.lab_results where result = 'PCV: 34 %'), 'Wrong sample read') <> 'cancelled' then
     raise exception 'FAIL 6: a wrong result could not be cancelled';
   end if;
   begin
-    perform public.cancel_lab_result((select id from public.lab_results where result = 'PCV: 36 %'), ' ');
+    perform private.cancel_lab_result((select id from public.lab_results where result = 'PCV: 36 %'), ' ');
     raise exception 'FAIL 6: a result was cancelled without a reason';
   exception when invalid_parameter_value then null;
   end;
