@@ -42,6 +42,48 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+338. **Take the built messages off "Coming soon"** (2026-12-16) "Yes, you
+    have to take them off." Lab results ready and Child immunisation
+    reminders.
+
+339. **Live keys, and test on live with made up data** (2026-12-16) "What
+    about the live keys? So testing is just for me to test that the
+    process is working. And the live keys, we need to also add them...
+    since the testing doesn't really need any automation, why not we just
+    not bother about that and focus on the live keys... I will just use my
+    WhatsApp phone, look for the hospital's number on my WhatsApp, and
+    then be the first to send them a message. And then I'll from there
+    send back a message. Then we can make up a data for myself and use it
+    to send within that 24-hour window, send one template. A utility
+    template can be sent if... a customer has sent message within 24 hours
+    ... for free, even without adding card. So we can make up that and
+    then send it and then clean up the data... So all we need to do is to
+    make the time fast, use fake data and run it. It's better than me
+    going to testing, setting up multiple setups."
+
+340. **The website run from the app** (2026-12-16) "let's go back to the
+    website, connecting the website to the app. Remember, I said that the
+    website is controlled from the app. So there's a section in the app
+    that is websites... that anybody with the admin access can go to and
+    upload testimonials. And I wanted to be able to edit the website from
+    within the app as an admin, so they can make other changes like remove
+    photos, change time, the things that we have on the website that are
+    changeable... they are on different web address, but I want the both
+    of them to be connected." Then: "inside that section that is called
+    website, where the matron... click from there to go to the platform...
+    she can use to upload once. So it goes to our Facebook, TikTok, and
+    Instagram accounts... so she doesn't have to be typing web address all
+    the time... I also want to make it to force her to be opening the
+    platform... it also takes her to login page if she has to log in...
+    once she's logged in, she wouldn't need to be logging in and out
+    again... I will have to set it up for her, the account, everything for
+    her, and put the URL... through the app in the website section." And:
+    "she will have a section where she can now put... some links of her
+    videos on TikTok that will display at the testimonial section. And
+    then not just testimonial, so there's a section of more like snippet
+    of what's happening on in the hospital... they just embed the link,
+    and the link displays its thumbnail right there on the website."
+
 337. **Messaging ready before the new number** (2026-12-16) "Meta has
     rejected that phone number. It still didn't work after... more than
     12 hours... we're going to get a new number. But before then, let's

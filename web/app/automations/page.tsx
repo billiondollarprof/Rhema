@@ -32,23 +32,11 @@ import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 
 // ===== 1. Coming soon: what will send itself later =====
+// Lab results ready and the baby's vaccine reminders are built (requests
+// 319 to 325), so they are real messages above, not here (request 338).
 type Automation = { icon: string; title: string; when: string; does: string; by: string[] }
 
 const FOR_PATIENTS: Automation[] = [
-  {
-    icon: 'lab',
-    title: 'Lab results ready',
-    when: 'As soon as the lab saves a result',
-    does: 'Tells the patient the result is ready to discuss with the doctor.',
-    by: ['WhatsApp'],
-  },
-  {
-    icon: 'baby',
-    title: 'Child immunisation reminders',
-    when: 'When each vaccine is due, by the child’s age',
-    does: 'Reminds the parent which vaccine is next and when to come.',
-    by: ['WhatsApp', 'SMS'],
-  },
   {
     icon: 'pill',
     title: 'Medicine refill reminders',
