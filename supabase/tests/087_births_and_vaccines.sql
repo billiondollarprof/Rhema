@@ -238,12 +238,16 @@ begin
 end $$;
 insert into t select 'Twin Girl', baby_id from public.births b
   join public.patients p on p.id = b.baby_id where p.sex = 'female' and b.mother_id = (select id from t where name = 'Mum Twins');
--- A time later than now, today, is refused.
+-- A time later than now is refused. One hour on, with its own day, so the
+-- test is right at any hour: before 23:00 the time check refuses it, after
+-- 23:00 the day is tomorrow and the day check refuses it (test 091 checks
+-- the time itself with fixed clocks, 2026-12-16).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000871"}', true);
 set local role authenticated;
 do $$
 begin
-  perform public.record_birth((select id from t where name = 'pregnancy ended'), (select today from d),
+  perform public.record_birth((select id from t where name = 'pregnancy ended'),
+    ((now() at time zone 'Africa/Lagos') + interval '1 hour')::date,
     ((now() at time zone 'Africa/Lagos') + interval '1 hour')::time, '[{"sex":"female"}]'::jsonb);
   raise exception 'FAIL 3: a birth later than now was accepted';
 exception when sqlstate '22023' then null;
