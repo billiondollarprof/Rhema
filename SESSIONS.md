@@ -527,3 +527,19 @@ testing). Left for his yes: typing boxes 42px beside pick buttons 45px, and
 labels that wrap to two lines (CURRENT.md, 313). 314: StellaXafe got skill
 `self-check` and four checks, on its testing (a82f9ab). The contrast check's
 colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
+
+## 2026-12-15 to 16: request 327 finished, go-live, birth time fix
+
+- 327 done: error report email working (Resend blocked Python's default
+  name, error 1010; fixed, and the email is now short lines); load test and
+  attack report in GitHub and Drive; 328 PIN lock on the server, 330 12
+  hours, the void and time guard, the unlocked list rule.
+- Maintenance notice put live early (333), then the go-live at 23:25 WAT,
+  not 21:00: no reminder was scheduled. CI on main went red at 23:20: the
+  birth time check wrapped past midnight. Fixed (336) and live by about
+  06:00 on 16 December, all green. Demos synced; the demo database now
+  leaves out the authenticator setting, which Neon refuses.
+- Next: 335 (Add name on the baby's file, family made when the name is
+  added, the family name line) and 334 (PIN on the 7 yes-only places),
+  SQL batch to him first. WhatsApp: number still held by an old account,
+  he tries again today. 331 workers.dev: the deploy smoke test uses it.
