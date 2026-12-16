@@ -42,6 +42,11 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     on [StellaXafe] and be able to test its own work and make sure that
     everything lines up properly."
 
+336. **Fix the birth time check at midnight** (2026-12-16) "you can run the
+    SQL, and honestly, I think you should run it and put it live
+    immediately. Make sure to check everything you've done already and see
+    that everything is working perfect."
+
 334. **A PIN before the "just say yes" actions** (2026-12-15) "For
     stopping the messages... on the patient's record, when you click stop
     messages... request the PIN, front desk or the admin PIN, before the
@@ -52,7 +57,8 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     reason." Then: "I didn't mean all the places... where you have to put in
     [details]... no need... The only places is a place where they don't even
     need to select any detail... they just need to say yes... very few
-    places."
+    places." 2026-12-16: "I'm looking at the 7 you listed out... it's just
+    4-digit PIN. They all need the PIN, actually."
 
 335. **Naming the baby, and the family** (2026-12-15) "what if they want to
     edit the name of the baby, eventually the baby now has a name and maybe
@@ -64,6 +70,14 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     become the family [name]... they can change it... keep everything
     straightforward... The baby currently now has its own number." And:
     "check the structure you designed with what I explained."
+    2026-12-16: "add name... Until the name of the baby is added, we do not
+    create anything again except what we already have in the system. So
+    during when the name is added, that's when we actually create [the
+    family]... family antenatal... But the mother's name still remains in
+    the antenatal... it doesn't really change how we operate today. It's
+    just like making it easier to just locate the baby on his own." And
+    above the family name box: "a small text copy... is this the correct
+    family name? ... so that they can ask the mother."
 
 328. **The server checks the PIN lock too** (2026-12-15) "You said the pin
     lock is kept only on the phone, if the server should check it too.
