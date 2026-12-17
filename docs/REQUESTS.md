@@ -63,6 +63,13 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     2026-12-17: "it's not now. When the number is approved, I'll let you
     know... this is just for you to record it."
 
+344. **AWS pay as you go instead of several services** (2026-12-17) "if we
+    use AWS and start paying as you go, if AWS have everything, both email,
+    messaging... I may not spend up to $50 on AWS. If that's a cleaner
+    structure, then I use totally AWS combined with Cloudflare... if I start
+    paying for Supabase subscription, will I be able to stop to use this
+    for the email services? Then I will not pay resend for email services."
+
 343. **One Supabase subscription for all projects** (2026-12-17) "by the
     time we start subscribing Superbase, I have other projects. If it's
     possible for me to migrate those projects to the same Superbase, so that
