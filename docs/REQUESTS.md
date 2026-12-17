@@ -63,6 +63,17 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     2026-12-17: "it's not now. When the number is approved, I'll let you
     know... this is just for you to record it."
 
+343. **One Supabase subscription for all projects** (2026-12-17) "by the
+    time we start subscribing Superbase, I have other projects. If it's
+    possible for me to migrate those projects to the same Superbase, so that
+    my subscription will be one subscription... For that $25, how many
+    projects can be hosted? Because each of my projects have testing
+    branch... 9 different projects inside one Superbase organization."
+
+342. **Download our data includes the newer tables** (2026-12-17) "you talk
+    about download our data. It does not include the newer tables yet. So
+    what should you do to that?"
+
 341. **AmaraMed: one SaaS for hospitals, pharmacies and labs** (2026-12-17,
     record only) "maybe I should use the name... AmaraMed So our mail will
     have under it Amara Farm, Amara Labs... Farm is not that farm, is

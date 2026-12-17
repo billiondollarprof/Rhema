@@ -2975,3 +2975,17 @@ click-through on Patients, Lab, Automations and Admin; demos synced (a8dfbba).
 - 334. A PIN before the yes-only actions, on all 7: Admit, Stop and Start messages, Pregnancy ended another way, Cancel this bill, Cancel this lab result, Disconnect Google Drive, switching a message on or off (his decision 2026-12-16: "They all need the PIN"). SQL batch to him first (2026-12-15). Built and checked locally 2026-12-16 (branch pin-334: 6 database tests, 5 breaks caught, the 8 windows pressed with a wrong and the right PIN, all windows fit). His yes on the SQL batch 2026-12-16; to testing, live at 21:00 WAT. Automations' WhatsApp or SMS first also asks the PIN (same database door)
 - 335. Babies: an "Add name" button on the baby's file. Only when the name is added: the baby's name with the family name, filled in from the mother's surname, and a small line above that box, "Is this the correct family name? Ask the mother."; then the mother and babies become one family (marked antenatal), with the family card. Until then nothing new is made. The mother's antenatal record still shows the baby. His yes 2026-12-16. SQL batch to him first (2026-12-15). Built and checked locally 2026-12-16 (branch baby-name-335, under pin-334: 9 database tests, 10 breaks caught, pressed through). His yes on the SQL batch 2026-12-16; to testing, live at 21:00 WAT
 - 338. Take Lab results ready and Child immunisation reminders off "Coming soon" in Automations: "Yes, you have to take them off." (2026-12-16)
+
+## Settled 2026-12-17: the notes left on the old feature branch
+
+The Rhema branch `claude/rema-project-planning-1yjeo1` held 5 notes from
+2026-11-23 that never reached `testing` (CURRENT.md only, no code):
+- The website request of 23 November (numbered 228 there, not the 228 in
+  this file): a new repository, Cloudflare hosting at web.rhemamedical.app,
+  the Testimonials ring, videos added by admins in the app. SETTLED: the
+  website is built and live (repository rhema-website), and the app side is
+  request 340.
+- 223, eye comfort research: still ON HOLD (the nurse who raised it likes
+  the dark screen). Kept in CURRENT.md.
+The branch was merged into `testing` keeping today's files, so nothing on it
+is lost and it no longer differs.
