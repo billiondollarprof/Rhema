@@ -63,6 +63,12 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     2026-12-17: "it's not now. When the number is approved, I'll let you
     know... this is just for you to record it."
 
+345. **Resend first, then Cloudflare email** (2026-12-17) "We can pay for
+    Cloudflare Worker and still use recent, and then program it in a way
+    that once recent is exhausted any day, it switches to Cloudflare. Then
+    we still have that 2000 since we are still going to pay for Cloudflare
+    Worker. I'm just finding a way to keep costs really low."
+
 344. **AWS pay as you go instead of several services** (2026-12-17) "if we
     use AWS and start paying as you go, if AWS have everything, both email,
     messaging... I may not spend up to $50 on AWS. If that's a cleaner
