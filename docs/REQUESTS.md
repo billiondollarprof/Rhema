@@ -72,6 +72,35 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     want to open the document in any document opener in the drive, it will
     request for the key to open it." Not this week.
 
+347 to 350. **Messages from patients, the message breakdown, the SaaS
+    allowance, and tabs with many buttons** (2026-12-17, said while saving
+    usage: "I just save this one and focus on the ones that I all I want to
+    work on the next week... so don't forget") "that button is supposed to
+    be a separate section of its own maybe behind the hamburger menu... or
+    on that messages, at the top of the other messages before you even see
+    general messages to the hospital... different section from WhatsApp...
+    from Email... SMS doesn't come to us... it's only that Stop... I think
+    they should be able to have a boxing so that you click on each of the
+    message type and see how many messages were sent... how many was
+    received by the person either via SMS or WhatsApp... whether they stopped
+    the message... what patient those message were sent to is important
+    because when you're billing there, they should know what you're billing
+    right... a place for total cost spent on Messages for that month... I
+    will measure it and not how much each message is charged, then I would
+    be putting it there... each user get on the standard subscription 1000
+    messages either SMS or WhatsApp once they exceed that they will be
+    requested to buy a bundle and a bundle is triple the amount, say if 1000
+    I would have spent 10,000 for 1000, triple is like 30,000... if they are
+    using extra, they pay from their own debit card... when you are having
+    too many buttons on a tab it's natural for the list to turn to a drop
+    down, once you are having more than four buttons on a tab... on the
+    admin section we have about four or five buttons and it still looks
+    clean, so might just leave it like that."
+    Also, on the Home line for extended shifts: "I don't think you should
+    add extra write up... just put that somebody and tell them to click to
+    open, then go to approve or decline, in case we have 20 people so it
+    does not flood the screen."
+
 346. **Extended shifts: one line on Home** (2026-12-17) "For those shift
     extended that you are showing, it should have just been one line. Just
     say one line. Staffs who extended their shift. Then when somebody click
