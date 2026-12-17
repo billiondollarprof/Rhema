@@ -63,6 +63,15 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     2026-12-17: "it's not now. When the number is approved, I'll let you
     know... this is just for you to record it."
 
+329b. **Monthly access key for the Drive copy, his detail** (2026-12-17) "we
+    added password by monthly, so that when they need, they will now request
+    the password by using their email and then enter their PIN. Then they
+    can now search for the months they want to open. They will now take the
+    password for that month. So each month has its own key. You can call it
+    password, or you just call it access key. So they copy it, and if they
+    want to open the document in any document opener in the drive, it will
+    request for the key to open it." Not this week.
+
 345. **Resend first, then Cloudflare email** (2026-12-17) "We can pay for
     Cloudflare Worker and still use recent, and then program it in a way
     that once recent is exhausted any day, it switches to Cloudflare. Then
