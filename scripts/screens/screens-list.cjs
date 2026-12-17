@@ -415,6 +415,23 @@ const THREAD = [
     about_kind: null,
   },
 ]
+// Request 340: made up website items (no patient, only published words).
+const WEBSITE_EXTRA = {
+  'rest/v1/website_links': [
+    {
+      id: 1,
+      section: 'testimonials',
+      link: 'https://www.tiktok.com/@madeup/video/1234567890',
+      title: 'A mother thanks the maternity team',
+    },
+    { id: 2, section: 'life', link: 'https://www.youtube.com/watch?v=abcdefghijk', title: null },
+  ],
+  'rest/v1/website_words': [
+    { id: 3, shown_name: 'Mrs A. O.', words: 'The nurses were very kind to me and my baby.' },
+  ],
+  'rest/v1/website_settings': { posting_platform: 'https://publish.buffer.com/' },
+}
+
 const MESSAGES_EXTRA = {
   'rest/v1/message_kinds': MESSAGE_KINDS,
   '/rpc/messages_summary': MESSAGE_COUNTS,
@@ -1088,7 +1105,7 @@ module.exports.SCREENS = [
     path: '/patients/record/?p=1',
     waitFor: 'Antenatal booking',
     medical: true,
-    mustSee: ['Consent for an operation'],
+    mustSee: ['Consent for an operation', 'Consent to video for social media'],
     extra: { 'rest/v1/patients': { ...require('./mock.cjs').PATIENT, category: 'antenatal' } },
   },
   ...BIRTH_SCREENS,
@@ -1523,6 +1540,25 @@ module.exports.SCREENS = [
     admin: true,
     extra: MESSAGES_EXTRA,
     mustSee: ['Adaeze Okafor', 'Switch'],
+  },
+  // Request 340: the hospital website run from the app (admin only).
+  { path: '/website/', waitFor: 'Website', mustSee: ['Only an admin can open this page.'] },
+  {
+    path: '/website/',
+    waitFor: 'Posting platform',
+    role: 'admin',
+    admin: true,
+    extra: WEBSITE_EXTRA,
+    mustSee: ['Open Buffer', 'A mother thanks the maternity team', 'Mrs A. O.'],
+  },
+  {
+    path: '/website/',
+    waitFor: 'Posting platform',
+    role: 'admin',
+    admin: true,
+    extra: WEBSITE_EXTRA,
+    press: 'Take off',
+    mustSee: ['Take it off the website?'],
   },
   {
     path: '/payments/receipt/?id=1',

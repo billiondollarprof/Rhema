@@ -36,6 +36,7 @@ export const SCREENS_TO_FETCH = [
   '/debts/',
   '/announce/',
   '/automations/',
+  '/website/',
   '/admin/',
   // Revoked staff, behind the menu (request 310).
   '/admin/revoked/',

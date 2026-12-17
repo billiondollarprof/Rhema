@@ -180,6 +180,8 @@ export type VoidableTable =
   | 'antenatal_tests'
   | 'previous_pregnancies'
   | 'operation_consents'
+  // The consent to be filmed for social media (request 340).
+  | 'media_consents'
   // The antenatal visit table (2026-11-16).
   | 'antenatal_visits'
 
@@ -362,6 +364,7 @@ const ENTRY_WORDS: Record<string, string> = {
   antenatal_tests: 'Antenatal test',
   previous_pregnancies: 'Previous pregnancy',
   operation_consents: 'Operation consent',
+  media_consents: 'Consent to video',
   antenatal_visits: 'Antenatal visit',
 }
 

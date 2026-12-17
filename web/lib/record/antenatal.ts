@@ -312,3 +312,25 @@ export async function storeSignature(
     return 'The signature could not be saved. Check the internet and try again.'
   return { key: stored.key }
 }
+
+// ===== The consent to be filmed for social media (request 340) =====
+// Anthony, 2026-12-17: a checkbox in the antenatal record, beside the
+// operation consent, before a mother appears in a video the hospital posts.
+export type MediaConsent = Voided & {
+  id: number
+  consented_on: string
+  created_at: string
+  recorder: { full_name: string } | null
+}
+
+export async function loadMediaConsents(
+  client: SupabaseClient,
+  patientId: number,
+): Promise<MediaConsent[]> {
+  const { data } = await client
+    .from('media_consents')
+    .select(`id, consented_on, created_at, recorder:staff!recorded_by(full_name), ${VOID}`)
+    .eq('patient_id', patientId)
+    .order('created_at', { ascending: false })
+  return (data as unknown as MediaConsent[] | null) ?? []
+}

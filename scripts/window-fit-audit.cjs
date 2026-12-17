@@ -337,6 +337,20 @@ async function fit(page, label, vw, vh) {
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Cancel lab result', vw, vh))) bad++
     await ctx.close()
+    // 13. Take it off the website? (request 340).
+    const site = S.find((e) => e.path === '/website/' && e.press === 'Take off')
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'admin', admin: true })
+    page = await ctx.newPage()
+    await mockSupabase(page, site.extra)
+    await page.goto('http://127.0.0.1:3100/website/')
+    await page
+      .getByRole('button', { name: 'Take off', exact: true })
+      .first()
+      .click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Take it off the website?', vw, vh))) bad++
+    await ctx.close()
   }
   await b.close()
   console.log(bad === 0 ? 'ALL WINDOWS FIT' : `${bad} WINDOW(S) DO NOT FIT`)

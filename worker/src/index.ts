@@ -33,10 +33,19 @@ import {
   type MessagingEnv,
   runNowOnTesting,
 } from './messaging'
+import { websiteContent, type WebsiteEnv } from './website'
 
 // ===== 1. What the Worker is given by Cloudflare =====
 export interface Env
-  extends FilesEnv, InvitesEnv, ReceiptsEnv, RecordsEnv, BackupTimerEnv, DriveEnv, MessagingEnv {
+  extends
+    FilesEnv,
+    InvitesEnv,
+    ReceiptsEnv,
+    RecordsEnv,
+    BackupTimerEnv,
+    DriveEnv,
+    MessagingEnv,
+    WebsiteEnv {
   // The built screens (web/out), served as static files.
   ASSETS: Fetcher
   // Call attention push (set by the push-keys workflow). Until they are
@@ -61,6 +70,11 @@ export async function handleApi(request: Request, env: Partial<Env> = {}): Promi
   // uptime watcher. It says only that the Worker is up, nothing more.
   if (url.pathname === '/api/health') {
     return Response.json({ ok: true })
+  }
+
+  // What the hospital website shows from the app (request 340).
+  if (url.pathname === '/api/website/content' && request.method === 'GET') {
+    return websiteContent(request, env)
   }
 
   // Connect Google Drive for the monthly backup (request 226b).

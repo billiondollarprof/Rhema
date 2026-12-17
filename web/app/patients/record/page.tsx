@@ -46,6 +46,7 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { markDispensedSeenFor } from '@/lib/pharmacy/pharmacy'
 import { noteOfflineView, readSavedRecord, type SavedRecord } from '@/lib/offline/recordCopy'
 import { AntenatalSection, ConsentSection } from './_parts/Antenatal'
+import MediaConsentSection from './_parts/MediaConsent'
 import { PregnancyCard, VaccinesSection } from './_parts/Births'
 import { AddNameCard } from './_parts/BabyName'
 import { isYoungChild } from '@/lib/record/births'
@@ -570,6 +571,15 @@ function PatientRecord() {
                   />
                 ) : null}
                 <ConsentSection client={client} staffId={staff.id} patientId={props.patientId} />
+                {/* Beside it, for antenatal patients: the consent to be filmed
+                    for social media (request 340). */}
+                {patient.category === 'antenatal' ? (
+                  <MediaConsentSection
+                    client={client}
+                    staffId={staff.id}
+                    patientId={props.patientId}
+                  />
+                ) : null}
               </div>
             </div>
           </>

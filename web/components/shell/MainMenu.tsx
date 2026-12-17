@@ -135,6 +135,18 @@ export default function MainMenu({
               Revoked staff
             </Link>
           ) : null}
+          {/* The hospital website, run from the app: admins only (request 340). */}
+          {auth.staff?.can_admin ? (
+            <Link
+              className={styles.menuItem}
+              role="menuitem"
+              href="/website/"
+              onClick={() => setOpen(false)}
+            >
+              <Icon name="globe" size={18} />
+              Website
+            </Link>
+          ) : null}
           <Link
             className={styles.menuItem}
             role="menuitem"

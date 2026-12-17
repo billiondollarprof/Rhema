@@ -560,3 +560,18 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
   whether Send waiting messages now goes on live too; clean up afterwards
   with his yes), 340 (Website section in the app: his list of the
   changeable parts, which posting platform). New number for WhatsApp still coming.
+
+## 2026-12-17: 340 slice 1 built
+
+- His yes on the plan and the SQL batch, the video consent included.
+- Database: website_links, website_words, website_settings (admin only,
+  the permission tick required, removed items kept), website_content for the
+  website (anon, through its own door), media_consents on the record. Test
+  094 passes; 6 deliberate breaks caught (one more was harmless: anon runs
+  new functions by default).
+- Worker: GET /api/website/content, CORS for the 2 website addresses only.
+- App: Menu, Website (admin only); antenatal record: Consent to video for
+  social media. All screen checks, window fit and verify green.
+- Website repo: reads from the app (testing website from the testing app),
+  the file only as a fallback; new "Life at the hospital" section.
+- Not done: live (21:00), slice 2.
