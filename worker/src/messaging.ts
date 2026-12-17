@@ -56,7 +56,9 @@ const GRAPH = 'https://graph.facebook.com/v21.0'
 const SMS_URL = 'https://api.africastalking.com/version1/messaging'
 const HOSPITAL = 'RHEMA Medical Center'
 const FIRST_NOTE = `${HOSPITAL} sends only reminders and check-ins. No adverts.`
-const SMS_STOP = 'Reply STOP to stop these messages.'
+// No two-way SMS number (it costs extra): the front desk stops them
+// (Anthony, 2026-12-17).
+const SMS_STOP = 'To stop these messages, tell our front desk.'
 const MAX_PER_RUN = 300
 
 // What the Worker says back to a quick reply. Kept short and calm.

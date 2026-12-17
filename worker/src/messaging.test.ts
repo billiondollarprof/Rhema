@@ -116,7 +116,7 @@ describe('the words', () => {
     expect(words).toContain('Dear Ada')
     expect(words).toContain('Tuesday 15 December')
     expect(words).toContain('No adverts.')
-    expect(words.endsWith('Reply STOP to stop these messages.')).toBe(true)
+    expect(words.endsWith('To stop these messages, tell our front desk.')).toBe(true)
     expect(smsWords({ ...BIRTHDAY, first_message: false })).not.toContain('No adverts')
   })
 

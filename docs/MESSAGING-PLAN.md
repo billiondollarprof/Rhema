@@ -59,9 +59,9 @@ On testing, only the numbers in `MESSAGES_ONLY_TO` can ever be messaged.
 3. **👎:** the system asks at once "Would you like to stop these
    messages?", with "Stop messages" and "Keep them".
 4. **Stop messages:** no more messages to that phone, by WhatsApp or SMS.
-5. **Every SMS ends "Reply STOP to stop these messages."** STOP by SMS does
-   the same. This needs a two-way SMS number from the SMS company, which
-   costs extra (to price when he chooses the company).
+5. **Every SMS ends "To stop these messages, tell our front desk."**
+   (Anthony, 2026-12-17: no two-way SMS number, so nothing extra to pay.)
+   The front desk switches messages off on the patient's file (point 6).
 6. **The front desk and the admin** can stop or start messages on the
    patient's file (his yes, 317). Logged in the activity log.
 
