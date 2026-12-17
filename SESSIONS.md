@@ -559,5 +559,4 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
 - Waiting on him: 339 (live keys first, test on live with his own phone;
   whether Send waiting messages now goes on live too; clean up afterwards
   with his yes), 340 (Website section in the app: his list of the
-  changeable parts, which posting platform), and the end of his cut off
-  sentence "But I need you to". New number for WhatsApp still coming.
+  changeable parts, which posting platform). New number for WhatsApp still coming.
