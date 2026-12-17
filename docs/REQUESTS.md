@@ -60,6 +60,26 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     then send it and then clean up the data... So all we need to do is to
     make the time fast, use fake data and run it. It's better than me
     going to testing, setting up multiple setups."
+    2026-12-17: "it's not now. When the number is approved, I'll let you
+    know... this is just for you to record it."
+
+341. **AmaraMed: one SaaS for hospitals, pharmacies and labs** (2026-12-17,
+    record only) "maybe I should use the name... AmaraMed So our mail will
+    have under it Amara Farm, Amara Labs... Farm is not that farm, is
+    PHAM... maybe when any client asks for the radiology, we'll now build
+    it as part of it... so that I will not have to be hosting the SaaS
+    platform of this thing separate, host the pharmacy separate, host lab
+    separate... when somebody goes to Amara Medicals, if they want to
+    register, you now ask them if it's a hospital, or clinic, or pharmacy,
+    or lab... full hospital gets the entire app. For pharmacy, they get
+    only pharmacy aspect... when they're adding admin... if admin add
+    themselves... register as a doctor... if there's no doctor... they
+    don't prescribe there, they only dispense... same thing happens with
+    lab. If they have a doctor, then doctors request for lab there.
+    Otherwise, nobody requests for lab. They just operate their lab... you
+    select what you are using it for, and then the app scope your usage...
+    Premium glass trays. Glass in nature, buttons and stuff like that.
+    Anything modern."
 
 340. **The website run from the app** (2026-12-16) "let's go back to the
     website, connecting the website to the app. Remember, I said that the
@@ -83,6 +103,24 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     then not just testimonial, so there's a section of more like snippet
     of what's happening on in the hospital... they just embed the link,
     and the link displays its thumbnail right there on the website."
+    2026-12-17: "The RHEMA website is already there. Just to connect it so
+    the both of them talk to each other instantly... both of them share
+    the same Cloudflare account, so you could use the worker... The phone
+    numbers, the department address, adding photo and removing photo from
+    a particular section. But you can't remove a section, you can only
+    edit the section... web.rhemamedical.app." The posting platform: "There
+    was one that start with B... You check which one is free... there's
+    one that you can use for free if you are not posting all the time."
+    "The section that is called website should be a different folder...
+    our folder is like everything that appears on the website." Consent:
+    "we can also put permission to post video on socials inside the
+    patient's record... Under the antenatal patient's record, they used to
+    video the woman when she's exercising... put that consent under the
+    same place where we had one consent for operation... another one
+    consent like that, which could be a checkbox." Order: "work on the
+    pipeline of that upload and connect the button of that other platform
+    ... After that, the next thing will now be to build the other part that
+    edits the website."
 
 337. **Messaging ready before the new number** (2026-12-16) "Meta has
     rejected that phone number. It still didn't work after... more than
