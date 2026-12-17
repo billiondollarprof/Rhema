@@ -1,6 +1,6 @@
 /*
- * components/shifts/ShiftWatchCard.tsx: on Home, for the admin and the
- * matron: extended shifts (a red, pulsing line each) and the shift patterns
+ * components/shifts/ShiftWatchCard.tsx: on the Shifts page (Home has one
+ * line, ShiftWatchLine), for the admin and the matron: extended shifts (a red, pulsing line each) and the shift patterns
  * the system has learned (request 311).
  *
  * Why: Anthony, 2026-12-11: "at the home screen, the admin should be
@@ -51,9 +51,12 @@ type Asking =
 export default function ShiftWatchCard({
   client,
   staff,
+  emptyText,
 }: {
   client: SupabaseClient
   staff: StaffMember
+  // The Shifts page says this when nothing waits; Home shows nothing.
+  emptyText?: string
 }) {
   const isAdmin = staff.can_admin
   const supervises = isAdmin || staff.role === 'matron'
@@ -97,7 +100,9 @@ export default function ShiftWatchCard({
     await load()
   }
 
-  if (!supervises || (extended.length === 0 && suggestions.length === 0)) return null
+  if (!supervises) return null
+  if (extended.length === 0 && suggestions.length === 0)
+    return emptyText ? <p className={styles.empty}>{emptyText}</p> : null
 
   // ===== 2. The card =====
   return (

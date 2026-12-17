@@ -129,6 +129,27 @@
   color: var(--red);
 }
 
+/* Home: one line that opens the Shifts page (request 346). */
+.oneLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #d32f2f;
+  background: var(--bad-bg);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.oneLineCalm {
+  border-color: var(--line);
+  background: var(--card);
+}
+
 /* A learned pattern to approve. */
 .suggestion {
   display: grid;
@@ -146,4 +167,10 @@
 /* "Your shift has ended." on a line of its own, above the countdown. */
 .barFirst {
   display: block;
+}
+
+/* The Shifts page, when nothing waits. */
+.empty {
+  margin: 0;
+  color: var(--mut);
 }

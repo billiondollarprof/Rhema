@@ -764,15 +764,24 @@ module.exports.SCREENS = [
     extra: { '/rpc/my_shift': () => myShift(-15) },
     mustSee: ['You are signed out in', 'End shift', 'Extend shift'],
   },
-  // The admin's Home: the red line, and a learned pattern to approve.
+  // The admin's Home: one line (request 346), and the Shifts page it opens.
   {
     path: '/',
+    waitFor: 'extended their shift',
+    role: 'admin',
+    admin: true,
+    extra: SHIFT_EXTRA,
+    mustSee: ['extended their shift', 'shift pattern to approve'],
+  },
+  {
+    path: '/shifts/',
     waitFor: 'Extended shift',
     role: 'admin',
     admin: true,
     extra: SHIFT_EXTRA,
     mustSee: ['Akpodiogaga Prisca · Extended shift', 'Decide', 'Approve', 'Change'],
   },
+  { path: '/shifts/', waitFor: 'Only the admin and the matron open this page.' },
   // Home is different for every role (review pass, 2026-11-02).
   { path: '/', waitFor: 'Registered today', role: 'doctor', medical: true },
   { path: '/', waitFor: 'Registered today', role: 'laboratory' },

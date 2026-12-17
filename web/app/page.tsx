@@ -38,7 +38,7 @@ import PharmacyCard from '@/components/work/PharmacyCard'
 import QueueCard from './_home/QueueCard'
 import QuickActions from './_home/QuickActions'
 import SeenChart from './_home/SeenChart'
-import ShiftWatchCard from '@/components/shifts/ShiftWatchCard'
+import ShiftWatchLine from '@/components/shifts/ShiftWatchLine'
 import { askBeforeSignOut } from '@/lib/shifts/shifts'
 import styles from './_home/home.module.css'
 import { roleLabel, worksWithPatients } from '@/lib/auth/roles'
@@ -135,9 +135,9 @@ export default function HomePage() {
           </div>
         ) : null}
 
-        {/* ===== 2b. Extended shifts and shift patterns, for the admin and
-            the matron (request 311) ===== */}
-        <ShiftWatchCard client={client} staff={staff} />
+        {/* ===== 2b. One line for extended shifts and shift patterns, for the
+            admin and the matron; the list is on /shifts/ (requests 311, 346) ===== */}
+        <ShiftWatchLine client={client} staff={staff} />
 
         {/* ===== 3 to 6 ===== */}
         {/* Announcements first, until each person taps Got it. */}

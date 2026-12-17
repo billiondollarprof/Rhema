@@ -72,6 +72,14 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     want to open the document in any document opener in the drive, it will
     request for the key to open it." Not this week.
 
+346. **Extended shifts: one line on Home** (2026-12-17) "For those shift
+    extended that you are showing, it should have just been one line. Just
+    say one line. Staffs who extended their shift. Then when somebody click
+    it, it opens a different section entirely. So you now see the staffs who
+    extended. So it doesn't have to block everywhere. It can be just one line
+    showing the sign there... And most of these staffs, they work all around
+    the clock. Like that Okiki Franca does not have shift ending."
+
 345. **Resend first, then Cloudflare email** (2026-12-17) "We can pay for
     Cloudflare Worker and still use recent, and then program it in a way
     that once recent is exhausted any day, it switches to Cloudflare. Then

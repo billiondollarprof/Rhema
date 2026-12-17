@@ -177,7 +177,7 @@ async function fit(page, label, vw, vh) {
     await signIn(ctx, { role: 'admin', admin: true })
     page = await ctx.newPage()
     await mockSupabase(page, adminHome.extra)
-    await page.goto('http://127.0.0.1:3100/')
+    await page.goto('http://127.0.0.1:3100/shifts/')
     await page.getByRole('button', { name: /Extended shift/ }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Shift: Allow or End', vw, vh))) bad++
