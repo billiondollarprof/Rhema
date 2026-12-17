@@ -184,6 +184,7 @@ These never come off the list.
 
 ### Decided
 - Found 2026-12-17, not started: `private.export_everything` (download our data) does not list the newer tables (pregnancies, births, media_consents, website_* and others).
+- **Hosting plan for his SaaS platforms (Anthony, 2026-12-17):** the 2 live SaaS projects in one paid Supabase account ($25 + $10), the 2 testing copies in a separate free account; Cloudflare Workers Paid $5; email: each platform its own free Resend account, then one Cloudflare account, then one Amazon SES account as the last resort for both. A third, high volume platform starts in the Rhema shape (Supabase and Cloudflare), built so it can move to AWS. StellaXafe Technologies Limited (registered limited company) gets one D-U-N-S number for Apple and Google Play.
 - **Plan for the coming days (Anthony, 2026-12-17):** finish messaging today if the number allows; he sets up the matron's Buffer account with her tomorrow or so; all of Rhema done by Monday or Tuesday; then the SaaS (341).
 - **This week (Anthony, 2026-12-17): save usage.** About 19% of the week is left. Small steps, the important things first. By Saturday 19 December at the latest, show something working: the website connected to the app (340) and at least one message (337, once the number is approved). Nothing wakes the session on its own.
 
