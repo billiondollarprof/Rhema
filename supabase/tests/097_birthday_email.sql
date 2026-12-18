@@ -15,6 +15,8 @@
 --      a baby's email goes to the mother's address.
 --   6. A patient stopped after listing is cancelled, never sent.
 --   7. Done marks sent or failed once, and never moves back.
+--   8. The birthday SMS is not sent on the day of birth, but is a year on.
+--   9. The vaccine reminder's first message uses the corrected template.
 --
 -- Runs inside one transaction that is rolled back. Made up people only.
 -- =============================================================================
@@ -244,5 +246,37 @@ begin
   if (select status from public.birthday_emails where id = one) <> 'sent' then raise exception 'FAIL 7: a sent email moved back'; end if;
 end $$;
 \echo 'PASS 7: done marks sent or failed once, never back'
+
+
+-- ===== 8. The birthday SMS: never on the day of birth =====
+do $$
+declare
+  today date := (select today from d);
+begin
+  if exists (select 1 from private.messages_due(today) m join t on t.id = m.patient_id
+             where t.name = 'Born Today' and m.kind = 'birthday') then
+    raise exception 'FAIL 8: a baby born today was wished a happy birthday';
+  end if;
+  if not exists (select 1 from private.messages_due(today) m join t on t.id = m.patient_id
+                 where t.name = 'Baby Year' and m.kind = 'birthday') then
+    raise exception 'FAIL 8: a baby a year old was not wished a happy birthday';
+  end if;
+end $$;
+\echo 'PASS 8: no birthday SMS on the day of birth, one a year on'
+
+
+-- ===== 9. The vaccine reminder's first message uses the corrected template =====
+do $$
+begin
+  if (select wa_template_first from public.message_kinds where key = 'vaccine_tomorrow')
+     <> 'rhema_vaccine_tomorrow_first_b' then
+    raise exception 'FAIL 9: the vaccine reminder still asks for the English (IRL) template';
+  end if;
+  if (select wa_template from public.message_kinds where key = 'vaccine_tomorrow')
+     <> 'rhema_vaccine_tomorrow' then
+    raise exception 'FAIL 9: the ordinary vaccine reminder template changed';
+  end if;
+end $$;
+\echo 'PASS 9: the vaccine reminder''s first message uses the corrected template'
 
 rollback;
