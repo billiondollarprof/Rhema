@@ -8,8 +8,8 @@
  *
  * How: asks the Worker whether this site offers it (only the testing site
  * does), and shows nothing otherwise. Pressing it runs the timer's work
- * once. The Worker sends only to the numbers on the testing list, only
- * between 08:00 and 19:59, and only for the admin.
+ * once. The Worker sends only to the numbers on the testing list, at any
+ * hour (2026-12-18), and only for the admin.
  *
  * Never: show on the live site.
  */

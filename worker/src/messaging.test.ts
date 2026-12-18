@@ -210,6 +210,16 @@ describe('the timer', () => {
     expect(world.calls).toHaveLength(0)
   })
 
+  it('on the testing site, sends at night too (only to the testing list)', async () => {
+    const world = pretend({})
+    const result = await runMessages(
+      { ...ENV, MESSAGES_ONLY_TO: '2348030008505' },
+      new Date('2026-12-14T22:17:00Z'),
+      world.send,
+    )
+    expect(result).not.toContain('night')
+  })
+
   it('fills the queue, then sends until nothing is waiting', async () => {
     let left = 2
     const world = pretend({

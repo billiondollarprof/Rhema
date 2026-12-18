@@ -302,8 +302,10 @@ export async function sendOne(env: MessagingEnv, send: Send, message: Claimed): 
 }
 
 // ===== 5. The timer: fill today's queue and send it =====
-// Only between 07:00 and 18:59 UTC (08:00 to 19:59 in Lagos), so nobody is
-// messaged at night. Answers a line for the log: counts only.
+// On the live site only between 07:00 and 18:59 UTC (08:00 to 19:59 in
+// Lagos), so nobody is messaged at night. The testing site, which sends only
+// to the numbers on its testing list, may send at any hour, so Anthony can
+// test in the evening (2026-12-18). Answers a line for the log: counts only.
 export async function runMessages(
   env: MessagingEnv,
   when: Date,
@@ -313,7 +315,8 @@ export async function runMessages(
   if (!env.WHATSAPP_TOKEN && !env.SMS_API_KEY)
     return 'Messages: no WhatsApp or SMS key yet, nothing sent.'
   const hour = when.getUTCHours()
-  if (hour < 7 || hour > 18) return 'Messages: night time, nothing sent.'
+  const testingOnly = Boolean(env.MESSAGES_ONLY_TO?.trim())
+  if (!testingOnly && (hour < 7 || hour > 18)) return 'Messages: night time, nothing sent.'
 
   const added = (await rpc(env, send, 'messenger_queue_today', worker(env))) as number
   const outcomes: Record<string, number> = {}
