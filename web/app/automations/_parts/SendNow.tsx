@@ -22,10 +22,13 @@ import styles from '../automations.module.css'
 // The Worker's line for the log, in words for the admin.
 function resultWords(result: string | undefined): string {
   if (!result) return 'That did not go. Check the internet and try again.'
-  if (result.includes('night')) return 'Messages go only between 8 am and 8 pm.'
-  if (result.includes('no WhatsApp or SMS key'))
+  // Only the start of the line: the reasons in brackets after a message
+  // (for example "SMS not set up") must not be read as the whole answer.
+  if (result.startsWith('Messages: night')) return 'Messages go only between 8 am and 8 pm.'
+  if (result.startsWith('Messages: no WhatsApp or SMS key'))
     return 'WhatsApp is not connected on the testing site yet.'
-  if (result.includes('not set up')) return 'Messages are not set up on the testing site yet.'
+  if (result === 'not_set_up' || result.startsWith('Messages: not set up'))
+    return 'Messages are not set up on the testing site yet.'
   if (result === 'not_allowed') return 'Only the admin can do this.'
   return result.replace(/^Messages: /, 'Done: ')
 }
