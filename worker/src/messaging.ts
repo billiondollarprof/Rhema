@@ -183,8 +183,11 @@ async function whatsapp(env: MessagingEnv, send: Send, body: unknown): Promise<S
 }
 
 // A reminder or a greeting: the approved template, with the patient's first
-// name (and the date for a day-before reminder), and the 👍 👎 buttons,
-// each carrying the message number.
+// name (and the date for a day-before reminder). No buttons: the templates
+// were approved without the 👍 👎 quick replies (Anthony, 2026-12-18,
+// docs/WHATSAPP-TEMPLATES.md), and Meta refuses a message whose parts do not
+// match the approved template. Put the buttons back here only when the
+// templates get them again.
 export function templateBody(message: Claimed): unknown {
   const gaps = [{ type: 'text', text: message.name || 'there' }]
   if (WITH_DATE.has(message.kind)) gaps.push({ type: 'text', text: dayWords(message.about_on) })
@@ -195,21 +198,7 @@ export function templateBody(message: Claimed): unknown {
     template: {
       name: message.template,
       language: { code: 'en' },
-      components: [
-        { type: 'body', parameters: gaps },
-        {
-          type: 'button',
-          sub_type: 'quick_reply',
-          index: '0',
-          parameters: [{ type: 'payload', payload: `like:${message.id}` }],
-        },
-        {
-          type: 'button',
-          sub_type: 'quick_reply',
-          index: '1',
-          parameters: [{ type: 'payload', payload: `dislike:${message.id}` }],
-        },
-      ],
+      components: [{ type: 'body', parameters: gaps }],
     },
   }
 }
@@ -264,7 +253,12 @@ async function sms(env: MessagingEnv, send: Send, to: string, words: string): Pr
 
 // ===== 4. One message: WhatsApp, then SMS if WhatsApp refused =====
 // The database decides each step; this only does what it answers.
-async function sendSms(env: MessagingEnv, send: Send, message: Claimed): Promise<string> {
+async function sendSms(
+  env: MessagingEnv,
+  send: Send,
+  message: Claimed,
+  whatsappError?: string,
+): Promise<string> {
   const result = allowedHere(env, message.to)
     ? await sms(env, send, message.to, smsWords(message))
     : ({ ok: false, error: 'testing: not on the allowed list' } as Sent)
@@ -275,15 +269,27 @@ async function sendSms(env: MessagingEnv, send: Send, message: Claimed): Promise
     provider_id: result.ok ? result.id : null,
     error: result.ok ? null : result.error,
   })) as { result?: string }
-  return answer.result ?? 'unknown'
+  const outcome = answer.result ?? 'unknown'
+  // On the testing site, say why a message did not go, so the admin sees it
+  // under "Send waiting messages now". Never on live: counts only there.
+  if (env.MESSAGES_ONLY_TO && outcome === 'not_reached') {
+    const reasons = [whatsappError, result.ok ? '' : result.error].filter(Boolean).join('; ')
+    return `not_reached (${reasons})`
+  }
+  return outcome
 }
 
 // After the database turned a WhatsApp failure into an SMS.
-async function followUp(env: MessagingEnv, send: Send, answer: unknown): Promise<string> {
+async function followUp(
+  env: MessagingEnv,
+  send: Send,
+  answer: unknown,
+  whatsappError?: string,
+): Promise<string> {
   const next = answer as { result?: string } & Partial<Claimed>
   if (next.result !== 'send_sms' || typeof next.id !== 'number' || typeof next.to !== 'string')
     return next.result ?? 'unknown'
-  return sendSms(env, send, next as Claimed)
+  return sendSms(env, send, next as Claimed, whatsappError)
 }
 
 export async function sendOne(env: MessagingEnv, send: Send, message: Claimed): Promise<string> {
@@ -298,7 +304,7 @@ export async function sendOne(env: MessagingEnv, send: Send, message: Claimed): 
     provider_id: result.ok ? result.id : null,
     error: result.ok ? null : result.error,
   })
-  return followUp(env, send, answer)
+  return followUp(env, send, answer, result.ok ? undefined : result.error)
 }
 
 // ===== 5. The timer: fill today's queue and send it =====
