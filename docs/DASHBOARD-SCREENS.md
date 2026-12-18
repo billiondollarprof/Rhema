@@ -145,3 +145,28 @@ Text message or Phone call (for a landline). Back and Continue at the foot.
 If the number is still on another WhatsApp account, a red box says "This
 phone number is already in use by another WhatsApp account. Moving a phone
 number between WhatsApp accounts isn't supported."
+
+## Platform files moved to Drive (2026-12-18)
+
+The master copy of the checked steps for each platform is now in his Drive,
+folder "11 - Platform setup steps, checked from real screens" (one file per
+platform). This file stays as the copy beside the code; update both in the
+same turn.
+
+### Meta, seen 2026-12-18 on an iPad (summary; the full steps are in Drive)
+
+- WhatsApp accounts page (Business Settings): Summary, People, Partners and
+  More tabs. The phone number ID is NOT on it.
+- The phone number ID is on developers.facebook.com: My Apps, the app, Use
+  cases, the WhatsApp card's Customize, Step 2 Production setup. Each account
+  shows its Messaging Account ID and each number's Phone Number ID. The same
+  page has "Subscribe webhooks" per account (Amara on, Rhema off: the
+  webhook address is one per app, so do not switch Rhema's on yet).
+- A system user for Rhema: Business Settings, Users, System users, Add
+  (name, role Employee). Assign assets: the WhatsApp account (Messages on)
+  AND the app (Test app on); without the app, Generate token says "No
+  permissions available". Refresh the page after assigning. Generate token:
+  app, expiry, permission `whatsapp_business_messaging`, then the token is
+  shown once. It goes straight into GitHub secrets.
+- GitHub: repository, Settings, Secrets and variables, Actions, New
+  repository secret: Name, Secret, Add secret.
