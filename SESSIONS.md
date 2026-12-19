@@ -595,3 +595,17 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
   CLAUDE.md section 6 (request 351).
 - Left: app secret, verify word and MESSAGES_ONLY_TO_TESTING secrets, 16
   templates, webhook, demos sync, move finished items to DONE.
+
+## 2026-12-18 to 19: templates, birthday email database, first WhatsApp test
+
+- WhatsApp: all 16 templates approved (vaccine first renamed `_b` after the
+  English (IRL) slip). Logo given; display name "Rhema Medical" Pending.
+- Request 352: birthday email database part on testing (cap 50 a day,
+  antenatal and hospital births first); birthday SMS never on the day of
+  birth; testing may send at any hour.
+- First WhatsApp test failed three times, all our code: buttons the
+  templates do not have, the screen misreading the reason, and the testing
+  list never matching 080 or +234. All three fixed on testing. No message
+  has reached WhatsApp yet; next try decides.
+- CI red on 6e18a85 (sign in browser test), to find before go-live.
+- Handover: `docs/HANDOVER-2026-12-19-next-session.md`.
