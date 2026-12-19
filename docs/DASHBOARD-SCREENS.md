@@ -170,3 +170,10 @@ same turn.
   shown once. It goes straight into GitHub secrets.
 - GitHub: repository, Settings, Secrets and variables, Actions, New
   repository secret: Name, Secret, Add secret.
+- 2026-12-19, error 10 "Viewer cannot access the provided Paid Message
+  Account": the system user had the WhatsApp account with only Partial
+  access (Phone numbers view only, Messages). Fix: Business Settings,
+  System users, Rhema Messaging, Assigned assets, the WhatsApp account
+  line, Manage. The window "Manage assignments" has Partial access
+  switches and, under Full access, "Everything". Turn on Everything,
+  Save; the line then reads "Full access".
