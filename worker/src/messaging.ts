@@ -188,7 +188,10 @@ async function whatsapp(env: MessagingEnv, send: Send, body: unknown): Promise<S
     }
     const id = answer.messages?.[0]?.id
     if (response.ok && id) return { ok: true, id }
-    return { ok: false, error: `WhatsApp ${answer.error?.code ?? response.status}` }
+    // Meta's own words come after the number (no patient detail in them),
+    // so the reason on the testing screen says what Meta refused.
+    const words = answer.error?.message ? `: ${answer.error.message.slice(0, 120)}` : ''
+    return { ok: false, error: `WhatsApp ${answer.error?.code ?? response.status}${words}` }
   } catch {
     return { ok: false, error: 'WhatsApp could not be reached' }
   }
