@@ -12,6 +12,50 @@ answered or added. He has added every key, `_TESTING` and `_LIVE`. Be
 short. Fix what you can find in the code before asking him to press
 anything.
 
+## 0. START HERE: WhatsApp error 10 (19 December, 09:13)
+
+The fourth try reached Meta for the first time. Meta answered
+**error 10**, which means "the app does not have permission for this
+action". Our code is now right up to Meta. What is left is a permission
+in Meta.
+
+**How sure is this?** Error 10 is always a permission problem. The exact
+missing permission is not known yet. These three are the usual causes, in
+this order:
+
+1. The system user "Rhema Messaging" does not have the Rhema WhatsApp
+   account itself (not only the phone number) with full control.
+2. The token was made without the permission `whatsapp_business_messaging`.
+3. The app chosen, "Test app", is not linked to the Rhema WhatsApp account.
+   Meta's test apps often cannot send for a real number, so the real app
+   may be needed.
+
+Each fix ends the same way: make a new token, and Anthony saves it in
+GitHub as `WHATSAPP_TOKEN_TESTING`. The testing deploy then puts it on
+the Worker.
+
+**Your first job: check his screenshots before he changes anything.** He
+may already be part way through. Ask for:
+1. Business settings, then System users, then Rhema Messaging, then
+   Assigned assets.
+2. WhatsApp accounts, then the Rhema account, then the list of people and
+   apps connected to it.
+
+Find the missing one from those screens. Give him one step at a time,
+only from his screens (CLAUDE.md section 6), and record the steps in his
+Drive file for Meta.
+
+**After the new token:**
+1. Push any small change to `testing`, or re-run the testing Deploy, so
+   the new key goes onto the Worker.
+2. He saves a new lab result for his own number.
+3. He presses Send now. The line now shows Meta's own words after the
+   error number (b-commit "WhatsApp: show Meta's own words"), so a
+   second refusal says exactly what is wrong.
+
+The template messages do not need the 24 hour window, so his own messages
+to the number change nothing.
+
 ## 1. The first WhatsApp message (in progress, top priority)
 
 What happens: a lab result is saved, `lab_ready` is queued, and on the
