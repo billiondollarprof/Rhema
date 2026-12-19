@@ -116,13 +116,25 @@ export function smsWords(message: Claimed): string {
   return [filled, message.first_message ? FIRST_NOTE : '', SMS_STOP].filter(Boolean).join(' ')
 }
 
+// One phone number in one shape, so two ways of writing the same number
+// match: digits only, and a Nigerian 0 at the front becomes 234.
+// "0803 000 8505", "+234 803 000 8505" and "2348030008505" all give
+// "2348030008505".
+export function samePhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length === 11 && digits.startsWith('0')) return `234${digits.slice(1)}`
+  return digits
+}
+
 // May this number get a message here? Everywhere on live; only the listed
-// numbers on testing.
+// numbers on testing. The testing list may be written in any of the usual
+// ways (with 0, +234 or spaces; commas or new lines between numbers).
 export function allowedHere(env: MessagingEnv, to: string): boolean {
   if (!env.MESSAGES_ONLY_TO) return true
-  return env.MESSAGES_ONLY_TO.split(',')
-    .map((n) => n.trim())
-    .includes(to)
+  const listed = env.MESSAGES_ONLY_TO.split(/[,;\n]+/)
+    .map(samePhone)
+    .filter(Boolean)
+  return listed.includes(samePhone(to))
 }
 
 function ready(env: MessagingEnv): boolean {

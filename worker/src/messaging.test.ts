@@ -162,6 +162,12 @@ describe('the testing site', () => {
     )
   })
 
+  it('matches a number on the testing list however it was written', () => {
+    for (const list of ['08030008505', '+234 803 000 8505', '0803 000 8505', '07011112222\n08030008505', '07011112222; 2348030008505'])
+      expect(allowedHere({ MESSAGES_ONLY_TO: list }, '2348030008505')).toBe(true)
+    expect(allowedHere({ MESSAGES_ONLY_TO: '08030008506' }, '2348030008505')).toBe(false)
+  })
+
   it('never calls WhatsApp or the SMS company for a number not on the list', async () => {
     const world = pretend({
       messenger_sent: (a) =>
