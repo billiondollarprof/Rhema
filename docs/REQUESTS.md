@@ -2317,3 +2317,10 @@ example `283.`). An item moves to `docs/DONE.md` when it is live and checked.
     117), marked Soon. So when notifications are built: a red bubble with
     the unread count on the menu button, and the same count beside
     Notifications inside the menu. Comes with the notifications build.
+
+## 355 and 356: print the bill's breakdown, and a discount at payment (2026-12-21)
+
+His words (voice note from the director, transcribed): "The only issues I have now is with the bill... they want to see how the amount added up to the total. They want to see all the items, the things that we're giving... I'm able to print the bill at each step, the preview... when we are printing the receipt, there are two receipts. You can print the bill receipt, then the payment receipt is different... When you give the bill, so the breakdown, the injections, everything, total... Then when they pay, after making payment, if they need receipt of payment, we now print another one that shows the amount that they are paid... Right now I screenshot it on my phone and then I print it... I'm thinking of getting a printer this week, or January... I will put one UPS in the reception so that the whole system will be on all the time... When I send it to the front desk, what they just see there is the amount. I have to print it before it goes to the front end... sometimes after we send them the bill, when the patient comes and begs, we now remove something for them. So there should be a place where we can put the discount... after taking the 40,000, we're showing balance of 5,000. I have to write off the debt before I could discharge the patient. I want to start using these from January."
+
+Notes: the payment receipt already exists (app/payments/receipt). The bill breakdown print is new. The discount touches money, so it needs the SQL batch and his yes.
+
