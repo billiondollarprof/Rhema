@@ -128,6 +128,8 @@ async function mockSupabase(page, extra = {}) {
     for (const [part, rows] of Object.entries(extra)) {
       if (url.includes(part)) return json(typeof rows === 'function' ? rows(req) : rows)
     }
+    // Request 354: Immunisation is switched on in the mock, unless a script says otherwise.
+    if (url.includes('/rest/v1/feature_switches')) return json({ switched_on: true })
     if (url.includes('/rpc/i_have_a_pin')) return json(true)
     if (url.includes('/rpc/my_pin_state')) return json('set')
     if (req.method() !== 'GET') {

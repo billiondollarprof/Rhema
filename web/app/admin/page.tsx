@@ -25,7 +25,9 @@ import InviteTab from './_parts/InviteTab'
 import PricesTab from './_parts/PricesTab'
 import RoomsTab from './_parts/RoomsTab'
 import StaffTab from './_parts/StaffTab'
+import SettingsTab from './_parts/SettingsTab'
 import VaccinesTab from './_parts/VaccinesTab'
+import { useFeature } from '@/lib/features/features'
 import styles from './_parts/admin.module.css'
 import AppShell from '@/components/shell/AppShell'
 import {
@@ -47,11 +49,14 @@ const TABS = [
   ['rooms', 'Rooms'],
   // Settings part 1 (2026-11-16): the price list.
   ['prices', 'Prices'],
-  // Request 324 (2026-12-15): the vaccine list for each visit.
+  // Request 324 (2026-12-15): the vaccine list for each visit. Shown only
+  // while Immunisation is on (request 354).
   ['vaccines', 'Vaccines'],
   ['activity', 'Activity'],
   // Request 217a (2026-11-16): download everything, admin and PIN only.
   ['data', 'Data'],
+  // Request 354 (2026-12-21): the hospital's switches.
+  ['settings', 'Settings'],
 ] as const
 type Tab = (typeof TABS)[number][0]
 
@@ -64,6 +69,7 @@ function Admin() {
   const tab: Tab = TABS.some(([key]) => key === asked) ? (asked as Tab) : 'staff'
   const { client, staff: me } = auth
 
+  const immunisation = useFeature(client, 'immunisation')
   const [staff, setStaff] = useState<StaffRow[] | null>(null)
   const [invites, setInvites] = useState<InviteRow[]>([])
   const [rooms, setRooms] = useState<RoomRow[]>([])
@@ -105,16 +111,18 @@ function Admin() {
         ) : (
           <>
             <div className={styles.tabs} role="tablist">
-              {TABS.map(([key, words]) => (
-                <button
-                  key={key}
-                  role="tab"
-                  aria-selected={tab === key}
-                  onClick={() => router.replace(`/admin/?tab=${key}`)}
-                >
-                  {words}
-                </button>
-              ))}
+              {TABS.filter(([key]) => key !== 'vaccines' || immunisation.on === true).map(
+                ([key, words]) => (
+                  <button
+                    key={key}
+                    role="tab"
+                    aria-selected={tab === key}
+                    onClick={() => router.replace(`/admin/?tab=${key}`)}
+                  >
+                    {words}
+                  </button>
+                ),
+              )}
             </div>
 
             {staff === null ? <p className={styles.muted}>Loading…</p> : null}
@@ -134,9 +142,14 @@ function Admin() {
               <RoomsTab client={client} rooms={rooms} reload={reload} />
             ) : null}
             {staff && tab === 'prices' ? <PricesTab client={client} /> : null}
-            {staff && tab === 'vaccines' ? <VaccinesTab client={client} /> : null}
+            {staff && tab === 'vaccines' && immunisation.on ? (
+              <VaccinesTab client={client} />
+            ) : null}
             {staff && tab === 'activity' ? <ActivityTab client={client} staff={staff} /> : null}
             {staff && tab === 'data' ? <DataTab client={client} /> : null}
+            {staff && tab === 'settings' ? (
+              <SettingsTab client={client} onChanged={() => void immunisation.change()} />
+            ) : null}
           </>
         )}
       </div>

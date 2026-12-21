@@ -59,6 +59,9 @@ insert into public.record_openings (staff_id, patient_id)
 select '00000000-0000-0000-0000-000000000871', id from t;
 
 -- All 3 new messages switched on for the tests.
+-- Request 354: Immunisation is a switch, off by default. This test is about
+-- the vaccines themselves, so it switches the switch on first.
+update public.feature_switches set switched_on = true where key = 'immunisation';
 update public.message_kinds set switched_on = true
 where key in ('vaccine_tomorrow', 'vaccine_missed', 'lab_ready');
 

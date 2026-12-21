@@ -265,6 +265,16 @@ async function fit(page, label, vw, vh) {
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Switch on a message', vw, vh))) bad++
     await ctx.close()
+    // 6b. Switch Immunisation on or off (request 354).
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'admin', admin: true, medical: true })
+    page = await ctx.newPage()
+    await mockSupabase(page, { 'rest/v1/feature_switches': { switched_on: false } })
+    await page.goto('http://127.0.0.1:3100/admin/?tab=settings')
+    await page.getByRole('button', { name: 'Switch on', exact: true }).click({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Switch Immunisation on', vw, vh))) bad++
+    await ctx.close()
     // 7. Baby born, with twins (request 325): the tallest window.
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })
     await signIn(ctx, { role: 'nurse', medical: true, roomId: 6 })
