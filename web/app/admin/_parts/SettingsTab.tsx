@@ -13,6 +13,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import FloatingWindow from '@/components/confirm/FloatingWindow'
 import windowStyles from '@/components/confirm/FloatingWindow.module.css'
@@ -29,6 +30,8 @@ export default function SettingsTab({
 }) {
   const { on, change } = useFeature(client, 'immunisation')
   const [asking, setAsking] = useState(false)
+  // After switching on, the window offers the reminder messages (request 354).
+  const [justOn, setJustOn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -42,9 +45,11 @@ export default function SettingsTab({
       setProblem(answer)
       return
     }
-    setAsking(false)
     await change()
     onChanged()
+    setAsking(false)
+    // It was off a moment ago, so it is on now: offer the reminder messages.
+    if (!on) setJustOn(true)
   }
 
   return (
@@ -58,6 +63,13 @@ export default function SettingsTab({
         <p>
           <b>{on === null ? 'Loading…' : on ? 'On' : 'Off'}</b>
         </p>
+        {on ? (
+          <p className={styles.muted}>
+            Reminder messages to mothers are separate. To send them, open{' '}
+            <Link href="/automations/">Automations →</Link> and switch on the two baby vaccine
+            messages.
+          </p>
+        ) : null}
         <div className={styles.buttons}>
           <button
             type="button"
@@ -78,7 +90,7 @@ export default function SettingsTab({
           why={
             on
               ? 'The vaccines disappear from the baby’s record and from Admin, and no vaccine reminder is worked out. What was recorded is kept.'
-              : 'The vaccines appear on the baby’s record and in Admin. The two vaccine messages stay off until you switch each one on in Automations.'
+              : 'The vaccines appear on the baby’s record and in Admin.'
           }
           onClose={() => setAsking(false)}
         >
@@ -95,6 +107,25 @@ export default function SettingsTab({
             >
               {busy ? 'Saving…' : on ? 'Switch off' : 'Switch on'}
             </button>
+          </div>
+        </FloatingWindow>
+      ) : null}
+      {justOn ? (
+        <FloatingWindow
+          title="Immunisation is on"
+          why="Mothers can get a message the day before each baby vaccine, and another if one is missed. These are two messages in Automations. They stay off until you switch them on there."
+          onClose={() => setJustOn(false)}
+        >
+          <div className={windowStyles.buttons}>
+            <button type="button" className={windowStyles.button} onClick={() => setJustOn(false)}>
+              Not now
+            </button>
+            <Link
+              href="/automations/"
+              className={`${windowStyles.button} ${windowStyles.primary} ${windowStyles.linkButton}`}
+            >
+              Go to Automations →
+            </Link>
           </div>
         </FloatingWindow>
       ) : null}

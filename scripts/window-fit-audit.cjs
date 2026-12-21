@@ -274,6 +274,10 @@ async function fit(page, label, vw, vh) {
     await page.getByRole('button', { name: 'Switch on', exact: true }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Switch Immunisation on', vw, vh))) bad++
+    await page.getByRole('button', { name: 'Switch on', exact: true }).last().click()
+    await page.getByText('Immunisation is on').waitFor({ timeout: 15000 })
+    await page.waitForTimeout(300)
+    if (!(await fit(page, 'Immunisation is on', vw, vh))) bad++
     await ctx.close()
     // 7. Baby born, with twins (request 325): the tallest window.
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })
