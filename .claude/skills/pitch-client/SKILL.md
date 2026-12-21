@@ -42,3 +42,9 @@ the made up patients stay (their numbers still start RMC).
 - "No files for <key>": step 2 was skipped.
 - The tab still says Rhema: `NEXT_PUBLIC_BRAND` was not set for the build;
   check the "Choose the hospital shown on testing" step in deploy.yml.
+
+## Log (newest last)
+
+Each time this skill is improved, add one dated line: what went wrong, and what changed.
+
+- 2026-12-21: log started. Earlier changes are in the git history of this folder.

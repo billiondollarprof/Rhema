@@ -42,3 +42,9 @@ switch back.
   testing database. Stop and tell him; do not create one.
 
 Never: change the workflow to accept another project or another email.
+
+## Log (newest last)
+
+Each time this skill is improved, add one dated line: what went wrong, and what changed.
+
+- 2026-12-21: log started. Earlier changes are in the git history of this folder.

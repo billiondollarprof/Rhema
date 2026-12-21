@@ -362,3 +362,12 @@ and says which step. The agent reads the error and fixes the cause if it
 is in the agent's own work, then runs the skill again. If the fault is in
 the skill itself, the agent fixes the skill in the same change and says so.
 A skill never skips a step to get to the end.
+
+**Every skill ends with a Log (newest last)** (Anthony, 2026-12-21). Each
+time a skill is improved, add one dated line: what went wrong, and what
+changed. So the skill keeps getting better, and the next agent sees why.
+
+**The humanizer has one master copy**, in the Rhema repository. Improve it
+there first, then copy it out. In any copy, this command says whether it
+differs from the master:
+`python3 .claude/skills/humanizer/scripts/check_master.py`

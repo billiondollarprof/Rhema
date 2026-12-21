@@ -38,3 +38,9 @@ a demo layer on top, one per hospital (MASCAP, Obule, and the next ones).
 
 Stop at that step and say which. `apply-overlay.mjs` stops when the Rhema text
 it patches has moved: fix the overlay, never the Rhema app for the demo.
+
+## Log (newest last)
+
+Each time this skill is improved, add one dated line: what went wrong, and what changed.
+
+- 2026-12-21: log started. Earlier changes are in the git history of this folder.
