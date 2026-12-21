@@ -29,6 +29,8 @@ const BILL_ROWS = [
     ],
   },
 ]
+// The same bill with a discount of 1,500 (request 356): 10% of 15,000.
+const DISCOUNT_BILL_ROWS = BILL_ROWS.map((bill) => ({ ...bill, discount: 1500 }))
 // An inpatient (request 240): the stay, and its statement with a medicine
 // given, a take home prescription, a lab test paid, and a deposit.
 const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front Desk Ada' } }
@@ -1847,6 +1849,31 @@ module.exports.SCREENS = [
     extra: { 'rest/v1/bills': BILL_ROWS },
     press: 'Take payment',
     mustSee: ['Bills', 'Not paid yet', "Doctor's price", 'Record payment · ₦15,000'],
+  },
+  // Request 355 and 356: the Front Desk sees the discount, the amount left
+  // to pay, and can print the bill; paying asks for the amount after it.
+  {
+    path: '/',
+    waitFor: 'Bills to pay',
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    mustSee: ['Bills to pay', 'To pay ₦13,500', 'Print bill'],
+  },
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Not paid yet',
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    press: 'Take payment',
+    mustSee: ['After the discount', 'Record payment · ₦13,500'],
+  },
+  // An admin gives or removes a discount on the patient's page (not the Front Desk).
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Not paid yet',
+    role: 'admin',
+    admin: true,
+    medical: true,
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    mustSee: ['Discount (₦)', 'Save discount', 'Remove discount', 'Print bill', '10% of ₦15,000.'],
   },
   // Everybody sees the bill (Anthony, 2026-11-22); only the Front Desk pays.
   {

@@ -363,3 +363,28 @@ a.button {
 .money input {
   width: 100%;
 }
+
+/* The discount box on a bill, for an admin (request 356). */
+.discountBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line, #d9dee7);
+}
+
+.discountBox label {
+  font-weight: 600;
+}
+
+.discountInput {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #c3cad6);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: inherit;
+  max-width: 220px;
+}

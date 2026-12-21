@@ -54,10 +54,13 @@ import {
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { BRAND } from '@/lib/brand/brand'
+import PrintBill from '@/components/bills/PrintBill'
 import {
   billForPayment,
   balanceWords,
+  billDue,
   billTotal,
+  discountPercent,
   loadStatement,
   type Bill,
   type Statement,
@@ -158,6 +161,20 @@ function Receipt() {
           <button className={`${styles.button} ${styles.primary}`} onClick={print}>
             Print receipt
           </button>
+          {/* The bill's breakdown, apart from this receipt (request 355). */}
+          {bill && patient ? (
+            <PrintBill
+              className={styles.button}
+              paper={{
+                patientName: patient.full_name,
+                patientNumber: patient.patient_number,
+                lines: bill.lines.map((line) => ({ item: line.item, amount: line.amount })),
+                discount: bill.discount,
+                billNo: bill.id,
+                at: bill.created_at,
+              }}
+            />
+          ) : null}
           {patient?.email ? (
             <button
               className={styles.button}
@@ -247,6 +264,18 @@ function Receipt() {
                     <td>Total</td>
                     <td>{naira(billTotal(bill))}</td>
                   </tr>
+                  {bill.discount > 0 ? (
+                    <>
+                      <tr>
+                        <td>Discount ({discountPercent(bill.discount, billTotal(bill))}%)</td>
+                        <td>- {naira(bill.discount)}</td>
+                      </tr>
+                      <tr>
+                        <td>To pay</td>
+                        <td>{naira(billDue(bill))}</td>
+                      </tr>
+                    </>
+                  ) : null}
                   {statement ? (
                     <tr>
                       <td>Paid since admission (deposits too)</td>

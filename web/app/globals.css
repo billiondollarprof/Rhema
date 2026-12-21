@@ -375,3 +375,21 @@ textarea[aria-invalid='true'] {
   text-underline-offset: 4px;
   cursor: pointer;
 }
+
+/* Print bill (request 355): while a bill prints, only its paper shows. */
+@media print {
+  body.printing-bill * {
+    visibility: hidden !important;
+  }
+  body.printing-bill .bill-sheet,
+  body.printing-bill .bill-sheet * {
+    visibility: visible !important;
+  }
+  body.printing-bill .bill-sheet {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+}
