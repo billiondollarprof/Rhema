@@ -4,6 +4,10 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-22: live go-live of the 18 to 21 December work; request 353 (who
+  takes payment) on testing; WhatsApp and SMS both arrived on testing.
+  Request 357 (AmaraMed) agreed and step 1, setup by code, built in the
+  stellaxafe-pharmacy repo. Nothing more goes live on Rhema until he says.
 - 2026-12-15: request 327 tests. (a) Error reports email him daily
   (needs GitHub secret ERROR_REPORT_EMAIL). (b) Load test 500 staff with
   50,000 patients on a throwaway copy: held, nothing lost, but slower
