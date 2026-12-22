@@ -8,6 +8,9 @@ Log of each work session. Newest at the top. Keep entries short.
   takes payment) on testing; WhatsApp and SMS both arrived on testing.
   Request 357 (AmaraMed) agreed and step 1, setup by code, built in the
   stellaxafe-pharmacy repo. Nothing more goes live on Rhema until he says.
+  Later: request 358 built (name, date of birth and phone lock after 1 hour;
+  phone numbers are added, never changed), waiting for his yes on the SQL.
+  359 (answer patients by hand on WhatsApp, send files) recorded for later.
 - 2026-12-15: request 327 tests. (a) Error reports email him daily
   (needs GitHub secret ERROR_REPORT_EMAIL). (b) Load test 500 staff with
   50,000 patients on a throwaway copy: held, nothing lost, but slower

@@ -38,6 +38,16 @@ const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front D
 // (one record) and everybody in the hospital now (a list of patient numbers,
 // for the In and Out pill, request 258). Each gets its own shape, or the list
 // read breaks with "t.map is not a function" (found 2026-12-02, request 269).
+// A patient registered long ago, with a second phone number (request 358).
+const EDIT_LOCKED = {
+  'select=created_at%2Cname_saved_at': {
+    created_at: '2026-01-05T09:00:00Z',
+    name_saved_at: null,
+    birth_saved_at: null,
+  },
+  '/rest/v1/patient_phones': [{ phone: '08099990000' }],
+}
+
 // Made up people who owe (request 276): a stay discharged on credit and an
 // outpatient's old drugs.
 const DEBT_ROWS = [
@@ -1036,6 +1046,28 @@ module.exports.SCREENS = [
   },
   { path: '/patients/register/', waitFor: 'Register patient' },
   { path: '/patients/edit/?p=1', waitFor: 'Edit patient' },
+  // Request 358: registered long ago, so the name, date of birth and phone are
+  // words, not boxes; with a second number; and the two windows.
+  {
+    path: '/patients/edit/?p=1',
+    waitFor: '08099990000',
+    extra: EDIT_LOCKED,
+    mustSee: ['Add a number', 'Make main'],
+  },
+  {
+    path: '/patients/edit/?p=1',
+    waitFor: '08099990000',
+    extra: EDIT_LOCKED,
+    press: 'Add a number',
+    mustSee: ['Add a phone number', 'Yes, make it main'],
+  },
+  {
+    path: '/patients/edit/?p=1',
+    waitFor: '08099990000',
+    extra: EDIT_LOCKED,
+    press: 'Make main',
+    mustSee: ['Make 08099990000 the main number?'],
+  },
   { path: '/patients/record/?p=1', waitFor: 'Current medications', medical: true },
   // Request 217c: the nurse's record (plan, chart) and the doctor's (note open).
   {
@@ -1886,3 +1918,10 @@ module.exports.SCREENS = [
     mustSee: ['Bills', 'Not paid yet', 'Wound dressing'],
   },
 ]
+
+// SHARD=2/4 checks only the second quarter of the screens, so a slow check can
+// run in four parts at once and still cover every screen (2026-12-22).
+if (process.env.SHARD) {
+  const [part, parts] = process.env.SHARD.split('/').map(Number)
+  exports.SCREENS = exports.SCREENS.filter((_, i) => i % parts === part - 1)
+}

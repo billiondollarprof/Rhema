@@ -13,6 +13,9 @@
  * and phone numbers written as 11 digits starting with 0 (spaces, dashes
  * and +234 are tidied up automatically).
  *
+ * Edit also gets the lock (request 358, 2026-12-22): the name, date of birth
+ * and phone number are boxes for 1 hour after registering, then plain words.
+ *
  * Never: ask for anything clinical here. This card is seen by the front
  * desk; the medical record has its own pages and stricter rules.
  */
@@ -25,7 +28,9 @@ import OptionSelect from '@/components/options/OptionSelect'
 import type { PickList } from '@/lib/options/options'
 import Icon from '@/components/shell/Icon'
 import styles from './patients.module.css'
+import PhoneNumbers from './PhoneNumbers'
 import { ageFrom } from '@/lib/patients/age'
+import type { DetailLock, OpenUntil } from '@/lib/patients/lock'
 import { PAYMENT_MODES, type PaymentMode } from '@/lib/lab/lab'
 import {
   ANTENATAL_EDUCATION as EDUCATION,
@@ -103,6 +108,10 @@ type FormProps = {
   // picked, not typed (Anthony, 2026-11-16). Without them, plain boxes.
   client?: SupabaseClient
   staffId?: string
+  // Edit only (request 358): which details can still be corrected, and whose
+  // numbers to show.
+  lock?: DetailLock
+  patientId?: number
 }
 
 // "7,500" and "7500.50" read as numbers; empty reads as nothing (null);
@@ -191,6 +200,8 @@ export default function PatientForm({
   familyCovers = false,
   client,
   staffId,
+  lock,
+  patientId,
 }: FormProps) {
   const [details, setDetails] = useState<PatientDetails>(initial)
   // Family member form: whether Change category was tapped.
@@ -265,7 +276,30 @@ export default function PatientForm({
           aria-invalid={shown[key] ? 'true' : undefined}
           onChange={(event) => set(key, event.target.value as never)}
         />
+        {key === 'full_name' ? openUntil(lock?.name) : null}
+        {key === 'phone' ? openUntil(lock?.phone) : null}
         {shown[key] ? <small className={styles.error}>{shown[key]}</small> : null}
+      </div>
+    )
+  }
+
+  // Under a box that will lock: until when it can be corrected.
+  function openUntil(when: OpenUntil | undefined) {
+    if (!(when instanceof Date)) return null
+    return (
+      <small className={styles.hint}>
+        Can be corrected until{' '}
+        {when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+      </small>
+    )
+  }
+
+  // A locked detail: plain words, no box.
+  function fixed(label: string, value: string) {
+    return (
+      <div className={styles.field}>
+        <span className={styles.fieldTitle}>{label}</span>
+        <p className={styles.fixed}>{value}</p>
       </div>
     )
   }
@@ -337,23 +371,33 @@ export default function PatientForm({
               </div>
             </div>
             <div className={styles.fields}>
-              {text('full_name', 'Full name', 'e.g. Chidinma Okafor')}
-              <div className={styles.field}>
-                <label htmlFor="field-date_of_birth">Date of birth</label>
-                <input
-                  id="field-date_of_birth"
-                  className={styles.input}
-                  type="date"
-                  max={new Date().toISOString().slice(0, 10)}
-                  value={details.date_of_birth}
-                  aria-invalid={shown.date_of_birth ? 'true' : undefined}
-                  onChange={(event) => set('date_of_birth', event.target.value)}
-                />
-                {age ? <small className={styles.hint}>Age: {age}</small> : null}
-                {shown.date_of_birth ? (
-                  <small className={styles.error}>{shown.date_of_birth}</small>
-                ) : null}
-              </div>
+              {lock && !lock.name
+                ? fixed('Full name', initial.full_name)
+                : text('full_name', 'Full name', 'e.g. Chidinma Okafor')}
+              {lock && !lock.birth ? (
+                fixed(
+                  'Date of birth',
+                  `${new Date(`${initial.date_of_birth}T00:00:00`).toLocaleDateString('en-GB')} · ${age}`,
+                )
+              ) : (
+                <div className={styles.field}>
+                  <label htmlFor="field-date_of_birth">Date of birth</label>
+                  <input
+                    id="field-date_of_birth"
+                    className={styles.input}
+                    type="date"
+                    max={new Date().toISOString().slice(0, 10)}
+                    value={details.date_of_birth}
+                    aria-invalid={shown.date_of_birth ? 'true' : undefined}
+                    onChange={(event) => set('date_of_birth', event.target.value)}
+                  />
+                  {age ? <small className={styles.hint}>Age: {age}</small> : null}
+                  {openUntil(lock?.birth)}
+                  {shown.date_of_birth ? (
+                    <small className={styles.error}>{shown.date_of_birth}</small>
+                  ) : null}
+                </div>
+              )}
               <div className={styles.field}>
                 <label>Sex</label>
                 <div className={styles.segments} role="group" aria-label="Sex">
@@ -459,7 +503,19 @@ export default function PatientForm({
               </div>
             </div>
             <div className={styles.fields}>
-              {text('phone', 'Phone / WhatsApp number', '0803 555 0126', 'tel')}
+              {lock && !lock.phone
+                ? null
+                : text('phone', 'Phone / WhatsApp number', '0803 555 0126', 'tel')}
+              {/* Edit, once there is a number: the numbers, and Add a number. */}
+              {lock && lock.phone !== 'empty' && client && patientId ? (
+                <PhoneNumbers
+                  client={client}
+                  patientId={patientId}
+                  main={initial.phone}
+                  showMain={!lock.phone}
+                  onMain={(phone) => set('phone', phone)}
+                />
+              ) : null}
               {text('email', 'Email (optional)', 'name@example.com', 'email')}
               {text('address', 'Address', 'House number and street')}
               {pick('town', 'Town / City', 'town', 'Choose the town')}
