@@ -124,11 +124,11 @@ describe('the words', () => {
     expect(dayWords('2026-12-25')).toBe('Friday 25 December')
   })
 
-  it('puts the date only in a day before reminder, and the message number on both buttons', () => {
+  it('puts the date only in a day before reminder, and sends no buttons (the templates have none)', () => {
     const tomorrow = JSON.stringify(templateBody(BIRTHDAY))
     expect(tomorrow).toContain('Tuesday 15 December')
-    expect(tomorrow).toContain('like:5')
-    expect(tomorrow).toContain('dislike:5')
+    expect(tomorrow).not.toContain('quick_reply')
+    expect(tomorrow).not.toContain('like:5')
     const today = JSON.stringify(templateBody({ ...BIRTHDAY, kind: 'appointment_today' }))
     expect(today).not.toContain('December')
   })
@@ -162,6 +162,18 @@ describe('the testing site', () => {
     )
   })
 
+  it('matches a number on the testing list however it was written', () => {
+    for (const list of [
+      '08030008505',
+      '+234 803 000 8505',
+      '0803 000 8505',
+      '07011112222\n08030008505',
+      '07011112222; 2348030008505',
+    ])
+      expect(allowedHere({ MESSAGES_ONLY_TO: list }, '2348030008505')).toBe(true)
+    expect(allowedHere({ MESSAGES_ONLY_TO: '08030008506' }, '2348030008505')).toBe(false)
+  })
+
   it('never calls WhatsApp or the SMS company for a number not on the list', async () => {
     const world = pretend({
       messenger_sent: (a) =>
@@ -170,6 +182,22 @@ describe('the testing site', () => {
     await sendOne({ ...ENV, MESSAGES_ONLY_TO: '2348000000001' }, world.send, BIRTHDAY)
     expect(world.to('graph.facebook.com')).toHaveLength(0)
     expect(world.to('africastalking')).toHaveLength(0)
+  })
+
+  it('on the testing site, says why a message was not reached; on live, counts only', async () => {
+    const tables = {
+      messenger_sent: (a: Record<string, unknown>) =>
+        a.accepted
+          ? { result: 'sent' }
+          : String(a.provider_id ?? a.error).startsWith('SMS')
+            ? { result: 'not_reached' }
+            : { result: 'send_sms', ...BIRTHDAY },
+    }
+    const testing = pretend(tables, { whatsappOk: false, smsOk: false })
+    const why = await sendOne({ ...ENV, MESSAGES_ONLY_TO: '2348030008505' }, testing.send, BIRTHDAY)
+    expect(why).toBe('not_reached (WhatsApp 131026; SMS InvalidPhoneNumber)')
+    const live = pretend(tables, { whatsappOk: false, smsOk: false })
+    expect(await sendOne(ENV, live.send, BIRTHDAY)).toBe('not_reached')
   })
 })
 
@@ -208,6 +236,16 @@ describe('the timer', () => {
     const world = pretend({})
     expect(await runMessages(ENV, new Date('2026-12-14T22:17:00Z'), world.send)).toContain('night')
     expect(world.calls).toHaveLength(0)
+  })
+
+  it('on the testing site, sends at night too (only to the testing list)', async () => {
+    const world = pretend({})
+    const result = await runMessages(
+      { ...ENV, MESSAGES_ONLY_TO: '2348030008505' },
+      new Date('2026-12-14T22:17:00Z'),
+      world.send,
+    )
+    expect(result).not.toContain('night')
   })
 
   it('fills the queue, then sends until nothing is waiting', async () => {

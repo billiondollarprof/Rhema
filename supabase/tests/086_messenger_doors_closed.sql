@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 086_messenger_doors_closed.sql: tests for messenger_doors_closed.
 --
--- What this is: proves the Worker's 7 messaging doors are no longer
+-- What this is: proves the Worker's 10 messaging doors (7 for messages, 3 for the birthday email, 2026-12-18) are no longer
 -- SECURITY DEFINER in public, that only anon can reach them, that a wrong
 -- secret is still refused through the new path, and that the 4 messaging
 -- tables have a rule that refuses direct use. 085_messaging.sql proves the
@@ -32,8 +32,8 @@ begin
     raise exception 'FAIL 1: these public doors still run with the owner''s rights: %', found;
   end if;
   if (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'public' and p.proname like 'messenger\_%') <> 7 then
-    raise exception 'FAIL 1: there should be exactly 7 public messenger doors';
+      where n.nspname = 'public' and p.proname like 'messenger\_%') <> 10 then
+    raise exception 'FAIL 1: there should be exactly 10 public messenger doors';
   end if;
 end $$;
 \echo 'PASS 1: no public messenger door runs with the owner''s rights'
@@ -67,8 +67,8 @@ begin
     end if;
   end loop;
   if (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'messenger_door') <> 7 then
-    raise exception 'FAIL 2: messenger_door should hold exactly the 7 doors';
+      where n.nspname = 'messenger_door') <> 10 then
+    raise exception 'FAIL 2: messenger_door should hold exactly the 10 doors';
   end if;
 end $$;
 \echo 'PASS 2: only anon can reach the doors and the hidden schema'

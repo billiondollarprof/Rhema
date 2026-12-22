@@ -167,6 +167,15 @@ like one that works. That is why step 1 includes the refresh.
   screen he shows. When a screen differs from what you said, say so, and add
   the new layout to that file with the date. The same rule is in his Drive
   (file "00 - Agents start here").
+- **The checked steps for each platform live in his Drive** (Anthony,
+  2026-12-18), folder "11 - Platform setup steps, checked from real
+  screens", one file per platform (Meta WhatsApp, Google Cloud, Cloudflare,
+  Supabase, Neon, GitHub). Read that platform's file before giving steps.
+  Each time you set something up by hand on a platform, record the exact
+  steps from his screenshots, with the date and what went wrong, at the end
+  of the session: make the new version of the file, then trash the old one.
+  A new platform gets a new file. Only the names of secrets go in these
+  files, never a value.
 
 ## 7. Screen text
 
@@ -353,3 +362,12 @@ and says which step. The agent reads the error and fixes the cause if it
 is in the agent's own work, then runs the skill again. If the fault is in
 the skill itself, the agent fixes the skill in the same change and says so.
 A skill never skips a step to get to the end.
+
+**Every skill ends with a Log (newest last)** (Anthony, 2026-12-21). Each
+time a skill is improved, add one dated line: what went wrong, and what
+changed. So the skill keeps getting better, and the next agent sees why.
+
+**The humanizer has one master copy**, in the Rhema repository. Improve it
+there first, then copy it out. In any copy, this command says whether it
+differs from the master:
+`python3 .claude/skills/humanizer/scripts/check_master.py`

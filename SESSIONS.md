@@ -575,3 +575,37 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
 - Website repo: reads from the app (testing website from the testing app),
   the file only as a fallback; new "Life at the hospital" section.
 - Not done: live (21:00), slice 2.
+
+## 2026-12-18: go live by hand, WhatsApp keys, platform steps in Drive
+
+- Nothing had gone live overnight because no 21:00 reminder existed (he asked
+  on 17 Dec that nothing wake the session). Went live by hand: main = 9147d4d,
+  CI, Deploy and Database (live) green, live database 0 security warnings.
+  main merged back into testing. Demos still to sync.
+- Walked him through the Meta screens: found the phone number ID, made the
+  system user "Rhema Messaging", assigned the Rhema number (Messages) and the
+  app (Test app), generated the token (permission
+  whatsapp_business_messaging), and he put WHATSAPP_TOKEN_TESTING and
+  WHATSAPP_PHONE_ID_TESTING into GitHub. Test app was enough once the page was
+  refreshed.
+- Found: the app's webhook is one address for all numbers and points at Amara,
+  so Rhema's "Subscribe webhooks" is left off until a safe way is chosen.
+- New: Drive folder "11 - Platform setup steps, checked from real screens"
+  with one file per platform; rule 14 added to his Drive file 00 and to
+  CLAUDE.md section 6 (request 351).
+- Left: app secret, verify word and MESSAGES_ONLY_TO_TESTING secrets, 16
+  templates, webhook, demos sync, move finished items to DONE.
+
+## 2026-12-18 to 19: templates, birthday email database, first WhatsApp test
+
+- WhatsApp: all 16 templates approved (vaccine first renamed `_b` after the
+  English (IRL) slip). Logo given; display name "Rhema Medical" Pending.
+- Request 352: birthday email database part on testing (cap 50 a day,
+  antenatal and hospital births first); birthday SMS never on the day of
+  birth; testing may send at any hour.
+- First WhatsApp test failed three times, all our code: buttons the
+  templates do not have, the screen misreading the reason, and the testing
+  list never matching 080 or +234. All three fixed on testing. No message
+  has reached WhatsApp yet; next try decides.
+- CI red on 6e18a85 (sign in browser test), to find before go-live.
+- Handover: `docs/HANDOVER-2026-12-19-next-session.md`.

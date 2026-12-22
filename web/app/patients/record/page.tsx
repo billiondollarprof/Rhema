@@ -48,6 +48,7 @@ import { noteOfflineView, readSavedRecord, type SavedRecord } from '@/lib/offlin
 import { AntenatalSection, ConsentSection } from './_parts/Antenatal'
 import MediaConsentSection from './_parts/MediaConsent'
 import { PregnancyCard, VaccinesSection } from './_parts/Births'
+import { useFeature } from '@/lib/features/features'
 import { AddNameCard } from './_parts/BabyName'
 import { isYoungChild } from '@/lib/record/births'
 import { hospitalDay } from '@/lib/time/zone'
@@ -110,6 +111,8 @@ function PatientRecord() {
   useRightPage(auth.status, '/patients/record/')
   const id = Number(useSearchParams().get('p')) || null
   const { client, staff } = auth
+  // Request 354: the baby's vaccines show only while Immunisation is on.
+  const immunisation = useFeature(client, 'immunisation')
   const allowed = Boolean(staff?.can_medical)
   const staffId = staff?.id ?? null
   // A consulting room: the doctor's view of the record (request 217c).
@@ -498,7 +501,9 @@ function PatientRecord() {
                   <VitalsSection {...props} />
                   {/* A young child's vaccines, like the vital signs
                       (request 323). */}
-                  {isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) && !saved ? (
+                  {immunisation.on === true &&
+                  isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) &&
+                  !saved ? (
                     <VaccinesSection client={client} patientId={props.patientId} />
                   ) : null}
                   <NursingNotesSection {...props} />
@@ -518,7 +523,9 @@ function PatientRecord() {
                   <VitalsSection {...props} />
                   {/* A young child's vaccines, like the vital signs
                       (request 323). */}
-                  {isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) && !saved ? (
+                  {immunisation.on === true &&
+                  isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) &&
+                  !saved ? (
                     <VaccinesSection client={client} patientId={props.patientId} />
                   ) : null}
                   <NursingNotesSection {...props} />

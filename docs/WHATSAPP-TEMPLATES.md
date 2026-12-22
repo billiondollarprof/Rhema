@@ -10,8 +10,16 @@ because the app asks Meta for each template by its name
 - **Category:** Utility. These are reminders and check-ins, never adverts.
 - **Language:** English (code `en`). Not "English (UK)" or "English (US)":
   the app sends `en`, and Meta matches the language exactly.
-- **Header and footer:** none.
-- **Buttons:** 2 quick replies, in this order: `👍` then `👎`.
+- **Header:** none.
+- **Footer (Anthony, 2026-12-18):** `To stop these messages, tell our front
+  desk.` on every template, the same words as the SMS ending.
+- **Buttons (Anthony, 2026-12-18):** none for now. The 👍 and 👎 quick
+  replies need the webhook to work, and the webhook stays off until a safe
+  way is chosen (the app's one webhook address points at Amara). Add the
+  buttons as a second version once the webhook is on.
+- **Validity period:** left off, so Meta's 10 minutes applies. A message not
+  delivered in that time is dropped and not charged. Decide a longer time
+  later (Anthony asked about 1 hour).
 - **Gaps:** `{{1}}` is the patient's first name. `{{2}}` is the day, written
   like "Thursday 17 December". Meta asks for a sample of each: use `Ada`
   and `Thursday 17 December`.

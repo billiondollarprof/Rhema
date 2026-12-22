@@ -30,6 +30,7 @@ import { loadCounts, loadKinds, type Counts, type Kind } from './_parts/data'
 import Icon from '@/components/shell/Icon'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
+import { IMMUNISATION_MESSAGES, useFeature } from '@/lib/features/features'
 
 // ===== 1. Coming soon: what will send itself later =====
 // Lab results ready and the baby's vaccine reminders are built (requests
@@ -82,6 +83,8 @@ export default function AutomationsPage() {
   useRightPage(auth.status, '/automations/')
   const { client, staff: me } = auth
   const isAdmin = Boolean(me?.can_admin)
+  // Request 354: the two vaccine messages show only while Immunisation is on.
+  const immunisation = useFeature(client, 'immunisation')
 
   // ===== 2. The messages to patients, and their last 7 days =====
   const [kinds, setKinds] = useState<Kind[] | null>(null)
@@ -121,7 +124,9 @@ export default function AutomationsPage() {
         {kinds ? (
           <MessageKinds
             client={client}
-            kinds={kinds}
+            kinds={kinds.filter(
+              (kind) => immunisation.on === true || !IMMUNISATION_MESSAGES.includes(kind.key),
+            )}
             counts={counts}
             isAdmin={isAdmin}
             onChanged={() => void reload()}

@@ -725,6 +725,23 @@ const BIRTH_SCREENS = [
     roomId: 6,
     extra: { '/rpc/births_due': DUE_MOTHERS },
   },
+  // The admin's switches (request 354): Immunisation is on in the mock.
+  {
+    path: '/admin/?tab=settings',
+    waitFor: 'Immunisation',
+    role: 'admin',
+    admin: true,
+    mustSee: ['Immunisation', 'Switch off'],
+  },
+  // Immunisation switched off: the Vaccines tab is gone and the message says Switch on.
+  {
+    path: '/admin/?tab=settings',
+    waitFor: 'Immunisation',
+    role: 'admin',
+    admin: true,
+    extra: { 'rest/v1/feature_switches': { switched_on: false } },
+    mustSee: ['Immunisation', 'Switch on'],
+  },
   // The admin's vaccine lists.
   {
     path: '/admin/?tab=vaccines',

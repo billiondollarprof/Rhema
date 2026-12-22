@@ -135,3 +135,12 @@
     min-height: 44px;
   }
 }
+
+/* A link that looks like one of the window's buttons (request 354). */
+.linkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
