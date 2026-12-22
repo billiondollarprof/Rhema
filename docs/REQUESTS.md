@@ -2324,6 +2324,16 @@ His words (voice note from the director, transcribed): "The only issues I have n
 
 Notes: the payment receipt already exists (app/payments/receipt). The bill breakdown print is new. The discount touches money, so it needs the SQL batch and his yes.
 
+His answer, 2026-12-22: "About the bill preview; he said medicine given is okay no need t name the individual drugs or individual lab test. So the screenshot he used to send is what he wants to be able to print, he also wants the front desk to be able to print it for the patient."
+
+Notes: the screenshot is the Receipt preview, which ends with Paid since admission and Balance; the first printed bill left those out, so they were added. For a bill already sent, the balance is read when Print is tapped; if it cannot be read, nothing prints and the screen says so. A nurse prints the lines and the total only, because the database does not let a nurse read what the stay paid. A paid bill prints without the balance, because the receipt shows the money.
+
+## 360: the Facebook page on the website (2026-12-22)
+
+His words: "Also you can add the Facebook page address to the website." The share link he sent opens the page "Rhema Medical"; the button uses that page's own address, which does not expire.
+
+Then, the same day: "Remove Instagram. They don't want to use Instagram. So just remove the label." The Instagram button and the "to be added" label are both gone.
+
 ## 353 update and 357: who takes payment, and editions chosen at registration (2026-12-22)
 
 353, his words: "the only person that can take payment is front desk and someone that is admin only. So even if the person is a doctor, nurse, matron, but they have admin role, they should not be able to take payment. Laboratory, nobody... Pharmacy, nobody... In the future, when any hospital that has accountants... a role that is accountant... the name of the room becomes accounting... all about payments, money. But other than that, let it just be admin and front desk for now."

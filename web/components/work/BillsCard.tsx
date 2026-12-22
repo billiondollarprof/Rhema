@@ -34,13 +34,13 @@ import PriceForm from './PriceForm'
 import styles from './work.module.css'
 import PinWindow from '@/components/confirm/PinWindow'
 import type { StaffMember } from '@/lib/auth/session'
-import { takesPayments } from '@/lib/auth/roles'
+import { setsPrices, takesPayments } from '@/lib/auth/roles'
 import { recall, remember } from '@/lib/cache/memory'
 import { onChange } from '@/lib/live/changes'
 import { waitedSince } from '@/lib/patients/age'
 import { naira } from '@/lib/lab/lab'
 import StayPill from '@/components/stay/StayPill'
-import PrintBill from '@/components/bills/PrintBill'
+import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import {
   billDue,
   billTotal,
@@ -123,6 +123,7 @@ export default function BillsCard({
             bill={bill}
             onHome={!patientId}
             canPay={canPay}
+            seesStay={canPay || setsPrices(staff)}
             mine={bill.created_by === staff.id}
             isAdmin={Boolean(staff.can_admin)}
             onDone={() => void load()}
@@ -143,6 +144,7 @@ function BillEntry({
   bill,
   onHome,
   canPay,
+  seesStay,
   mine,
   isAdmin,
   onDone,
@@ -152,6 +154,8 @@ function BillEntry({
   bill: Bill
   onHome: boolean
   canPay: boolean
+  // May read what the stay cost and paid, as the database decides it.
+  seesStay: boolean
   mine: boolean
   // An admin may give a discount on a bill not paid yet (request 356).
   isAdmin: boolean
@@ -183,6 +187,22 @@ function BillEntry({
     setPaying(true)
   }
   const balance = statement ? Number(statement.balance ?? 0) : null
+
+  // The stay's amounts for the printed bill, read when Print is tapped. A
+  // stay that has ended has no balance to show.
+  async function readStay(): Promise<StayPaper | null | undefined> {
+    const found = await loadStatement(client, bill.patient_id)
+    if (!found) return undefined
+    if (!found.admitted || found.admission_id !== bill.admission_id) return null
+    return {
+      paid: Number(found.paid ?? 0),
+      otherBills: Number(found.billed ?? 0) - billDue(bill),
+      balance: Number(found.balance ?? 0),
+    }
+  }
+  // Only while the bill is unpaid (after that, the receipt shows the money),
+  // and only for the people the database lets read the stay's bill.
+  const showsStay = open && Boolean(bill.admission_id) && seesStay
 
   return (
     <div className={styles.entry}>
@@ -237,6 +257,7 @@ function BillEntry({
             billNo: bill.id,
             at: bill.created_at,
           }}
+          readStay={showsStay ? readStay : undefined}
         />
         {open && mine && !asking ? (
           <button className={styles.button} onClick={() => setAsking(true)}>

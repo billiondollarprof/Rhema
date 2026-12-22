@@ -40,7 +40,7 @@
 'use client'
 
 import Link from 'next/link'
-import PrintBill from '@/components/bills/PrintBill'
+import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './orders.module.css'
@@ -101,6 +101,8 @@ export default function BillForm({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<string | null>(null)
+  // The stay's amounts as they were on the bill just sent, for its paper.
+  const [sentStay, setSentStay] = useState<StayPaper | null>(null)
   // The lines that went, so the sent bill can still be printed (request 355).
   const [sentLines, setSentLines] = useState<{ item: string; amount: number }[]>([])
   const [toStandard, setToStandard] = useState<Candidate[]>([])
@@ -266,6 +268,12 @@ export default function BillForm({
     : 0
   const stayBalance = statement?.admitted ? Number(statement.billed ?? 0) + total - paidSoFar : null
 
+  // The same three amounts on the printed bill as on the preview.
+  const stayPaper: StayPaper | null =
+    stayBalance === null
+      ? null
+      : { paid: paidSoFar, otherBills: Number(statement?.billed ?? 0), balance: stayBalance }
+
   // Medicines given, worked out again when the doctor types a dose price.
   function typeDosePrice(medicine: string, typed: string) {
     const next = { ...dosePrices, [medicine]: typed }
@@ -337,6 +345,7 @@ export default function BillForm({
     setSentLines(
       ready.map((line) => ({ item: line.item || billKindWords(line.kind), amount: line.amount })),
     )
+    setSentStay(stayPaper)
     setSent(`Bill sent to the Front Desk: ${naira(total)}.`)
   }
 
@@ -349,7 +358,12 @@ export default function BillForm({
         <div className={styles.buttons}>
           <PrintBill
             className={styles.button}
-            paper={{ patientName: patient.full_name, lines: sentLines, discount: 0 }}
+            paper={{
+              patientName: patient.full_name,
+              lines: sentLines,
+              discount: 0,
+              stay: sentStay,
+            }}
           />
           <Link
             className={`${styles.button} ${styles.primary}`}
@@ -424,7 +438,7 @@ export default function BillForm({
                 amount: line.amount,
               })),
               discount: 0,
-              preview: true,
+              stay: stayPaper,
             }}
           />
           <button

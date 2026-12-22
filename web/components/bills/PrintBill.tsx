@@ -15,7 +15,13 @@
  * the lines as they are on the bill ("Medicines given", "Laboratory tests"),
  * never each medicine or test (decided with the receipt, request 245).
  *
+ * A patient on admission: the paper ends as the preview on the screen does,
+ * with what was paid since admission and the balance (Anthony, 2026-12-22:
+ * "the screenshot he used to send is what he wants to be able to print").
+ *
  * Never: show a price that is not on the bill, or call the bill a receipt.
+ * Never: print a stay's bill without its balance when the stay could not be
+ * read. It says so instead.
  */
 'use client'
 
@@ -23,12 +29,15 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import Logo from '@/components/brand/Logo'
 import { BRAND } from '@/lib/brand/brand'
-import { discountPercent } from '@/lib/bills/bills'
+import { balanceWords, discountPercent } from '@/lib/bills/bills'
 import { naira } from '@/lib/lab/lab'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import styles from './printbill.module.css'
 
 // ===== 1. What is printed =====
+// A patient on admission: what was paid, the other bills, and what is left.
+export type StayPaper = { paid: number; otherBills: number; balance: number }
+
 export type BillPaper = {
   patientName: string
   patientNumber?: string | null
@@ -38,7 +47,7 @@ export type BillPaper = {
   billNo?: number | null
   // ISO time of the bill; today when it is still a preview.
   at?: string | null
-  preview?: boolean
+  stay?: StayPaper | null
 }
 
 const when = (iso?: string | null) =>
@@ -54,20 +63,39 @@ const when = (iso?: string | null) =>
 // ===== 2. The button, and the paper behind it =====
 export default function PrintBill({
   paper,
+  readStay,
   label = 'Print bill',
   className,
 }: {
   paper: BillPaper
+  // For a bill of a stay whose balance is not on the screen: read it when
+  // Print is tapped. Undefined: it could not be read.
+  readStay?: () => Promise<StayPaper | null | undefined>
   label?: string
   className?: string
 }) {
   // The paper only exists once somebody asks, so a list of bills stays light.
   const [asked, setAsked] = useState(false)
+  const [readNow, setReadNow] = useState<StayPaper | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState(false)
+  const stay = paper.stay ?? readNow
 
   const total = paper.lines.reduce((sum, line) => sum + line.amount, 0)
   const percent = discountPercent(paper.discount, total)
 
-  function print() {
+  async function print() {
+    setProblem(false)
+    if (readStay) {
+      setBusy(true)
+      const found = await readStay()
+      setBusy(false)
+      if (found === undefined) {
+        setProblem(true)
+        return
+      }
+      setReadNow(found)
+    }
     setAsked(true)
     const title = document.title
     document.title = `${paper.patientName} bill${paper.billNo ? ` ${paper.billNo}` : ''}`
@@ -84,9 +112,12 @@ export default function PrintBill({
 
   return (
     <>
-      <button type="button" className={className} onClick={print}>
-        {label}
+      <button type="button" className={className} disabled={busy} onClick={() => void print()}>
+        {busy ? 'Opening…' : label}
       </button>
+      {problem ? (
+        <span role="alert">The balance could not be read. Check the internet and try again.</span>
+      ) : null}
       {asked
         ? createPortal(
             <div className={`bill-sheet ${styles.sheet}`} aria-hidden="true">
@@ -151,6 +182,24 @@ export default function PrintBill({
                       <tr className={styles.due}>
                         <td>To pay</td>
                         <td>{naira(total - paper.discount)}</td>
+                      </tr>
+                    </>
+                  ) : null}
+                  {stay ? (
+                    <>
+                      {stay.otherBills > 0 ? (
+                        <tr>
+                          <td>Other bills in this stay</td>
+                          <td>{naira(stay.otherBills)}</td>
+                        </tr>
+                      ) : null}
+                      <tr>
+                        <td>Paid since admission</td>
+                        <td>{naira(stay.paid)}</td>
+                      </tr>
+                      <tr className={styles.due}>
+                        <td>Balance</td>
+                        <td>{balanceWords(stay.balance, naira)}</td>
                       </tr>
                     </>
                   ) : null}

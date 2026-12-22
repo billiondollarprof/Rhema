@@ -11,6 +11,9 @@ Log of each work session. Newest at the top. Keep entries short.
   Later: request 358 built (name, date of birth and phone lock after 1 hour;
   phone numbers are added, never changed), waiting for his yes on the SQL.
   359 (answer patients by hand on WhatsApp, send files) recorded for later.
+  Then: his yes, 358 to testing. The doctor confirmed "Medicines given"; the
+  printed bill now ends with paid and balance like the preview (355). Website:
+  Facebook added, Instagram removed (360), on web-testing.
 - 2026-12-15: request 327 tests. (a) Error reports email him daily
   (needs GitHub secret ERROR_REPORT_EMAIL). (b) Load test 500 staff with
   50,000 patients on a throwaway copy: held, nothing lost, but slower
