@@ -32,17 +32,19 @@ export function worksWithPatients(staff: { role: string; room: { kind: string } 
   )
 }
 
-// Who sees Take payment (Anthony, 2026-11-16, request 213e): the Front Desk,
-// and an admin who does not work with patients. A doctor, nurse or matron
-// never does, even one who is also an admin. The database checks payments
-// on its own; this only decides what the screen shows.
+// Who sees Take payment (Anthony, 2026-12-22, request 353: "the only person
+// that can take payment is front desk and someone that is admin only"): the
+// Front Desk role and the Admin role, nobody else. A doctor, nurse, matron,
+// pharmacist or lab person never does, even with admin access switched on.
+// A later Accountant role will be added here when a hospital has an accounts
+// department. The database checks payments on its own
+// (private.can_take_payment); this only decides what the screen shows.
 export function takesPayments(staff: {
   role: string
   can_admin?: boolean
   room: { kind: string } | null
 }): boolean {
-  if (staff.role === 'front_desk') return true
-  return Boolean(staff.can_admin) && !worksWithPatients(staff)
+  return staff.role === 'front_desk' || staff.role === 'admin'
 }
 
 // Who does what a doctor does on screen (request 241, 2026-11-23:
