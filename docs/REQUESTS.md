@@ -2324,3 +2324,9 @@ His words (voice note from the director, transcribed): "The only issues I have n
 
 Notes: the payment receipt already exists (app/payments/receipt). The bill breakdown print is new. The discount touches money, so it needs the SQL batch and his yes.
 
+## 353 update and 357: who takes payment, and editions chosen at registration (2026-12-22)
+
+353, his words: "the only person that can take payment is front desk and someone that is admin only. So even if the person is a doctor, nurse, matron, but they have admin role, they should not be able to take payment. Laboratory, nobody... Pharmacy, nobody... In the future, when any hospital that has accountants... a role that is accountant... the name of the room becomes accounting... all about payments, money. But other than that, let it just be admin and front desk for now."
+
+357, his words: "it's going to be like a switch where the person who is registering will now select whether it's a hospital, a clinic or whatever, or if he selects pharmacy use only, they get only the pharmaceutical aspect of the platform. If it's laboratory use only, they get only the laboratory use... Then if it is clinical use, like the full hospital platform, they get the entire RHEMA. And if they choose pharmacy or laboratory, they will now choose whether they are using it within a clinic or as a separate pharmaceutical shop. If they choose a separate shop, they just get the pharmacy inventory... Lab, the same thing. But if within a clinic, then they will have a doctor role inside the pharmacy where the doctor can write prescription. The laboratory, the same, a doctor can request laboratory tests... So it becomes one app, but on registration, depending on what you choose, that's what you get to see... and it's going to be tight, which means if you choose pharmacy, there's no way you will ever be able to see the entire hospital."
+
