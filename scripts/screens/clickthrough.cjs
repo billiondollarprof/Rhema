@@ -20,7 +20,7 @@
  * Never: point it at the live or testing site. It uses made up data.
  */
 const { chromium } = require('playwright')
-const { signIn, mockSupabase, pressFirst } = require('./mock.cjs')
+const { signIn, mockSupabase, showScreen } = require('./mock.cjs')
 // ONLY=/admin/ and SHARD=1/4 are read by the list itself. One area is quick;
 // the full run takes over 25 minutes in one piece (2026-12-08).
 const { SCREENS } = require('./screens-list.cjs')
@@ -56,10 +56,8 @@ async function openScreen(browser, screen) {
     }
   })
   await mockSupabase(page, screen.extra ?? {})
-  await page.goto(APP + screen.path)
-  await page.getByText(screen.waitFor).first().waitFor({ timeout: 10000 })
   // What the screen's press opens gets its buttons pressed too (mock.cjs).
-  await pressFirst(page, screen)
+  await showScreen(page, screen, APP + screen.path)
   await page.waitForTimeout(500)
   return { context, page, errors, requests: () => requests }
 }
@@ -71,9 +69,13 @@ async function openScreen(browser, screen) {
   let pressed = 0
   for (const screen of SCREENS) {
     // ===== 1. The buttons on this screen =====
-    const first = await openScreen(browser, screen).catch(() => null)
+    let reason = ''
+    const first = await openScreen(browser, screen).catch((error) => {
+      reason = error.message
+      return null
+    })
     if (!first) {
-      broken.push(`${screen.path}: did not load`)
+      broken.push(`${screen.path}: ${reason}`)
       continue
     }
     const names = await first.page.evaluate(() =>

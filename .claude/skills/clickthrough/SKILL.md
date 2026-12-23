@@ -55,3 +55,8 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-23: the part that always timed out was the Pharmacy's medicine
   list: 563 buttons, about 17 minutes on its own. It is not a stuck page.
   In 39 parts it is number 32: give it 20 minutes.
+- 2026-12-23: a check that found a screen "did not load" gave no reason. It now
+  says what it waited for, what the page said and which requests got no answer
+  (`showScreen` in mock.cjs, used by all 5 screen checks). It also looks for the
+  button to press for 10 seconds, not once: one look missed a button that was
+  on the page, twice in 950 openings.
