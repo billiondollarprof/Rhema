@@ -104,7 +104,7 @@ const warmed = new Set<string>()
 const FIRST_WAIT = 1500
 const BETWEEN = 400
 
-const pause = (ms: number) => new Promise((done) => window.setTimeout(done, ms))
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 export function warmUp(client: SupabaseClient, staff: StaffMember) {
   if (warmed.has(staff.id)) return
