@@ -106,7 +106,7 @@ jobs:
         run: supabase db push --db-url "$LIVE_URL"
 
       # ===== 4. Check the live project after the change =====
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Security check on the live project
