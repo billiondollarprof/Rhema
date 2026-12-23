@@ -1,0 +1,379 @@
+/*
+ * One line of the record, its small actions, and the forms that add one.
+ *
+ * Why: split from record.module.css, which had grown past 500 lines (request
+ *      363, 2026-12-23). Classes that meet on one element are in one file.
+ */
+
+/* Used by nobody. It makes the browser read record.module.css before this
+   file, always, so a rule here still wins over an equal one there. */
+.comesAfter {
+  composes: page from './record.module.css';
+}
+
+/* ===== 5. One line in a section ===== */
+.line {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.line:first-child {
+  border-top: 0;
+}
+
+.lineTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.lineTop > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lineMeta {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.voided {
+  opacity: 0.55;
+}
+
+.voided .what {
+  text-decoration: line-through;
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.green {
+  background: var(--c-e4f3ec);
+  color: var(--grn);
+}
+
+.orange {
+  background: var(--warn-bg-1);
+  color: var(--amb);
+}
+
+.red {
+  background: var(--bad-bg);
+  color: var(--c-b42318);
+}
+
+.grey {
+  background: var(--bg);
+  color: var(--mut);
+}
+
+/* Readings in one tidy row (vital signs). */
+.readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 4px 0 0;
+}
+
+.readings div {
+  min-width: 0;
+}
+
+.readings dt {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.readings dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (min-width: 560px) {
+  .readings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.small {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--link);
+  background: var(--card);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--mut);
+  padding: 4px 6px;
+}
+
+/* A Void link on its own lines up with the text above it. */
+.link:first-child {
+  padding-left: 0;
+}
+
+.primary {
+  background: linear-gradient(180deg, #2a74e6, #1f5fd0);
+  border-color: var(--link);
+  color: #fff;
+}
+
+.fields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* On the narrowest phones two boxes side by side are too tight for their
+   hints ("e.g. 120" broke onto two lines), so one box per line there
+   (Anthony, 2026-12-11). */
+@media (max-width: 340px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A field is its name over its box, with the box at the bottom: when one
+   name takes two lines and the one beside it one, the two boxes still sit
+   on one line (Anthony, 2026-12-11). */
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.field > label + * {
+  margin-top: auto;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  margin: 0 0 4px;
+}
+
+.input {
+  font: inherit;
+  color: var(--ink);
+  width: 100%;
+  padding: 9px 10px;
+  min-height: var(--field-height);
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+textarea.input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.input:focus {
+  outline: 0;
+  border-color: #4a86ee;
+  box-shadow: 0 0 0 4px rgba(31, 95, 208, 0.12);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 14px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--link);
+  color: var(--link);
+  font-weight: 700;
+}
+
+.checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+
+/* ===== 7. Written notes, kept as typed ===== */
+.note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.consult {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+.consult dt {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.consult dd {
+  margin: 0;
+}
+
+/* A lab result's text keeps the lab's line breaks (request 115). */
+.resultText {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A link styled as a small button (Request lab) has no underline. */
+a.small {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Arriving at #lab: stop below the sticky top bar, not under it. */
+.anchor {
+  scroll-margin-top: 80px;
+}
+
+/* ===== Files on the record (request 128) ===== */
+.blue {
+  background: var(--tint-5);
+  color: var(--link);
+}
+
+/* The Yes / No consent box (request 170): big enough to tap. */
+.bigChip {
+  min-height: 40px;
+  min-width: 72px;
+  font-size: 14px;
+}
+
+.medicineLine {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--field-line);
+}
+
+.chartConfirm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--tint-1);
+}
+
+@media (max-width: 560px) {
+  /* Dose and time one under the other, so the date and time show whole. */
+  .chartConfirm .fields,
+  .medicineLine .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Each part a row of the sheet: the name on the left on a wide screen,
+   the words on the right, growing as the doctor types, so all of it shows. */
+.sheetRow {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.sheetRow textarea {
+  min-height: 140px;
+  field-sizing: content;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .sheetRow {
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .sheetRow > label {
+    grid-row: span 2;
+    font-size: 15px;
+    padding-top: 10px;
+  }
+}
+
+/* The full page's Save: the main action, full size. */
+.bigSave.bigSave {
+  min-height: 48px;
+  padding: 10px 28px;
+  font-size: 16px;
+}
+
+/* A medicine's dose, route and how often side by side on a wide screen. */
+@media (min-width: 900px) {
+  .medicineLine .fields {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  .medicineLine .fields .fieldWide {
+    grid-column: auto;
+  }
+}
+
+/* Blood glucose (request 235): fasting or random, the unit, then the result. */
+.glucoseBox {
+  display: grid;
+  gap: 6px;
+}
+
+/* BMI, worked out as the weight and height are picked, right under them,
+   easy to see (Anthony, 2026-11-22: "I can't see any BMI here"). */
+.bmiLine {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint-3);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}

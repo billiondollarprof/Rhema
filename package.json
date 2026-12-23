@@ -16,7 +16,8 @@
     "check:python": "python3 checks/copy_check.py && python3 -B -m unittest discover -s aws -p \"test_*.py\" && python3 -B -m unittest discover -s ops -p \"test_*.py\"",
     "build": "npm run build --workspace web",
     "check:audit": "npm audit --audit-level=high",
-    "verify": "npm run check:audit && npm run check:format && npm run check:lint && npm run check:types && npm run check:tests && npm run check:python && npm run build",
+    "check:size": "node scripts/file-size.mjs",
+    "verify": "npm run check:audit && npm run check:format && npm run check:size && npm run check:lint && npm run check:types && npm run check:tests && npm run check:python && npm run build",
     "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {

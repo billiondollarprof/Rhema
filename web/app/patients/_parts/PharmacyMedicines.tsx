@@ -28,6 +28,8 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
+import findStyles from './find.module.css'
+import payStyles from './payments/payments.module.css'
 import {
   dispenseFromChart,
   knownPatientMedicines,
@@ -101,7 +103,7 @@ export default function PharmacyMedicines({
   }, [client, staffId, patientId, round])
 
   return (
-    <div className={styles.factGroup}>
+    <div className={findStyles.factGroup}>
       <h3>Medicines this patient has taken</h3>
       {medicines === null ? (
         <p className={styles.muted}>
@@ -118,7 +120,7 @@ export default function PharmacyMedicines({
               <p>
                 <b>{group.title}</b> ({lines.length})
               </p>
-              <ul className={styles.medList}>
+              <ul className={payStyles.medList}>
                 {lines.map((line) => (
                   <li key={line.id}>
                     <b>{line.medicine}</b>
@@ -133,12 +135,12 @@ export default function PharmacyMedicines({
                     </small>
                     {/* Taking now: the nurses' chart columns (request 247). */}
                     {line.status === 'active' ? (
-                      <span className={styles.chartLine}>
+                      <span className={payStyles.chartLine}>
                         <span>
                           <small>Last given</small>
                           {line.last_given_at ? at(line.last_given_at) : 'Not yet'}
                         </span>
-                        <span className={isLate(dueOf(line)) ? styles.chartLate : undefined}>
+                        <span className={isLate(dueOf(line)) ? payStyles.chartLate : undefined}>
                           <small>Next due</small>
                           {(() => {
                             const due = dueOf(line)

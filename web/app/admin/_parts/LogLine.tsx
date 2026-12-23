@@ -16,7 +16,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import styles from './admin.module.css'
+import activityStyles from './activity.module.css'
 
 // ===== 1. The line =====
 export default function LogLine({
@@ -52,7 +52,7 @@ export default function LogLine({
   return (
     <div
       ref={box}
-      className={open ? styles.lineOpen : styles.lineOne}
+      className={open ? activityStyles.lineOpen : activityStyles.lineOne}
       role={tappable ? 'button' : undefined}
       tabIndex={tappable ? 0 : undefined}
       aria-expanded={tappable ? open : undefined}

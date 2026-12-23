@@ -17,6 +17,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import FilePicker from './FilePicker'
 import StoredFile from './StoredFile'
 import styles from './patients.module.css'
+import fileStyles from './files.module.css'
 import Icon from '@/components/shell/Icon'
 import { sizeWords, type ReadyFile } from '@/lib/files/files'
 import { attachFiles, listPatientFiles, type PatientFile } from '@/lib/patients/patientFiles'
@@ -69,11 +70,11 @@ export default function PatientFilesCard({
 
   return (
     <section className={styles.card} aria-label="Files">
-      <h3 className={styles.cardTitle}>Files</h3>
+      <h3 className={fileStyles.cardTitle}>Files</h3>
       {files === null ? <p className={styles.muted}>Loading…</p> : null}
       {files && files.length === 0 ? <p className={styles.muted}>No files yet.</p> : null}
       {files && files.length > 0 ? (
-        <ul className={styles.fileList}>
+        <ul className={fileStyles.fileList}>
           {files.map((file) => (
             <li key={file.id} className={styles.storedFile}>
               <Icon name={file.file_type === 'application/pdf' ? 'file' : 'camera'} size={16} />

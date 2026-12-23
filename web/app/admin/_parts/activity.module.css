@@ -1,0 +1,84 @@
+/*
+ * Activity, the PIN check, the price list and History.
+ *
+ * Why: split from admin.module.css, which had grown past 500 lines (request
+ *      363, 2026-12-23). Classes that meet on one element are in one file.
+ */
+
+/* Used by nobody. It makes the browser read admin.module.css before this
+   file, always, so a rule here still wins over an equal one there. */
+.comesAfter {
+  composes: page from './admin.module.css';
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.times small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.times b {
+  font-size: 14px;
+}
+
+.lines {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.lines div {
+  border-left: 3px solid var(--c-cfe0fb);
+  padding-left: 8px;
+}
+
+.lines b {
+  margin-right: 6px;
+}
+
+/* ===== 7. The PIN check, floating in the middle ===== */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 31, 99, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* The invitation link, shown when copying is not possible. */
+.link {
+  font-size: 12px;
+  word-break: break-all;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 8px;
+  user-select: all;
+}
+
+/* ===== One line per History entry (request 300) ===== */
+/* Cut with "..." when it does not fit; a cut line opens when tapped. */
+.lineOne {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineOne[role='button'],
+.lineOpen {
+  cursor: pointer;
+}
+
+/* A link inside a sentence, tall enough to tap with a thumb (2026-12-23). */
+.tapLink {
+  display: inline-block;
+  padding: 10px 0;
+}

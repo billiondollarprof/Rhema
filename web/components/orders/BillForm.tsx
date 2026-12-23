@@ -36,16 +36,15 @@
  * the bill, 20261124094742). It starts ticked when it has an amount.
  *
  * Never: send a total. The database adds the lines up itself.
+ *
+ * Its pieces are in bill/ (request 363, 2026-12-23).
  */
 'use client'
-
-import Link from 'next/link'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './orders.module.css'
-import SearchSelect from '@/components/options/SearchSelect'
-import MakeStandard, { type Candidate } from './MakeStandard'
+import { type Candidate } from './MakeStandard'
 import DraftBack from '@/components/drafts/DraftBack'
 import { useDraft } from '@/lib/drafts/drafts'
 import { naira } from '@/lib/lab/lab'
@@ -71,21 +70,11 @@ import {
   type Price,
 } from '@/lib/prices/prices'
 import type { PatientResult } from '@/lib/patients/patients'
-
-// One line as typed: the kind, its name and its amount, as text. auto: a
-// line worked out from the stay (its kind and name are fixed).
-// on: a line worked out from the stay is ticked to go on this bill.
-type Line = {
-  key: number
-  kind: BillKind | ''
-  item: string
-  amount: string
-  auto?: boolean
-  on?: boolean
-}
-
-let nextKey = 1
-const emptyLine = (): Line => ({ key: nextKey++, kind: '', item: '', amount: '' })
+import { emptyLine, newKey, stayLines } from './bill/lines'
+import { type Line, AutoLine } from './bill/AutoLine'
+import { TypedLine } from './bill/TypedLine'
+import { BillPreview } from './bill/BillPreview'
+import { BillSent } from './bill/BillSent'
 
 export default function BillForm({
   client,
@@ -123,35 +112,7 @@ export default function BillForm({
       if (!found.admitted) return
       // A line for each that has anything in it, even with no price yet:
       // then its amount box waits to be filled.
-      const worked: Line[] = [
-        {
-          kind: 'medicines_given',
-          item: 'Medicines given',
-          count: (found.medicines ?? []).length,
-          amount: sumOf((found.medicines ?? []).map((one) => one.amount)),
-        },
-        {
-          kind: 'take_home_drugs',
-          item: 'Take Home Drugs',
-          count: (found.prescriptions ?? []).length,
-          amount: sumOf((found.prescriptions ?? []).map((one) => one.amount)),
-        },
-        {
-          kind: 'lab_tests',
-          item: 'Laboratory tests',
-          count: (found.labs ?? []).length,
-          amount: sumOf((found.labs ?? []).map((one) => one.amount)),
-        },
-      ]
-        .filter((one) => one.count > 0)
-        .map((one) => ({
-          key: nextKey++,
-          kind: one.kind as BillKind,
-          item: one.item,
-          amount: one.amount > 0 ? String(one.amount) : '',
-          auto: true,
-          on: one.amount > 0,
-        }))
+      const worked = stayLines(found)
       // Before the doctor's own lines, once; a draft put back keeps its own.
       if (worked.length)
         setLines((all) => (all.some((line) => line.auto) ? all : [...worked, ...all]))
@@ -217,7 +178,7 @@ export default function BillForm({
       !typed.note.trim() &&
       typed.lines.every((line) => line.auto || (!line.kind && !line.item && !line.amount)),
     restore: (typed) => {
-      setLines(typed.lines.map((line) => ({ ...line, key: nextKey++ })))
+      setLines(typed.lines.map((line) => ({ ...line, key: newKey() })))
       setNote(typed.note)
     },
   })
@@ -352,30 +313,14 @@ export default function BillForm({
   // ===== 4. Sent =====
   if (sent)
     return (
-      <>
-        <p className={styles.good}>{sent}</p>
-        <MakeStandard client={client} candidates={toStandard} />
-        <div className={styles.buttons}>
-          <PrintBill
-            className={styles.button}
-            paper={{
-              patientName: patient.full_name,
-              lines: sentLines,
-              discount: 0,
-              stay: sentStay,
-            }}
-          />
-          <Link
-            className={`${styles.button} ${styles.primary}`}
-            href={`/patients/?p=${patient.id}`}
-          >
-            Back to patient
-          </Link>
-          <Link className={styles.button} href="/">
-            Home
-          </Link>
-        </div>
-      </>
+      <BillSent
+        sent={sent}
+        client={client}
+        toStandard={toStandard}
+        patient={patient}
+        sentLines={sentLines}
+        sentStay={sentStay}
+      />
     )
 
   // ===== 4b. The preview: the receipt, line by line (request 240f) =====
@@ -385,40 +330,14 @@ export default function BillForm({
   if (previewing)
     return (
       <>
-        <div className={styles.preview} aria-label="Receipt preview">
-          <b>Receipt preview</b>
-          <p className={styles.muted}>{patient.full_name}</p>
-          <ol className={styles.previewLines}>
-            {previewLines.map((line, index) => (
-              <li key={`${line.kind}-${index}`}>
-                <span>{line.item || billKindWords(line.kind)}</span>
-                <b>{naira(line.amount)}</b>
-              </li>
-            ))}
-          </ol>
-          <p className={styles.previewTotal}>
-            <span>Total</span>
-            <b>{naira(total)}</b>
-          </p>
-          {statement?.admitted ? (
-            <>
-              <p className={styles.previewTotal}>
-                <span>Paid since admission</span>
-                <b>{naira(paidSoFar)}</b>
-              </p>
-              {Number(statement.billed ?? 0) > 0 ? (
-                <p className={styles.previewTotal}>
-                  <span>Billed before in this stay</span>
-                  <b>{naira(Number(statement.billed))}</b>
-                </p>
-              ) : null}
-              <p className={styles.previewTotal}>
-                <span>Balance</span>
-                <b>{balanceWords(stayBalance ?? 0, naira)}</b>
-              </p>
-            </>
-          ) : null}
-        </div>
+        <BillPreview
+          patient={patient}
+          previewLines={previewLines}
+          total={total}
+          statement={statement}
+          paidSoFar={paidSoFar}
+          stayBalance={stayBalance}
+        />
         {error ? <p className={styles.error}>{error}</p> : null}
         <div className={styles.buttons}>
           <button
@@ -483,72 +402,17 @@ export default function BillForm({
             onDosePrice={typeDosePrice}
           />
         ) : (
-          <div key={line.key} className={styles.drug}>
-            <div className={styles.drugTop}>
-              <b>Line {index + 1}</b>
-              {lines.length > 1 ? (
-                <button
-                  type="button"
-                  className={`${styles.button} ${styles.small}`}
-                  onClick={() => setLines((all) => all.filter((_, at) => at !== index))}
-                >
-                  Remove
-                </button>
-              ) : null}
-            </div>
-            <div className={styles.grid}>
-              <div className={styles.wide}>
-                <label className={styles.label} htmlFor={`bill-kind-${index}`}>
-                  What for
-                </label>
-                <SearchSelect
-                  id={`bill-kind-${index}`}
-                  value={boxValue(line)}
-                  options={choices}
-                  onChange={(value) => pick(index, value)}
-                  // Other: what was typed in the search becomes the name, or
-                  // the Name box waits for it.
-                  onOther={(typed) => {
-                    change(index, { kind: 'others', item: typed })
-                    if (!typed)
-                      window.setTimeout(
-                        () => document.getElementById(`bill-item-${index}`)?.focus(),
-                        50,
-                      )
-                  }}
-                />
-              </div>
-              <div>
-                <label className={styles.label} htmlFor={`bill-item-${index}`}>
-                  Name
-                </label>
-                <input
-                  id={`bill-item-${index}`}
-                  className={styles.input}
-                  maxLength={120}
-                  placeholder="e.g. Wound dressing"
-                  value={line.item}
-                  onChange={(event) => change(index, { item: event.target.value })}
-                />
-              </div>
-              <div>
-                <label className={styles.label} htmlFor={`bill-amount-${index}`}>
-                  Amount ₦
-                </label>
-                <input
-                  id={`bill-amount-${index}`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  placeholder="e.g. 5,000"
-                  aria-invalid={amountWrong(line.amount) ? 'true' : undefined}
-                  value={line.amount}
-                  onChange={(event) =>
-                    change(index, { amount: event.target.value.replace(/[^\d.,\s]/g, '') })
-                  }
-                />
-              </div>
-            </div>
-          </div>
+          <TypedLine
+            key={line.key}
+            line={line}
+            index={index}
+            lines={lines}
+            setLines={setLines}
+            boxValue={boxValue}
+            choices={choices}
+            pick={pick}
+            change={change}
+          />
         ),
       )}
 
@@ -617,118 +481,5 @@ export default function BillForm({
         </button>
       </div>
     </>
-  )
-}
-
-// ===== 6. A line worked out from the stay =====
-// Its name is fixed; its amount can change. Under it, what it is made of,
-// for the doctor only (the receipt never names a medicine or a test).
-function AutoLine({
-  line,
-  index,
-  statement,
-  onAmount,
-  onTick,
-  dosePrices,
-  onDosePrice,
-}: {
-  line: Line
-  index: number
-  statement: Statement | null
-  onAmount: (amount: string) => void
-  onTick: (on: boolean) => void
-  dosePrices: Record<string, string>
-  onDosePrice: (medicine: string, typed: string) => void
-}) {
-  // Medicines with no price: a box each for the price of one dose (247).
-  const unpriced =
-    line.kind === 'medicines_given'
-      ? (statement?.medicines ?? []).filter((one) => one.amount == null)
-      : []
-  const parts: string[] =
-    line.kind === 'medicines_given'
-      ? (statement?.medicines ?? [])
-          .filter((one) => one.amount != null)
-          .map(
-            (one) =>
-              `${one.medicine}: ${naira(Number(one.dose_price))} × ${one.doses} = ${naira(Number(one.amount))}`,
-          )
-      : line.kind === 'take_home_drugs'
-        ? (statement?.prescriptions ?? []).map(
-            (one) =>
-              `${one.drugs}: ${one.amount ? naira(Number(one.amount)) : 'no price'}${one.paid ? ' (paid)' : ' (not paid)'}`,
-          )
-        : (statement?.labs ?? []).map(
-            (one) =>
-              `${one.tests}: ${one.amount ? naira(Number(one.amount)) : 'no price'}${one.paid ? ' (paid)' : ' (not paid)'}`,
-          )
-  return (
-    <div className={styles.drug}>
-      <div className={styles.drugTop}>
-        <b>{line.item}</b>
-      </div>
-      <label className={styles.standardRow}>
-        <input
-          type="checkbox"
-          checked={Boolean(line.on)}
-          onChange={(event) => onTick(event.target.checked)}
-        />
-        <span>Put on this bill</span>
-      </label>
-      <details open={unpriced.length > 0}>
-        <summary>What it is made of ({parts.length + unpriced.length})</summary>
-        <ul className={styles.autoParts}>
-          {parts.map((part) => (
-            <li key={part}>{part}</li>
-          ))}
-        </ul>
-        {/* No price on the chart or the list: type one dose's price. */}
-        {unpriced.map((one, at) => (
-          <div key={one.medicine} className={styles.priceRow}>
-            <label htmlFor={`dose-price-${index}-${at}`}>
-              {one.medicine} × {one.doses}: price of one dose ₦
-            </label>
-            <input
-              id={`dose-price-${index}-${at}`}
-              className={styles.input}
-              inputMode="decimal"
-              placeholder="No price yet"
-              aria-invalid={amountWrong(dosePrices[one.medicine]) ? 'true' : undefined}
-              value={dosePrices[one.medicine] ?? ''}
-              onChange={(event) =>
-                onDosePrice(one.medicine, event.target.value.replace(/[^\d.,\s]/g, ''))
-              }
-            />
-            {/* The worked total, so one dose's price reads plainly (2026-11-25). */}
-            {readAmount(dosePrices[one.medicine] ?? '') ? (
-              <small className={styles.muted}>
-                × {one.doses} ={' '}
-                {naira((readAmount(dosePrices[one.medicine] ?? '') ?? 0) * one.doses)}
-              </small>
-            ) : null}
-          </div>
-        ))}
-      </details>
-      {/* Not ticked: no amount, and it stays for the next bill. */}
-      {line.on ? (
-        <div>
-          <label className={styles.label} htmlFor={`bill-amount-${index}`}>
-            Amount ₦
-          </label>
-          <input
-            id={`bill-amount-${index}`}
-            className={styles.input}
-            inputMode="decimal"
-            // No price on some of it yet: the doctor types the amount.
-            placeholder="Type the amount"
-            aria-invalid={amountWrong(line.amount) ? 'true' : undefined}
-            value={line.amount}
-            onChange={(event) => onAmount(event.target.value.replace(/[^\d.,\s]/g, ''))}
-          />
-        </div>
-      ) : (
-        <p className={styles.muted}>Left off this bill. It stays for the next one.</p>
-      )}
-    </div>
   )
 }

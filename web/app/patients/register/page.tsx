@@ -24,6 +24,8 @@
  *
  * Never: register silently over a possible duplicate. Two numbers for one
  * person splits their history.
+ *
+ * Its pieces are in _parts/ (request 363, 2026-12-23).
  */
 'use client'
 
@@ -34,10 +36,9 @@ import AppShell from '@/components/shell/AppShell'
 import Icon from '@/components/shell/Icon'
 import PatientForm, { EMPTY_DETAILS, type CardFee } from '../_parts/PatientForm'
 import FamilyDetailsForm, { checkFamily, tidyFamily } from '../_parts/FamilyDetailsForm'
-import SendToRoom from '../_parts/SendToRoom'
 import styles from '../_parts/patients.module.css'
-import { lastSeenWords } from '../_parts/PatientDetail'
-import { ageFrom } from '@/lib/patients/age'
+import fileStyles from '../_parts/files.module.css'
+import payStyles from '../_parts/payments/payments.module.css'
 import {
   EMPTY_FAMILY,
   familyNumber,
@@ -52,13 +53,16 @@ import {
   type PatientCard,
   type PatientDetails,
   type PatientResult,
-  familyMembers,
 } from '@/lib/patients/patients'
-import { naira, PAYMENT_MODES } from '@/lib/lab/lab'
-import { familyPayments, takePayment, type Payment } from '@/lib/payments/payments'
+import { naira } from '@/lib/lab/lab'
+import { takePayment } from '@/lib/payments/payments'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { cardPriceFor, loadPrices, type Price } from '@/lib/prices/prices'
+import { useFamilyStart } from './_parts/useFamilyStart'
+import { MaybeSame } from './_parts/MaybeSame'
+import { Registered } from './_parts/Registered'
+import { SavedOffline } from './_parts/SavedOffline'
 
 function RegisterPatient() {
   const auth = useAuth()
@@ -139,45 +143,7 @@ function RegisterPatient() {
   // contact, address and next of kin fill the form; the biodata starts
   // empty; everything stays editable. The family's payments show above an
   // optional new payment.
-  const [familyStart, setFamilyStart] = useState<{
-    details: PatientDetails
-    paid: Payment[]
-  } | null>(null)
-  useEffect(() => {
-    if (!client || !familyId) return
-    let current = true
-    ;(async () => {
-      const members = await familyMembers(client, familyId)
-      const first = members[0] as unknown as Partial<PatientDetails> | undefined
-      const paid = await familyPayments(
-        client,
-        members.map((member) => member.id),
-      )
-      if (!current) return
-      const shared = (key: keyof PatientDetails) => (first?.[key] ?? EMPTY_DETAILS[key]) as never
-      setFamilyStart({
-        details: {
-          ...EMPTY_DETAILS,
-          category: 'family',
-          family_id: familyId,
-          phone: shared('phone'),
-          email: shared('email'),
-          address: shared('address'),
-          town: shared('town'),
-          lga: shared('lga'),
-          state: shared('state'),
-          country: shared('country'),
-          next_of_kin_name: shared('next_of_kin_name'),
-          next_of_kin_relationship: shared('next_of_kin_relationship'),
-          next_of_kin_phone: shared('next_of_kin_phone'),
-        },
-        paid,
-      })
-    })()
-    return () => {
-      current = false
-    }
-  }, [client, familyId, formKey])
+  const familyStart = useFamilyStart(client, familyId, formKey)
 
   if (auth.status !== 'ready' || !client || !staff) return null
 
@@ -284,35 +250,7 @@ function RegisterPatient() {
   if (queued) {
     return (
       <AppShell>
-        <div className={styles.page}>
-          <div className={styles.head}>
-            <h2>Registering…</h2>
-          </div>
-          <div className={styles.waitingCard}>
-            <Icon name="reg" size={22} />
-            <div>
-              <b>{queued}</b>
-              <small>
-                No network. Saved on this device. It registers by itself when the network is back.
-                {fee ? ' Take the card fee on the patient’s page once it is registered.' : ''}
-              </small>
-            </div>
-          </div>
-          <div className={styles.buttons}>
-            <button
-              className={`${styles.button} ${styles.primary}`}
-              onClick={() => {
-                setQueued(null)
-                setFormKey((key) => key + 1)
-              }}
-            >
-              Register another patient
-            </button>
-            <Link className={styles.button} href="/">
-              Home
-            </Link>
-          </div>
-        </div>
+        <SavedOffline queued={queued} fee={fee} setQueued={setQueued} setFormKey={setFormKey} />
       </AppShell>
     )
   }
@@ -321,126 +259,30 @@ function RegisterPatient() {
   if (saved) {
     return (
       <AppShell>
-        <div className={styles.page}>
-          <div className={styles.head}>
-            <h2>{savedFamily ? 'Family registered' : 'Patient registered'}</h2>
-          </div>
-          <div className={styles.ok}>
-            <Icon name="reg" size={22} />
-            <div>
-              <small className={styles.muted}>Patient number</small>
-              <br />
-              <b>{saved.patient_number}</b>
-            </div>
-          </div>
-          <p className={styles.muted}>
-            {saved.full_name} · {ageFrom(saved.date_of_birth)}
-            {familyCard && saved.family_id ? ` · Family ${familyCard}` : ''}
-          </p>
-          {/* A new family: its name, number and the day it was registered. */}
-          {savedFamily ? (
-            <div className={styles.familyBanner}>
-              <Icon name="users" size={18} />
-              <span>
-                <b>{savedFamily.name}</b> family · {savedFamily.family_number} · registered{' '}
-                {new Date(savedFamily.created_at).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </span>
-            </div>
-          ) : null}
-          {/* ----- The card fee, if one was typed ----- */}
-          {fee && paying ? <p className={styles.muted}>Saving the card fee…</p> : null}
-          {fee && !paying && feeSaved ? (
-            <div className={styles.paidBar}>
-              <span>
-                Card fee {naira(fee.amount)} paid by{' '}
-                {PAYMENT_MODES.find(([value]) => value === fee.mode)?.[1]}.
-              </span>
-              <Link className={styles.button} href={`/payments/receipt/?latest=${saved.id}`}>
-                Print receipt
-              </Link>
-            </div>
-          ) : null}
-          {fee && !paying && !feeSaved ? (
-            <div className={styles.warn} role="alert">
-              <b>The card fee was not saved</b>
-              <p className={styles.muted}>
-                The patient is registered. Check the network and save the fee again.
-              </p>
-              <div className={styles.buttons}>
-                <button
-                  className={`${styles.button} ${styles.primary}`}
-                  onClick={() => payFee(saved.id, fee)}
-                >
-                  Save the card fee again
-                </button>
-              </div>
-            </div>
-          ) : null}
-          {problem ? <p className={styles.error}>{problem}</p> : null}
-          {sentTo ? (
-            <div className={styles.ok}>
-              <b>Sent to {sentTo}</b>
-            </div>
-          ) : null}
-          {sending ? (
-            <SendToRoom
-              client={client}
-              staffId={staff.id}
-              patientId={saved.id}
-              patientName={saved.full_name}
-              onCancel={() => setSending(false)}
-              onSent={(room) => {
-                setSending(false)
-                setSentTo(room)
-              }}
-            />
-          ) : (
-            <div className={styles.buttons}>
-              {!sentTo ? (
-                <button
-                  className={`${styles.button} ${styles.primary}`}
-                  onClick={() => setSending(true)}
-                >
-                  <Icon name="door" size={16} /> Send to room
-                </button>
-              ) : null}
-              {saved.category === 'family' ? (
-                <button
-                  className={`${styles.button} ${styles.familyButton}`}
-                  disabled={joining}
-                  onClick={() => addMember(saved.id)}
-                >
-                  <Icon name="users" size={16} />{' '}
-                  {joining
-                    ? 'Starting…'
-                    : savedFamily
-                      ? 'Add another family member'
-                      : 'Add family member'}
-                </button>
-              ) : null}
-              <button
-                className={styles.button}
-                onClick={() => {
-                  setSaved(null)
-                  setSentTo(null)
-                  setFee(null)
-                  setFormKey((key) => key + 1)
-                  startOver()
-                  if (familyId) router.push('/patients/register/')
-                }}
-              >
-                Register another patient
-              </button>
-              <Link className={styles.button} href={`/patients/?p=${saved.id}`}>
-                Open patient
-              </Link>
-            </div>
-          )}
-        </div>
+        <Registered
+          savedFamily={savedFamily}
+          saved={saved}
+          familyCard={familyCard}
+          fee={fee}
+          paying={paying}
+          feeSaved={feeSaved}
+          payFee={payFee}
+          problem={problem}
+          sentTo={sentTo}
+          sending={sending}
+          client={client}
+          staff={staff}
+          setSending={setSending}
+          setSentTo={setSentTo}
+          joining={joining}
+          addMember={addMember}
+          setSaved={setSaved}
+          setFee={setFee}
+          setFormKey={setFormKey}
+          startOver={startOver}
+          familyId={familyId}
+          router={router}
+        />
       </AppShell>
     )
   }
@@ -465,48 +307,11 @@ function RegisterPatient() {
 
         {/* ===== 3. A patient with the same name and date of birth ===== */}
         {waiting && matches.length > 0 ? (
-          <div className={styles.warn} role="alert">
-            <b>This patient may already be registered</b>
-            <p className={styles.muted}>
-              Same name and date of birth. Open the existing patient to keep one record, unless this
-              really is somebody else.
-            </p>
-            {matches.map((match) => (
-              <div
-                key={match.id}
-                className={`${styles.result} ${styles.match}`}
-                style={{ cursor: 'default' }}
-              >
-                <div>
-                  <b>{match.full_name}</b>
-                  <small>
-                    {match.patient_number} · {ageFrom(match.date_of_birth)}
-                    {match.phone ? ` · ${match.phone}` : ''}
-                  </small>
-                  <small>Last seen: {lastSeenWords(match.last_seen)}</small>
-                </div>
-                <button
-                  className={`${styles.button} ${styles.primary}`}
-                  onClick={() => router.push(`/patients/?p=${match.id}`)}
-                >
-                  Use this patient
-                </button>
-              </div>
-            ))}
-            <div className={styles.buttons}>
-              <button
-                className={styles.button}
-                disabled={busy}
-                onClick={() => save(waiting.details, waiting.fee, true)}
-              >
-                No, register a new patient
-              </button>
-            </div>
-          </div>
+          <MaybeSame matches={matches} router={router} busy={busy} save={save} waiting={waiting} />
         ) : null}
 
         {familyId ? (
-          <div className={styles.familyBanner}>
+          <div className={fileStyles.familyBanner}>
             <Icon name="users" size={18} />
             <span>
               Adding to family <b>{familyCard ?? '…'}</b>
@@ -551,7 +356,7 @@ function RegisterPatient() {
             />
             {!addingMember ? (
               <>
-                <p className={styles.familyNote}>A family needs at least one member.</p>
+                <p className={payStyles.familyNote}>A family needs at least one member.</p>
                 {problem ? <p className={styles.error}>{problem}</p> : null}
                 <div className={styles.buttons}>
                   <button
@@ -572,7 +377,7 @@ function RegisterPatient() {
                 </div>
               </>
             ) : (
-              <div className={styles.familyBanner}>
+              <div className={fileStyles.familyBanner}>
                 <Icon name="users" size={18} />
                 <span>
                   First member of the <b>{family.name.trim()}</b> family

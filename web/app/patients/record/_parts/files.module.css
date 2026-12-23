@@ -1,0 +1,112 @@
+/*
+ * Files on the record, and downloading it.
+ *
+ * Why: split from record.module.css, which had grown past 500 lines (request
+ *      363, 2026-12-23). Classes that meet on one element are in one file.
+ */
+
+/* Used by nobody. It makes the browser read lines.module.css before this
+   file, always, so a rule here still wins over an equal one there. */
+.comesAfter {
+  composes: comesAfter from './lines.module.css';
+}
+
+/* A long file name breaks rather than pushing the line off a phone. */
+.fileName {
+  overflow-wrap: anywhere;
+}
+
+/* Shown only on paper: the patient's name over the printed history. */
+.printOnly {
+  display: none;
+}
+@media print {
+  .printOnly {
+    display: block;
+    font-size: 16px;
+  }
+}
+
+/* ===== Choosing attachments to download (request 130) ===== */
+.pickTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pickTop b {
+  flex: 1;
+}
+
+.pickAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pickList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.pickList label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.pickList span {
+  display: grid;
+  min-width: 0;
+}
+
+.pickList b {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.pickList small {
+  color: var(--mut);
+}
+
+.pickTop input,
+.pickList input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bl);
+  flex-shrink: 0;
+}
+
+/* A vital sign typed with Other, and its way back to the list (2026-11-16). */
+.vitalTyping {
+  display: grid;
+  gap: 4px;
+}
+
+.linkButton {
+  font: inherit;
+  font-size: 13px;
+  justify-self: start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* A note's title, on its own line above the note (2026-11-16). */
+.noteTitle {
+  display: block;
+  margin-bottom: 2px;
+}

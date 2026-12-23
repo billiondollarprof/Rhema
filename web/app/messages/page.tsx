@@ -24,10 +24,10 @@
  *   - A changed message shows "edited".
  *
  * Never: show a message to anybody the database does not let read it.
+ *
+ * Its pieces are in _parts/ (request 363, 2026-12-23).
  */
 'use client'
-
-import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -42,7 +42,6 @@ import {
   loadRoomStaff,
   loadRooms,
   markRead,
-  canStillEdit,
   editMessage,
   sendMessage,
   type Message,
@@ -56,25 +55,9 @@ import { useRightPage } from '@/lib/auth/routes'
 import { onChange } from '@/lib/live/changes'
 import { playMessageSound } from '@/lib/live/sound'
 import { useAuth } from '@/lib/auth/session'
-
-// ===== 1. Which conversation a message belongs to, for this room =====
-// "room:12" is the conversation with room 12; "kind:nursing" is a group.
-function conversationOf(message: Message, myRoom: number): string {
-  if (message.to_everyone) return 'general'
-  if (message.from_room_id === myRoom) {
-    return message.to_room_id ? `room:${message.to_room_id}` : `kind:${message.to_kind}`
-  }
-  return `room:${message.from_room_id}`
-}
-
-const time = (iso: string) =>
-  new Date(iso).toLocaleString('en-GB', {
-    timeZone: HOSPITAL_TIME_ZONE,
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+import { conversationOf } from './_parts/small'
+import { Bubbles } from './_parts/Bubbles'
+import { RoomList } from './_parts/RoomList'
 
 function Messages() {
   const auth = useAuth()
@@ -380,33 +363,7 @@ function Messages() {
     <AppShell>
       <div className={`${styles.page} ${open ? styles.reading : ''}`}>
         {/* ===== 6. The rooms and groups ===== */}
-        <section className={styles.list} aria-label="Rooms">
-          <h2>Messages</h2>
-          <p className={styles.muted}>From {staff.room?.name ?? 'your room'}</p>
-          {/* Announcements moved here from Home, so Home keeps four buttons
-              (Anthony, 2026-11-16). For those who may announce. */}
-          {staff.can_announce ? (
-            <Link className={styles.announce} href="/announce/">
-              Announce to everybody
-            </Link>
-          ) : null}
-          {conversations.map((conversation) => (
-            <button
-              key={conversation.key}
-              className={styles.row}
-              aria-current={conversation.key === chosen ? 'true' : undefined}
-              onClick={() => router.replace(`/messages/?c=${conversation.key}`, { scroll: false })}
-            >
-              <span>
-                <b>{conversation.name}</b>
-                <small>{conversation.last ? conversation.last.body : 'No messages yet'}</small>
-              </span>
-              {conversation.unread ? (
-                <em className={styles.unread}>{conversation.unread}</em>
-              ) : null}
-            </button>
-          ))}
-        </section>
+        <RoomList staff={staff} conversations={conversations} chosen={chosen} router={router} />
 
         {/* ===== 7. The conversation ===== */}
         <section className={styles.thread} aria-label="Conversation">
@@ -422,142 +379,23 @@ function Messages() {
                 </button>
                 <b>{open.name}</b>
               </div>
-              <div className={styles.bubbles}>
-                {thread.length === 0 && shownWaiting.length === 0 && shownSending.length === 0 ? (
-                  <p className={styles.muted}>No messages yet. Write the first one below.</p>
-                ) : null}
-                {thread.map((message) => {
-                  const mine = message.from_room_id === myRoom
-                  const answered = message.reply_to
-                    ? (messages ?? []).find((one) => one.id === message.reply_to)
-                    : null
-                  const forMe = message.mention_staff === staff.id
-                  const isPicked = picked === message.id
-                  if (editing?.id === message.id) {
-                    return (
-                      <div key={message.id} className={`${styles.bubble} ${styles.mine}`}>
-                        <textarea
-                          className={styles.editBox}
-                          aria-label="Change your message"
-                          maxLength={2000}
-                          rows={3}
-                          value={editing.body}
-                          onChange={(event) =>
-                            setEditing({ id: message.id, body: event.target.value })
-                          }
-                        />
-                        <div className={styles.bubbleActions}>
-                          <button
-                            className={styles.action}
-                            disabled={savingEdit || !editing.body.trim()}
-                            onClick={saveEdit}
-                          >
-                            {savingEdit ? 'Saving…' : 'Save'}
-                          </button>
-                          <button
-                            className={styles.action}
-                            disabled={savingEdit}
-                            onClick={() => setEditing(null)}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  }
-                  return (
-                    <div
-                      key={message.id}
-                      className={`${styles.bubble} ${mine ? styles.mine : ''} ${forMe ? styles.forMe : ''}`}
-                    >
-                      {/* Tap or hold the message for Reply and Edit. */}
-                      <button
-                        type="button"
-                        className={styles.bubbleTap}
-                        aria-expanded={isPicked}
-                        aria-label={`Message from ${message.sender?.full_name ?? 'Staff'}`}
-                        onClick={() => setPicked(isPicked ? null : message.id)}
-                        onContextMenu={(event) => {
-                          event.preventDefault()
-                          setPicked(message.id)
-                        }}
-                      >
-                        {answered ? (
-                          <span className={styles.quote}>
-                            {answered.sender?.full_name ?? 'Staff'}: {answered.body}
-                          </span>
-                        ) : null}
-                        {message.mention ? (
-                          <span className={styles.tag}>
-                            {forMe ? 'For you' : `@${message.mention.full_name}`}
-                          </span>
-                        ) : null}
-                        <p>{message.body}</p>
-                        <small>
-                          {message.sender?.full_name ?? 'Staff'}
-                          {!mine && !message.to_room_id && message.to_kind
-                            ? ` · to ${GROUP_WORDS[message.to_kind]}`
-                            : ''}{' '}
-                          · {time(message.created_at)}
-                          {message.edited_at ? ' · edited' : ''}
-                          {mine ? (
-                            <span
-                              className={ticks(message) === 2 ? styles.read : styles.sent}
-                              aria-label={ticks(message) === 2 ? 'Read' : 'Sent'}
-                            >
-                              <TickMark double={ticks(message) === 2} />
-                            </span>
-                          ) : null}
-                        </small>
-                      </button>
-                      {isPicked ? (
-                        <div className={styles.bubbleActions}>
-                          <button
-                            className={styles.action}
-                            onClick={() => {
-                              setReplyTo(message)
-                              setPicked(null)
-                            }}
-                          >
-                            Reply
-                          </button>
-                          {canStillEdit(message, staff.id) ? (
-                            <button
-                              className={styles.action}
-                              onClick={() => setEditing({ id: message.id, body: message.body })}
-                            >
-                              Edit
-                            </button>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  )
-                })}
-                {shownSending.map((item) => (
-                  <div
-                    key={item.key}
-                    className={`${styles.bubble} ${styles.mine} ${styles.pending}`}
-                  >
-                    <p>{item.body}</p>
-                    <small>
-                      Sending <span aria-label="Sending">🕓</span>
-                    </small>
-                  </div>
-                ))}
-                {shownWaiting.map((item) => (
-                  <div
-                    key={item.key}
-                    className={`${styles.bubble} ${styles.mine} ${styles.pending}`}
-                  >
-                    <p>{item.body}</p>
-                    <small>
-                      Waiting for the network <span aria-label="Waiting">🕓</span>
-                    </small>
-                  </div>
-                ))}
-                <div ref={bottom} />
-              </div>
+              <Bubbles
+                thread={thread}
+                shownWaiting={shownWaiting}
+                shownSending={shownSending}
+                myRoom={myRoom}
+                messages={messages}
+                staff={staff}
+                picked={picked}
+                editing={editing}
+                setEditing={setEditing}
+                savingEdit={savingEdit}
+                saveEdit={saveEdit}
+                setPicked={setPicked}
+                ticks={ticks}
+                setReplyTo={setReplyTo}
+                bottom={bottom}
+              />
               {problem ? <p className={styles.error}>{problem}</p> : null}
               {/* ----- Replying to a message ----- */}
               {replyTo ? (
@@ -630,29 +468,5 @@ export default function MessagesPage() {
     <Suspense fallback={null}>
       <Messages />
     </Suspense>
-  )
-}
-
-// ===== Ticks, drawn like WhatsApp's =====
-// Anthony, 2026-11-09: the second tick sits over the first, "stacked...
-// just like on WhatsApp", not two ticks side by side. The second tick
-// starts inside the first, so its short arm hides behind it.
-function TickMark({ double }: { double: boolean }) {
-  return (
-    <svg
-      className={styles.tickMark}
-      width={double ? 17 : 12}
-      height="11"
-      viewBox={double ? '0 0 17 11' : '0 0 12 11'}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1.2 6.2 4.4 9.4 10.8 1.6" />
-      {double ? <path d="M7.4 8.3 8.6 9.4 15 1.6" /> : null}
-    </svg>
   )
 }

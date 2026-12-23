@@ -1,0 +1,47 @@
+/*
+ * components/orders/bill/lines.ts: the lines of a bill being written: an
+ * empty one, and those worked out from the patient's stay.
+ *
+ * Why: moved out of BillForm.tsx (request 363, 2026-12-23).
+ * Never: work out a total here. The database adds the lines up.
+ */
+import { sumOf, type BillKind, type Statement } from '@/lib/bills/bills'
+import type { Line } from './AutoLine'
+
+// Every line has a number of its own, so the screen never mixes two up.
+let nextKey = 1
+export const newKey = () => nextKey++
+export const emptyLine = (): Line => ({ key: newKey(), kind: '', item: '', amount: '' })
+
+// What the stay already holds: medicines given, drugs to take home, tests.
+export function stayLines(found: Statement): Line[] {
+  return [
+    {
+      kind: 'medicines_given',
+      item: 'Medicines given',
+      count: (found.medicines ?? []).length,
+      amount: sumOf((found.medicines ?? []).map((one) => one.amount)),
+    },
+    {
+      kind: 'take_home_drugs',
+      item: 'Take Home Drugs',
+      count: (found.prescriptions ?? []).length,
+      amount: sumOf((found.prescriptions ?? []).map((one) => one.amount)),
+    },
+    {
+      kind: 'lab_tests',
+      item: 'Laboratory tests',
+      count: (found.labs ?? []).length,
+      amount: sumOf((found.labs ?? []).map((one) => one.amount)),
+    },
+  ]
+    .filter((one) => one.count > 0)
+    .map((one) => ({
+      key: newKey(),
+      kind: one.kind as BillKind,
+      item: one.item,
+      amount: one.amount > 0 ? String(one.amount) : '',
+      auto: true,
+      on: one.amount > 0,
+    }))
+}

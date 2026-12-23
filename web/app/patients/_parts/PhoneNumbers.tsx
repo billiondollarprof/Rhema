@@ -19,6 +19,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import FloatingWindow from '@/components/confirm/FloatingWindow'
 import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import styles from './patients.module.css'
+import fileStyles from './files.module.css'
+import payStyles from './payments/payments.module.css'
 import { addPhone, loadOtherPhones } from '@/lib/patients/lock'
 import { cleanPhone, phoneLooksRight } from '@/lib/patients/patients'
 
@@ -92,16 +94,16 @@ export default function PhoneNumbers({
   // ===== 3. The rows =====
   return (
     <div className={styles.field}>
-      {showMain ? <span className={styles.fieldTitle}>Phone / WhatsApp number</span> : null}
-      <div className={styles.phones}>
+      {showMain ? <span className={fileStyles.fieldTitle}>Phone / WhatsApp number</span> : null}
+      <div className={payStyles.phones}>
         {showMain && main ? (
-          <div className={styles.phoneRow}>
+          <div className={payStyles.phoneRow}>
             <b>{main}</b>
             <small>Messages go here</small>
           </div>
         ) : null}
         {others.map((phone) => (
-          <div key={phone} className={styles.phoneRow}>
+          <div key={phone} className={payStyles.phoneRow}>
             <b>{phone}</b>
             <button type="button" className={styles.button} onClick={() => setAsking({ phone })}>
               Make main

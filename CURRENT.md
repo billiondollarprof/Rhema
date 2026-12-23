@@ -26,7 +26,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 363 (2026-12-23). His yes: a doctor or nurse with admin access sees the money totals in History; prepare the SQL for that and for the message stop on a changed number. Cross-check bills and discounts again. Every screen filled the moment it is opened. Files over 500 lines split, one folder per feature. A refresh must bring the new version.
+- 363 (2026-12-23). On testing: every screen filled when opened, files over 500 lines split, a refresh brings the new version, a bill paid at 2 desks. WAITING FOR HIS YES: the SQL batch (`20261223073028`, feature branch only: History totals, discharge for admin access, message stop, payment check). Notes in REQUESTS.md.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 

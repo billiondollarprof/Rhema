@@ -2,7 +2,6 @@
  * admin.module.css: the Admin screen (request 112). Values match the
  * patients pages and the RHEMA demo (.card, .shd, .fld, .chk, .tag).
  */
-
 /* ===== 1. Page and tabs ===== */
 .page {
   display: grid;
@@ -371,49 +370,6 @@ button.row:hover {
   }
 }
 
-.times {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.times small {
-  display: block;
-  color: var(--mut);
-  font-size: 12px;
-}
-
-.times b {
-  font-size: 14px;
-}
-
-.lines {
-  display: grid;
-  gap: 4px;
-  font-size: 13px;
-}
-
-.lines div {
-  border-left: 3px solid var(--c-cfe0fb);
-  padding-left: 8px;
-}
-
-.lines b {
-  margin-right: 6px;
-}
-
-/* ===== 7. The PIN check, floating in the middle ===== */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(6, 31, 99, 0.45);
-  backdrop-filter: blur(4px);
-}
-
 .dialog {
   background: var(--card);
   border-radius: 20px;
@@ -439,16 +395,6 @@ button.row:hover {
 
 .dialog .buttons > * {
   flex: 1;
-}
-
-/* The invitation link, shown when copying is not possible. */
-.link {
-  font-size: 12px;
-  word-break: break-all;
-  background: var(--bg);
-  border-radius: 10px;
-  padding: 8px;
-  user-select: all;
 }
 
 /* ===== The price list (Settings part 1, 2026-11-16) ===== */
@@ -480,19 +426,6 @@ button.row:hover {
   border-color: var(--c-ffe0a3, #ffe0a3);
 }
 
-/* ===== One line per History entry (request 300) ===== */
-/* Cut with "..." when it does not fit; a cut line opens when tapped. */
-.lineOne {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lineOne[role='button'],
-.lineOpen {
-  cursor: pointer;
-}
-
 /* ===== "Last seen" in a small tag, where Offline was (request 300) ===== */
 .tagSeen {
   display: inline-grid;
@@ -510,10 +443,4 @@ button.row:hover {
 /* The name gives up a little room, so the tag stays on the same line. */
 .row:has(.tagSeen) .rowText {
   flex-basis: 110px;
-}
-
-/* A link inside a sentence, tall enough to tap with a thumb (2026-12-23). */
-.tapLink {
-  display: inline-block;
-  padding: 10px 0;
 }

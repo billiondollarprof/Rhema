@@ -35,103 +35,37 @@
  *
  * Never: change a saved note. A wrong one is voided with a reason and
  * written again, so the record shows what was corrected.
+ *
+ * Its pieces are in consultation/ (request 363, 2026-12-23).
  */
 'use client'
-
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
 import Section, { EmptyLine } from './Section'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
+import chartStyles from './chart.module.css'
+import consultStyles from './consultation/consultation.module.css'
 import SendToRoom from '../../_parts/SendToRoom'
-import MedicinePicker from '@/components/medicines/MedicinePicker'
-import OptionSelect from '@/components/options/OptionSelect'
 import LabRequestForm from '@/components/orders/LabRequestForm'
 import PrescribeForm from '@/components/orders/PrescribeForm'
 import SearchSelect from '@/components/options/SearchSelect'
 import { medicineWords } from '@/lib/medicines/medicines'
 import { addPhrase, NOTE_PARTS, PHRASES } from '@/lib/record/phrases'
-import { addLine, stillCorrectable, when, type MedicalRecord } from '@/lib/record/record'
-import { ROUTES } from '@/lib/record/signers'
+import { addLine, stillCorrectable, when } from '@/lib/record/record'
 import { useDraft } from '@/lib/drafts/drafts'
 import DraftBack from '@/components/drafts/DraftBack'
-import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
-import { serverNow } from '@/lib/time/serverTime'
-
-// "Comes back" (request 317): the day the doctor wants the patient back.
-// The patient gets a reminder: the day before when it is 7 or more days
-// away, else on the morning of the day. Today is the hospital's today.
-const COME_BACK: [string, number][] = [
-  ['In 1 week', 7],
-  ['In 2 weeks', 14],
-  ['In 1 month', 30],
-  ['In 3 months', 91],
-]
-const hospitalToday = () =>
-  serverNow().toLocaleDateString('en-CA', { timeZone: HOSPITAL_TIME_ZONE })
-function afterDays(days: number): string {
-  const day = new Date(`${hospitalToday()}T12:00:00Z`)
-  day.setUTCDate(day.getUTCDate() + days)
-  return day.toISOString().slice(0, 10)
-}
-const comeBackWords = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-
-type Props = {
-  client: SupabaseClient
-  staffId: string
-  patientId: number
-  patientName: string
-  record: MedicalRecord
-  reload: () => void
-  canWrite: boolean
-  // The full page (request 224): the note fills the screen, with Seen by.
-  fullPage?: boolean
-  // The person signed in, with their room, for Seen by (request 225).
-  me?: string
-  // Prescription and Request lab inside the note (request 227d): a doctor
-  // prescribes; anybody with medical record access requests a lab test.
-  canPrescribe?: boolean
-  canRequestLab?: boolean
-}
-
-// A medicine the doctor charts with the note.
-type NewMedicine = {
-  name: string
-  strength: string
-  dose: string
-  route: string
-  howOften: string
-}
-
-const voidedOf = (line: {
-  voided_at: string | null
-  void_reason: string | null
-  voider: { full_name: string } | null
-}) => (line.voided_at ? { reason: line.void_reason, by: line.voider?.full_name ?? null } : null)
-
-// ===== 1. The patient's visit now, for Send to the nurses =====
-async function openVisitOf(
-  client: SupabaseClient,
-  patientId: number,
-): Promise<{ id: number; room: string } | null> {
-  const { data } = await client
-    .from('queue_entries')
-    .select('id, room:rooms(name)')
-    .eq('patient_id', patientId)
-    .neq('status', 'done')
-    .order('created_at', { ascending: false })
-    .limit(1)
-  const row = (data as unknown as { id: number; room: { name: string } | null }[] | null)?.[0]
-  return row ? { id: row.id, room: row.room?.name ?? '' } : null
-}
+import {
+  type Props,
+  type NewMedicine,
+  openVisitOf,
+  comeBackWords,
+  voidedOf,
+} from './consultation/shared'
+import { OrderBox } from './consultation/OrderBox'
+import { MedicinesForChart } from './consultation/MedicinesForChart'
+import { ComeBack } from './consultation/ComeBack'
 
 // ===== 2. The notes, and Write a consultation =====
 export default function ConsultationsSection({
@@ -271,11 +205,11 @@ export default function ConsultationsSection({
               }}
             />
           ) : null}
-          <div className={styles.field}>
+          <div className={lineStyles.field}>
             <label htmlFor="consult-title">Title (optional)</label>
             <input
               id="consult-title"
-              className={styles.input}
+              className={lineStyles.input}
               maxLength={120}
               placeholder="e.g. Review of fever"
               value={parts.title}
@@ -286,16 +220,19 @@ export default function ConsultationsSection({
               (request 225: "the system is supposed to know which consultant
               is logged in, their name, and which room"). */}
           {fullPage && seenBy ? (
-            <p className={styles.seenBy}>
+            <p className={consultStyles.seenBy}>
               Seen by <b>{seenBy}</b>
             </p>
           ) : null}
           {NOTE_PARTS.map((part) => (
-            <div className={`${styles.field} ${fullPage ? styles.sheetRow : ''}`} key={part.key}>
+            <div
+              className={`${lineStyles.field} ${fullPage ? lineStyles.sheetRow : ''}`}
+              key={part.key}
+            >
               <label htmlFor={`consult-${part.key}`}>{part.label}</label>
               <textarea
                 id={`consult-${part.key}`}
-                className={styles.input}
+                className={lineStyles.input}
                 placeholder={part.hint}
                 maxLength={4000}
                 value={parts[part.key]}
@@ -325,139 +262,15 @@ export default function ConsultationsSection({
 
           {/* ===== 3b. Comes back (request 317) =====
               Pick a common gap, or a date. Tap the chosen one again to clear. */}
-          <div className={`${styles.field} ${fullPage ? styles.sheetRow : ''}`}>
-            <span id="consult-come-back">Comes back</span>
-            <div className={styles.phrases} role="group" aria-labelledby="consult-come-back">
-              {COME_BACK.map(([words, days]) => {
-                const day = afterDays(days)
-                return (
-                  <button
-                    key={words}
-                    type="button"
-                    className={styles.phrase}
-                    aria-pressed={parts.comeBack === day}
-                    onClick={() =>
-                      setParts({ ...parts, comeBack: parts.comeBack === day ? '' : day })
-                    }
-                  >
-                    {words}
-                  </button>
-                )
-              })}
-              <input
-                aria-label="Comes back on another date"
-                className={styles.input}
-                type="date"
-                min={afterDays(1)}
-                max={afterDays(366)}
-                value={parts.comeBack}
-                onChange={(event) => setParts({ ...parts, comeBack: event.target.value })}
-              />
-            </div>
-            {parts.comeBack ? (
-              <p className={styles.muted}>
-                Comes back {comeBackWords(parts.comeBack)}. The patient gets a reminder.
-              </p>
-            ) : null}
-          </div>
+          <ComeBack fullPage={fullPage} parts={parts} setParts={setParts} />
 
           {/* ===== 4. Medicines for the chart, in their own box ===== */}
-          <div className={styles.medicinesCard}>
-            <div className={styles.medicinesHead}>
-              <div className={styles.chartIntro}>
-                <b>Medicines for the chart</b>
-                <p className={styles.muted}>
-                  Chosen once here, they go onto the medication chart for the nurses.
-                </p>
-              </div>
-              <button
-                type="button"
-                className={styles.small}
-                onClick={() =>
-                  setMedicines([
-                    ...medicines,
-                    { name: '', strength: '', dose: '', route: '', howOften: '' },
-                  ])
-                }
-              >
-                + Add a medicine
-              </button>
-            </div>
-            {medicines.map((medicine, at) => (
-              <div key={at} className={styles.medicineLine}>
-                <div className={styles.fields}>
-                  <div className={`${styles.field} ${styles.fieldWide}`}>
-                    <label htmlFor={`consult-med-${at}`}>Medicine</label>
-                    <MedicinePicker
-                      client={client}
-                      staffId={staffId}
-                      id={`consult-med-${at}`}
-                      name={medicine.name}
-                      strength={medicine.strength}
-                      onChange={(name, strength) =>
-                        setMedicines(
-                          medicines.map((m, i) => (i === at ? { ...m, name, strength } : m)),
-                        )
-                      }
-                    />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor={`consult-dose-${at}`}>Dose</label>
-                    <OptionSelect
-                      client={client}
-                      staffId={staffId}
-                      list="dose"
-                      id={`consult-dose-${at}`}
-                      value={medicine.dose}
-                      onChange={(dose) =>
-                        setMedicines(medicines.map((m, i) => (i === at ? { ...m, dose } : m)))
-                      }
-                      placeholder="Choose the dose"
-                      otherLabel="Type the dose"
-                    />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor={`consult-route-${at}`}>Route</label>
-                    <SearchSelect
-                      id={`consult-route-${at}`}
-                      value={medicine.route}
-                      placeholder="IV, IM, Oral…"
-                      options={ROUTES.map((route) => ({ value: route, label: route }))}
-                      onChange={(route) =>
-                        setMedicines(medicines.map((m, i) => (i === at ? { ...m, route } : m)))
-                      }
-                      onOther={(route) =>
-                        route &&
-                        setMedicines(medicines.map((m, i) => (i === at ? { ...m, route } : m)))
-                      }
-                    />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor={`consult-often-${at}`}>How often</label>
-                    <OptionSelect
-                      client={client}
-                      staffId={staffId}
-                      list="frequency"
-                      id={`consult-often-${at}`}
-                      value={medicine.howOften}
-                      onChange={(howOften) =>
-                        setMedicines(medicines.map((m, i) => (i === at ? { ...m, howOften } : m)))
-                      }
-                      placeholder="Choose how often"
-                      otherLabel="Type how often"
-                    />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className={styles.small}
-                  onClick={() => setMedicines(medicines.filter((_, i) => i !== at))}
-                >
-                  Remove this medicine
-                </button>
-              </div>
-            ))}
-          </div>
+          <MedicinesForChart
+            setMedicines={setMedicines}
+            medicines={medicines}
+            client={client}
+            staffId={staffId}
+          />
 
           {/* ===== 4a. Prescription and Request lab, sent on their own
               (request 227d): the same forms as the buttons at the top of
@@ -497,12 +310,14 @@ export default function ConsultationsSection({
 
           {/* ===== 4b. Save and Cancel, apart from everything else, on the
               right, and always in view on the full page (request 225). ===== */}
-          <div className={`${styles.formFoot} ${fullPage ? styles.formFootStick : ''}`}>
+          <div
+            className={`${consultStyles.formFoot} ${fullPage ? consultStyles.formFootStick : ''}`}
+          >
             {problem ? <p className={styles.error}>{problem}</p> : <span />}
-            <div className={styles.formButtons}>
+            <div className={consultStyles.formButtons}>
               {fullPage ? (
                 <Link
-                  className={styles.small}
+                  className={lineStyles.small}
                   href={`/patients/record/?p=${patientId}`}
                   onClick={() => draft.clear()}
                 >
@@ -510,7 +325,7 @@ export default function ConsultationsSection({
                 </Link>
               ) : (
                 <button
-                  className={styles.small}
+                  className={lineStyles.small}
                   disabled={busy}
                   onClick={() => {
                     setAdding(false)
@@ -524,7 +339,7 @@ export default function ConsultationsSection({
                 </button>
               )}
               <button
-                className={`${styles.small} ${styles.primary} ${styles.bigSave}`}
+                className={`${lineStyles.small} ${lineStyles.primary} ${lineStyles.bigSave}`}
                 disabled={busy}
                 onClick={save}
               >
@@ -537,7 +352,7 @@ export default function ConsultationsSection({
         <div className={styles.actions}>
           {fullPage ? (
             <button
-              className={`${styles.small} ${styles.primary}`}
+              className={`${lineStyles.small} ${lineStyles.primary}`}
               onClick={() => {
                 setSaved(false)
                 setAdding(true)
@@ -548,7 +363,7 @@ export default function ConsultationsSection({
           ) : (
             // The note opens on its own full page (request 224).
             <Link
-              className={`${styles.small} ${styles.primary}`}
+              className={`${lineStyles.small} ${lineStyles.primary}`}
               href={`/patients/record/consult/?p=${patientId}`}
             >
               + Write a consultation
@@ -575,25 +390,25 @@ export default function ConsultationsSection({
             onCancel={() => setSending(false)}
           />
         ) : (
-          <div className={styles.saveDone}>
+          <div className={chartStyles.saveDone}>
             <b>{savedWords}</b>
             <div className={styles.actions}>
               <button
-                className={`${styles.small} ${styles.primary}`}
+                className={`${lineStyles.small} ${lineStyles.primary}`}
                 onClick={() => setSending(true)}
               >
                 Send to the nurses
               </button>
               {/* Tests from the same place as the note (request 219c, number 5). */}
-              <Link className={styles.small} href={`/lab/request/?p=${patientId}`}>
+              <Link className={lineStyles.small} href={`/lab/request/?p=${patientId}`}>
                 Request lab
               </Link>
               {fullPage ? (
-                <Link className={styles.small} href={`/patients/record/?p=${patientId}`}>
+                <Link className={lineStyles.small} href={`/patients/record/?p=${patientId}`}>
                   Back to the record
                 </Link>
               ) : (
-                <button className={styles.small} onClick={() => setSaved(false)}>
+                <button className={lineStyles.small} onClick={() => setSaved(false)}>
                   Not now
                 </button>
               )}
@@ -656,11 +471,11 @@ export default function ConsultationsSection({
               : undefined
           }
         >
-          <dl className={styles.consult}>
+          <dl className={lineStyles.consult}>
             {NOTE_PARTS.filter((part) => line[part.key]).map((part) => (
               <div key={part.key}>
                 <dt>{part.label}</dt>
-                <dd className={styles.note}>{line[part.key]}</dd>
+                <dd className={lineStyles.note}>{line[part.key]}</dd>
               </div>
             ))}
             {line.come_back_on ? (
@@ -675,46 +490,10 @@ export default function ConsultationsSection({
     </>
   )
   return fullPage ? (
-    <div className={styles.fullNote}>{body}</div>
+    <div className={consultStyles.fullNote}>{body}</div>
   ) : (
     <Section title="Consultation notes" count={count} open={canWrite}>
       {body}
     </Section>
-  )
-}
-
-// ===== 7. A box that opens Prescription or Request lab in place =====
-// Closed: a title, one line saying what it does, and the button. Open: the
-// form. "Done" after sending closes it, ready for another.
-function OrderBox({
-  title,
-  explain,
-  openLabel,
-  render,
-}: {
-  title: string
-  explain: string
-  openLabel: string
-  render: (close: () => void) => React.ReactNode
-}) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className={styles.medicinesCard}>
-      <div className={styles.medicinesHead}>
-        <div className={styles.chartIntro}>
-          <b>{title}</b>
-          <p className={styles.muted}>{explain}</p>
-        </div>
-        <button
-          type="button"
-          className={styles.small}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? 'Close' : `+ ${openLabel}`}
-        </button>
-      </div>
-      {open ? <div className={styles.orderForm}>{render(() => setOpen(false))}</div> : null}
-    </div>
   )
 }

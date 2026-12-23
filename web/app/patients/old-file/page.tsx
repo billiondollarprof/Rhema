@@ -36,6 +36,8 @@
  * Never: register silently over a patient with the same phone. Never show
  * the old file's contents here: only somebody with the medical record may
  * open it.
+ *
+ * Its pieces are in _parts/ (request 363, 2026-12-23).
  */
 'use client'
 
@@ -44,18 +46,13 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AppShell from '@/components/shell/AppShell'
 import Icon from '@/components/shell/Icon'
-import FilePicker from '../_parts/FilePicker'
 import FamilyDetailsForm, { checkFamily, tidyFamily } from '../_parts/FamilyDetailsForm'
-import OptionSelect from '@/components/options/OptionSelect'
-import SearchSelect from '@/components/options/SearchSelect'
 import styles from '../_parts/patients.module.css'
-import { lastSeenWords } from '../_parts/PatientDetail'
+import fileStyles from '../_parts/files.module.css'
+import payStyles from '../_parts/payments/payments.module.css'
 import type { ReadyFile } from '@/lib/files/files'
 import { attachFiles } from '@/lib/patients/patientFiles'
 import {
-  ANTENATAL_EDUCATION,
-  ANTENATAL_MARITAL,
-  ANTENATAL_RELIGION,
   cleanPhone,
   EMPTY_FAMILY,
   familyNumber,
@@ -67,15 +64,16 @@ import {
   type Family,
   type FamilyDetails,
   saveAntenatalDetails,
-  startFamily,
   type Category,
   type PatientCard,
   type PatientResult,
   type Sex,
 } from '@/lib/patients/patients'
-import { ageFrom } from '@/lib/patients/age'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
+import { SamePhone } from './_parts/SamePhone'
+import { OldFileSaved } from './_parts/OldFileSaved'
+import { OldFileForm } from './_parts/OldFileForm'
 
 export default function OldFilePage() {
   const auth = useAuth()
@@ -343,99 +341,25 @@ export default function OldFilePage() {
   if (saved) {
     return (
       <AppShell>
-        <div className={styles.page}>
-          <div className={styles.head}>
-            <h2>{savedFamily ? 'Family registered' : 'Patient registered'}</h2>
-          </div>
-          {/* A new family: its name, number and the day it was registered. */}
-          {savedFamily ? (
-            <div className={styles.familyBanner}>
-              <Icon name="users" size={18} />
-              <span>
-                <b>{savedFamily.name}</b> family · {savedFamily.family_number} · registered{' '}
-                {new Date(savedFamily.created_at).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </span>
-            </div>
-          ) : null}
-          <div className={styles.ok}>
-            <Icon name="file" size={22} />
-            <div>
-              <small className={styles.muted}>Patient number</small>
-              <br />
-              <b>{saved.patient_number}</b>
-            </div>
-          </div>
-          <p className={styles.muted}>
-            {saved.phone ? `${saved.full_name} · ${saved.phone}` : saved.full_name}
-          </p>
-          {progress ? <p className={styles.muted}>{progress}</p> : null}
-          {!progress ? (
-            <p className={failed.length ? styles.error : styles.muted}>
-              {sentCount === 0 && failed.length === 0
-                ? 'No file attached.'
-                : sentCount === 1
-                  ? '1 file attached.'
-                  : `${sentCount} files attached.`}
-              {failed.length
-                ? ` ${failed.length === 1 ? '1 file was' : `${failed.length} files were`} not sent. Check the network and try again.`
-                : ''}
-            </p>
-          ) : null}
-          <div className={styles.buttons}>
-            {failed.length && !progress ? (
-              <button
-                className={`${styles.button} ${styles.primary}`}
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true)
-                  await sendFiles(saved, failed)
-                  setBusy(false)
-                }}
-              >
-                Try again
-              </button>
-            ) : null}
-            {/* A family: add the next member from their old file too
-                (request 227o), the same as on Register patient. */}
-            {saved.category === 'family' ? (
-              <button
-                className={`${styles.button} ${styles.primary}`}
-                disabled={busy || joining}
-                onClick={async () => {
-                  setJoining(true)
-                  const family = await startFamily(client, saved.id)
-                  setJoining(false)
-                  if (!family) {
-                    setProblem('The family could not be started. Check the network and try again.')
-                    return
-                  }
-                  router.push(`/patients/old-file/?family=${family}`)
-                  setFamilyId(family)
-                  startAgain()
-                  setCategory('family')
-                }}
-              >
-                <Icon name="users" size={16} />{' '}
-                {joining
-                  ? 'Starting…'
-                  : savedFamily
-                    ? 'Add another family member'
-                    : 'Add family member'}
-              </button>
-            ) : null}
-            {problem ? <p className={styles.error}>{problem}</p> : null}
-            <button className={styles.button} disabled={busy} onClick={startAgain}>
-              Register another old file
-            </button>
-            <Link className={styles.button} href={`/patients/?p=${saved.id}`}>
-              Open patient
-            </Link>
-          </div>
-        </div>
+        <OldFileSaved
+          savedFamily={savedFamily}
+          saved={saved}
+          progress={progress}
+          failed={failed}
+          sentCount={sentCount}
+          busy={busy}
+          setBusy={setBusy}
+          sendFiles={sendFiles}
+          joining={joining}
+          setJoining={setJoining}
+          client={client}
+          setProblem={setProblem}
+          router={router}
+          setFamilyId={setFamilyId}
+          startAgain={startAgain}
+          setCategory={setCategory}
+          problem={problem}
+        />
       </AppShell>
     )
   }
@@ -452,38 +376,7 @@ export default function OldFilePage() {
 
         {/* ===== 5. A patient with this phone number already ===== */}
         {matches.length > 0 ? (
-          <div className={styles.warn} role="alert">
-            <b>This phone number is already registered</b>
-            <p className={styles.muted}>
-              Use this patient, unless it is someone else on the same phone.
-            </p>
-            {matches.map((match) => (
-              <div
-                key={match.id}
-                className={`${styles.result} ${styles.match}`}
-                style={{ cursor: 'default' }}
-              >
-                <div>
-                  <b>{match.full_name}</b>
-                  <small>
-                    {match.patient_number} · {match.phone}
-                  </small>
-                  <small>Last seen: {lastSeenWords(match.last_seen)}</small>
-                </div>
-                <button
-                  className={`${styles.button} ${styles.primary}`}
-                  onClick={() => router.push(`/patients/?p=${match.id}`)}
-                >
-                  Use this patient
-                </button>
-              </div>
-            ))}
-            <div className={styles.buttons}>
-              <button className={styles.button} disabled={busy} onClick={() => save(true)}>
-                No, register a new patient
-              </button>
-            </div>
-          </div>
+          <SamePhone matches={matches} router={router} busy={busy} save={save} />
         ) : null}
 
         {/* ===== 5b. The category, before anything else (request 228b) ===== */}
@@ -523,7 +416,7 @@ export default function OldFilePage() {
             />
             {!addingMember ? (
               <>
-                <p className={styles.familyNote}>A family needs at least one member.</p>
+                <p className={payStyles.familyNote}>A family needs at least one member.</p>
                 <div className={styles.buttons}>
                   <button
                     className={`${styles.button} ${styles.familyButton}`}
@@ -551,7 +444,7 @@ export default function OldFilePage() {
                 </div>
               </>
             ) : (
-              <div className={styles.familyBanner}>
+              <div className={fileStyles.familyBanner}>
                 <Icon name="users" size={18} />
                 <span>
                   First member of the <b>{family.name.trim()}</b> family
@@ -563,325 +456,41 @@ export default function OldFilePage() {
 
         {/* ===== 6. Name, phone, and the old file ===== */}
         {!category || (newFamily && !addingMember) ? null : (
-          <div className={styles.card}>
-            {/* The month the file was first opened, first, because files are
-              entered a month at a time (request 211). */}
-            <div className={styles.field}>
-              <label htmlFor="old-month">Month first registered (optional)</label>
-              <input
-                id="old-month"
-                className={styles.input}
-                type="month"
-                min="1950-01"
-                max={new Date().toISOString().slice(0, 7)}
-                value={month}
-                onChange={(event) => setMonth(event.target.value)}
-              />
-              <small className={styles.muted}>
-                Stays the same for the next file, until you change it.
-              </small>
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="old-name">Full name</label>
-              <input
-                id="old-name"
-                className={styles.input}
-                maxLength={120}
-                autoComplete="off"
-                value={name}
-                aria-invalid={tried && nameWrong ? 'true' : undefined}
-                onChange={(event) => setName(event.target.value)}
-              />
-              {tried && nameWrong ? <small className={styles.error}>{nameWrong}</small> : null}
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="old-phone">Phone number (optional)</label>
-              <input
-                id="old-phone"
-                className={styles.input}
-                inputMode="tel"
-                autoComplete="off"
-                placeholder="08031234567"
-                value={phone}
-                aria-invalid={tried && phoneWrong ? 'true' : undefined}
-                onChange={(event) => setPhone(event.target.value)}
-              />
-              {tried && phoneWrong ? <small className={styles.error}>{phoneWrong}</small> : null}
-            </div>
-            <div className={styles.fields2}>
-              <div className={styles.field}>
-                <label htmlFor="old-born">Date of birth (optional)</label>
-                <input
-                  id="old-born"
-                  type="date"
-                  className={styles.input}
-                  max={new Date().toISOString().slice(0, 10)}
-                  value={born}
-                  aria-invalid={bornWrong ? 'true' : undefined}
-                  onChange={(event) => setBorn(event.target.value)}
-                />
-                {bornWrong ? <small className={styles.error}>{bornWrong}</small> : null}
-                {born && !bornWrong ? (
-                  <small className={styles.hint}>Age: {ageFrom(born)}</small>
-                ) : null}
-              </div>
-              <div className={styles.field}>
-                <label>Sex (optional)</label>
-                <div className={styles.segments} role="group" aria-label="Sex">
-                  {(['female', 'male'] as Sex[]).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={sex === value}
-                      onClick={() => setSex(sex === value ? null : value)}
-                    >
-                      {value === 'female' ? 'Female' : 'Male'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            {/* Joining a family that exists: the category can still change
-              here, to register this person on their own. */}
-            {familyId ? (
-              <div className={styles.field}>
-                <label>Patient category</label>
-                <div className={styles.segments} role="group" aria-label="Patient category">
-                  {(
-                    [
-                      ['individual', 'Individual'],
-                      ['family', 'Family'],
-                      ['antenatal', 'Antenatal'],
-                    ] as [Category, string][]
-                  ).map(([value, words]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={category === value}
-                      onClick={() => setCategory(value)}
-                    >
-                      {words}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            {familyCard ? (
-              <p className={styles.familyNote}>
-                Joining family <b>{familyCard}</b>. Choose another category to register this person
-                on their own.
-              </p>
-            ) : null}
-            {/* ===== The antenatal card's details, when Antenatal is chosen
-              (request 227o) ===== */}
-            {category === 'antenatal' ? (
-              <div className={styles.anteBox}>
-                <b>Antenatal details</b>
-                <div className={styles.fields2}>
-                  {(
-                    [
-                      ['client_marital_status', 'Marital status', ANTENATAL_MARITAL, false],
-                      ['client_religion', 'Religion', ANTENATAL_RELIGION, true],
-                      ['client_education', 'Level of education', ANTENATAL_EDUCATION, true],
-                    ] as [keyof typeof emptyAntenatal, string, string[], boolean][]
-                  ).map(([key, label, answers, other]) => (
-                    <div key={key} className={styles.field}>
-                      <label htmlFor={`old-${key}`}>{label}</label>
-                      <SearchSelect
-                        id={`old-${key}`}
-                        value={antenatal[key]}
-                        placeholder="Choose"
-                        options={answers.map((answer) => ({ value: answer, label: answer }))}
-                        onChange={setAnte(key)}
-                        onOther={other ? (typed) => typed && setAnte(key)(typed) : undefined}
-                      />
-                    </div>
-                  ))}
-                  <div className={styles.field}>
-                    <label htmlFor="old-client_occupation">Occupation</label>
-                    <input
-                      id="old-client_occupation"
-                      className={styles.input}
-                      maxLength={80}
-                      placeholder="e.g. Trader"
-                      value={antenatal.client_occupation}
-                      onChange={(event) => setAnte('client_occupation')(event.target.value)}
-                    />
-                  </div>
-                </div>
-                <b>Next of kin</b>
-                <div className={styles.fields2}>
-                  <div className={styles.field}>
-                    <label htmlFor="old-kin_occupation">Occupation</label>
-                    <input
-                      id="old-kin_occupation"
-                      className={styles.input}
-                      maxLength={80}
-                      placeholder="e.g. Driver"
-                      value={antenatal.kin_occupation}
-                      onChange={(event) => setAnte('kin_occupation')(event.target.value)}
-                    />
-                  </div>
-                  {(
-                    [
-                      ['kin_religion', 'Religion', ANTENATAL_RELIGION],
-                      ['kin_education', 'Level of education', ANTENATAL_EDUCATION],
-                    ] as [keyof typeof emptyAntenatal, string, string[]][]
-                  ).map(([key, label, answers]) => (
-                    <div key={key} className={styles.field}>
-                      <label htmlFor={`old-${key}`}>{label}</label>
-                      <SearchSelect
-                        id={`old-${key}`}
-                        value={antenatal[key]}
-                        placeholder="Choose"
-                        options={answers.map((answer) => ({ value: answer, label: answer }))}
-                        onChange={setAnte(key)}
-                        onOther={(typed) => typed && setAnte(key)(typed)}
-                      />
-                    </div>
-                  ))}
-                  <div className={styles.field}>
-                    <label htmlFor="old-kin_age">Age</label>
-                    <input
-                      id="old-kin_age"
-                      className={styles.input}
-                      inputMode="numeric"
-                      placeholder="e.g. 40"
-                      value={antenatal.kin_age}
-                      onChange={(event) =>
-                        setAnte('kin_age')(event.target.value.replace(/\D/g, '').slice(0, 3))
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : null}
-            {/* ===== More details, folded (2026-11-16) ===== */}
-            <details className={styles.more}>
-              <summary>More details (optional): address, next of kin, email</summary>
-              <div className={styles.field}>
-                <label htmlFor="old-address">Address</label>
-                <input
-                  id="old-address"
-                  className={styles.input}
-                  maxLength={200}
-                  value={more.address}
-                  onChange={(event) => setMorePart('address')(event.target.value)}
-                />
-              </div>
-              <div className={styles.fields2}>
-                <div className={styles.field}>
-                  <label htmlFor="old-town">Town / City</label>
-                  <OptionSelect
-                    client={client}
-                    staffId={staff.id}
-                    list="town"
-                    id="old-town"
-                    value={more.town}
-                    onChange={setMorePart('town')}
-                    placeholder="Choose the town"
-                    otherLabel="Type the town"
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="old-lga">Local government (LGA)</label>
-                  <OptionSelect
-                    client={client}
-                    staffId={staff.id}
-                    list="lga"
-                    id="old-lga"
-                    value={more.lga}
-                    onChange={setMorePart('lga')}
-                    placeholder="Choose the LGA"
-                    otherLabel="Type the local government"
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="old-state">State</label>
-                  <OptionSelect
-                    client={client}
-                    staffId={staff.id}
-                    list="state"
-                    id="old-state"
-                    value={more.state}
-                    onChange={setMorePart('state')}
-                    placeholder="Choose the State"
-                    otherLabel="Type the State"
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="old-email">Email</label>
-                  <input
-                    id="old-email"
-                    className={styles.input}
-                    type="email"
-                    inputMode="email"
-                    value={more.email}
-                    aria-invalid={tried && emailWrong ? 'true' : undefined}
-                    onChange={(event) => setMorePart('email')(event.target.value)}
-                  />
-                  {tried && emailWrong ? (
-                    <small className={styles.error}>{emailWrong}</small>
-                  ) : null}
-                </div>
-              </div>
-              <span className={styles.fieldTitle}>Next of kin</span>
-              <div className={styles.fields2}>
-                <div className={styles.field}>
-                  <label htmlFor="old-kin-name">Full name</label>
-                  <input
-                    id="old-kin-name"
-                    className={styles.input}
-                    maxLength={120}
-                    value={more.kinName}
-                    onChange={(event) => setMorePart('kinName')(event.target.value)}
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="old-kin-relationship">Relationship</label>
-                  <OptionSelect
-                    client={client}
-                    staffId={staff.id}
-                    list="relationship"
-                    id="old-kin-relationship"
-                    value={more.kinRelationship}
-                    onChange={setMorePart('kinRelationship')}
-                    placeholder="Choose the relationship"
-                    otherLabel="Type the relationship"
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="old-kin-phone">Phone</label>
-                  <input
-                    id="old-kin-phone"
-                    className={styles.input}
-                    inputMode="tel"
-                    placeholder="08031234567"
-                    value={more.kinPhone}
-                    aria-invalid={tried && kinPhoneWrong ? 'true' : undefined}
-                    onChange={(event) => setMorePart('kinPhone')(event.target.value)}
-                  />
-                  {tried && kinPhoneWrong ? (
-                    <small className={styles.error}>{kinPhoneWrong}</small>
-                  ) : null}
-                </div>
-              </div>
-            </details>
-            <div className={styles.field}>
-              <span className={styles.fieldTitle}>Old file (optional)</span>
-              <FilePicker files={files} onChange={setFiles} disabled={busy} />
-            </div>
-            {problem ? <p className={styles.error}>{problem}</p> : null}
-            <div className={styles.buttons}>
-              <button
-                className={`${styles.button} ${styles.primary}`}
-                disabled={busy}
-                onClick={() => save()}
-              >
-                {busy ? 'Saving…' : newFamily ? 'Save family and member' : 'Save patient'}
-              </button>
-            </div>
-          </div>
+          <OldFileForm
+            month={month}
+            setMonth={setMonth}
+            name={name}
+            tried={tried}
+            nameWrong={nameWrong}
+            setName={setName}
+            phone={phone}
+            phoneWrong={phoneWrong}
+            setPhone={setPhone}
+            born={born}
+            bornWrong={bornWrong}
+            setBorn={setBorn}
+            sex={sex}
+            setSex={setSex}
+            familyId={familyId}
+            category={category}
+            setCategory={setCategory}
+            familyCard={familyCard}
+            emptyAntenatal={emptyAntenatal}
+            antenatal={antenatal}
+            setAnte={setAnte}
+            more={more}
+            setMorePart={setMorePart}
+            client={client}
+            staff={staff}
+            emailWrong={emailWrong}
+            kinPhoneWrong={kinPhoneWrong}
+            files={files}
+            setFiles={setFiles}
+            busy={busy}
+            problem={problem}
+            save={save}
+            newFamily={newFamily}
+          />
         )}
       </div>
     </AppShell>

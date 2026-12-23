@@ -23,6 +23,8 @@ import PatientFilesCard from './_parts/PatientFilesCard'
 import SendToRoom from './_parts/SendToRoom'
 import PatientDetail, { lastSeenWords } from './_parts/PatientDetail'
 import styles from './_parts/patients.module.css'
+import findStyles from './_parts/find.module.css'
+import payStyles from './_parts/payments/payments.module.css'
 import { ageFrom } from '@/lib/patients/age'
 import {
   getPatient,
@@ -154,11 +156,11 @@ function FindPatient() {
             back to the search (Anthony, 2026-11-09: "when you click on a
             patient... it should open a new screen... What if the names are
             plenty?"). The search and its results are kept for the way back. */}
-        <div className={chosenId ? styles.patientScreen : styles.searchScreen}>
+        <div className={chosenId ? payStyles.patientScreen : payStyles.searchScreen}>
           {/* ===== 3. Search box and results ===== */}
           {chosenId ? null : (
-            <div className={styles.list}>
-              <label className={styles.search}>
+            <div className={findStyles.list}>
+              <label className={findStyles.search}>
                 <Icon name="find" size={18} />
                 <input
                   aria-label="Search by name, patient number or phone"
@@ -174,10 +176,10 @@ function FindPatient() {
               {families.map((family) => (
                 <button
                   key={`family-${family.id}`}
-                  className={`${styles.result} ${styles.familyResult}`}
+                  className={`${findStyles.result} ${findStyles.familyResult}`}
                   onClick={() => setTyped(family.family_number)}
                 >
-                  <i className={styles.familyIcon}>
+                  <i className={payStyles.familyIcon}>
                     <Icon name="users" size={18} />
                   </i>
                   <div>
@@ -187,7 +189,7 @@ function FindPatient() {
                       {family.members === 1 ? '1 member' : `${family.members} members`}
                     </small>
                   </div>
-                  <span className={styles.tag}>Family</span>
+                  <span className={findStyles.tag}>Family</span>
                 </button>
               ))}
               {/^FAM-?\d+$/i.test(typed.trim()) && shownResults.length > 0 ? (
@@ -199,10 +201,10 @@ function FindPatient() {
                 </p>
               ) : null}
               {shownResults.map((patient) => (
-                <div key={patient.id} className={styles.resultBox}>
-                  <div className={styles.resultRow}>
+                <div key={patient.id} className={payStyles.resultBox}>
+                  <div className={findStyles.resultRow}>
                     <button
-                      className={styles.result}
+                      className={findStyles.result}
                       aria-current={chosenId === patient.id ? 'true' : undefined}
                       onClick={() => {
                         cameFromList.current = true
@@ -224,13 +226,13 @@ function FindPatient() {
                     (Anthony, 2026-11-02: "remove in hospital and then put the
                     actual tags"). */}
                       {patient.open_visit ? (
-                        <span className={`${styles.tag} ${styles.tagBusy}`}>
+                        <span className={`${findStyles.tag} ${findStyles.tagBusy}`}>
                           {STATUS_LABELS[patient.open_visit.status as QueueStatus] ??
                             patient.open_visit.status}
                           {patient.open_visit.room ? ` · ${patient.open_visit.room}` : ''}
                         </span>
                       ) : (
-                        <span className={styles.tag}>
+                        <span className={findStyles.tag}>
                           {CATEGORY_LABELS[patient.category] ?? patient.category}
                           {patient.family ? ` · ${patient.family.family_number}` : ''}
                         </span>
@@ -262,7 +264,7 @@ function FindPatient() {
                     />
                   ) : null}
                   {sentTo?.id === patient.id ? (
-                    <p className={styles.sentNote}>
+                    <p className={payStyles.sentNote}>
                       {patient.full_name} sent to {sentTo.room}.
                     </p>
                   ) : null}

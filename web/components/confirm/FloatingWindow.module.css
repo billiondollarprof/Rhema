@@ -26,7 +26,9 @@
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
 }
 
-.window h3 {
+/* The name twice: a window opened inside a card keeps its own title, whatever
+   the card says about titles (2026-12-23). */
+.window.window h3 {
   margin: 0;
   font-size: 18px;
   text-align: center;
@@ -126,7 +128,7 @@
     padding: 14px;
     gap: 8px;
   }
-  .window h3 {
+  .window.window h3 {
     font-size: 16px;
   }
   .button,

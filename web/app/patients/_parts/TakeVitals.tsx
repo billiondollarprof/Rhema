@@ -24,7 +24,8 @@
 import { Fragment, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
-import recordStyles from '../record/_parts/record.module.css'
+import findStyles from './find.module.css'
+import lineStyles from '../record/_parts/lines.module.css'
 import {
   EMPTY_GLUCOSE,
   GlucoseBox,
@@ -142,7 +143,7 @@ export default function TakeVitals({ client, staffId, patientId, patientName, on
   if (saved) {
     return (
       <section className={styles.card} aria-label="Vital signs saved">
-        <div className={styles.ok}>
+        <div className={findStyles.ok}>
           <b>Vital signs saved for {patientName}</b>
         </div>
         <p>{saved.join(' · ')}</p>
@@ -163,7 +164,7 @@ export default function TakeVitals({ client, staffId, patientId, patientName, on
         <b>Take vitals for {patientName}</b>
         <p className={styles.muted}>Fill in what you measured. Leave the rest empty.</p>
       </div>
-      <div className={recordStyles.fields}>
+      <div className={lineStyles.fields}>
         <GlucoseBox
           id="desk-vit-glucose"
           glucose={glucose}
@@ -174,7 +175,7 @@ export default function TakeVitals({ client, staffId, patientId, patientName, on
         />
         {BOXES.map((box) => (
           <Fragment key={box.key}>
-            <div className={recordStyles.field}>
+            <div className={lineStyles.field}>
               <label htmlFor={`desk-vit-${box.key}`}>{box.label}</label>
               <VitalPick
                 id={`desk-vit-${box.key}`}
@@ -190,7 +191,7 @@ export default function TakeVitals({ client, staffId, patientId, patientName, on
             </div>
             {/* BMI right under the weight and height, as they are picked (235). */}
             {box.key === 'height_cm' && bmi ? (
-              <p className={`${recordStyles.fieldWide} ${recordStyles.bmiLine}`}>{bmi}</p>
+              <p className={`${lineStyles.fieldWide} ${lineStyles.bmiLine}`}>{bmi}</p>
             ) : null}
           </Fragment>
         ))}

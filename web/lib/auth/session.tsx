@@ -36,81 +36,32 @@
  * The database keeps the lock too (request 328, 2026-12-15): a session is
  * unlocked there only by the PIN, stays unlocked while "seen" comes every 3
  * minutes, and is locked by "end". A call refused with 423 shows the PIN.
+ *
+ * Its pieces are in types.ts, codeWords.ts, loadPerson.ts and forgetPerson.ts (request 363, 2026-12-23).
  */
 'use client'
-
+import { forgetPerson } from './forgetPerson'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { EXPIRE_AFTER_MS, LOCK_AFTER_MS, isConfigured } from './config'
 import { CHECK_CANCELLED, robotPass } from './robot-check'
-import { wipeRecordCopy } from '@/lib/offline/recordCopy'
-import { wipeDrafts } from '@/lib/drafts/drafts'
-import { wipeCopy } from '@/lib/offline/patientCopy'
-import { isNetworkFailure } from '@/lib/offline/outbox'
 import { rememberEmail } from '@/lib/auth/known-emails'
-import { forgetAll } from '@/lib/cache/memory'
-import { SERVER_LOCKED, adoptSession, clientFor, dropClient, pendingClient } from './clients'
-import { endDeviceAlerts, forgetThisDevice } from '@/lib/attention/push'
+import { SERVER_LOCKED, adoptSession, clientFor, pendingClient } from './clients'
 import {
   type DeviceAccount,
   getAccount,
   getActiveId,
   listAccounts,
-  removeAccount,
   saveAccount,
   setActiveId,
   updateAccount,
 } from './device-accounts'
+import { type AuthState, type AuthStatus, type StaffMember, type UnlockResult } from './types'
+import { loadStaff, pinState, type PinState } from './loadPerson'
+import { LOCKED_WORDS, codeErrorMessage } from './codeWords'
 
-// ===== 1. Shapes =====
-export type AuthStatus =
-  'loading' | 'not-configured' | 'signed-out' | 'needs-pin' | 'confirm-email' | 'locked' | 'ready'
-
-export type StaffMember = {
-  id: string
-  full_name: string
-  role: string
-  can_admin: boolean
-  // Medical record access (doctors, nurses, the matron, the admin).
-  can_medical: boolean
-  // The Laboratory tick: may enter lab results (request 115).
-  can_lab: boolean
-  // The Pharmacy tick: may dispense (request 123).
-  can_pharmacy: boolean
-  // May send announcements to everybody (nurses and admins by default).
-  can_announce: boolean
-  room_id: number | null
-  // The room the admin gave them, e.g. "Consultant Room 1". Null if none.
-  room: { name: string; kind: string } | null
-}
-
-export type UnlockResult = 'ok' | 'wrong' | 'locked-out'
-
-type AuthState = {
-  status: AuthStatus
-  account: DeviceAccount | null
-  staff: StaffMember | null
-  // A short line for the sign in page, e.g. why somebody was signed out.
-  notice: string | null
-  client: SupabaseClient | null
-  requestCode: (email: string) => Promise<string | null>
-  verifyCode: (email: string, code: string) => Promise<string | null>
-  setPin: (pin: string) => Promise<string | null>
-  // Reads this person's staff row again (their room, their ticks), for
-  // the refresh button and when the app comes back to the front.
-  refreshStaff: () => Promise<void>
-  unlock: (pin: string) => Promise<UnlockResult>
-  // Forgot PIN on the lock screen: confirm with an email code, then a new PIN.
-  forgotPin: () => void
-  // Back from Forgot PIN to the PIN boxes (only when the PIN is not locked).
-  cancelForgotPin: () => void
-  // True while the PIN is locked after 5 wrong tries, so there is no going back.
-  pinLocked: boolean
-  lock: () => void
-  switchTo: (id: string) => Promise<void>
-  useAnotherAccount: () => void
-  signOut: () => Promise<void>
-}
+// Kept reachable from here, so nobody who uses them had to change.
+export { type AuthStatus, type StaffMember, type UnlockResult } from './types'
 
 const AuthContext = createContext<AuthState | null>(null)
 
@@ -118,64 +69,6 @@ export function useAuth(): AuthState {
   const value = useContext(AuthContext)
   if (!value) throw new Error('useAuth must be used inside <AuthProvider>')
   return value
-}
-
-// ===== 2. Small database questions =====
-// 'offline': the network failed, so nobody can say (request 224). null: the
-// database answered, and this person is not active staff.
-async function loadStaff(
-  client: SupabaseClient,
-  id: string,
-): Promise<StaffMember | null | 'offline'> {
-  const { data, error } = await client
-    .from('staff')
-    .select(
-      'id, full_name, role, can_admin, can_medical, can_lab, can_pharmacy, can_announce, room_id, room:rooms(name, kind)',
-    )
-    .eq('id', id)
-    .maybeSingle()
-  if (error && isNetworkFailure(error)) return 'offline'
-  return (data as StaffMember | null) ?? null
-}
-
-// The PIN's state: 'none' (no PIN yet), 'set', or 'locked' (5 wrong tries).
-type PinState = 'none' | 'set' | 'locked'
-async function pinState(client: SupabaseClient): Promise<PinState | 'offline'> {
-  const { data, error } = await client.rpc('my_pin_state')
-  if (error && isNetworkFailure(error)) return 'offline'
-  return data === 'set' || data === 'locked' ? data : 'none'
-}
-
-// What the person reads when the PIN locks (request 259).
-const LOCKED_WORDS =
-  'The PIN was wrong 5 times. Confirm it is you with a code sent to your email, then choose a new PIN.'
-
-// Turn Supabase's sign in errors into words a person can act on.
-function codeErrorMessage(code: string | undefined, fallback: string): string {
-  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
-    return 'Too many codes were asked for. Wait a minute, then try again.'
-  }
-  if (code === 'email_address_not_authorized') {
-    return 'This email cannot get codes yet. Until the hospital email is connected, only the main hospital address can sign in.'
-  }
-  // unexpected_failure (or a bare 500): the database refused an email with
-  // no waiting invitation.
-  if (
-    code === 'otp_disabled' ||
-    code === 'signup_disabled' ||
-    code === 'user_not_found' ||
-    code === 'unexpected_failure'
-  ) {
-    return 'We could not send a code to that email. Check it is the email your administrator invited.'
-  }
-  // The robot check (Cloudflare Turnstile) did not pass (request 284).
-  if (code === 'captcha_failed') {
-    return 'The security check did not pass. Try again.'
-  }
-  if (code === 'otp_expired') {
-    return 'That code is wrong or has run out. Ask for a new code.'
-  }
-  return fallback
 }
 
 // ===== 3. The provider every screen sits inside =====
@@ -192,31 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // ----- 3a. Sign one person out of this device only -----
   const signOutHere = useCallback(async (id: string, why: string | null) => {
-    // This person stops getting Call attention alerts on this device. A
-    // slow network never holds up signing out: after 3 seconds it carries on.
-    await Promise.race([
-      forgetThisDevice(clientFor(id)),
-      new Promise((done) => setTimeout(done, 3000)),
-    ])
-    try {
-      await clientFor(id).auth.signOut({ scope: 'local' })
-    } catch {
-      // Offline or already gone: still forget them on this device.
-    }
-    dropClient(id)
-    // The copy of recent patients and the records kept for no network go.
-    // Entries not sent yet STAY on this device and are sent when this person
-    // signs in here again (Anthony, 2026-11-17, request 224: "we just don't
-    // want them to lose data").
-    wipeCopy(id)
-    void wipeRecordCopy(id)
-    // Unsaved drafts go too (request 227j: "if they log out, it wipes").
-    void wipeDrafts(id)
-    // And what the screens kept in memory (request 145).
-    forgetAll(id)
-    removeAccount(id)
-    // Nobody left on this device: its alerts end too (request 327c).
-    if (listAccounts().length === 0) void endDeviceAlerts()
+    await forgetPerson(id)
     setAccount(null)
     setStaff(null)
     setClient(null)

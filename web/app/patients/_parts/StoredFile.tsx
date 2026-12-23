@@ -19,6 +19,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import FilePreview from './FilePreview'
 import styles from './patients.module.css'
+import fileStyles from './files.module.css'
 import { deleteFile, fetchFile } from '@/lib/files/files'
 import type { PatientFile } from '@/lib/patients/patientFiles'
 
@@ -77,7 +78,7 @@ export default function StoredFile({
         <small>It is gone for good. Keep the paper copy.</small>
         <div className={styles.buttons}>
           <button
-            className={`${buttonClass} ${styles.dangerButton}`}
+            className={`${buttonClass} ${fileStyles.dangerButton}`}
             onClick={remove}
             disabled={busy}
           >

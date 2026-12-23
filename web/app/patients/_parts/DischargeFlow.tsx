@@ -24,6 +24,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
+import payStyles from './payments/payments.module.css'
 import CodeBoxes from '@/components/auth/CodeBoxes'
 import { PIN_LENGTH } from '@/lib/auth/config'
 import { useAuth, type StaffMember } from '@/lib/auth/session'
@@ -100,9 +101,9 @@ export default function DischargeFlow({
   }
 
   return (
-    <div className={styles.flowBackdrop}>
+    <div className={payStyles.flowBackdrop}>
       <div
-        className={styles.flowDialog}
+        className={payStyles.flowDialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="discharge-title"
@@ -111,7 +112,7 @@ export default function DischargeFlow({
         {step === 'ask' ? (
           <>
             <h3 id="discharge-title">Discharge this patient?</h3>
-            <div className={styles.flowButtons}>
+            <div className={payStyles.flowButtons}>
               <button type="button" className={styles.button} onClick={onClose}>
                 Cancel
               </button>
@@ -137,7 +138,7 @@ export default function DischargeFlow({
               </p>
             ) : null}
             {statement ? (
-              <div className={styles.flowBill}>
+              <div className={payStyles.flowBill}>
                 {hasBill ? (
                   (statement.bills ?? []).map((bill) => (
                     <p key={bill.id}>
@@ -162,7 +163,7 @@ export default function DischargeFlow({
                   <span>Paid and deposits</span>
                   <b>{naira(statement.paid ?? 0)}</b>
                 </p>
-                <p className={owed > 0 ? styles.flowOwed : styles.flowSettled}>
+                <p className={owed > 0 ? payStyles.flowOwed : payStyles.flowSettled}>
                   <span>{owed > 0 ? 'Still owed' : 'Nothing owed'}</span>
                   <b>{owed > 0 ? naira(owed) : naira(0)}</b>
                 </p>
@@ -175,7 +176,7 @@ export default function DischargeFlow({
                   : 'There is still money owing on this stay. The patient has to finish paying first.'}
               </p>
             ) : null}
-            <div className={styles.flowButtons}>
+            <div className={payStyles.flowButtons}>
               <button type="button" className={styles.button} onClick={onClose}>
                 Cancel
               </button>
@@ -225,8 +226,8 @@ export default function DischargeFlow({
               label="Your PIN"
               autoFocus
             />
-            {problem ? <p className={styles.flowProblem}>{problem}</p> : null}
-            <div className={styles.flowButtons}>
+            {problem ? <p className={payStyles.flowProblem}>{problem}</p> : null}
+            <div className={payStyles.flowButtons}>
               <button type="button" className={styles.button} onClick={onClose} disabled={busy}>
                 Cancel
               </button>

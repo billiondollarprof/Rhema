@@ -16,6 +16,7 @@
 import { useState } from 'react'
 import CodeBoxes from '@/components/auth/CodeBoxes'
 import styles from './admin.module.css'
+import activityStyles from './activity.module.css'
 import { PIN_LENGTH } from '@/lib/auth/config'
 import type { PinResult } from '@/lib/admin/admin'
 import { useAuth } from '@/lib/auth/session'
@@ -67,7 +68,7 @@ export default function PinCheck({
 
   // ===== 2. The box =====
   return (
-    <div className={styles.backdrop}>
+    <div className={activityStyles.backdrop}>
       <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="pin-title">
         <h3 id="pin-title">{title}</h3>
         <p>{explain}</p>

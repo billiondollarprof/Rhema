@@ -15,6 +15,7 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './admin.module.css'
+import activityStyles from './activity.module.css'
 import LogLine from './LogLine'
 import SeenTag from './SeenTag'
 import PersonBadge from '@/components/auth/PersonBadge'
@@ -196,7 +197,7 @@ function PersonDay({
         </span>
         <SeenTag online={day.online} seen={last ? (last.ended_at ?? last.last_seen_at) : null} />
       </div>
-      <div className={styles.times}>
+      <div className={activityStyles.times}>
         <div>
           <small>Signed in</small>
           <b>{day.signedIn}</b>
@@ -214,7 +215,7 @@ function PersonDay({
         {lines.length} {lines.length === 1 ? 'activity' : 'activities'} today
       </p>
       {shown.length ? (
-        <div className={styles.lines}>
+        <div className={activityStyles.lines}>
           {shown.map((line) => (
             <LogLine
               key={line.id}

@@ -46,6 +46,9 @@ import TakeVitals from './TakeVitals'
 import PersonBadge from '@/components/auth/PersonBadge'
 import Icon from '@/components/shell/Icon'
 import styles from './patients.module.css'
+import findStyles from './find.module.css'
+import fileStyles from './files.module.css'
+import payStyles from './payments/payments.module.css'
 import { ageFrom } from '@/lib/patients/age'
 import { loadOtherPhones } from '@/lib/patients/lock'
 import StayPill from '@/components/stay/StayPill'
@@ -258,30 +261,30 @@ export default function PatientDetail({
     <section className={styles.card} aria-label="Patient">
       <div className={styles.head}>
         <PersonBadge name={patient.full_name} />
-        <div className={styles.headName}>
+        <div className={fileStyles.headName}>
           <h2>
             {patient.full_name}
             <StayPill client={client} patientId={patient.id} />
           </h2>
           {patient.from_old_file ? (
-            <span className={styles.oldFileMark}>
+            <span className={fileStyles.oldFileMark}>
               <Icon name="file" size={13} /> From old file
             </span>
           ) : null}
         </div>
-        {where ? <span className={`${styles.tag} ${styles.tagBusy}`}>{where}</span> : null}
+        {where ? <span className={`${findStyles.tag} ${findStyles.tagBusy}`}>{where}</span> : null}
       </div>
 
       {sentTo ? (
-        <div className={styles.ok}>
+        <div className={findStyles.ok}>
           <b>Sent to {sentTo}</b>
         </div>
       ) : null}
 
       {groups.map((group) => (
-        <div key={group.title} className={styles.factGroup}>
+        <div key={group.title} className={findStyles.factGroup}>
           <h3>{group.title}</h3>
-          <dl className={styles.facts}>
+          <dl className={findStyles.facts}>
             {group.facts.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -298,9 +301,9 @@ export default function PatientDetail({
 
       {/* ===== Today: where the patient has been ===== */}
       {patient.today.length ? (
-        <div className={styles.factGroup}>
+        <div className={findStyles.factGroup}>
           <h3>Today</h3>
-          <ol className={styles.trail}>
+          <ol className={payStyles.trail}>
             {patient.today.map((visit) => (
               <li key={visit.from}>
                 <b>{visit.room}</b>

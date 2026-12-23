@@ -25,6 +25,8 @@ import Line from './Line'
 import ReasonForm from './ReasonForm'
 import Section, { EmptyLine } from './Section'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
+import recordFileStyles from './files.module.css'
 import { sizeWords, type ReadyFile } from '@/lib/files/files'
 import {
   attachFiles,
@@ -112,7 +114,7 @@ export default function FilesSection({
   const open = fromOldFile || adding
 
   return (
-    <div id="files" className={styles.anchor}>
+    <div id="files" className={lineStyles.anchor}>
       <Section
         key={open ? 'open' : 'shut'}
         title="Files"
@@ -127,14 +129,14 @@ export default function FilesSection({
             {problem ? <p className={styles.error}>{problem}</p> : null}
             <div className={styles.actions}>
               <button
-                className={`${styles.small} ${styles.primary}`}
+                className={`${lineStyles.small} ${lineStyles.primary}`}
                 disabled={busy || chosen.length === 0}
                 onClick={attach}
               >
                 {busy ? 'Sending…' : 'Attach'}
               </button>
               <button
-                className={styles.small}
+                className={lineStyles.small}
                 disabled={busy}
                 onClick={() => {
                   setAdding(false)
@@ -148,7 +150,7 @@ export default function FilesSection({
           </div>
         ) : (
           <div className={styles.actions}>
-            <button className={styles.small} onClick={() => setAdding(true)}>
+            <button className={lineStyles.small} onClick={() => setAdding(true)}>
               + Attach files
             </button>
           </div>
@@ -193,8 +195,8 @@ function FileLine({
 
   return (
     <Line
-      what={<b className={styles.fileName}>{file.file_name}</b>}
-      status={<span className={`${styles.pill} ${styles.blue}`}>{kind}</span>}
+      what={<b className={recordFileStyles.fileName}>{file.file_name}</b>}
+      status={<span className={`${lineStyles.pill} ${lineStyles.blue}`}>{kind}</span>}
       meta={`${file.uploader?.full_name ?? 'Staff'} · ${when(file.uploaded_at)} · ${sizeWords(file.file_size)}`}
       voided={file.removed_at ? { reason: file.remove_reason, by: null } : null}
       form={
@@ -222,10 +224,13 @@ function FileLine({
             staffId={staffId}
             file={file}
             fromOldFile={fromOldFile}
-            buttonClass={styles.small}
+            buttonClass={lineStyles.small}
             onDeleted={onDone}
           />
-          <button className={`${styles.small} ${styles.link}`} onClick={() => setRemoving(true)}>
+          <button
+            className={`${lineStyles.small} ${lineStyles.link}`}
+            onClick={() => setRemoving(true)}
+          >
             Remove
           </button>
         </>

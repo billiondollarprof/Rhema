@@ -24,6 +24,7 @@ import FloatingWindow from '@/components/confirm/FloatingWindow'
 import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import { addBabyName, loadBabyNameStart, type BabyNameStart } from '@/lib/record/births'
 import styles from './record.module.css'
+import consultStyles from './consultation/consultation.module.css'
 import buttons from '../../_parts/patients.module.css'
 
 // ===== 1. The card on the baby's file =====
@@ -110,7 +111,7 @@ function AddNameWindow({
       why={`The baby of ${start.mother_name}. The file then shows the baby's own name, and the baby and the mother share one family card.`}
       onClose={() => (busy ? undefined : onClose())}
     >
-      <label className={styles.windowLabel} htmlFor="baby-name">
+      <label className={consultStyles.windowLabel} htmlFor="baby-name">
         Baby&apos;s name
       </label>
       <input
@@ -122,10 +123,10 @@ function AddNameWindow({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <label className={styles.windowLabel} htmlFor="family-name">
+      <label className={consultStyles.windowLabel} htmlFor="family-name">
         Family name
       </label>
-      <p className={styles.windowHint}>Is this the correct family name? Ask the mother.</p>
+      <p className={consultStyles.windowHint}>Is this the correct family name? Ask the mother.</p>
       <input
         id="family-name"
         className={windowStyles.input}

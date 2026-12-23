@@ -23,9 +23,10 @@
  *
  * Never: work out money here. The database answers each part, and only to
  * the people it is for.
+ *
+ * Its pieces are in _parts/ (request 363, 2026-12-23).
  */
 'use client'
-
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { useEffect, useState } from 'react'
 import { recall, remember } from '@/lib/cache/memory'
@@ -55,18 +56,7 @@ import SearchSelect from '@/components/options/SearchSelect'
 import { useRightPage } from '@/lib/auth/routes'
 import { takesPayments } from '@/lib/auth/roles'
 import { useAuth } from '@/lib/auth/session'
-
-// "14:05" today, or "Tue 14 Nov, 14:05" another day.
-function timeWords(iso: string): string {
-  const at = new Date(iso)
-  const today = at.toDateString() === new Date().toDateString()
-  return at.toLocaleString('en-GB', {
-    timeZone: HOSPITAL_TIME_ZONE,
-    ...(today ? {} : { weekday: 'short', day: 'numeric', month: 'short' }),
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
+import { timeWords, Tile, CountRows } from './_parts/Tiles'
 
 export default function HistoryPage() {
   const auth = useAuth()
@@ -473,30 +463,5 @@ export default function HistoryPage() {
         ) : null}
       </div>
     </AppShell>
-  )
-}
-
-// One number with its label.
-function Tile({ label, value }: { label: string; value: number | undefined }) {
-  return (
-    <div className={styles.modeCard}>
-      <span>{label}</span>
-      <b>{value ?? 0}</b>
-    </div>
-  )
-}
-
-// A name and its number, one per line.
-function CountRows({ rows, empty }: { rows: [string, string][]; empty: string }) {
-  if (rows.length === 0) return <p className={styles.muted}>{empty}</p>
-  return (
-    <div className={styles.rows}>
-      {rows.map(([name, value]) => (
-        <div key={name} className={styles.row}>
-          <span className={styles.rowName}>{name}</span>
-          <b className={styles.rowAmount}>{value}</b>
-        </div>
-      ))}
-    </div>
   )
 }

@@ -14,6 +14,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './record.module.css'
+import recordFileStyles from './files.module.css'
 import buttons from '../../_parts/patients.module.css'
 import { downloadChosen, sizeWords } from '@/lib/files/files'
 import type { PatientFile } from '@/lib/patients/patientFiles'
@@ -56,9 +57,9 @@ export default function AttachmentPicker({
 
   return (
     <div className={`${styles.choice} ${styles.noPrint}`}>
-      <div className={styles.pickTop}>
+      <div className={recordFileStyles.pickTop}>
         <b>Attachments</b>
-        <label className={styles.pickAll}>
+        <label className={recordFileStyles.pickAll}>
           <input
             type="checkbox"
             checked={all}
@@ -67,7 +68,7 @@ export default function AttachmentPicker({
           Select all
         </label>
       </div>
-      <ul className={styles.pickList}>
+      <ul className={recordFileStyles.pickList}>
         {files.map((file) => (
           <li key={file.id}>
             <label>

@@ -9,9 +9,10 @@
  *
  * Never: show payments to anybody but the Front Desk and admins (the
  * database refuses them too).
+ *
+ * Its pieces are in payments/ (request 363, 2026-12-23).
  */
 'use client'
-
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import Link from 'next/link'
 import {
@@ -30,18 +31,16 @@ import {
   loadMedicines,
   medicineWords,
   stockWords,
-  unitWords,
   type MedicineLine,
 } from '@/lib/medicines/medicines'
 import { loadOptions, optionsOf } from '@/lib/options/options'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
+import findStyles from './find.module.css'
+import payStyles from './payments/payments.module.css'
 import { PAYMENT_MODES, naira, type PaymentMode } from '@/lib/lab/lab'
 import {
-  loadClinicians,
-  sendPaidToLab,
-  sendPaidToPharmacy,
   PURPOSE_WORDS,
   TAKE_PURPOSES,
   patientPayments,
@@ -50,10 +49,11 @@ import {
   type Payment,
   type PaymentPurpose,
 } from '@/lib/payments/payments'
+import { SendOn } from './payments/SendOn'
 
 // qty: how many, for a drug line (request 214). Needed only when the
 // Pharmacy counts that medicine's stock.
-type Line = { label: string; price: string; qty?: string }
+export type Line = { label: string; price: string; qty?: string }
 
 // "7,500" and "7500.50" both read as numbers; anything else reads as 0.
 function readNaira(typed: string): number {
@@ -265,11 +265,11 @@ export default function PaymentsCard({
   const today = (payments ?? []).filter((payment) => isToday(payment.received_at))
 
   return (
-    <div className={styles.factGroup}>
+    <div className={findStyles.factGroup}>
       <h3>Payments</h3>
 
       {justTaken ? (
-        <div className={styles.ok}>
+        <div className={findStyles.ok}>
           <b>Payment saved.</b>
           <Link className={styles.button} href={`/payments/receipt/?id=${justTaken}`}>
             Print receipt
@@ -287,7 +287,7 @@ export default function PaymentsCard({
 
       {/* ----- Take a payment ----- */}
       {taking ? (
-        <div className={styles.payBox}>
+        <div className={payStyles.payBox}>
           <div className={styles.segments} role="group" aria-label="Paying for">
             {(inpatient ? [...TAKE_PURPOSES, 'deposit' as const] : TAKE_PURPOSES).map((value) => (
               <button
@@ -301,7 +301,7 @@ export default function PaymentsCard({
             ))}
           </div>
           {lines.map((line, at) => (
-            <div key={at} className={styles.payLine}>
+            <div key={at} className={payStyles.payLine}>
               {purpose === 'lab_test' || purpose === 'drugs' ? (
                 <SearchSelect
                   id={`pay-line-${at}`}
@@ -321,7 +321,7 @@ export default function PaymentsCard({
                   onChange={(event) => change(at, 'label', event.target.value)}
                 />
               )}
-              <div className={styles.money}>
+              <div className={payStyles.money}>
                 <span aria-hidden="true">₦</span>
                 <input
                   className={styles.input}
@@ -336,7 +336,7 @@ export default function PaymentsCard({
                 />
               </div>
               {purpose === 'drugs' && line.label ? (
-                <div className={styles.qtyLine}>
+                <div className={payStyles.qtyLine}>
                   <input
                     className={styles.input}
                     aria-label={`How many of ${line.label}`}
@@ -356,7 +356,7 @@ export default function PaymentsCard({
                     <small
                       className={
                         Number(drugLines[line.label]?.in_stock) <= 0
-                          ? styles.stockOut
+                          ? payStyles.stockOut
                           : styles.muted
                       }
                     >
@@ -376,7 +376,7 @@ export default function PaymentsCard({
               {lines.length > 1 ? (
                 <button
                   type="button"
-                  className={styles.lineRemove}
+                  className={payStyles.lineRemove}
                   aria-label={`Remove ${line.label || `line ${at + 1}`}`}
                   onClick={() => setLines((all) => all.filter((_, index) => index !== at))}
                 >
@@ -395,7 +395,7 @@ export default function PaymentsCard({
           >
             + Add a line
           </button>
-          <div className={styles.payTotal}>
+          <div className={payStyles.payTotal}>
             <span>Total</span>
             <b>{naira(total)}</b>
           </div>
@@ -457,7 +457,7 @@ export default function PaymentsCard({
 
       {/* ----- Recent payments ----- */}
       {payments && payments.length > 0 ? (
-        <ul className={styles.payList}>
+        <ul className={payStyles.payList}>
           {payments.map((payment) => (
             <li key={payment.id}>
               <span>
@@ -486,113 +486,6 @@ export default function PaymentsCard({
       {payments && payments.length === 0 && !taking ? (
         <p className={styles.muted}>No payments yet.</p>
       ) : null}
-    </div>
-  )
-}
-
-// ===== 5. Send a lab or drug payment on (request 213a) =====
-// The Lab gets the tests, or the Pharmacy the drugs, already paid. "Which
-// doctor wrote the paper" is optional: that person is told when lab results
-// are ready.
-function SendOn({
-  client,
-  send,
-  drugLines,
-  onDone,
-}: {
-  client: SupabaseClient
-  send: { paymentId: number; purpose: 'lab_test' | 'drugs'; lines: Line[] }
-  drugLines: Record<string, MedicineLine>
-  onDone: () => void
-}) {
-  const [doctors, setDoctors] = useState<SelectOption[]>([])
-  const [doctor, setDoctor] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-  const [sent, setSent] = useState(false)
-  const toLab = send.purpose === 'lab_test'
-
-  useEffect(() => {
-    let current = true
-    loadClinicians(client).then((found) => {
-      if (current)
-        setDoctors(found.map((person) => ({ value: person.id, label: person.full_name })))
-    })
-    return () => {
-      current = false
-    }
-  }, [client])
-
-  async function go() {
-    setBusy(true)
-    setProblem(null)
-    const answer = toLab
-      ? await sendPaidToLab(
-          client,
-          send.paymentId,
-          send.lines.map((line) => line.label),
-          doctor || null,
-        )
-      : await sendPaidToPharmacy(
-          client,
-          send.paymentId,
-          send.lines.map((line) => {
-            const known = drugLines[line.label]
-            return {
-              drug: known ? known.name : line.label,
-              strength: known?.strength ?? null,
-              quantity: line.qty
-                ? `${line.qty}${known?.unit ? ` ${unitWords(known.unit, Number(line.qty))}` : ''}`
-                : null,
-            }
-          }),
-          doctor || null,
-        )
-    setBusy(false)
-    if (answer) setProblem(answer)
-    else setSent(true)
-  }
-
-  if (sent) {
-    return (
-      <div className={styles.ok}>
-        <b>{toLab ? 'Sent to the Laboratory.' : 'Sent to the Pharmacy.'}</b>
-        <button type="button" className={styles.button} onClick={onDone}>
-          Done
-        </button>
-      </div>
-    )
-  }
-  return (
-    <div className={styles.payBox}>
-      <b>{toLab ? 'Now send the tests to the Laboratory' : 'Now send the drugs to the Pharmacy'}</b>
-      <span className={styles.muted}>
-        {send.lines.map((line) => line.label + (line.qty ? ` × ${line.qty}` : '')).join(', ')}
-      </span>
-      <label htmlFor={`send-doctor-${send.paymentId}`} className={styles.fieldTitle}>
-        Which doctor wrote the paper? (optional)
-      </label>
-      <SearchSelect
-        id={`send-doctor-${send.paymentId}`}
-        value={doctor}
-        placeholder="Choose the doctor"
-        options={doctors}
-        onChange={setDoctor}
-      />
-      {problem ? <p className={styles.error}>{problem}</p> : null}
-      <div className={styles.buttons}>
-        <button
-          type="button"
-          className={`${styles.button} ${styles.primary}`}
-          disabled={busy}
-          onClick={go}
-        >
-          {busy ? 'Sending…' : toLab ? 'Send to the Laboratory' : 'Send to the Pharmacy'}
-        </button>
-        <button type="button" className={styles.button} onClick={onDone} disabled={busy}>
-          Not now
-        </button>
-      </div>
     </div>
   )
 }

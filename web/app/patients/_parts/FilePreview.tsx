@@ -11,7 +11,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import styles from './patients.module.css'
+import fileStyles from './files.module.css'
 
 export default function FilePreview({
   address,
@@ -35,19 +35,19 @@ export default function FilePreview({
   }, [onClose])
 
   return (
-    <div className={styles.preview} role="dialog" aria-label={name} onClick={onClose}>
-      <div className={styles.previewBox} onClick={(event) => event.stopPropagation()}>
-        <div className={styles.previewTop}>
+    <div className={fileStyles.preview} role="dialog" aria-label={name} onClick={onClose}>
+      <div className={fileStyles.previewBox} onClick={(event) => event.stopPropagation()}>
+        <div className={fileStyles.previewTop}>
           <b>{name}</b>
-          <button className={styles.previewClose} onClick={onClose} aria-label="Close">
+          <button className={fileStyles.previewClose} onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
         {type === 'application/pdf' ? (
-          <iframe className={styles.previewPdf} src={`${address}#toolbar=0`} title={name} />
+          <iframe className={fileStyles.previewPdf} src={`${address}#toolbar=0`} title={name} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.previewImage} src={address} alt={name} />
+          <img className={fileStyles.previewImage} src={address} alt={name} />
         )}
       </div>
     </div>

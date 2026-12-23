@@ -19,6 +19,7 @@ import FloatingWindow from '@/components/confirm/FloatingWindow'
 import windowStyles from '@/components/confirm/FloatingWindow.module.css'
 import { setFeature, useFeature } from '@/lib/features/features'
 import styles from './admin.module.css'
+import activityStyles from './activity.module.css'
 
 // ===== 1. The tab =====
 export default function SettingsTab({
@@ -66,7 +67,7 @@ export default function SettingsTab({
         {on ? (
           <p className={styles.muted}>
             Reminder messages to mothers are separate. To send them, open{' '}
-            <Link className={styles.tapLink} href="/automations/">
+            <Link className={activityStyles.tapLink} href="/automations/">
               Automations →
             </Link>{' '}
             and switch on the two baby vaccine messages.

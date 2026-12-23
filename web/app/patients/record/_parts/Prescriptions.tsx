@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
 import Section, { EmptyLine } from './Section'
-import styles from './record.module.css'
+import lineStyles from './lines.module.css'
 import {
   STATUS_WORDS,
   itemWords,
@@ -64,10 +64,10 @@ export default function PrescriptionsSection({
           status={
             // Not paid within 24 hours, never given: grey (request 228a).
             prescription.expired_at ? (
-              <span className={`${styles.pill} ${styles.grey}`}>Expired, not paid</span>
+              <span className={`${lineStyles.pill} ${lineStyles.grey}`}>Expired, not paid</span>
             ) : (
               <span
-                className={`${styles.pill} ${prescription.status === 'dispensed' ? styles.green : styles.orange}`}
+                className={`${lineStyles.pill} ${prescription.status === 'dispensed' ? lineStyles.green : lineStyles.orange}`}
               >
                 {STATUS_WORDS[prescription.status]}
               </span>
@@ -79,7 +79,7 @@ export default function PrescriptionsSection({
           voided={null}
         >
           {prescription.items.map((item, at) => (
-            <p key={item.id ?? at} className={styles.resultText}>
+            <p key={item.id ?? at} className={lineStyles.resultText}>
               {itemWords(item)}
               {item.note ? ` (${item.note})` : ''}
             </p>

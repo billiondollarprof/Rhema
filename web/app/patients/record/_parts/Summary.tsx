@@ -20,7 +20,8 @@
 
 import { HOSPITAL_TIME_ZONE, hospitalDay } from '@/lib/time/zone'
 import Section, { EmptyLine } from './Section'
-import styles from './record.module.css'
+import lineStyles from './lines.module.css'
+import chartStyles from './chart.module.css'
 import { NOTE_PARTS } from '@/lib/record/phrases'
 import { when, type Consultation, type MedicalRecord } from '@/lib/record/record'
 
@@ -67,7 +68,7 @@ export function SummaryCard({ record }: { record: MedicalRecord }) {
     : ''
 
   return (
-    <section className={styles.summary} aria-label="Summary">
+    <section className={chartStyles.summary} aria-label="Summary">
       <div>
         <span>Last diagnosis</span>
         <b>{diagnosis?.assessment ?? 'None yet'}</b>
@@ -99,9 +100,9 @@ export function PlanBanner({ record }: { record: MedicalRecord }) {
   const note = latestNote(record)
   if (!note?.plan) return null
   return (
-    <section className={styles.planBanner} aria-label="Treatment plan">
+    <section className={chartStyles.planBanner} aria-label="Treatment plan">
       <span>Treatment plan</span>
-      <p className={styles.note}>{note.plan}</p>
+      <p className={lineStyles.note}>{note.plan}</p>
       <small>
         {note.author?.full_name ?? 'Doctor'}, {when(note.created_at)}
         {note.assessment ? ` · Diagnosis: ${note.assessment}` : ''}
@@ -175,7 +176,7 @@ export function VisitsSection({ record }: { record: MedicalRecord }) {
           day.nursing.length ? plural(day.nursing.length, 'nursing note', 'nursing notes') : null,
         ].filter(Boolean)
         return (
-          <details key={day.key} className={styles.day}>
+          <details key={day.key} className={chartStyles.day}>
             <summary>
               <b>{day.label}</b>
               <small>
@@ -184,27 +185,27 @@ export function VisitsSection({ record }: { record: MedicalRecord }) {
               </small>
             </summary>
             {day.notes.map((note) => (
-              <div key={`c${note.id}`} className={styles.dayNote}>
+              <div key={`c${note.id}`} className={chartStyles.dayNote}>
                 <b>
                   {note.title ? `${note.title} · ` : ''}
                   {when(note.created_at)}, {note.author?.full_name ?? 'staff'}
                 </b>
-                <dl className={styles.consult}>
+                <dl className={lineStyles.consult}>
                   {NOTE_PARTS.filter((part) => note[part.key]).map((part) => (
                     <div key={part.key}>
                       <dt>{part.label}</dt>
-                      <dd className={styles.note}>{note[part.key]}</dd>
+                      <dd className={lineStyles.note}>{note[part.key]}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
             ))}
             {day.nursing.map((note) => (
-              <div key={`n${note.id}`} className={styles.dayNote}>
+              <div key={`n${note.id}`} className={chartStyles.dayNote}>
                 <b>
                   Nursing note{note.title ? `: ${note.title}` : ''} · {when(note.created_at)}
                 </b>
-                <p className={styles.note}>{note.note}</p>
+                <p className={lineStyles.note}>{note.note}</p>
               </div>
             ))}
           </details>

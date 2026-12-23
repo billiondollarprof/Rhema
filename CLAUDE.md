@@ -226,6 +226,9 @@ is used." This is the design everywhere, not a feature to ask about.
 
 - **One folder per part of the app.** Parts never import from inside each
   other. Shared code lives in `web/lib/`, and only what two parts really use.
+- **No code file over 500 lines** (Anthony, 2026-12-23), so a new feature
+  does not touch the others. Move one feature out into its own file in the
+  feature's folder. `npm run check:size` stops a longer one.
 - **Every file opens with a header**: what it is, why it exists, what it
   must never do. Keep the header true when the code changes.
 - **Numbered, labelled sections** inside each file, one job each.

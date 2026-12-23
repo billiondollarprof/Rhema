@@ -2332,6 +2332,24 @@ Notes: the screenshot is the Receipt preview, which ends with Paid since admissi
 
 His words: "Yes, they should see the total. Yes prepare the small database. Also, cross-check the process again, especially the bill and the discounts. Make sure any little or any notice fault is fixed. And ensure that the page still loads the required data the moment the website is opened or the moment the app is loaded, so that every screen is instantly populated on click. Ensure everything still works as fine as it is. All right, and every feature has its own personal folder. And our files, there are still some files that are more than 500 lines of code. I think we talked about those before, and that was how we decided we are going to work on those. So yeah, because we also want it to be very easy to add features, that features added don't affect any other feature, especially those shared globals or dependencies. So you look through those and see that everything works out fine. And like you said, the discount will not appear until the app is closed. But what if the app is just refreshed? It's not supposed to show it when it's refreshed. It's supposed to now."
 
+**Built 2026-12-23 (on testing, not live):**
+- Every screen loads ahead (`web/lib/warm/`), 1.5 s after opening. Proof:
+  `scripts/screens/filled.cjs`: with the database slowed to 3 s, all 12 taps
+  showed their data in under 0.3 s. Medical records, a stay's bill and one
+  debt are never loaded ahead: opening them is written in the activity log.
+- A refresh brings the new version. Also, a computer nobody touches for 5
+  minutes reloads by itself when a newer version is live.
+- Fault found: when 2 desks took the same payment, both saw "Payment saved"
+  (one payment was recorded). Now the second is told it was already paid.
+- No code file is over 500 lines (there were 33). `npm run check:size` is
+  part of `verify`. Proof that nothing changed: 234 views compared element by
+  element, before and after; only one window title (15 to 18 px) differs.
+- SQL waiting for his yes: `20261223073028_money_seen_and_payment_checked.sql`
+  (feature branch only). It also fixes a LIVE fault since 353: a nurse,
+  pharmacist or lab person with admin access cannot discharge or open
+  Outstanding balances. After his yes: `seesMoney` in History, `forWhom` of
+  history and debts in warm.ts, and payBill calling `pay_bill_if_same`.
+
 ## 362: check it all very well, then live (2026-12-23)
 
 His words: "Also, when you are done, check everything that was built, especially the build preview printing and the percentage, the discount in percentage. Check it very well and make sure everything passed. Then we push to live. I forgot last night when it was 21 o'clock. So once you're done, we push everything that was done to live, and then we focus back on the pharmacy app or Amara made that we are building."

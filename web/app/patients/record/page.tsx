@@ -39,20 +39,16 @@
  *
  * Never: show any part of the record before openRecord succeeds, except
  * the device copy, whose saving was itself logged.
+ *
+ * Its pieces are in _parts/ (request 363, 2026-12-23).
  */
 'use client'
-
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { markDispensedSeenFor } from '@/lib/pharmacy/pharmacy'
 import { noteOfflineView, readSavedRecord, type SavedRecord } from '@/lib/offline/recordCopy'
-import { AntenatalSection, ConsentSection } from './_parts/Antenatal'
-import MediaConsentSection from './_parts/MediaConsent'
-import { PregnancyCard, VaccinesSection } from './_parts/Births'
+import { PregnancyCard } from './_parts/Births'
 import { useFeature } from '@/lib/features/features'
 import { AddNameCard } from './_parts/BabyName'
-import { isYoungChild } from '@/lib/record/births'
-import { hospitalDay } from '@/lib/time/zone'
-import { serverNow } from '@/lib/time/serverTime'
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { onChange } from '@/lib/live/changes'
@@ -60,18 +56,13 @@ import { useSearchParams } from 'next/navigation'
 import AppShell from '@/components/shell/AppShell'
 import PersonBadge from '@/components/auth/PersonBadge'
 import Icon from '@/components/shell/Icon'
-import { AllergiesSection, ConditionsSection, ProfileSection } from './_parts/Background'
 import AttachmentPicker from './_parts/AttachmentPicker'
-import FilesSection from './_parts/Files'
-import LabSection from './_parts/Lab'
 import NotSent from './_parts/NotSent'
-import PrescriptionsSection from './_parts/Prescriptions'
-import MedicationChart from './_parts/Chart'
-import ConsultationsSection from './_parts/Consultation'
-import { NursingNotesSection, VitalsSection } from './_parts/Observations'
-import { PlanBanner, SummaryCard, VisitsSection } from './_parts/Summary'
+import { PlanBanner, SummaryCard } from './_parts/Summary'
 import styles from './_parts/record.module.css'
+import recordFileStyles from './_parts/files.module.css'
 import buttons from '../_parts/patients.module.css'
+import fileStyles from '../_parts/files.module.css'
 import { ageFrom } from '@/lib/patients/age'
 import type { PatientFile } from '@/lib/patients/patientFiles'
 import { getPatient, sexWords, type PatientResult } from '@/lib/patients/patients'
@@ -83,28 +74,8 @@ import { actsAsDoctor, setsPrices } from '@/lib/auth/roles'
 import { emailRecord } from '@/lib/record/emailRecord'
 import { recall, remember } from '@/lib/cache/memory'
 import StayPill from '@/components/stay/StayPill'
-
-// ===== 1. The allergy banner =====
-// Red: allergies on file. Green: asked, and none. Amber: nobody has asked yet.
-function AllergyBanner({ record }: { record: MedicalRecord }) {
-  const allergies = record.allergies.filter((a) => !a.voided_at)
-  if (allergies.length > 0) {
-    return (
-      <div className={`${styles.banner} ${styles.bannerRed}`} role="alert">
-        Allergic to:{' '}
-        {allergies.map((a) => `${a.allergen}${a.severe ? ' (severe)' : ''}`).join(', ')}
-      </div>
-    )
-  }
-  if (record.profile?.no_known_allergies) {
-    return <div className={`${styles.banner} ${styles.bannerGreen}`}>No known allergies</div>
-  }
-  return (
-    <div className={`${styles.banner} ${styles.bannerAmber}`}>
-      Allergies not recorded yet. Remember to ask the patient about allergies.
-    </div>
-  )
-}
+import { AllergyBanner } from './_parts/AllergyBanner'
+import { RecordColumns } from './_parts/RecordColumns'
 
 function PatientRecord() {
   const auth = useAuth()
@@ -341,7 +312,7 @@ function PatientRecord() {
               </small>
             ) : null}
             {patient?.from_old_file ? (
-              <span className={buttons.oldFileMark}>
+              <span className={fileStyles.oldFileMark}>
                 <Icon name="file" size={13} /> From old file
               </span>
             ) : null}
@@ -433,7 +404,7 @@ function PatientRecord() {
 
         {/* On paper, the patient's name and number head the history. */}
         {patient ? (
-          <p className={styles.printOnly}>
+          <p className={recordFileStyles.printOnly}>
             <b>{patient.full_name}</b> · {patient.patient_number} · {ageFrom(patient.date_of_birth)}{' '}
             · {sexWords(patient.sex)}
           </p>
@@ -477,118 +448,16 @@ function PatientRecord() {
             {/* The doctor's plan, at the top for everybody but the doctor
                 writing it (request 217c). */}
             {!inConsultingRoom ? <PlanBanner record={props.record} /> : null}
-            <div className={styles.columns}>
-              {/* Each role sees its own work first (request 217c): the
-                  doctor the note, then lab; everybody else the chart,
-                  vital signs and nursing notes. */}
-              {inConsultingRoom ? (
-                <div className={styles.column}>
-                  <ConsultationsSection
-                    {...props}
-                    patientName={patient.full_name}
-                    canWrite={inConsultingRoom}
-                    canPrescribe={actsAsDoctor(staff)}
-                    canRequestLab={staff.can_medical}
-                  />
-                  <LabSection
-                    client={client}
-                    patientId={props.patientId}
-                    sex={patient.sex}
-                    saved={saved?.lab}
-                  />
-                  <PrescriptionsSection client={client} patientId={props.patientId} />
-                  <MedicationChart {...props} />
-                  <VitalsSection {...props} />
-                  {/* A young child's vaccines, like the vital signs
-                      (request 323). */}
-                  {immunisation.on === true &&
-                  isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) &&
-                  !saved ? (
-                    <VaccinesSection client={client} patientId={props.patientId} />
-                  ) : null}
-                  <NursingNotesSection {...props} />
-                  <VisitsSection record={props.record} />
-                  <FilesSection
-                    client={client}
-                    staffId={staff.id}
-                    patientId={props.patientId}
-                    fromOldFile={patient.from_old_file}
-                    onLoaded={setFiles}
-                    saved={saved?.files}
-                  />
-                </div>
-              ) : (
-                <div className={styles.column}>
-                  <MedicationChart {...props} />
-                  <VitalsSection {...props} />
-                  {/* A young child's vaccines, like the vital signs
-                      (request 323). */}
-                  {immunisation.on === true &&
-                  isYoungChild(patient.date_of_birth, hospitalDay(serverNow())) &&
-                  !saved ? (
-                    <VaccinesSection client={client} patientId={props.patientId} />
-                  ) : null}
-                  <NursingNotesSection {...props} />
-                  <ConsultationsSection
-                    {...props}
-                    patientName={patient.full_name}
-                    canWrite={inConsultingRoom}
-                    canPrescribe={actsAsDoctor(staff)}
-                    canRequestLab={staff.can_medical}
-                  />
-                  <LabSection
-                    client={client}
-                    patientId={props.patientId}
-                    sex={patient.sex}
-                    saved={saved?.lab}
-                  />
-                  <PrescriptionsSection client={client} patientId={props.patientId} />
-                  <VisitsSection record={props.record} />
-                  <FilesSection
-                    client={client}
-                    staffId={staff.id}
-                    patientId={props.patientId}
-                    fromOldFile={patient.from_old_file}
-                    onLoaded={setFiles}
-                    saved={saved?.files}
-                  />
-                </div>
-              )}
-              <div className={styles.column}>
-                <AllergiesSection {...props} />
-                <ProfileSection
-                  key={props.record.profile ? 'saved' : 'new'}
-                  {...props}
-                  female={patient.sex === 'female'}
-                />
-                <ConditionsSection {...props} />
-                {/* The hospital's antenatal card (request 170), for antenatal
-                    patients; the operation consent for every patient. */}
-                {patient.category === 'antenatal' ? (
-                  <AntenatalSection
-                    client={client}
-                    staffId={staff.id}
-                    patientId={props.patientId}
-                    lmp={props.record.profile?.last_menstrual_period ?? null}
-                    vitals={props.record.vitals}
-                    doses={props.record.doses}
-                    profile={props.record.profile}
-                    allergies={props.record.allergies}
-                    reloadRecord={props.reload}
-                  />
-                ) : null}
-                <ConsentSection client={client} staffId={staff.id} patientId={props.patientId} />
-                {/* Beside it, for antenatal patients: the consent to be filmed
-                    for social media (request 340). */}
-                {patient.category === 'antenatal' ? (
-                  <MediaConsentSection
-                    client={client}
-                    staffId={staff.id}
-                    patientId={props.patientId}
-                  />
-                ) : null}
-              </div>
-            </div>
+            <RecordColumns
+              inConsultingRoom={inConsultingRoom}
+              props={props}
+              patient={patient}
+              staff={staff}
+              client={client}
+              saved={saved}
+              immunisation={immunisation}
+              setFiles={setFiles}
+            />
           </>
         ) : null}
       </div>
