@@ -36,8 +36,8 @@ update public.staff set can_medical = false
 update public.staff set can_admin = true where id = '00000000-0000-0000-0000-000000000676';
 
 
--- ===== 1. A doctor makes prices standard, then changes one =====
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000671"}', true);
+-- ===== 1. The admin makes prices standard, then changes one (365) =====
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000676"}', true);
 set local role authenticated;
 select public.make_standard_prices('[{"kind": "drug", "item": "T67 Ceftriaxone 1 g injection", "amount": 2500},
                                      {"kind": "lab_test", "item": "T67 Widal", "amount": 3000}]');
@@ -54,20 +54,20 @@ begin
   end if;
 end $$;
 reset role;
-\echo 'PASS 1: a doctor makes prices standard and changes one; everybody reads them'
+\echo 'PASS 1: the admin makes prices standard and changes one; everybody reads them'
 
 
--- ===== 2. The matron and the admin can; others cannot =====
+-- ===== 2. Only an admin: not a doctor or the matron any more (365) =====
 do $$
 declare who text;
 begin
-  foreach who in array array['000000000672', '000000000676'] loop
+  foreach who in array array['000000000676'] loop
     perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-' || who || '"}', true);
     set local role authenticated;
     perform public.make_standard_prices('[{"kind": "lab_test", "item": "T67 Urinalysis", "amount": 1500}]');
     reset role;
   end loop;
-  foreach who in array array['000000000673', '000000000674', '000000000675'] loop
+  foreach who in array array['000000000671', '000000000672', '000000000673', '000000000674', '000000000675'] loop
     perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-' || who || '"}', true);
     set local role authenticated;
     begin
@@ -79,17 +79,17 @@ begin
     end;
   end loop;
   if not exists (select 1 from public.price_list where item = 'T67 Urinalysis') then
-    raise exception 'FAIL 2: the matron or the admin could not set a standard price';
+    raise exception 'FAIL 2: the admin could not set a standard price';
   end if;
 end $$;
-\echo 'PASS 2: the matron and the admin can; a nurse, the Front Desk and the Pharmacy cannot'
+\echo 'PASS 2: the admin can; a doctor, the matron, a nurse, the Front Desk and the Pharmacy cannot'
 
 
 -- ===== 3. Bad prices are refused =====
 do $$
 declare bad text;
 begin
-  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000671"}', true);
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000676"}', true);
   foreach bad in array array[
     '[{"kind": "card", "item": "T67 Card", "amount": 1000}]',
     '[{"kind": "drug", "item": " ", "amount": 1000}]',

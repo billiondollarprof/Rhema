@@ -4,8 +4,8 @@
 -- What this proves:
 --   1. Nobody holds rights they should not have (no direct write, the helper
 --      is closed).
---   2. Only an admin gives a discount: not the doctor who made the bill, not
---      the Front Desk.
+--   2. An admin gives a discount; not another doctor, not the Front Desk. (The
+--      bill's own maker may since request 365: test 103.)
 --   3. The discount must be above 0 and below the total; negative and equal
 --      are refused. Clearing it (0 or empty) puts the full amount back.
 --   4. The stay's statement, the stay's balance and the debts list all use
@@ -21,11 +21,13 @@ begin;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000991', 't099-doctor@test.rhema'),
   ('00000000-0000-0000-0000-000000000992', 't099-desk@test.rhema'),
-  ('00000000-0000-0000-0000-000000000993', 't099-admin@test.rhema');
+  ('00000000-0000-0000-0000-000000000993', 't099-admin@test.rhema'),
+  ('00000000-0000-0000-0000-000000000994', 't099-other@test.rhema');
 insert into public.staff (id, full_name, email, role, can_medical) values
   ('00000000-0000-0000-0000-000000000991', 'T99 Doctor', 't099-doctor@test.rhema', 'doctor',     true),
   ('00000000-0000-0000-0000-000000000992', 'T99 Desk',   't099-desk@test.rhema',   'front_desk', false),
-  ('00000000-0000-0000-0000-000000000993', 'T99 Admin',  't099-admin@test.rhema',  'admin',      true);
+  ('00000000-0000-0000-0000-000000000993', 'T99 Admin',  't099-admin@test.rhema',  'admin',      true),
+  ('00000000-0000-0000-0000-000000000994', 'T99 Other',  't099-other@test.rhema',  'doctor',     true);
 
 insert into public.patients (full_name, date_of_birth, sex, created_by) values
   ('T99 Stay',  '1980-01-01', 'female', '00000000-0000-0000-0000-000000000992'),
@@ -70,14 +72,14 @@ end $$;
 \echo 'PASS 1: nobody holds rights they should not have'
 
 
--- ===== 2. Only an admin gives a discount =====
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
+-- ===== 2. Not another doctor, not the Front Desk =====
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000994"}', true);
 set local role authenticated;
 do $$
 begin
   begin
     perform public.set_bill_discount((select stay_bill from b99), 5000);
-    raise exception 'FAIL 2: the doctor gave a discount';
+    raise exception 'FAIL 2: another doctor gave a discount';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -93,7 +95,7 @@ begin
   end;
 end $$;
 reset role;
-\echo 'PASS 2: the doctor and the Front Desk cannot give a discount'
+\echo 'PASS 2: another doctor and the Front Desk cannot give a discount'
 
 
 -- ===== 3. Above 0, below the total; clearing puts the amount back =====

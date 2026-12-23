@@ -1,14 +1,13 @@
 -- =============================================================================
 -- 069_set_price_is_a_suggestion.sql: tests for set_price_is_a_suggestion
--- (request 239, 2026-11-22).
+-- (request 239,
+-- 2026-11-22), turned round by request 365 (2026-12-23): a set price is locked.
 --
 -- What this proves:
---   1. The Front Desk pays a drug at a different price from the doctor's.
---   2. The Front Desk pays a lab test at a different price, line by line,
---      and a priced request as one total.
---   3. The Front Desk pays a bill at the amounts it typed; the bill's own
---      lines stay as the doctor wrote them; it is paid once; a nurse cannot
---      pay; a line of 0 is refused; a cancelled bill is not paid.
+--   1. The Front Desk cannot pay a drug at another price than the doctor's.
+--   2. Nor a lab test, line by line or as one total.
+--   3. Nor a bill; at the bill's own amounts it is paid once; a nurse cannot
+--      pay; a cancelled bill is not paid.
 --   4. The old price check is gone.
 --
 -- Runs inside one transaction that is rolled back. Made up people only.
@@ -53,15 +52,18 @@ declare wanted bigint := (select id from public.prescriptions where note = 'T69 
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000692"}', true);
   set local role authenticated;
-  if public.pay_prescription(wanted, '[{"label": "T69 Ceftriaxone 1 g injection", "amount": 2000}]', 'cash') <> 'paid' then
-    raise exception 'FAIL 1: the Front Desk could not change the doctor''s drug price';
+  if public.pay_prescription(wanted, '[{"label": "T69 Ceftriaxone 1 g injection", "amount": 2000}]', 'cash') <> 'price_set' then
+    raise exception 'FAIL 1: the Front Desk changed the doctor''s drug price';
+  end if;
+  if public.pay_prescription(wanted, '[{"label": "T69 Ceftriaxone 1 g injection", "amount": 2500}]', 'cash') <> 'paid' then
+    raise exception 'FAIL 1: the doctor''s price was refused';
   end if;
   reset role;
-  if (select p.amount from public.payments p join public.prescriptions r on r.payment_id = p.id where r.id = wanted) <> 2000 then
-    raise exception 'FAIL 1: the payment is not the amount the Front Desk typed';
+  if (select p.amount from public.payments p join public.prescriptions r on r.payment_id = p.id where r.id = wanted) <> 2500 then
+    raise exception 'FAIL 1: the payment is not the doctor''s price';
   end if;
 end $$;
-\echo 'PASS 1: the Front Desk pays a drug at a different price from the doctor''s'
+\echo 'PASS 1: the Front Desk pays a drug only at the doctor''s price'
 
 
 -- ===== 2. Lab tests at a different price, by line and as one total =====
@@ -72,22 +74,24 @@ declare
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000692"}', true);
   set local role authenticated;
-  if public.pay_lab_request_lines(by_line, '[{"label": "Widal", "amount": 2500}]', 'pos') <> 'paid' then
-    raise exception 'FAIL 2: the Front Desk could not change the doctor''s lab price';
+  if public.pay_lab_request_lines(by_line, '[{"label": "Widal", "amount": 2500}]', 'pos') <> 'price_set'
+     or public.pay_lab_request_lines(by_line, '[{"label": "Widal", "amount": 3000}]', 'pos') <> 'paid' then
+    raise exception 'FAIL 2: the Front Desk changed, or could not take, the doctor''s lab price';
   end if;
-  if public.pay_lab_request(as_total, 1200, 'cash') <> 'paid' then
-    raise exception 'FAIL 2: a priced request could not be paid as one total';
+  if public.pay_lab_request(as_total, 1200, 'cash') <> 'price_set'
+     or public.pay_lab_request_lines(as_total, '[{"label": "Malaria parasite", "amount": 1500}]', 'cash') <> 'paid' then
+    raise exception 'FAIL 2: a priced request was paid as one total, or not at its price';
   end if;
   reset role;
-  if (select p.amount from public.payments p join public.lab_requests r on r.payment_id = p.id where r.id = by_line) <> 2500
-     or (select p.amount from public.payments p join public.lab_requests r on r.payment_id = p.id where r.id = as_total) <> 1200 then
-    raise exception 'FAIL 2: the payments are not the amounts the Front Desk typed';
+  if (select p.amount from public.payments p join public.lab_requests r on r.payment_id = p.id where r.id = by_line) <> 3000
+     or (select p.amount from public.payments p join public.lab_requests r on r.payment_id = p.id where r.id = as_total) <> 1500 then
+    raise exception 'FAIL 2: the payments are not the doctor''s prices';
   end if;
 end $$;
-\echo 'PASS 2: the Front Desk pays lab tests at its own price, by line or as one total'
+\echo 'PASS 2: the Front Desk pays lab tests only at the doctor''s price'
 
 
--- ===== 3. A bill at the amounts the Front Desk typed =====
+-- ===== 3. A bill at its own amounts =====
 do $$
 declare
   wanted bigint := (select id from public.bills where note = 'T69 bill');
@@ -106,14 +110,16 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000692"}', true);
   set local role authenticated;
   -- A line of 0 is refused.
-  begin
-    perform public.pay_bill(wanted, '[{"label": "T69 Dressing", "amount": 0}]', 'cash');
+  if public.pay_bill(wanted, '[{"label": "T69 Dressing", "amount": 0}]', 'cash') <> 'changed' then
     raise exception 'FAIL 3: a line of 0 was paid';
-  exception when invalid_parameter_value then null;
-  end;
+  end if;
   if public.pay_bill(wanted,
-       '[{"label": "T69 Dressing", "amount": 3500}, {"label": "T69 Bed fee", "amount": 6000}]', 'transfer') <> 'paid' then
-    raise exception 'FAIL 3: the Front Desk could not change a bill''s amount';
+       '[{"label": "T69 Dressing", "amount": 3500}, {"label": "T69 Bed fee", "amount": 6000}]', 'transfer') <> 'changed' then
+    raise exception 'FAIL 3: the Front Desk changed a bill''s amount';
+  end if;
+  if public.pay_bill(wanted,
+       '[{"label": "T69 Dressing", "amount": 4000}, {"label": "T69 Bed fee", "amount": 6000}]', 'transfer') <> 'paid' then
+    raise exception 'FAIL 3: the Front Desk could not take the bill''s own amounts';
   end if;
   if public.pay_bill(wanted, '[{"label": "T69 Dressing", "amount": 3500}]', 'cash') <> 'already_paid' then
     raise exception 'FAIL 3: a bill was paid twice';
@@ -122,7 +128,7 @@ begin
     raise exception 'FAIL 3: a cancelled bill was paid';
   end if;
   reset role;
-  if (select p.amount from public.payments p join public.bills b on b.payment_id = p.id where b.id = wanted) <> 9500
+  if (select p.amount from public.payments p join public.bills b on b.payment_id = p.id where b.id = wanted) <> 10000
      or (select sum(amount) from public.bill_lines where bill_id = wanted) <> 10000
      or (select status from public.bills where id = wanted) <> 'paid'
      or (select status from public.bills where id = cancelled) <> 'voided'
@@ -131,7 +137,7 @@ begin
     raise exception 'FAIL 3: the bill payment is wrong, or the bill''s own lines changed';
   end if;
 end $$;
-\echo 'PASS 3: the Front Desk pays a bill at its own amounts, once; the bill stays as written'
+\echo 'PASS 3: the Front Desk pays a bill only at the amounts written on it, once'
 
 
 -- ===== 4. The old price check is gone =====

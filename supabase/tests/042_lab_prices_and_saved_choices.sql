@@ -3,8 +3,8 @@
 -- Other for everybody, and words added inside a lab test (requests 208, 209).
 --
 -- What this proves: the Laboratory proposes and the old price stays until
--- the admin approves; a refused price never becomes standard; 72 hours with
--- no answer makes it standard; a newer proposal replaces a waiting one; the
+-- the admin approves; a refused price never becomes standard; nor does one
+-- nobody answered (request 365); a newer proposal replaces a waiting one; the
 -- same proposal twice in 3 minutes is refused; a nurse or the Front Desk
 -- cannot propose; only an admin decides; Other saved for everybody is
 -- standard at once; words added inside a test are kept, by the lab only.
@@ -98,7 +98,7 @@ end $$;
 \echo 'PASS 3: a refused price never becomes standard'
 
 
--- ===== 4. 72 hours with no answer: standard on its own; not before =====
+-- ===== 4. 72 hours with no answer: it still waits for the admin (365) =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000421"}', true);
 set local role authenticated;
 select public.propose_price('Genotype', 2500);
@@ -108,18 +108,13 @@ update public.price_changes set proposed_at = now() - interval '73 hours' where 
 update public.price_changes set proposed_at = now() - interval '70 hours' where item = 'Urinalysis';
 do $$
 begin
-  if private.apply_due_prices() <> 1 then
-    raise exception 'FAIL 4: the wrong number of prices became standard';
-  end if;
-  if (select amount from public.price_list where item = 'Genotype') <> 2500
-     or (select status from public.price_changes where item = 'Genotype') <> 'automatic' then
-    raise exception 'FAIL 4: a price waiting 73 hours did not become standard';
-  end if;
-  if exists (select 1 from public.price_list where item = 'Urinalysis') then
-    raise exception 'FAIL 4: a price waiting 70 hours became standard too early';
+  if private.apply_due_prices() <> 0
+     or exists (select 1 from public.price_list where item in ('Genotype', 'Urinalysis'))
+     or (select count(*) from public.price_changes where item in ('Genotype', 'Urinalysis') and status = 'waiting') <> 2 then
+    raise exception 'FAIL 4: a price became standard without the admin';
   end if;
 end $$;
-\echo 'PASS 4: after 72 hours with no answer the price is standard, not before'
+\echo 'PASS 4: a proposed price waits for the admin, however long'
 
 
 -- ===== 5. A newer proposal replaces a waiting one; a double tap is refused =====
