@@ -323,19 +323,39 @@ try {
   await desk.getByRole('button', { name: 'Take payment anyway' }).click()
   // One price box per test; the app shows the total on the button.
   await desk.getByLabel('Malaria Parasite (MP)').fill('2,000')
-  await desk.getByRole('button', { name: 'POS' }).click()
+  await desk.getByRole('button', { name: 'POS', exact: true }).click()
   await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).click()
   // The second one: the first is paid now, and the warning says so.
   await desk.getByRole('button', { name: 'Take payment' }).first().click()
   await desk.getByText(/paid\). Check before taking payment twice\./).waitFor()
   await desk.getByRole('button', { name: 'Take payment anyway' }).click()
   await desk.getByLabel('Malaria Parasite (MP)').fill('2,000')
-  await desk.getByRole('button', { name: 'POS' }).click()
+  await desk.getByRole('button', { name: 'POS', exact: true }).click()
   await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).click()
   await desk.getByText('Nothing waiting for payment.').waitFor()
   await desk.reload()
   await desk.getByText('Nothing waiting for payment.').waitFor()
   await shot(desk, 'lab-paid')
+
+  // Request 365: a part payment on a bill, and it is still there after a refresh.
+  step('A bill: its amount cannot be typed over, and a deposit is taken on it')
+  const owing = desk.locator('#bills [class*=entry]').filter({ hasText: 'Made Up Owing Inpatient' })
+  await owing.first().getByRole('button', { name: 'Take deposit' }).click()
+  await owing.first().getByLabel('Deposit', { exact: true }).fill('5,000')
+  await owing.first().getByRole('button', { name: 'POS', exact: true }).click()
+  await owing.first().getByRole('button', { name: 'Record deposit' }).click()
+  await owing.getByText('Deposit paid ₦5,000').first().waitFor()
+  await desk.reload()
+  await owing.getByText('Deposit paid ₦5,000').first().waitFor()
+  await owing.first().getByRole('button', { name: 'Take payment' }).click()
+  await owing
+    .getByRole('button', { name: /^Record payment/ })
+    .first()
+    .waitFor()
+  if (await owing.locator('input').count()) {
+    throw new Error("The Front Desk could type over a bill's amount")
+  }
+  await shot(desk, 'bill-deposit')
 
   step('Lab: the record shows the test awaiting its result')
   await page.getByRole('link', { name: 'Open the record' }).click()
