@@ -2344,11 +2344,11 @@ His words: "Yes, they should see the total. Yes prepare the small database. Also
 - No code file is over 500 lines (there were 33). `npm run check:size` is
   part of `verify`. Proof that nothing changed: 234 views compared element by
   element, before and after; only one window title (15 to 18 px) differs.
-- SQL waiting for his yes: `20261223073028_money_seen_and_payment_checked.sql`
-  (feature branch only). It also fixes a LIVE fault since 353: a nurse,
+- SQL `20261223073028_money_seen_and_payment_checked.sql`: his yes on
+  2026-12-23, for testing, then live at 21:00 if every check is green. It also fixes a LIVE fault since 353: a nurse,
   pharmacist or lab person with admin access cannot discharge or open
-  Outstanding balances. After his yes: `seesMoney` in History, `forWhom` of
-  history and debts in warm.ts, and payBill calling `pay_bill_if_same`.
+  Outstanding balances. The screens use it: `seesMoneyTotals`
+  in History and warm.ts, and payBill calls `pay_bill_if_same`.
 
 ## 362: check it all very well, then live (2026-12-23)
 
