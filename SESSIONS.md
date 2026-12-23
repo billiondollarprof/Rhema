@@ -4,6 +4,11 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-23: GO-LIVE of 353, 355, 356, 358 and website 360 (main 6d8124e),
+  his word. All checks green, 0 security warnings. The second agent found
+  that a second printed bill carried the first patient's, and that a changed
+  discount or balance could be recorded wrongly: fixed first, with checks.
+  Demos synced. Next: the amaraMED setup rework (357).
 - 2026-12-23: two changes to how we work, his yes. Checking: what changed
   while working, everything once before the go-live (CLAUDE.md section 5,
   skill ship step 2a). CURRENT.md shortened from 11,256 words to about 2,700;

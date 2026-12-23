@@ -12,11 +12,11 @@ read it whole.
 
 ## Right now
 
-- **362. GO LIVE, his word 2026-12-23:** "check everything that was built, especially the build preview printing and the percentage, the discount in percentage. Check it very well and make sure everything passed. Then we push to live... then we focus back on the pharmacy app". Covers what is on testing today; the next go-live is again by CLAUDE.md section 9.
-  Left for him from the review: may a doctor or nurse with admin access see the money totals in History (today: hidden)? And the message stop on a changed number (SQL, rare). Both in `docs/REQUESTS.md`.
-- **On testing, waiting for his word to go live:** 353 (who takes payment), 355 (print the bill), 356 (discount), 358 (patient details lock). Website testing: 360 (Facebook added, Instagram removed).
-- **Asked of him:** print a bill from his iPhone or iPad on testing. Printing was only tried in Chrome.
-- **Next job:** 357, the amaraMED setup changes.
+- **Live since 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
+- **Before the first discount:** every device at the hospital closes and opens the app once, because an old copy does not show discounts.
+- **For him to decide** (from the review, notes in `docs/REQUESTS.md` 362): may a doctor or nurse with admin access see the money totals in History (today: hidden)? And a small database fix, so a patient who stopped messages stays stopped when the number changes (rare).
+- **Asked of him:** print a bill from his iPhone or iPad. Printing was only tried in Chrome.
+- **Next job:** 357, the amaraMED setup changes. (The patient details lock, 358, goes into amaraMED with its patients part.)
 
 ## ANTHONY'S OPEN REQUESTS
 
@@ -27,10 +27,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 ### Being worked on
 
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
-- 358. Patient details lock: name, date of birth and phone lock after 1 hour; a number can be added and made the main one. On testing, his yes given. amaraMED gets it when its patients part exists.
-- 355 and 356. Print the bill, and an admin's discount. The doctor confirmed "Medicines given", no names. On testing.
-- 353. Only the Front Desk and Admin roles take payment. On testing. Still open from the same request: he wants "Sample taken" in the Laboratory to ask before it acts.
-- 360. Website: Facebook button added, Instagram removed ("They don't want to use Instagram"). On web-testing. Do not add Instagram back or ask for its address.
+- 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)
 
