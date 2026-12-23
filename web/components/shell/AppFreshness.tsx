@@ -196,7 +196,12 @@ export default function AppFreshness() {
     for (const kind of TOUCHES) document.addEventListener(kind, touched, { passive: true })
     const timer = window.setInterval(() => void check(false), 10 * 60_000)
     const quiet = window.setInterval(() => {
-      if (stale && lockedAndAlone(lastTouch)) reloadOnce()
+      if (!stale || !lockedAndAlone(lastTouch)) return
+      // Asked again first: with no internet, the reload would end on the
+      // browser's own error page.
+      void newVersionWaiting().then((waiting) => {
+        if (waiting && lockedAndAlone(lastTouch)) reloadOnce()
+      })
     }, 60_000)
     return () => {
       document.removeEventListener('visibilitychange', cameBack)

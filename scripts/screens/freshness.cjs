@@ -66,6 +66,22 @@ const back = (page) => page.evaluate(() => document.dispatchEvent(new Event('vis
     ok(page.url().endsWith('/lock/'), 'and still locked')
     await context.close()
   }
+  // 4. The lock screen with the internet gone: it stays as it is.
+  {
+    const { context, page, same } = await open(browser, '/lock/', { locked: true })
+    // The newer version is learned at 10 minutes. A key at 8 keeps the desk
+    // from being "alone" then; the internet goes before it is.
+    await page.clock.runFor(8 * 60_000)
+    await page.keyboard.press('Shift')
+    await page.clock.runFor(2 * 60_000 + 5000)
+    await page.waitForTimeout(500)
+    await page.unroute('**/version.json')
+    await page.route('**/version.json', (route) => route.abort())
+    await page.clock.runFor(6 * 60_000)
+    await page.waitForTimeout(800)
+    ok(await same(), 'the lock screen with no internet: not reloaded')
+    await context.close()
+  }
   await browser.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

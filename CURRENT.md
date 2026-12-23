@@ -42,7 +42,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Recorded for later, not started
 
-- Laboratory and Pharmacy payments (found 2026-12-23, also on live): if another desk takes the payment while the form is open here, the line can leave the list without a word. Bills are fixed (`payingBill` in BillsCard.tsx); do the same in LabCard and PharmacyCard.
+- Laboratory and Pharmacy payments (found 2026-12-23, also on live): if another desk takes the payment while the form is open here, the line can leave the list without a word. Bills are fixed (`payingBills` in BillsCard.tsx); do the same in LabCard and PharmacyCard.
 - 359. Answer patients by hand on WhatsApp once they write first, and send files. Agree first who may send medical records and how the patient agrees (data protection law).
 - 347. A place of its own for messages from patients (WhatsApp and Email). 348. Automations: numbers and cost for each kind of message.
 - 349. SaaS message allowance: about 1,000 a month, then a bundle at three times its cost.

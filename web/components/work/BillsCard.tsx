@@ -78,22 +78,32 @@ export default function BillsCard({
   const [paidFor, setPaidFor] = useState<number | null>(null)
   // Paid at another desk first, or cancelled: said on the card, because the
   // bill itself leaves the list.
-  const [closed, setClosed] = useState<string | null>(null)
-  // The bill whose Take payment is open. If it leaves the list meanwhile, the
+  const [closed, setClosed] = useState<string[]>([])
+  // The bills whose Take payment is open. If one leaves the list meanwhile, its
   // form goes with it, so the desk is told why.
-  const payingBill = useRef<Bill | null>(null)
+  const payingBills = useRef(new Map<number, Bill>())
+
+  // One line for each closed bill. "Payment saved" goes, because it has no name
+  // and could be read as this bill's.
+  const sayClosed = useCallback((bill: Bill, why: string) => {
+    setPaidFor(null)
+    setClosed((before) => [...before, `${bill.patient?.full_name ?? 'Bill'}: ${why}`])
+  }, [])
 
   const load = useCallback(async () => {
     const found = await listBills(client, patientId ? { patientId } : { toPay: true })
     // No network: what is showing stays.
     if (!found) return
     setBills(remember(staff.id, memoryKey, found))
-    const was = payingBill.current
-    if (!was || found.some((bill) => bill.id === was.id && bill.status === was.status)) return
-    payingBill.current = null
-    const why = await whyClosed(client, was.id)
-    if (why) setClosed(`${was.patient?.full_name ?? 'Bill'}: ${why}`)
-  }, [client, staff.id, patientId, memoryKey])
+    const gone = [...payingBills.current.values()].filter(
+      (was) => !found.some((bill) => bill.id === was.id && bill.status === was.status),
+    )
+    for (const was of gone) {
+      payingBills.current.delete(was.id)
+      const why = await whyClosed(client, was.id)
+      if (why) sayClosed(was, why)
+    }
+  }, [client, staff.id, patientId, memoryKey, sayClosed])
 
   // Load now, then every 30 seconds, and at once when anything is saved.
   useEffect(() => {
@@ -114,7 +124,7 @@ export default function BillsCard({
   }, [shown, load, client])
 
   // Nothing to show: no card at all, so the page stays quiet.
-  if (!shown || !bills || (bills.length === 0 && !paidFor && !closed)) return null
+  if (!shown || !bills || (bills.length === 0 && !paidFor && closed.length === 0)) return null
 
   return (
     <div className={patientId ? `${styles.bare} ${styles.inPatient}` : styles.card} id="bills">
@@ -131,11 +141,11 @@ export default function BillsCard({
           </Link>
         </div>
       ) : null}
-      {closed ? (
-        <div className={styles.paidBar} role="alert">
-          <span>{closed}</span>
+      {closed.map((words, at) => (
+        <div key={at} className={styles.paidBar} role="alert">
+          <span>{words}</span>
         </div>
-      ) : null}
+      ))}
       <div className={styles.queue}>
         {bills.map((bill) => (
           <BillEntry
@@ -149,14 +159,12 @@ export default function BillsCard({
             isAdmin={Boolean(staff.can_admin)}
             onDone={load}
             onPaying={(now) => {
-              payingBill.current = now ? bill : null
+              if (now) payingBills.current.set(bill.id, bill)
+              else payingBills.current.delete(bill.id)
             }}
-            onClosed={(why) => {
-              setPaidFor(null)
-              setClosed(`${bill.patient?.full_name ?? 'Bill'}: ${why}`)
-            }}
+            onClosed={(why) => sayClosed(bill, why)}
             onPaid={(paidPatient) => {
-              setClosed(null)
+              setClosed([])
               setPaidFor(paidPatient)
               void load()
             }}

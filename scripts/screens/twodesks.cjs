@@ -154,6 +154,65 @@ const count = (page, words) => page.getByText(words).count()
     ok(db.calls.join() === 'pay_bill_if_same,pay_bill', 'by the earlier function, once')
     await context.close()
   }
+
+  // 6. Two forms open, for two patients: each is said, by name, and "Payment
+  // saved" for one never stands beside "already paid" for the other.
+  for (const way of ['both paid elsewhere', 'one paid here']) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    await signIn(context, { role: 'front_desk', roomId: 1 })
+    const page = await context.newPage()
+    await page.clock.install()
+    const paid = new Set()
+    const rows = [
+      [21, 'Adaeze Okafor'],
+      [22, 'Bola Ade'],
+    ].map(([id, name]) => ({
+      id,
+      patient_id: id,
+      note: null,
+      status: 'awaiting_payment',
+      created_at: new Date(Date.now() - 36e5).toISOString(),
+      created_by: 'x',
+      admission_id: null,
+      discount: 0,
+      patient: { full_name: name, patient_number: `RMC-0000${id}` },
+      maker: { full_name: 'Dr Emeka Obi' },
+      lines: [{ id, kind: 'medicines_given', item: 'Medicines given', amount: 45000 }],
+    }))
+    await mockSupabase(page, {
+      'rest/v1/bills': (r) => {
+        const one = /[?&]id=eq\.(\d+)/.exec(r.url())
+        if (!one) return rows.filter((row) => !paid.has(row.id))
+        const row = rows.find((found) => found.id === Number(one[1]))
+        return [{ ...row, status: paid.has(row.id) ? 'paid' : row.status }]
+      },
+      'rpc/pay_bill_if_same': (r) => {
+        paid.add(r.postDataJSON().bill)
+        return JSON.parse('"paid"')
+      },
+    })
+    await page.goto('http://127.0.0.1:3100/')
+    await page.getByRole('button', { name: 'Take payment' }).nth(1).click()
+    await page.getByRole('button', { name: 'Take payment' }).first().click()
+    if (way === 'one paid here') {
+      await page
+        .getByRole('button', { name: /^Record payment/ })
+        .first()
+        .click()
+      await page.getByText(SAVED).waitFor()
+      paid.add(22)
+    } else {
+      paid.add(21)
+      paid.add(22)
+    }
+    await page.clock.runFor(31000)
+    await page.waitForTimeout(700)
+    ok((await count(page, `Bola Ade: ${PAID}`)) === 1, `${way}: the second patient is said`)
+    const first = way === 'one paid here' ? 0 : 1
+    ok((await count(page, `Adaeze Okafor: ${PAID}`)) === first, `${way}: the first is right`)
+    ok(!(await count(page, SAVED)), `${way}: no "saved" beside it`)
+    await context.close()
+  }
   await browser.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)
