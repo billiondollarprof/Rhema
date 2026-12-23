@@ -4,6 +4,10 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-23: two changes to how we work, his yes. Checking: what changed
+  while working, everything once before the go-live (CLAUDE.md section 5,
+  skill ship step 2a). CURRENT.md shortened from 11,256 words to about 2,700;
+  the old one is docs/history/CURRENT-to-2026-12-23.md. No app code changed.
 - 2026-12-22: live go-live of the 18 to 21 December work; request 353 (who
   takes payment) on testing; WhatsApp and SMS both arrived on testing.
   Request 357 (AmaraMed) agreed and step 1, setup by code, built in the

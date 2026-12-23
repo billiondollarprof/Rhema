@@ -685,6 +685,17 @@ Never narrow a check to the errors you expected. That is how StellaXafe
 shipped a missing variable past a type check that had been told to show
 syntax errors only.
 
+### Check what changed, then everything once (2026-12-23)
+
+Until now every small change was checked on every screen. On 22 December a
+change to the printed bill was followed by pressing every button in the app,
+several times, until Anthony stopped it. The one real fault, a blank second
+page, came from a small check of the printed bill. After comparing his way of
+working with an article on the new model he said: "Yes, change the checking
+rule and shorten CURRENT.md". So: what changed while working, everything once
+before the go-live, and the deep check always for the database, money and
+patient records.
+
 ## Teaching Anthony Python as we build
 
 Anthony asked on 2026-10-27: "if you write a Python code, you teach me line

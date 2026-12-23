@@ -20,8 +20,9 @@ strange. If the two files disagree, this one wins.
 2. Read `SESSIONS.md` next.
 3. **Write each request down the moment Anthony makes it**, in his words,
    with the date: one line in "ANTHONY'S OPEN REQUESTS" in `CURRENT.md`, and
-   his words with the notes in `docs/REQUESTS.md`. A reply in chat is not a
-   record. A decision he makes goes in "Decided" so nobody asks again.
+   his words with the notes in `docs/REQUESTS.md`. Keep `CURRENT.md` short:
+   one or two lines per item. A reply in chat is not a record. A decision he
+   makes goes in "Decided" so nobody asks again.
 4. **A request moves to `docs/DONE.md` when it is live and checked**, not
    when it is planned or pushed.
 5. **One chat.** Anthony works in one long chat (his decision,
@@ -114,12 +115,21 @@ So the agents can work fast without guessing.
 2. Look at it: screenshots at a phone width and a desktop width (skill
    `screens`). The app has one look today. If a dark look is ever added,
    check both.
-3. Run the layout check at phone (320, 360, 390), tablet portrait, tablet
-   landscape and desktop widths, measure that everything lines up (skill
-   `align`, rules in `docs/rules/LAYOUT.md`), and press every button with
-   the click-through check (skills `screens` and `clickthrough`). Every
-   session checks its own work this way, by itself, without being asked
-   (Anthony, 2026-12-11).
+3. **While working, check what changed. Before the go-live, check
+   everything once** (Anthony, 2026-12-23).
+   - **Each change:** on the screens it touches, run the layout check at
+     phone (320, 360, 390), tablet portrait, tablet landscape and desktop
+     widths, measure that everything lines up (skill `align`, rules in
+     `docs/rules/LAYOUT.md`), and press every button (skills `screens` and
+     `clickthrough`, with `ONLY=`). By itself, without being asked.
+   - **A shared piece** (a button, a colour, `globals.css`): check a few of
+     the screens that use it now. The rest wait for the full run.
+   - **Database, money and patient records: the deep check every time.**
+     Every database test, the deliberate breaks, and every screen that
+     shows it.
+   - **Before the 21:00 go-live:** every check on every screen, once, on
+     the day's finished work (skill `ship`). Nothing goes live without it.
+   - Do not repeat a check that passed unless the code changed after it.
 4. Judge it as somebody who was never told how it works. If a control
    needs explaining, the control is wrong.
 5. Run `npm run verify`. Then say what you actually checked.
@@ -265,8 +275,9 @@ is used." This is the design everywhere, not a feature to ask about.
     - During the day: work on the feature branch and push to `testing`.
       The GitHub checks may not run on each push; do not wait for them.
     - Before pushing, run the local checks yourself: `npm run verify`,
-      `scripts/local-db.sh` for a database change, and the screen checks
-      (section 5).
+      `scripts/local-db.sh` for a database change, and the screen checks on
+      what changed (section 5).
+    - Before the go-live, run every screen check on every screen once.
     - At 21:00 WAT a scheduled reminder fires. Run the GitHub checks on
       `testing` by hand (Actions, the CI, testing deploy and testing
       database workflows), wait for green, then steps 3 to 9 take the day's

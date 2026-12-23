@@ -11,7 +11,8 @@ it goes live without asking again. This skill is that rule as steps.
 ## Before you start
 
 - `npm run verify` is green.
-- The change has been used by hand (CLAUDE.md section 5).
+- The change has been used by hand, and the screens it touches are checked
+  (CLAUDE.md section 5).
 - Any SQL that writes in this change has Anthony's yes (CLAUDE.md
   section 2). If not, stop and ask first.
 
@@ -27,6 +28,11 @@ it goes live without asking again. This skill is that rule as steps.
    scripts/wait-runs.sh testing $(git rev-parse HEAD)
    ```
    It prints each run and job, then ALL GREEN or SOMETHING IS RED.
+2a. **Before going live, not for a push to testing: every check on every
+   screen, once** (CLAUDE.md section 5). `scripts/screens/serve.sh`, then
+   layout, contrast, visible and align in 4 parts each (`SHARD=1/4` to
+   `4/4`), `window-fit-audit.cjs`, `csp-check.cjs`, `printbill.cjs`, and the
+   click-through in 16 parts, 4 at a time. A red one: stop, as in step 4.
 3. **If there was a migration, read the testing security line.** Open the
    log of the `Database (testing)` job (job id printed in step 2) with the
    GitHub tool `get_job_logs` (`return_content: true`, `tail_lines: 40`).
@@ -69,3 +75,5 @@ fix the script in the same change and say so. Never skip a step to finish.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-23: step 2a added. The full screen checks moved here from every
+  small change, so they still always run before anything goes live.

@@ -27,11 +27,8 @@ const list = require('./screens/screens-list.cjs')
 
 // ===== 1. Which screens, widths and looks =====
 const APP = process.env.APP_URL || 'http://127.0.0.1:3100'
-const ALL = list.SCREENS || list
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
-const SCREENS = ONLY
-  ? ALL.filter((screen) => ONLY.some((path) => screen.path.startsWith(path)))
-  : ALL
+// ONLY= is read by the list itself, the same for every check.
+const SCREENS = list.SCREENS || list
 const WIDTHS = [320, 390, 768, 1280]
 const LOOKS = ['light', 'dark']
 

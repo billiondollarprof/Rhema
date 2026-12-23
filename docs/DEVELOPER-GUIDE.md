@@ -177,7 +177,7 @@ The system uses: Supabase (two projects), Cloudflare (the Workers, R2, the
 domain, and a second account for backups), Resend, GitHub, Google (the
 Drive backup, through StellaXafe's connector at connect.stellaxafe.com) and
 AWS (the uptime watcher). Who holds each account is in `PLAN.md` and
-`CURRENT.md` ("Access, as it stands").
+`CURRENT.md` ("Access").
 
 Secrets never go in the code, the docs or a chat. They live in GitHub
 secrets and Cloudflare secrets. A secret that reached a commit is rotated.

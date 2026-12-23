@@ -1919,6 +1919,17 @@ module.exports.SCREENS = [
   },
 ]
 
+// ONLY=/bills/,/payments/ checks only the screens whose address starts with one
+// of these, for every check that uses this list. While working, that is the
+// rule: check what changed. The full run is once, before the go-live
+// (CLAUDE.md section 5, Anthony, 2026-12-23).
+if (process.env.ONLY) {
+  const only = process.env.ONLY.split(',')
+  exports.SCREENS = exports.SCREENS.filter((one) => only.some((path) => one.path.startsWith(path)))
+  // Checking nothing must never look like passing.
+  if (!exports.SCREENS.length) throw new Error(`No screen starts with ONLY=${process.env.ONLY}`)
+}
+
 // SHARD=2/4 checks only the second quarter of the screens, so a slow check can
 // run in four parts at once and still cover every screen (2026-12-22).
 if (process.env.SHARD) {

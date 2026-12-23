@@ -21,13 +21,9 @@
  */
 const { chromium } = require('playwright')
 const { signIn, mockSupabase, pressFirst } = require('./mock.cjs')
-const ALL = require('./screens-list.cjs').SCREENS
-// ONLY=/admin/ presses only the screens whose address starts with that, for
-// a quick run after changing one area (2026-12-08: the full run takes over
-// 25 minutes). The full run is still what counts before going live.
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
-const SCREENS = ONLY ? ALL.filter((one) => ONLY.some((path) => one.path.startsWith(path))) : ALL
-if (!SCREENS.length) throw new Error('No screen matches ONLY, so nothing would be checked.')
+// ONLY=/admin/ and SHARD=1/4 are read by the list itself. One area is quick;
+// the full run takes over 25 minutes in one piece (2026-12-08).
+const { SCREENS } = require('./screens-list.cjs')
 
 const APP = process.env.APP_URL || 'http://127.0.0.1:3100'
 // Buttons that leave the app or end the session: pressed by the sign in
