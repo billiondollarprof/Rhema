@@ -194,7 +194,7 @@ module.exports = [
     waitFor: 'Prescribe',
     medical: true,
     role: 'doctor',
-    mustSee: ['Price ₦ (optional)'],
+    mustSee: ['Price ₦'],
   },
   // Request 233: Front Desk and Pharmacy (the default), or Front Desk only.
   {

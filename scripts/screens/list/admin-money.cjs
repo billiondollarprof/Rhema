@@ -234,7 +234,7 @@ module.exports = [
     medical: true,
     role: 'matron',
     roomId: 2,
-    mustSee: ['Price ₦ (optional)'],
+    mustSee: ['Price ₦'],
   },
   // Request 235, part 3: Add a bill, for a doctor.
   {

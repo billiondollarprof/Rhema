@@ -25,8 +25,8 @@ export type Draft = {
   days: string
   quantity: string
   note: string
-  // The price in naira, set by the doctor (request 235); empty: the Front
-  // Desk prices it. Older drafts have none.
+  // The price in naira, set by the doctor (request 235). It cannot be
+  // sent empty (365). Older drafts have none.
   price?: string
 }
 

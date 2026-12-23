@@ -145,7 +145,7 @@ export function DrugBox({
         {/* The doctor's price (request 235): the Front Desk collects it. */}
         <div>
           <label className={styles.label} htmlFor={`price-${index}`}>
-            Price ₦ (optional)
+            Price ₦
           </label>
           <input
             id={`price-${index}`}

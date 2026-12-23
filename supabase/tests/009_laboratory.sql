@@ -57,15 +57,18 @@ set local role authenticated;
 do $$
 begin
   if public.request_lab((select patient from t), array[' Malaria test', 'Full Blood Count', 'Malaria test '],
-                        'Fever for 3 days', 'front_desk') <> 'sent' then
+                        'Fever for 3 days', 'front_desk', '{"Malaria test": 1, "Full Blood Count": 1}') <> 'sent' then
     raise exception 'FAIL 1: the request was not sent';
   end if;
   if public.request_lab((select patient from t), array['Malaria test', 'Full Blood Count'],
-                        null, 'front_desk') <> 'already_sent' then
+                        null, 'front_desk', '{"Malaria test": 1, "Full Blood Count": 1}') <> 'already_sent' then
     raise exception 'FAIL 1: a double tap made a second request';
   end if;
 end $$;
 reset role;
+-- A doctor's order carries its price since request 365. This one is as it was
+-- sent before that, with none, so the Front Desk types it.
+update public.lab_requests set prices = null;
 do $$
 begin
   if (select tests from public.lab_requests) <> array['Malaria test', 'Full Blood Count'] then
@@ -308,8 +311,9 @@ end $$;
 -- Desk; "laboratory" from an older screen also sends it to the Lab.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1"}', true);
 set local role authenticated;
-select public.request_lab((select patient from t), array['Blood sugar'], null, 'laboratory');
+select public.request_lab((select patient from t), array['Blood sugar'], null, 'laboratory', '{"Blood sugar": 1}');
 reset role;
+update public.lab_requests set prices = null where tests = array['Blood sugar'];
 do $$
 begin
   if (select status from public.lab_requests where tests = array['Blood sugar']) <> 'awaiting_payment'

@@ -33,11 +33,11 @@ set local role authenticated;
 do $$
 declare patient bigint := (select id from public.patients where full_name = 'T63 Patient');
 begin
-  perform public.request_lab(patient, array['Widal'], 'T63 desk only', 'front_desk');
-  perform public.request_lab(patient, array['Full Blood Count'], 'T63 both', 'both');
-  perform public.request_lab(patient, array['Urinalysis'], 'T63 old screen', 'laboratory');
+  perform public.request_lab(patient, array['Widal'], 'T63 desk only', 'front_desk', '{"Widal": 1}');
+  perform public.request_lab(patient, array['Full Blood Count'], 'T63 both', 'both', '{"Full Blood Count": 1}');
+  perform public.request_lab(patient, array['Urinalysis'], 'T63 old screen', 'laboratory', '{"Urinalysis": 1}');
   begin
-    perform public.request_lab(patient, array['Genotype'], 'T63 nowhere', 'pharmacy');
+    perform public.request_lab(patient, array['Genotype'], 'T63 nowhere', 'pharmacy', '{"Genotype": 1}');
     raise exception 'FAIL 3: a request was sent somewhere that is not allowed';
   exception when invalid_parameter_value then null;
   end;
@@ -67,7 +67,7 @@ end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000631"}', true);
 set local role authenticated;
 select public.pay_lab_request_lines((select id from public.lab_requests where note = 'T63 desk only'),
-  '[{"label": "Widal", "amount": 3000}]', 'cash');
+  '[{"label": "Widal", "amount": 1}]', 'cash');
 reset role;
 do $$
 begin

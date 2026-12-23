@@ -396,12 +396,18 @@ begin
   perform public.set_price('card', 'Card (Individual)', 3000);
   perform public.set_price('consultation', 'Consultation', 5000);
   reset role;
-  perform pg_temp.be(3);
+  -- A nurse asks without prices (switched off in an earlier step).
+  update public.staff set is_active = true where id = '00000000-0000-0000-0000-000000001035';
+  perform pg_temp.be(5);
   perform public.request_lab(who, array['T103 Genotype', 'T103 New test'], 'T103 std', 'both', '{}');
-  perform public.request_lab(who, array['T103 Genotype'], 'T103 own', 'both', '{"T103 Genotype": 2000}');
   perform public.request_lab(who, array['T103 genotype '], 'T103 total', 'both', '{}');
-  perform public.prescribe(who, '[{"drug": "T103 Vitamin C"}, {"drug": "T103 Amoxil", "strength": "500 mg"}]', 'T103 rx', 'front_desk');
   reset role;
+  perform pg_temp.be(3);
+  perform public.request_lab(who, array['T103 Genotype'], 'T103 own', 'both', '{"T103 Genotype": 2000}');
+  perform public.prescribe(who, '[{"drug": "T103 Vitamin C", "price": 1}, {"drug": "T103 Amoxil", "strength": "500 mg", "price": 1}]', 'T103 rx', 'front_desk');
+  reset role;
+  -- As one sent before a price was needed (20261223234500).
+  update public.prescription_items set price = null where drug like 'T103 %';
   lab := (select id from public.lab_requests where note = 'T103 std');
   rx := (select id from public.prescriptions where note = 'T103 rx');
   two := (select id from public.lab_requests where note = 'T103 own');

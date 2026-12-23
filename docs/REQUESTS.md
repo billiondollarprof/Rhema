@@ -2489,9 +2489,22 @@ The second agent's review (2026-12-23), each checked before fixing:
   prices read again when one changed while Take payment was open.
 - The deploy now waits for the database change of the same push, and does not go
   out if the database refused it (`scripts/wait-database.sh`).
-- Waiting for his word: a drug's standard price is one price, whatever the
-  quantity, and the Front Desk must take it as it is when the doctor gave none.
 - Left as it is: somebody who bypasses the screen can name a consultation line
   differently and so miss its set price. The payment is in the log with their
   name. Cancelling an earlier bill while a later one counts medicines after it
   leaves those doses on no bill (since before 365).
+
+His answer on the price of prescribed drugs, 2026-12-23: "even if the price is
+suggested and the doctor is the one that prepared the bill, the doctor has to
+click that price... Front desk doesn't get to edit any bill... it means that the
+doctor approved the fee... a bill that has no amount on it is not a bill, so it
+refuses to go through... if the suggested prices are already filled in, the
+doctor can leave it like that... or the doctor can just clear it and add their
+own... You can run any SQL and make your fixes."
+- Built (20261223234500): a prescription needs a price for every drug, and a
+  doctor's or the matron's lab request a price for every test. The suggested
+  price is filled in as before (the standard, else that doctor's last one).
+- A nurse outside a consulting room cannot set prices, so a nurse's lab request
+  still goes without one: the standard price is taken, and the Front Desk types
+  it only where there is no standard.
+- What was sent without a price before this is still payable at the Front Desk.

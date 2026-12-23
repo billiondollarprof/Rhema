@@ -1,6 +1,6 @@
 /*
  * scripts/screens/bills.cjs: who may change a bill, a deposit on it, its
- * discount while it is prepared, its receipt, and the banner (request 365).
+ * discount while it is prepared, its receipt, the banner, and no order without a price (request 365).
  * Why: Anthony, 2026-12-23: the Front Desk could change the doctor's amounts.
  * It is money, so every rule is pressed here, by each person it is about.
  * Needs scripts/screens/serve.sh running. Made up data only.
@@ -367,10 +367,68 @@ async function prices(browser) {
   }
 }
 
+// ===== 7. No price, not sent: a prescription and a lab request =====
+async function noPrice(browser) {
+  const sent = []
+  const data = {
+    'rpc/prescribe': (r) => (sent.push(r.postDataJSON()), 'sent'),
+    'rpc/request_lab': (r) => (sent.push(r.postDataJSON()), 'sent'),
+    'rest/v1/medicine_list': [
+      {
+        id: 1,
+        name: 'Made Up Syrup',
+        strength: '100 ml',
+        kind: 'medicine',
+        status: 'standard',
+        is_active: true,
+        in_stock: null,
+      },
+    ],
+    'rest/v1/my_prices': [],
+    'rest/v1/price_list': [],
+    'rest/v1/prescriptions': [],
+    'rest/v1/lab_requests': [],
+  }
+  const drug = await screen(browser, DOCTOR, '/pharmacy/prescribe/?p=1', data)
+  await drug.page.locator('#drug-0').click()
+  await drug.page.getByRole('option', { name: 'Made Up Syrup' }).click()
+  await button(drug.page, 'Send prescription').click()
+  await drug.page.getByText('Each drug needs its price').waitFor()
+  ok(sent.length === 0, 'a drug with no price is not sent')
+  await drug.page.locator('#price-0').fill('2,500')
+  await button(drug.page, 'Send prescription').click()
+  await drug.page.getByText('Sent to the Front Desk').first().waitFor()
+  ok(sent.length === 1 && sent[0].items[0].price === 2500, "the doctor's price is sent")
+  await drug.context.close()
+
+  for (const [who, prices] of [
+    [DOCTOR, true],
+    [{ role: 'nurse', roomId: 6, medical: true }, false],
+  ]) {
+    sent.length = 0
+    const { context, page } = await screen(browser, who, '/lab/request/?p=1', data)
+    await button(page, 'Malaria Parasite (MP)').click()
+    if (prices) {
+      await button(page, 'Send request').click()
+      await page.getByText('Each test needs its price').waitFor()
+      ok(sent.length === 0, 'a test with no price is not sent')
+      await page.getByRole('textbox', { name: 'Malaria Parasite (MP)' }).fill('2,000')
+    }
+    await button(page, 'Send request').click()
+    await page.getByText('Sent to the Lab').waitFor()
+    ok(
+      sent.length === 1 && Boolean(sent[0].test_prices) === prices,
+      prices ? "a doctor's test is sent with its price" : 'a nurse sends a test without a price',
+    )
+    await context.close()
+  }
+}
+
 ;(async () => {
   const browser = await chromium.launch()
   await Promise.all([desk(browser), edit(browser), prepare(browser)])
   await Promise.all([receipt(browser), banner(browser), prices(browser)])
+  await noPrice(browser)
   await browser.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

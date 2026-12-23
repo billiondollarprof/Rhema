@@ -11,7 +11,8 @@
  * How it goes:
  *   1. One block per drug: name and strength, dose, how often, how many
  *      days, quantity, a price (request 235: the doctor sets it, filled in
- *      from their last price for that drug), a note. "Add another drug" adds
+ *      from the standard price or their last price for that drug; request
+ *      365: it cannot be left empty), a note. "Add another drug" adds
  *      a block. The total shows as prices are typed.
  *   2. Send to the Front Desk and the Pharmacy (the default), or to the
  *      Front Desk only: the Pharmacy gets it once it is paid (request 233).
@@ -165,11 +166,10 @@ export default function PrescribeForm({
 
   // anyway: true after the person saw the warning and chose Send anyway.
   async function send(anyway = false) {
-    // A price, when typed, must read as naira (request 235).
-    if (
-      drafts.some((draft) => (draft.price ?? '').trim() && readAmount(draft.price ?? '') === null)
-    ) {
-      setError('Type each price in naira, like 2,500, or leave it empty.')
+    // No price, no prescription (request 365): the Front Desk takes the
+    // doctor's price and cannot type one. The database refuses it too.
+    if (drafts.some((draft) => readAmount(draft.price ?? '') === null)) {
+      setError('Each drug needs its price in naira, like 2,500.')
       return
     }
     setBusy(true)

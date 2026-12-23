@@ -58,7 +58,7 @@ begin
   foreach who in array array['000000000701', '000000000702', '000000000703'] loop
     perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-' || who || '"}', true);
     set local role authenticated;
-    if public.prescribe(patient, '[{"drug": "T70 Paracetamol", "strength": "500 mg tablet"}]',
+    if public.prescribe(patient, '[{"drug": "T70 Paracetamol", "strength": "500 mg tablet", "price": 1}]',
                         'T70 by ' || who, 'front_desk') <> 'sent' then
       raise exception 'FAIL 1: % could not prescribe', who;
     end if;
