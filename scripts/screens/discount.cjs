@@ -237,6 +237,29 @@ const bill = () => ({
     ok((await p.getByText('Payment saved').count()) === 0, 'and never "Payment saved"')
     await c.close()
   }
+  // The database is the last to check: it says "changed" and nothing is saved.
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 } })
+    await signIn(c, fd)
+    p = await c.newPage()
+    db.discount = 1000
+    let asked = null
+    await mockSupabase(p, {
+      'rest/v1/bills': (r) => ((r.headers().accept || '').includes('object') ? bill() : [bill()]),
+      'rpc/pay_bill_if_same': (r) => {
+        asked = r.postDataJSON()
+        return JSON.parse('"changed"')
+      },
+    })
+    await p.goto('http://127.0.0.1:3100/')
+    await p.getByRole('button', { name: 'Take payment' }).click()
+    await p.getByRole('button', { name: /^Record payment/ }).click()
+    await p.getByText('The amount to pay changed').first().waitFor()
+    const total = bill().lines.reduce((sum, line) => sum + line.amount, 0)
+    ok(asked.amount_due === total - 1000, 'the amount sent is the bill less its discount')
+    ok((await p.getByText('Payment saved').count()) === 0, 'changed: never "Payment saved"')
+    await c.close()
+  }
   await b.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

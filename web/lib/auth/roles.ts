@@ -58,6 +58,12 @@ export function actsAsDoctor(staff: Person): boolean {
   return Boolean(staff.can_medical) && staff.room?.kind === 'consultation'
 }
 
+// Who sees the money totals: who takes payment, and anybody with admin access
+// (Anthony, 2026-12-23: "Yes, they should see the total"; private.sees_money).
+export function seesMoneyTotals(staff: Person & { can_admin?: boolean }): boolean {
+  return takesPayments(staff) || Boolean(staff.can_admin)
+}
+
 // Who sets prices and adds bills: the same, and the matron anywhere
 // (private.sets_prices).
 export function setsPrices(staff: Person): boolean {

@@ -54,7 +54,7 @@ import {
 } from '@/lib/history/history'
 import SearchSelect from '@/components/options/SearchSelect'
 import { useRightPage } from '@/lib/auth/routes'
-import { takesPayments } from '@/lib/auth/roles'
+import { seesMoneyTotals } from '@/lib/auth/roles'
 import { useAuth } from '@/lib/auth/session'
 import { timeWords, Tile, CountRows } from './_parts/Tiles'
 
@@ -85,9 +85,9 @@ export default function HistoryPage() {
   const [work, setWork] = useState<MyWork | null>(() => warm?.work ?? null)
   const [loading, setLoading] = useState(false)
 
-  // The database gives the money only to who takes payment (request 353).
+  // The database gives the money only to these people (requests 353 and 363).
   // Anybody else would see a false ₦0, so the part is not shown to them.
-  const seesMoney = Boolean(staff && takesPayments(staff))
+  const seesMoney = Boolean(staff && seesMoneyTotals(staff))
   const seesLab = staff?.role === 'laboratory'
   const seesPharmacy = staff?.role === 'pharmacy'
   const seesWork = Boolean(staff?.can_medical)

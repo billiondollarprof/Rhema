@@ -227,7 +227,7 @@ function BillEntry({
         now.admission_id === statement.admission_id && Number(now.balance ?? 0) === balance
       if (!same) answer = AMOUNT_CHANGED
     }
-    answer ??= await payBill(client, bill.id, lines, mode, bill.discount)
+    answer ??= await payBill(client, bill.id, lines, mode, bill.discount, balance ?? billDue(bill))
     if (answer === AMOUNT_CHANGED || answer === ALREADY_PAID) {
       setPayingWith(null)
       if (answer === ALREADY_PAID) onPaidBefore()

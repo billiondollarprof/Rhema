@@ -27,7 +27,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ADMIN_KEY, loadAdminLists } from '@/lib/admin/admin'
 import { COUNTS_KEY, KINDS_KEY, loadCounts, loadKinds } from '@/lib/automations/automations'
-import { takesPayments } from '@/lib/auth/roles'
+import { seesMoneyTotals } from '@/lib/auth/roles'
 import type { StaffMember } from '@/lib/auth/session'
 import { remember } from '@/lib/cache/memory'
 import { DEBTS_KEY, canSeeDebts, loadDebts } from '@/lib/debts/debts'
@@ -169,7 +169,7 @@ async function warmHistory(client: SupabaseClient, staff: StaffMember) {
   const shiftStart = (await loadShiftStart(client)) ?? new Date(new Date().setHours(0, 0, 0, 0))
   const range = frontDesk ? { from: shiftStart, to: new Date() } : periodRange('today')
   if (!range) return
-  const seesMoney = takesPayments(staff)
+  const seesMoney = seesMoneyTotals(staff)
   const [money, lab, pharmacy, work] = await Promise.all([
     seesMoney ? loadMoney(client, range.from, range.to, false, null) : null,
     staff.role === 'laboratory' ? loadLab(client, range.from, range.to) : null,

@@ -193,13 +193,23 @@ export async function payBill(
   // The discount the amounts on the screen were worked out with. If an admin
   // changed it since, the amounts are wrong and nothing is recorded.
   discount: number,
+  // The amount to pay when the form was opened: the bill less its discount, or
+  // a stay's balance. The database compares it while it holds the bill, so a
+  // change at the same moment cannot slip past.
+  due: number,
 ): Promise<string | null> {
   const now = await client.from('bills').select('discount').eq('id', billId).maybeSingle()
   if (now.error || !now.data) {
     return 'The payment could not be saved. Check the internet and try again.'
   }
   if (Number(now.data.discount ?? 0) !== discount) return AMOUNT_CHANGED
-  const { data, error } = await client.rpc('pay_bill', { bill: billId, lines, paid_by: mode })
+  const { data, error } = await client.rpc('pay_bill_if_same', {
+    bill: billId,
+    lines,
+    paid_by: mode,
+    amount_due: due,
+  })
+  if (data === 'changed') return AMOUNT_CHANGED
   if (data === 'voided') return 'The doctor cancelled this bill.'
   if (data === 'already_paid') return ALREADY_PAID
   if (error || data !== 'paid') {
