@@ -38,6 +38,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { DosesSection, MedicationsSection } from './Medications'
 import Section, { EmptyLine } from './Section'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
+import recordFileStyles from './files.module.css'
+import chartStyles from './chart.module.css'
 import { isLate, lastDoseOf, nextDue } from '@/lib/record/chart'
 import { doseWords, givenCount } from '@/lib/record/doses'
 import { addLine, when, type MedicalRecord, type Medication } from '@/lib/record/record'
@@ -86,13 +89,13 @@ export default function MedicationChart({ client, staffId, patientId, record, re
       {active.length === 0 ? (
         <EmptyLine text="No medicine to give. Add one in Current medications." />
       ) : (
-        <div className={styles.chart} role="table" aria-label="Medicines to give">
-          <div className={styles.chartHead} role="row">
+        <div className={chartStyles.chart} role="table" aria-label="Medicines to give">
+          <div className={chartStyles.chartHead} role="row">
             <span role="columnheader">Medicine</span>
             <span role="columnheader">Last given</span>
             <span role="columnheader">Next due</span>
-            <span role="columnheader" className={styles.chartAction}>
-              <span className={styles.srOnly}>Give</span>
+            <span role="columnheader" className={chartStyles.chartAction}>
+              <span className={chartStyles.srOnly}>Give</span>
             </span>
           </div>
           {active.map((medication) => (
@@ -112,13 +115,13 @@ export default function MedicationChart({ client, staffId, patientId, record, re
         {/* The whole treatment sheet, full page, like the ward's paper one
             (request 224). */}
         <Link
-          className={`${styles.small} ${styles.primary}`}
+          className={`${lineStyles.small} ${lineStyles.primary}`}
           href={`/patients/record/sheet/?p=${patientId}&s=drugs`}
         >
           Open the treatment sheet
         </Link>
         <button
-          className={styles.small}
+          className={lineStyles.small}
           aria-expanded={managing}
           onClick={() => setManaging(!managing)}
         >
@@ -137,7 +140,7 @@ export default function MedicationChart({ client, staffId, patientId, record, re
       ) : (
         // On paper (Full medical history), every medicine with its changes is
         // printed even when the list is shut on the screen.
-        <div className={styles.printOnly}>
+        <div className={recordFileStyles.printOnly}>
           <MedicationsSection
             client={client}
             staffId={staffId}
@@ -150,24 +153,27 @@ export default function MedicationChart({ client, staffId, patientId, record, re
       )}
 
       {/* ===== 3. Every dose given, newest first ===== */}
-      <h4 className={styles.chartTitle}>Doses given</h4>
+      <h4 className={chartStyles.chartTitle}>Doses given</h4>
       {doses.length === 0 ? (
         <EmptyLine text="No dose given yet." />
       ) : (
-        <div className={styles.doseTable} role="table" aria-label="Doses given">
-          <div className={styles.doseHead} role="row">
+        <div className={chartStyles.doseTable} role="table" aria-label="Doses given">
+          <div className={chartStyles.doseHead} role="row">
             <span role="columnheader">Time</span>
             <span role="columnheader">Medicine</span>
             <span role="columnheader">Dose</span>
             <span role="columnheader">Given by</span>
           </div>
           {shown.map((dose) => (
-            <div key={dose.id} className={styles.doseRow} role="row">
+            <div key={dose.id} className={chartStyles.doseRow} role="row">
               <span role="cell">{shortTime(new Date(dose.given_at))}</span>
-              <span role="cell" className={styles.doseMedicine}>
+              <span role="cell" className={chartStyles.doseMedicine}>
                 {dose.medicine}
               </span>
-              <span role="cell" className={dose.not_given_reason ? styles.chartLate : undefined}>
+              <span
+                role="cell"
+                className={dose.not_given_reason ? chartStyles.chartLate : undefined}
+              >
                 {dose.not_given_reason
                   ? `Not given: ${dose.not_given_reason}`
                   : [dose.dose, dose.route].filter(Boolean).join(' · ') || '-'}
@@ -179,12 +185,12 @@ export default function MedicationChart({ client, staffId, patientId, record, re
       )}
       <div className={styles.actions}>
         {doses.length > 8 ? (
-          <button className={styles.small} onClick={() => setShowAll(!showAll)}>
+          <button className={lineStyles.small} onClick={() => setShowAll(!showAll)}>
             {showAll ? 'Show fewer' : `Show all ${doses.length} doses`}
           </button>
         ) : null}
         <button
-          className={styles.small}
+          className={lineStyles.small}
           aria-expanded={fixingDoses}
           onClick={() => setFixingDoses(!fixingDoses)}
         >
@@ -202,7 +208,7 @@ export default function MedicationChart({ client, staffId, patientId, record, re
         />
       ) : (
         // On paper, every dose with its corrections.
-        <div className={styles.printOnly}>
+        <div className={recordFileStyles.printOnly}>
           <DosesSection
             client={client}
             staffId={staffId}
@@ -308,8 +314,8 @@ function ChartRow({
   }
 
   return (
-    <div className={styles.chartRow} role="row">
-      <span role="cell" className={styles.chartMedicine}>
+    <div className={chartStyles.chartRow} role="row">
+      <span role="cell" className={chartStyles.chartMedicine}>
         <b>{medication.medicine}</b>
         <small>
           {[medication.dose, medication.route, medication.how_often].filter(Boolean).join(' · ') ||
@@ -317,8 +323,8 @@ function ChartRow({
         </small>
         {medication.doses ? <small>{doseWords(givenSoFar, medication.doses)}</small> : null}
       </span>
-      <span role="cell" className={styles.chartCell}>
-        <small className={styles.chartLabel}>Last given</small>
+      <span role="cell" className={chartStyles.chartCell}>
+        <small className={chartStyles.chartLabel}>Last given</small>
         {last ? (
           <>
             {shortTime(new Date(last.given_at))}
@@ -328,20 +334,20 @@ function ChartRow({
           'Not yet'
         )}
         {skipped ? (
-          <small className={styles.chartLate}>
+          <small className={chartStyles.chartLate}>
             Not given {shortTime(new Date(skipped.given_at))}: {skipped.not_given_reason}
           </small>
         ) : null}
       </span>
-      <span role="cell" className={`${styles.chartCell} ${late ? styles.chartLate : ''}`}>
-        <small className={styles.chartLabel}>Next due</small>
+      <span role="cell" className={`${chartStyles.chartCell} ${late ? chartStyles.chartLate : ''}`}>
+        <small className={chartStyles.chartLabel}>Next due</small>
         {due === 'now' ? 'Now' : due ? shortTime(due) : 'When needed'}
         {late && due !== 'now' ? <small>Late</small> : null}
       </span>
-      <span role="cell" className={styles.chartAction}>
+      <span role="cell" className={chartStyles.chartAction}>
         {step === 'closed' ? (
           <button
-            className={`${styles.small} ${styles.primary}`}
+            className={`${lineStyles.small} ${lineStyles.primary}`}
             onClick={() => {
               setGivenAt(localNow())
               setStep('asking')
@@ -353,16 +359,16 @@ function ChartRow({
       </span>
 
       {step !== 'closed' ? (
-        <div className={styles.chartConfirm}>
+        <div className={lineStyles.chartConfirm}>
           {step === 'notGiven' ? (
             <>
               <b>Why was it not given?</b>
-              <div className={styles.phrases}>
+              <div className={chartStyles.phrases}>
                 {NOT_GIVEN_REASONS.map((reason) => (
                   <button
                     key={reason}
                     type="button"
-                    className={styles.phrase}
+                    className={chartStyles.phrase}
                     disabled={busy}
                     onClick={() => notGiven(reason)}
                   >
@@ -370,11 +376,11 @@ function ChartRow({
                   </button>
                 ))}
               </div>
-              <div className={styles.field}>
+              <div className={lineStyles.field}>
                 <label htmlFor={`chart-why-${medication.id}`}>Another reason</label>
                 <input
                   id={`chart-why-${medication.id}`}
-                  className={styles.input}
+                  className={lineStyles.input}
                   maxLength={120}
                   value={otherReason}
                   onChange={(event) => setOtherReason(event.target.value)}
@@ -388,23 +394,23 @@ function ChartRow({
               {medication.medicine} now?
             </b>
           ) : (
-            <div className={styles.fields}>
-              <div className={styles.field}>
+            <div className={lineStyles.fields}>
+              <div className={lineStyles.field}>
                 <label htmlFor={`chart-dose-${medication.id}`}>Dose given</label>
                 <input
                   id={`chart-dose-${medication.id}`}
-                  className={styles.input}
+                  className={lineStyles.input}
                   maxLength={120}
                   value={dose}
                   onChange={(event) => setDose(event.target.value)}
                 />
               </div>
-              <div className={styles.field}>
+              <div className={lineStyles.field}>
                 <label htmlFor={`chart-time-${medication.id}`}>Time given</label>
                 <input
                   id={`chart-time-${medication.id}`}
                   type="datetime-local"
-                  className={styles.input}
+                  className={lineStyles.input}
                   max={localNow()}
                   value={givenAt}
                   onChange={(event) => setGivenAt(event.target.value)}
@@ -416,7 +422,7 @@ function ChartRow({
           <div className={styles.actions}>
             {step === 'notGiven' ? (
               <button
-                className={`${styles.small} ${styles.primary}`}
+                className={`${lineStyles.small} ${lineStyles.primary}`}
                 disabled={busy || otherReason.trim().length < 2}
                 onClick={() => notGiven(otherReason)}
               >
@@ -424,7 +430,7 @@ function ChartRow({
               </button>
             ) : (
               <button
-                className={`${styles.small} ${styles.primary}`}
+                className={`${lineStyles.small} ${lineStyles.primary}`}
                 disabled={busy}
                 onClick={give}
               >
@@ -433,16 +439,16 @@ function ChartRow({
             )}
             {step === 'asking' ? (
               <>
-                <button className={styles.small} onClick={() => setStep('changing')}>
+                <button className={lineStyles.small} onClick={() => setStep('changing')}>
                   Change dose or time
                 </button>
-                <button className={styles.small} onClick={() => setStep('notGiven')}>
+                <button className={lineStyles.small} onClick={() => setStep('notGiven')}>
                   Not given
                 </button>
               </>
             ) : null}
             <button
-              className={styles.small}
+              className={lineStyles.small}
               onClick={() => {
                 setStep('closed')
                 setProblem(null)

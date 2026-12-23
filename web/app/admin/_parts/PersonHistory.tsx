@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './admin.module.css'
+import activityStyles from './activity.module.css'
 import LogLine from './LogLine'
 import SeenTag from './SeenTag'
 import PersonBadge from '@/components/auth/PersonBadge'
@@ -165,7 +166,7 @@ export default function PersonHistory({
             {inOut(day.key)} · {day.lines.length}{' '}
             {day.lines.length === 1 ? 'activity' : 'activities'}
           </small>
-          <div className={styles.lines}>
+          <div className={activityStyles.lines}>
             {day.lines.map((line) => (
               <LogLine
                 key={line.id}

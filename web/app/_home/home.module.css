@@ -2,7 +2,6 @@
  * home.module.css: the home screen. Values from the RHEMA demo (.acts,
  * .act, .tiles, .tile, .card, .pc, .callb, .sg).
  */
-
 /* ===== 1. Page ===== */
 .page {
   display: grid;
@@ -311,15 +310,6 @@
   padding: 1px 8px;
 }
 
-.wide {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-bottom: 10px;
-  text-decoration: none;
-}
-
 a.button {
   display: inline-flex;
   align-items: center;
@@ -344,88 +334,6 @@ a.button {
   padding: 8px 10px;
 }
 
-/* The drugs on a prescription (PharmacyCard). */
-.drugs {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 2px;
-  font-size: 14px;
-}
-
-.drugs small {
-  color: var(--mut);
-}
-
-/* One price box per test or drug, with its name above (PriceForm). */
-.priceLine {
-  display: grid;
-  gap: 4px;
-}
-
-.priceLine label {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 8px 2px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-}
-
-.total b {
-  font-size: 20px;
-}
-
-.fieldLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink2);
-}
-
-.money {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--field-line);
-  border-radius: 10px;
-  padding: 0 10px;
-  background: var(--card);
-}
-
-.money:focus-within {
-  border-color: #4a86ee;
-  box-shadow: 0 0 0 4px rgba(31, 95, 208, 0.12);
-}
-
-.money span {
-  font-weight: 700;
-  color: var(--mut);
-}
-
-.money input {
-  font: inherit;
-  font-size: 18px;
-  font-weight: 700;
-  border: 0;
-  outline: 0;
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  background: none;
-  color: var(--ink);
-}
-
-.error {
-  color: var(--red);
-  margin: 0;
-  font-size: 13px;
-}
-
 /* ===== 7. Wider screens ===== */
 @media (min-width: 760px) {
   .actions {
@@ -436,73 +344,7 @@ a.button {
   }
 }
 
-/* After a payment on Home: Payment saved, Print receipt (request 123). */
-.paidBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--good-bg);
-  border: 1px solid var(--c-bfe3cf);
-  color: var(--grn-2);
-  font-weight: 600;
-}
-
 /* ===== Announcements (request 123) ===== */
 .announce {
   border-left: 4px solid #fb8c00;
-}
-
-.announceItem {
-  display: grid;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  justify-items: start;
-}
-
-.announceItem:first-of-type {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.announceItem p {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.announceItem small {
-  color: var(--mut);
-}
-
-/* Emergency and Urgent beside the status (request 219c, number 1). */
-.badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  justify-content: flex-end;
-}
-
-.priority {
-  display: inline-block;
-  padding: 1px 10px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.priority[data-level='emergency'] {
-  /* The same deep red in both looks: the dark look turns var(--c-b42318)
-     into a light red for text, and white words faded on it (request 227n). */
-  background: #b42318;
-  color: #fff;
-}
-
-.priority[data-level='urgent'] {
-  background: var(--warn-bg-1);
-  color: var(--amb);
 }

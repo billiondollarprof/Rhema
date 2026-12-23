@@ -28,62 +28,28 @@
  *
  * Never: decide who may do what (the database does), keep a PIN, or block
  * an admin. With no network it asks nothing and blocks nothing.
+ *
+ * Its pieces are in gate/ (request 363, 2026-12-23).
  */
 'use client'
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import CodeBoxes from '@/components/auth/CodeBoxes'
-import FloatingWindow from '@/components/confirm/FloatingWindow'
-import windowStyles from '@/components/confirm/FloatingWindow.module.css'
-import TimePick, { type TimeChoice } from './TimePick'
 import styles from './shifts.module.css'
-import { PIN_LENGTH } from '@/lib/auth/config'
 import { useAuth } from '@/lib/auth/session'
 import {
   ASK_AFTER_MS,
-  EXTEND_HOURS,
   GRACE_MS,
-  NEXT_IN_HOURS,
-  SHIFT_HOURS,
   WARN_MS,
-  addHours,
   countdown,
-  dayAndTime,
   endShift,
-  extendShift,
-  hoursWords,
   loadMyShift,
   setSignOutAsker,
-  startShift,
   type MyShift,
 } from '@/lib/shifts/shifts'
-
-type Window = 'end' | 'extend' | 'signout' | null
-
-// ===== 1. What this device remembers, per person =====
-// The end of the open shift (so a shift that ran out while the app was shut
-// still signs them out), and since when they have had no shift.
-const endKey = (id: string) => `rhema-shift-end-${id}`
-const askKey = (id: string) => `rhema-shift-ask-${id}`
-
-function readTime(key: string): number | null {
-  try {
-    const value = Number(localStorage.getItem(key))
-    return value > 0 ? value : null
-  } catch {
-    return null
-  }
-}
-
-function writeTime(key: string, value: number | null) {
-  try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, String(value))
-  } catch {
-    // No storage: the shift still works; only the reminders are lost.
-  }
-}
+import { type Window, writeTime, endKey, askKey, readTime } from './gate/remember'
+import { StartWindow } from './gate/StartWindow'
+import { EndWindow } from './gate/EndWindow'
+import { ExtendWindow } from './gate/ExtendWindow'
 
 // The last answer, kept between screens: each screen mounts the frame
 // again, and moving between screens must not ask the database every time.
@@ -254,257 +220,5 @@ export default function ShiftGate({
         />
       ) : null}
     </>
-  )
-}
-
-// ===== 6. "When does your shift end?" (cannot be closed) =====
-function StartWindow({
-  client,
-  usualHours,
-  onDone,
-}: {
-  client: SupabaseClient
-  usualHours: number | null
-  onDone: () => Promise<void>
-}) {
-  const [from] = useState(() => new Date())
-  const hours =
-    usualHours && !SHIFT_HOURS.includes(usualHours) ? [usualHours, ...SHIFT_HOURS] : SHIFT_HOURS
-  const choices: TimeChoice[] = hours.map((h) => ({
-    key: `h${h}`,
-    words: `${h === usualHours ? 'Your usual, ' : ''}${hoursWords(h)} · ends ${dayAndTime(addHours(from, h))}`,
-    when: addHours(from, h),
-  }))
-  const startKey = `h${usualHours ?? 12}`
-  const [chosen, setChosen] = useState<Date | null>(
-    () => choices.find((choice) => choice.key === startKey)?.when ?? null,
-  )
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-
-  async function start() {
-    if (!chosen || busy) return
-    setBusy(true)
-    setProblem(null)
-    const result = await startShift(client, chosen)
-    if (result) {
-      setProblem(result)
-      setBusy(false)
-      return
-    }
-    await onDone()
-  }
-
-  return (
-    <FloatingWindow
-      title="When does your shift end?"
-      why="The app reminds you 30 minutes before your shift ends."
-      // It cannot be closed: everybody but the admin works in a shift.
-      onClose={() => undefined}
-    >
-      <TimePick
-        label="Shift ends"
-        choices={choices}
-        startKey={startKey}
-        min={addHours(from, 0.25)}
-        max={addHours(from, 96)}
-        onChange={setChosen}
-      />
-      {problem ? <p className={windowStyles.problem}>{problem}</p> : null}
-      <div className={windowStyles.buttons}>
-        <button
-          type="button"
-          className={`${windowStyles.button} ${windowStyles.primary}`}
-          disabled={!chosen || busy}
-          onClick={() => void start()}
-        >
-          {busy ? 'Starting…' : 'Start shift'}
-        </button>
-      </div>
-    </FloatingWindow>
-  )
-}
-
-// ===== 7. End shift, and Sign out during a shift =====
-function EndWindow({
-  client,
-  signingOut,
-  askNext,
-  onCancel,
-  onDone,
-}: {
-  client: SupabaseClient
-  signingOut: boolean
-  askNext: boolean
-  onCancel: () => void
-  onDone: () => Promise<void>
-}) {
-  const [from] = useState(() => new Date())
-  const choices: TimeChoice[] = NEXT_IN_HOURS.map((h) => ({
-    key: `n${h}`,
-    words: `In ${hoursWords(h)} · ${dayAndTime(addHours(from, h))}`,
-    when: addHours(from, h),
-  }))
-  const [nextStart, setNextStart] = useState<Date | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-  // End shift must say the next start until the pattern is known.
-  const mustSay = askNext && !signingOut
-
-  async function finish(withNext: boolean) {
-    if (busy) return
-    setBusy(true)
-    setProblem(null)
-    const result = await endShift(
-      client,
-      signingOut ? 'sign_out' : 'end_shift',
-      withNext ? nextStart : null,
-    )
-    if (result === 'need_next') {
-      setProblem('Pick when your next shift starts.')
-      setBusy(false)
-      return
-    }
-    if (result) {
-      setProblem(result)
-      setBusy(false)
-      return
-    }
-    await onDone()
-  }
-
-  const why = askNext
-    ? signingOut
-      ? 'You are about to end this shift. When is the next shift going to start?'
-      : 'You will be signed out. When is the next shift going to start?'
-    : signingOut
-      ? 'You are about to end this shift and sign out.'
-      : 'You will be signed out of this device.'
-
-  return (
-    <FloatingWindow
-      title={signingOut ? 'Sign out and end this shift?' : 'End your shift?'}
-      why={why}
-      onClose={onCancel}
-    >
-      {askNext ? (
-        <TimePick
-          label="Next shift starts"
-          choices={choices}
-          startKey={null}
-          min={addHours(from, 0.25)}
-          max={addHours(from, 14 * 24)}
-          onChange={setNextStart}
-        />
-      ) : null}
-      {problem ? <p className={windowStyles.problem}>{problem}</p> : null}
-      <div className={windowStyles.buttons}>
-        <button type="button" className={windowStyles.button} disabled={busy} onClick={onCancel}>
-          Cancel
-        </button>
-        {signingOut && askNext ? (
-          <button
-            type="button"
-            className={windowStyles.button}
-            disabled={busy}
-            onClick={() => void finish(false)}
-          >
-            Skip
-          </button>
-        ) : null}
-        <button
-          type="button"
-          className={`${windowStyles.button} ${windowStyles.primary}`}
-          disabled={busy || (mustSay && !nextStart) || (signingOut && askNext && !nextStart)}
-          onClick={() => void finish(true)}
-        >
-          {busy ? 'Ending…' : signingOut ? 'Sign out' : 'End shift'}
-        </button>
-      </div>
-    </FloatingWindow>
-  )
-}
-
-// ===== 8. Extend shift: how much longer, and the PIN =====
-function ExtendWindow({
-  client,
-  endsAt,
-  onCancel,
-  onLocked,
-  onDone,
-}: {
-  client: SupabaseClient
-  endsAt: Date
-  onCancel: () => void
-  onLocked: () => Promise<void>
-  onDone: () => Promise<void>
-}) {
-  // From the end of the shift, or from now when the end has passed.
-  const [from] = useState(() => new Date(Math.max(endsAt.getTime(), Date.now())))
-  const choices: TimeChoice[] = EXTEND_HOURS.map((h) => ({
-    key: `e${h}`,
-    words: `${hoursWords(h)} more · ends ${dayAndTime(addHours(from, h))}`,
-    when: addHours(from, h),
-  }))
-  const [newEnd, setNewEnd] = useState<Date | null>(() => choices[0].when)
-  const [pin, setPin] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-
-  async function extend(typed: string) {
-    if (busy || !newEnd || typed.length !== PIN_LENGTH) return
-    setBusy(true)
-    setProblem(null)
-    const result = await extendShift(client, newEnd, typed)
-    setPin('')
-    if (result === 'locked') {
-      await onLocked()
-      return
-    }
-    if (result) {
-      setProblem(result)
-      setBusy(false)
-      return
-    }
-    await onDone()
-  }
-
-  return (
-    <FloatingWindow
-      title="Extend your shift"
-      why="The admin will see that your shift was extended. Type your PIN to confirm."
-      onClose={onCancel}
-    >
-      <TimePick
-        label="Extend by"
-        choices={choices}
-        startKey="e1"
-        min={addHours(from, 0.25)}
-        max={addHours(new Date(), 96)}
-        onChange={setNewEnd}
-      />
-      <CodeBoxes
-        length={PIN_LENGTH}
-        value={pin}
-        onChange={setPin}
-        onComplete={(typed) => void extend(typed)}
-        secret
-        label="Your PIN"
-      />
-      {problem ? <p className={windowStyles.problem}>{problem}</p> : null}
-      <div className={windowStyles.buttons}>
-        <button type="button" className={windowStyles.button} disabled={busy} onClick={onCancel}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className={`${windowStyles.button} ${windowStyles.primary}`}
-          disabled={busy || !newEnd || pin.length !== PIN_LENGTH}
-          onClick={() => void extend(pin)}
-        >
-          {busy ? 'Checking…' : 'Extend shift'}
-        </button>
-      </div>
-    </FloatingWindow>
   )
 }

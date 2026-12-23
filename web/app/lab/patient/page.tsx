@@ -25,6 +25,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import PatientPicker from '../_parts/PatientPicker'
 import styles from '../_parts/lab.module.css'
+import resultStyles from '../_parts/results.module.css'
 import AppShell from '@/components/shell/AppShell'
 import { listPaidRequests, type LabRequest } from '@/lib/lab/lab'
 import type { PatientResult } from '@/lib/patients/patients'
@@ -82,7 +83,7 @@ export default function LabPatientPage() {
               <p className={styles.muted}>No lab tests for this patient.</p>
             ) : null}
             {(requests ?? []).map((request) => (
-              <div key={request.id} className={styles.earlierLine}>
+              <div key={request.id} className={resultStyles.earlierLine}>
                 <b>{request.tests.join(', ')}</b>
                 <small className={styles.muted}>
                   {new Date(request.requested_at).toLocaleString('en-GB', {

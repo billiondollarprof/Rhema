@@ -308,19 +308,60 @@ async function shoot(page, folder, name) {
 async function pressFirst(page, screen) {
   if (!screen.press) return
   const button = page.getByRole('button', { name: screen.press, exact: true }).first()
-  if (await button.count()) {
-    await button.click()
-    return
-  }
   const dropDown = page.locator(`select:has(option:text-is("${screen.press}"))`).first()
-  if (await dropDown.count()) {
-    await dropDown.selectOption({ label: screen.press })
-    return
+  const fold = page.locator('summary', { hasText: screen.press }).first()
+  // Look again until one of the three is there. One look can miss a button that
+  // is on the page (2 in 950 openings, 2026-12-23), and that failed the check.
+  const until = Date.now() + 10000
+  while (Date.now() < until) {
+    if (await button.count()) return button.click()
+    if (await dropDown.count()) return dropDown.selectOption({ label: screen.press })
+    if (await fold.count()) return fold.click()
+    await page.waitForTimeout(100)
   }
-  await page.locator('summary', { hasText: screen.press }).first().click()
+  throw new Error(`"${screen.press}" is not on the page`)
+}
+
+// ===== Open a screen for a check: go there, wait for its words, press =====
+// When it does not open, the reason is kept: what the page said, and which
+// requests failed or got no answer. "Did not load" alone took an hour to
+// explain (2026-12-23).
+async function showScreen(page, screen, address) {
+  const waiting = new Set()
+  const notes = []
+  const short = (request) => new URL(request.url()).pathname.slice(-60)
+  page.on('request', (request) => waiting.add(request))
+  page.on('requestfinished', (request) => waiting.delete(request))
+  page.on('requestfailed', (request) => {
+    waiting.delete(request)
+    notes.push(`failed ${short(request)}: ${request.failure()?.errorText}`)
+  })
+  page.on('pageerror', (error) => notes.push(`page error: ${error.message.slice(0, 200)}`))
+  let step = 'opening'
+  try {
+    await page.goto(address)
+    step = `waiting for "${screen.waitFor}"`
+    await page.getByText(screen.waitFor).first().waitFor({ timeout: 10000 })
+    step = `pressing "${screen.press}"`
+    await pressFirst(page, screen)
+  } catch (error) {
+    const words = await page
+      .locator('body')
+      .innerText({ timeout: 2000 })
+      .catch(() => 'nothing')
+    throw new Error(
+      [
+        `did not load, ${step}: ${error.message.split('\n')[0]}`,
+        `the page said: ${words.replace(/\s+/g, ' ').slice(0, 300)}`,
+        `no answer yet: ${[...waiting].map(short).join(', ') || 'none'}`,
+        ...notes.slice(0, 8),
+      ].join('\n      '),
+    )
+  }
 }
 
 module.exports = {
+  showScreen,
   STAFF_ID,
   ROOMS,
   PATIENT,

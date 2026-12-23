@@ -28,7 +28,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PriceForm from './PriceForm'
 import styles from './work.module.css'
@@ -42,7 +42,9 @@ import { naira, type PaymentMode } from '@/lib/lab/lab'
 import StayPill from '@/components/stay/StayPill'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import {
+  ALREADY_PAID,
   AMOUNT_CHANGED,
+  CANCELLED,
   billDue,
   billTotal,
   discountPercent,
@@ -53,6 +55,7 @@ import {
   voidBill,
   type Bill,
   type Statement,
+  whyClosed,
 } from '@/lib/bills/bills'
 
 // ===== 1. The card =====
@@ -73,12 +76,34 @@ export default function BillsCard({
   // The last list shown, at once, while a fresh one loads.
   const [bills, setBills] = useState<Bill[] | null>(() => recall(staff.id, memoryKey))
   const [paidFor, setPaidFor] = useState<number | null>(null)
+  // Paid at another desk first, or cancelled: said on the card, because the
+  // bill itself leaves the list.
+  const [closed, setClosed] = useState<string[]>([])
+  // The bills whose Take payment is open. If one leaves the list meanwhile, its
+  // form goes with it, so the desk is told why.
+  const payingBills = useRef(new Map<number, Bill>())
+
+  // One line for each closed bill. "Payment saved" goes, because it has no name
+  // and could be read as this bill's.
+  const sayClosed = useCallback((bill: Bill, why: string) => {
+    setPaidFor(null)
+    setClosed((before) => [...before, `${bill.patient?.full_name ?? 'Bill'}: ${why}`])
+  }, [])
 
   const load = useCallback(async () => {
     const found = await listBills(client, patientId ? { patientId } : { toPay: true })
     // No network: what is showing stays.
-    if (found) setBills(remember(staff.id, memoryKey, found))
-  }, [client, staff.id, patientId, memoryKey])
+    if (!found) return
+    setBills(remember(staff.id, memoryKey, found))
+    const gone = [...payingBills.current.values()].filter(
+      (was) => !found.some((bill) => bill.id === was.id && bill.status === was.status),
+    )
+    for (const was of gone) {
+      payingBills.current.delete(was.id)
+      const why = await whyClosed(client, was.id)
+      if (why) sayClosed(was, why)
+    }
+  }, [client, staff.id, patientId, memoryKey, sayClosed])
 
   // Load now, then every 30 seconds, and at once when anything is saved.
   useEffect(() => {
@@ -99,7 +124,7 @@ export default function BillsCard({
   }, [shown, load, client])
 
   // Nothing to show: no card at all, so the page stays quiet.
-  if (!shown || !bills || (bills.length === 0 && !paidFor)) return null
+  if (!shown || !bills || (bills.length === 0 && !paidFor && closed.length === 0)) return null
 
   return (
     <div className={patientId ? `${styles.bare} ${styles.inPatient}` : styles.card} id="bills">
@@ -116,6 +141,11 @@ export default function BillsCard({
           </Link>
         </div>
       ) : null}
+      {closed.map((words, at) => (
+        <div key={at} className={styles.paidBar} role="alert">
+          <span>{words}</span>
+        </div>
+      ))}
       <div className={styles.queue}>
         {bills.map((bill) => (
           <BillEntry
@@ -128,7 +158,13 @@ export default function BillsCard({
             mine={bill.created_by === staff.id}
             isAdmin={Boolean(staff.can_admin)}
             onDone={load}
+            onPaying={(now) => {
+              if (now) payingBills.current.set(bill.id, bill)
+              else payingBills.current.delete(bill.id)
+            }}
+            onClosed={(why) => sayClosed(bill, why)}
             onPaid={(paidPatient) => {
+              setClosed([])
               setPaidFor(paidPatient)
               void load()
             }}
@@ -149,6 +185,8 @@ function BillEntry({
   mine,
   isAdmin,
   onDone,
+  onPaying,
+  onClosed,
   onPaid,
 }: {
   client: SupabaseClient
@@ -162,6 +200,9 @@ function BillEntry({
   isAdmin: boolean
   // Loads the bills again, and is finished when the new ones show.
   onDone: () => Promise<void>
+  // Told when Take payment opens and closes.
+  onPaying: (open: boolean) => void
+  onClosed: (why: string) => void
   onPaid: (patientId: number) => void
 }) {
   // The discount when Take payment was opened; null when it is not open. If an
@@ -177,11 +218,20 @@ function BillEntry({
   const [statement, setStatement] = useState<Statement | null>(null)
   const [reading, setReading] = useState(false)
 
+  function openForm(discount: number) {
+    onPaying(true)
+    setPayingWith(discount)
+  }
+  function closeForm() {
+    onPaying(false)
+    setPayingWith(null)
+  }
+
   async function startPaying() {
     setProblem(null)
     const discount = bill.discount
     if (!bill.admission_id) {
-      setPayingWith(discount)
+      openForm(discount)
       return
     }
     setReading(true)
@@ -192,7 +242,7 @@ function BillEntry({
       return
     }
     setStatement(found.admitted && found.admission_id === bill.admission_id ? found : null)
-    setPayingWith(discount)
+    openForm(discount)
   }
   const balance = statement ? Number(statement.balance ?? 0) : null
 
@@ -202,19 +252,26 @@ function BillEntry({
   // the form closes, the bills load again, and nothing is recorded.
   async function pay(lines: { label: string; amount: number }[], mode: PaymentMode) {
     let answer: string | null = null
+    // From here this function says what happened, not the list.
+    onPaying(false)
     if (statement) {
       const now = await loadStatement(client, bill.patient_id)
-      if (!now) return 'The payment could not be saved. Check the internet and try again.'
+      if (!now) {
+        onPaying(true)
+        return 'The payment could not be saved. Check the internet and try again.'
+      }
       const same =
         now.admission_id === statement.admission_id && Number(now.balance ?? 0) === balance
-      if (!same) answer = AMOUNT_CHANGED
+      // Paid at another desk also changes the balance: say that, if so.
+      if (!same) answer = (await whyClosed(client, bill.id)) ?? AMOUNT_CHANGED
     }
-    answer ??= await payBill(client, bill.id, lines, mode, bill.discount)
-    if (answer === AMOUNT_CHANGED) {
+    answer ??= await payBill(client, bill.id, lines, mode, bill.discount, balance ?? billDue(bill))
+    if (answer === AMOUNT_CHANGED || answer === ALREADY_PAID || answer === CANCELLED) {
+      closeForm()
+      if (answer === AMOUNT_CHANGED) setProblem(answer)
+      else onClosed(answer)
       await onDone()
-      setPayingWith(null)
-      setProblem(AMOUNT_CHANGED)
-    }
+    } else if (answer) onPaying(true)
     return answer
   }
 
@@ -340,9 +397,9 @@ function BillEntry({
           labels={['Balance']}
           prices={[balance ?? 0]}
           save={pay}
-          onCancel={() => setPayingWith(null)}
+          onCancel={closeForm}
           onDone={() => {
-            setPayingWith(null)
+            closeForm()
             onPaid(bill.patient_id)
           }}
         />
@@ -355,9 +412,9 @@ function BillEntry({
           prices={bill.discount > 0 ? [billDue(bill)] : bill.lines.map((line) => line.amount)}
           fromDoctor={bill.discount > 0 ? [true] : bill.lines.map(() => true)}
           save={pay}
-          onCancel={() => setPayingWith(null)}
+          onCancel={closeForm}
           onDone={() => {
-            setPayingWith(null)
+            closeForm()
             onPaid(bill.patient_id)
           }}
         />

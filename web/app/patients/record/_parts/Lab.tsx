@@ -24,6 +24,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
 import Section, { EmptyLine } from './Section'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
+import chartStyles from './chart.module.css'
 import { STATUS_WORDS, loadPatientLab, type LabRequest, type LabResult } from '@/lib/lab/lab'
 import { when } from '@/lib/record/record'
 import { openFile } from '@/lib/lab/files'
@@ -83,10 +85,10 @@ export default function LabSection({
   }, [lab])
 
   return (
-    <div id="lab" className={styles.anchor}>
+    <div id="lab" className={lineStyles.anchor}>
       <Section key={fresh ? 'fresh' : 'old'} title="Lab results" count={count} open={fresh}>
         <div className={styles.actions}>
-          <Link className={styles.small} href={`/lab/request/?p=${patientId}`}>
+          <Link className={lineStyles.small} href={`/lab/request/?p=${patientId}`}>
             Request lab
           </Link>
         </div>
@@ -101,12 +103,12 @@ export default function LabSection({
             status={
               // Not paid within 72 hours, never tested: grey (request 228a).
               request.expired_at ? (
-                <span className={`${styles.pill} ${styles.grey}`}>Expired, not paid</span>
+                <span className={`${lineStyles.pill} ${lineStyles.grey}`}>Expired, not paid</span>
               ) : request.results_at ? (
                 // Some results sent, below; the rest pending (request 240h).
-                <span className={`${styles.pill} ${styles.orange}`}>Pending results</span>
+                <span className={`${lineStyles.pill} ${lineStyles.orange}`}>Pending results</span>
               ) : (
-                <span className={`${styles.pill} ${styles.orange}`}>
+                <span className={`${lineStyles.pill} ${lineStyles.orange}`}>
                   {/* Request 219c, number 4: the Laboratory has the sample. */}
                   {request.sample_taken_at && request.status === 'awaiting_test'
                     ? `Sample taken ${when(request.sample_taken_at)}`
@@ -124,7 +126,7 @@ export default function LabSection({
           <Line
             key={result.id}
             what={<b>{result.test}</b>}
-            status={<span className={`${styles.pill} ${styles.green}`}>Result</span>}
+            status={<span className={`${lineStyles.pill} ${lineStyles.green}`}>Result</span>}
             meta={`${result.recorder?.full_name ?? 'Laboratory'} · ${when(result.recorded_at)}`}
             voided={null}
           >
@@ -142,14 +144,16 @@ export default function LabSection({
 // ===== A result, one line at a time, with High or Low where it is out of range =====
 function ResultLines({ text, sex }: { text: string; sex: string | null }) {
   return (
-    <div className={styles.resultText}>
+    <div className={lineStyles.resultText}>
       {text.split('\n').map((line, at) => {
         const mark = markOf(line, sex)
         return (
-          <div key={at} className={mark ? styles.resultOut : undefined}>
+          <div key={at} className={mark ? chartStyles.resultOut : undefined}>
             {line}
             {mark ? (
-              <span className={styles.resultMark}>{mark === 'high' ? ' ↑ High' : ' ↓ Low'}</span>
+              <span className={chartStyles.resultMark}>
+                {mark === 'high' ? ' ↑ High' : ' ↓ Low'}
+              </span>
             ) : null}
           </div>
         )
@@ -182,7 +186,7 @@ function OpenFile({
 
   return (
     <div className={styles.actions}>
-      <button className={styles.small} onClick={open} disabled={busy}>
+      <button className={lineStyles.small} onClick={open} disabled={busy}>
         {busy ? 'Opening…' : `Open attached file${name ? `: ${name}` : ''}`}
       </button>
       {problem ? <span className={styles.error}>{problem}</span> : null}

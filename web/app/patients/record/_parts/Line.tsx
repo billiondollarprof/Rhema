@@ -17,6 +17,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import ReasonForm from './ReasonForm'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
 import { VOID_REASONS, voidItem, type VoidableTable } from '@/lib/record/record'
 
 type LineProps = {
@@ -55,15 +56,15 @@ export default function Line({
   const [correcting, setCorrecting] = useState(false)
 
   return (
-    <div className={`${styles.line} ${voided ? styles.voided : ''}`}>
-      <div className={styles.lineTop}>
-        <div className={styles.what}>{what}</div>
-        {voided ? <span className={`${styles.pill} ${styles.grey}`}>Voided</span> : status}
+    <div className={`${lineStyles.line} ${voided ? lineStyles.voided : ''}`}>
+      <div className={lineStyles.lineTop}>
+        <div className={lineStyles.what}>{what}</div>
+        {voided ? <span className={`${lineStyles.pill} ${lineStyles.grey}`}>Voided</span> : status}
       </div>
       {children}
-      <span className={styles.lineMeta}>{meta}</span>
+      <span className={lineStyles.lineMeta}>{meta}</span>
       {voided ? (
-        <span className={styles.lineMeta}>
+        <span className={lineStyles.lineMeta}>
           Voided{voided.by ? ` by ${voided.by}` : ''}: {voided.reason}
         </span>
       ) : null}
@@ -118,14 +119,17 @@ export default function Line({
           {actions}
           {voidable?.onCorrect ? (
             <button
-              className={`${styles.small} ${styles.link}`}
+              className={`${lineStyles.small} ${lineStyles.link}`}
               onClick={() => setCorrecting(true)}
             >
               Correct
             </button>
           ) : null}
           {voidable ? (
-            <button className={`${styles.small} ${styles.link}`} onClick={() => setVoiding(true)}>
+            <button
+              className={`${lineStyles.small} ${lineStyles.link}`}
+              onClick={() => setVoiding(true)}
+            >
               Void
             </button>
           ) : null}

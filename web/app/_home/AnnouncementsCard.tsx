@@ -14,6 +14,7 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './home.module.css'
+import cardStyles from './cards.module.css'
 import {
   activeAnnouncements,
   markAnnouncementRead,
@@ -57,7 +58,7 @@ export default function AnnouncementsCard({
     <div className={`${styles.card} ${styles.announce}`}>
       <h3>Announcements</h3>
       {shown.map((one) => (
-        <div key={one.id} className={styles.announceItem}>
+        <div key={one.id} className={cardStyles.announceItem}>
           <p>{one.body}</p>
           <small>
             {one.sender?.full_name ?? 'Staff'} ·{' '}

@@ -24,6 +24,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import AccessTicks from './AccessTicks'
 import PinCheck from './PinCheck'
 import styles from './admin.module.css'
+import activityStyles from './activity.module.css'
 import Icon from '@/components/shell/Icon'
 import {
   ROLES,
@@ -408,7 +409,7 @@ function Invitations({
                 )}
               </div>
               {shownLink === invite.id ? (
-                <div className={styles.link}>{inviteLink(invite.email)}</div>
+                <div className={activityStyles.link}>{inviteLink(invite.email)}</div>
               ) : null}
             </div>
           )

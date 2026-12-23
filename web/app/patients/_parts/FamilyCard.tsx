@@ -20,6 +20,8 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
+import findStyles from './find.module.css'
+import fileStyles from './files.module.css'
 import PersonBadge from '@/components/auth/PersonBadge'
 import Icon from '@/components/shell/Icon'
 import { ageFrom } from '@/lib/patients/age'
@@ -108,7 +110,7 @@ export default function FamilyCard({
   }
 
   return (
-    <div className={styles.factGroup}>
+    <div className={findStyles.factGroup}>
       <h3>
         {family?.name ? `${family.name} family` : 'Family'}
         {family?.kind === 'antenatal' ? ' (antenatal)' : ''}
@@ -116,7 +118,7 @@ export default function FamilyCard({
       </h3>
       {/* The family's own details (request 228b). */}
       {family && !editing ? (
-        <dl className={styles.facts}>
+        <dl className={findStyles.facts}>
           <div>
             <dt>Family name</dt>
             <dd>{family.name ?? 'Not given'}</dd>
@@ -177,7 +179,7 @@ export default function FamilyCard({
         </>
       ) : null}
       {members.length > 0 ? (
-        <ul className={styles.familyList}>
+        <ul className={fileStyles.familyList}>
           {members.map((member) => (
             <li key={member.id}>
               <Link href={`/patients/?p=${member.id}`}>

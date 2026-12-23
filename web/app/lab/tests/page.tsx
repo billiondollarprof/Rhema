@@ -26,21 +26,20 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { useEffect, useMemo, useState } from 'react'
 import AppShell from '@/components/shell/AppShell'
 import styles from '../_parts/lab.module.css'
+import resultStyles from '../_parts/results.module.css'
 import { LAB_SECTIONS, findLabTest, searchLabTests, type LabTest } from '@/lib/lab/catalogue'
 import { knownOptions, loadOptions, optionsOf } from '@/lib/options/options'
 import {
-  loadPriceChanges,
-  loadPrices,
   priceOf,
   proposePrice,
   readAmount,
   setPrice,
   standardOn,
   waitingPriceOf,
-  type Price,
   type PriceChange,
 } from '@/lib/prices/prices'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { usePrices } from '@/lib/prices/usePrices'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { amountWrong } from '@/lib/prices/prices'
@@ -55,29 +54,11 @@ export default function LabTestListPage() {
     optionsOf(knownOptions(auth.staff?.id), 'lab_test').map((option) => option.label),
   )
 
-  // The price list and the prices waiting for the admin.
-  const [prices, setPrices] = useState<Price[]>([])
-  const [changes, setChanges] = useState<PriceChange[]>([])
-
   // ===== 1. The tests the hospital added, and the prices =====
   const staffId = staff?.id
-  async function reloadPrices() {
-    if (!client) return
-    setPrices((await loadPrices(client)) ?? [])
-    setChanges((await loadPriceChanges(client)) ?? [])
-  }
-  useEffect(() => {
-    if (!client) return
-    let current = true
-    Promise.all([loadPrices(client), loadPriceChanges(client)]).then(([found, waiting]) => {
-      if (!current) return
-      setPrices(found ?? [])
-      setChanges(waiting ?? [])
-    })
-    return () => {
-      current = false
-    }
-  }, [client])
+  const { lists, reload: reloadPrices } = usePrices(client, staffId)
+  const prices = lists?.prices ?? []
+  const changes = lists?.changes ?? []
   useEffect(() => {
     if (!client || !staffId) return
     let current = true
@@ -139,12 +120,12 @@ export default function LabTestListPage() {
           <>
             {/* ===== 3. Every section, folded ===== */}
             {LAB_SECTIONS.map((section) => (
-              <details key={section.name} className={styles.section}>
+              <details key={section.name} className={resultStyles.section}>
                 <summary>
                   {section.name}
                   <small>{section.tests.length}</small>
                 </summary>
-                <div className={styles.testList}>
+                <div className={resultStyles.testList}>
                   {section.tests.map((test) => (
                     <TestDetails key={test.name} test={test} {...priceProps(test.name)} />
                   ))}
@@ -154,12 +135,12 @@ export default function LabTestListPage() {
 
             {/* ===== 4. Added by the hospital ===== */}
             {ownTests.length > 0 ? (
-              <details className={styles.section}>
+              <details className={resultStyles.section}>
                 <summary>
                   Added by the hospital
                   <small>{ownTests.length}</small>
                 </summary>
-                <div className={styles.testList}>
+                <div className={resultStyles.testList}>
                   {ownTests.map((name) => (
                     <TestDetails key={name} test={{ name, fields: [] }} {...priceProps(name)} />
                   ))}
@@ -192,7 +173,7 @@ function TestDetails({
   onSaved: () => Promise<void>
 }) {
   return (
-    <details className={styles.testItem}>
+    <details className={resultStyles.testItem}>
       <summary>
         <b>{test.name}</b>
         <small>
@@ -213,13 +194,13 @@ function TestDetails({
         />
       ) : null}
       {test.note ? (
-        <div className={styles.testNote}>
+        <div className={resultStyles.testNote}>
           <b>{test.note.heading}</b>
           <span>{test.note.text}</span>
         </div>
       ) : null}
       {test.fields.length ? (
-        <ul className={styles.boxList}>
+        <ul className={resultStyles.boxList}>
           {test.fields.map((field) => (
             <li key={field.name}>
               {field.heading ? <em>{field.heading}</em> : null}
@@ -283,7 +264,7 @@ function PriceChanger({
   }
 
   return (
-    <div className={styles.priceChanger}>
+    <div className={resultStyles.priceChanger}>
       {waiting ? (
         <small className={styles.muted}>
           Waiting for the admin: ₦{waiting.amount.toLocaleString('en-GB')}, sent by{' '}

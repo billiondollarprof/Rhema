@@ -12,11 +12,12 @@ read it whole.
 
 ## Right now
 
-- **362. GO LIVE, his word 2026-12-23:** "check everything that was built, especially the build preview printing and the percentage, the discount in percentage. Check it very well and make sure everything passed. Then we push to live... then we focus back on the pharmacy app". Covers what is on testing today; the next go-live is again by CLAUDE.md section 9.
-  Left for him from the review: may a doctor or nurse with admin access see the money totals in History (today: hidden)? And the message stop on a changed number (SQL, rare). Both in `docs/REQUESTS.md`.
-- **On testing, waiting for his word to go live:** 353 (who takes payment), 355 (print the bill), 356 (discount), 358 (patient details lock). Website testing: 360 (Facebook added, Instagram removed).
-- **Asked of him:** print a bill from his iPhone or iPad on testing. Printing was only tried in Chrome.
-- **Next job:** 357, the amaraMED setup changes.
+- **Ready for the 21:00 go-live, 2026-12-23** (app version 85364ae on testing): full screen checks 62 of 62 green, the browser policy check green, the second agent read it twice (its 3 last small finds fixed and checked after), GitHub green, testing database 0 security warnings. Unexplained: Home once did not show Bills to pay in 10 s, then showed 962 of 962 times; the checks now write the reason.
+- **Live since 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
+- **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
+- **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. On testing, live at 21:00.
+- **Asked of him:** print a bill from his iPhone or iPad. Printing was only tried in Chrome.
+- **Next job:** 357, the amaraMED setup changes. (The patient details lock, 358, goes into amaraMED with its patients part.)
 
 ## ANTHONY'S OPEN REQUESTS
 
@@ -26,11 +27,9 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
+- 363 (2026-12-23). On testing: every screen filled when opened, files over 500 lines split, a refresh brings the new version, a bill paid at 2 desks. His yes 2026-12-23 to the SQL batch (`20261223073028`: History totals, discharge for admin access, message stop, payment check): testing now, live at the 21:00 go-live if every check is green. Notes in REQUESTS.md.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
-- 358. Patient details lock: name, date of birth and phone lock after 1 hour; a number can be added and made the main one. On testing, his yes given. amaraMED gets it when its patients part exists.
-- 355 and 356. Print the bill, and an admin's discount. The doctor confirmed "Medicines given", no names. On testing.
-- 353. Only the Front Desk and Admin roles take payment. On testing. Still open from the same request: he wants "Sample taken" in the Laboratory to ask before it acts.
-- 360. Website: Facebook button added, Instagram removed ("They don't want to use Instagram"). On web-testing. Do not add Instagram back or ask for its address.
+- 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)
 
@@ -44,6 +43,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Recorded for later, not started
 
+- Laboratory and Pharmacy payments (found 2026-12-23, also on live): if another desk takes the payment while the form is open here, the line can leave the list without a word. Bills are fixed (`payingBills` in BillsCard.tsx); do the same in LabCard and PharmacyCard.
 - 359. Answer patients by hand on WhatsApp once they write first, and send files. Agree first who may send medical records and how the patient agrees (data protection law).
 - 347. A place of its own for messages from patients (WhatsApp and Email). 348. Automations: numbers and cost for each kind of message.
 - 349. SaaS message allowance: about 1,000 a month, then a bundle at three times its cost.

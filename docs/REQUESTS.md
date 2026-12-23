@@ -2328,6 +2328,34 @@ His answer, 2026-12-22: "About the bill preview; he said medicine given is okay 
 
 Notes: the screenshot is the Receipt preview, which ends with Paid since admission and Balance; the first printed bill left those out, so they were added. For a bill already sent, the balance is read when Print is tapped; if it cannot be read, nothing prints and the screen says so. A nurse prints the lines and the total only, because the database does not let a nurse read what the stay paid. A paid bill prints without the balance, because the receipt shows the money.
 
+## 363: History totals, message stop, cross-check again, instant screens, files over 500 lines (2026-12-23)
+
+His words: "Yes, they should see the total. Yes prepare the small database. Also, cross-check the process again, especially the bill and the discounts. Make sure any little or any notice fault is fixed. And ensure that the page still loads the required data the moment the website is opened or the moment the app is loaded, so that every screen is instantly populated on click. Ensure everything still works as fine as it is. All right, and every feature has its own personal folder. And our files, there are still some files that are more than 500 lines of code. I think we talked about those before, and that was how we decided we are going to work on those. So yeah, because we also want it to be very easy to add features, that features added don't affect any other feature, especially those shared globals or dependencies. So you look through those and see that everything works out fine. And like you said, the discount will not appear until the app is closed. But what if the app is just refreshed? It's not supposed to show it when it's refreshed. It's supposed to now."
+
+**Built 2026-12-23 (on testing, not live):**
+- Every screen loads ahead (`web/lib/warm/`), 1.5 s after opening. Proof:
+  `scripts/screens/filled.cjs`: with the database slowed to 3 s, all 12 taps
+  showed their data in under 0.3 s. Medical records, a stay's bill and one
+  debt are never loaded ahead: opening them is written in the activity log.
+- A refresh brings the new version. Also, a computer left alone
+  reloads on the lock screen when a newer version is live (never on another
+  screen: the second agent found it would lose picked readings).
+- Fault found: when 2 desks took the same payment, both saw "Payment saved"
+  (one payment was recorded). Now the second is told it was already paid.
+- No code file is over 500 lines (there were 33). `npm run check:size` is
+  part of `verify`. Proof that nothing changed: 234 views compared element by
+  element, before and after; only one window title (15 to 18 px) differs.
+- SQL `20261223073028_money_seen_and_payment_checked.sql`: his yes on
+  2026-12-23, for testing, then live at 21:00 if every check is green. It also fixes a LIVE fault since 353: a nurse,
+  pharmacist or lab person with admin access cannot discharge or open
+  Outstanding balances. The screens use it: `seesMoneyTotals`
+  in History and warm.ts, and payBill calls `pay_bill_if_same`.
+- Found by the second agent before the go-live, and fixed (screens only):
+  coming back to the app no longer clears picked choices; a bill paid or
+  cancelled elsewhere while Take payment is open is always said; payments
+  keep working in the minute between the app and its database change.
+  Checks: `scripts/screens/twodesks.cjs` and `freshness.cjs`.
+
 ## 362: check it all very well, then live (2026-12-23)
 
 His words: "Also, when you are done, check everything that was built, especially the build preview printing and the percentage, the discount in percentage. Check it very well and make sure everything passed. Then we push to live. I forgot last night when it was 21 o'clock. So once you're done, we push everything that was done to live, and then we focus back on the pharmacy app or Amara made that we are building."

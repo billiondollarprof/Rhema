@@ -30,15 +30,9 @@ import VaccinesTab from './_parts/VaccinesTab'
 import { useFeature } from '@/lib/features/features'
 import styles from './_parts/admin.module.css'
 import AppShell from '@/components/shell/AppShell'
-import {
-  listInvites,
-  listRooms,
-  listStaff,
-  type InviteRow,
-  type RoomRow,
-  type StaffRow,
-} from '@/lib/admin/admin'
+import { ADMIN_KEY, loadAdminLists, type AdminLists } from '@/lib/admin/admin'
 import { onChange } from '@/lib/live/changes'
+import { useRemembered } from '@/lib/cache/useRemembered'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 
@@ -70,22 +64,18 @@ function Admin() {
   const { client, staff: me } = auth
 
   const immunisation = useFeature(client, 'immunisation')
-  const [staff, setStaff] = useState<StaffRow[] | null>(null)
-  const [invites, setInvites] = useState<InviteRow[]>([])
-  const [rooms, setRooms] = useState<RoomRow[]>([])
+  const [lists, setLists] = useRemembered<AdminLists | null>(me?.id, ADMIN_KEY, null)
+  const staff = lists?.staff ?? null
+  const invites = lists?.invites ?? []
+  const rooms = lists?.rooms ?? []
 
   // ===== 2. Load everything once, and again after each change =====
   const reload = useCallback(async () => {
     if (!client) return
-    const [people, open, places] = await Promise.all([
-      listStaff(client),
-      listInvites(client),
-      listRooms(client),
-    ])
-    setStaff(people)
-    setInvites(open)
-    setRooms(places)
-  }, [client])
+    const found = await loadAdminLists(client)
+    // No answer: what is showing stays.
+    if (found) setLists(found)
+  }, [client, setLists])
 
   useEffect(() => {
     if (auth.status !== 'ready' || !me?.can_admin) return
@@ -141,7 +131,7 @@ function Admin() {
             {staff && tab === 'rooms' ? (
               <RoomsTab client={client} rooms={rooms} reload={reload} />
             ) : null}
-            {staff && tab === 'prices' ? <PricesTab client={client} /> : null}
+            {staff && tab === 'prices' ? <PricesTab client={client} myId={me.id} /> : null}
             {staff && tab === 'vaccines' && immunisation.on ? (
               <VaccinesTab client={client} />
             ) : null}

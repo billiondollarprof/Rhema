@@ -26,6 +26,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
+import findStyles from './find.module.css'
 import type { StaffMember } from '@/lib/auth/session'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import { admit, canAdmit, canDischarge, setAdmittedOn, type Stay } from '@/lib/stay/stay'
@@ -96,22 +97,22 @@ export default function StayCard({
     (statement?.balance ?? 1) <= 0
 
   return (
-    <div className={styles.factGroup}>
+    <div className={findStyles.factGroup}>
       <h3>Stay</h3>
       <p>
         {stay ? (
           <>
-            <span className={`${styles.tag} ${styles.tagBusy}`}>Inpatient</span> since{' '}
+            <span className={`${findStyles.tag} ${findStyles.tagBusy}`}>Inpatient</span> since{' '}
             {since(stay.admitted_at)}
             {stay.admitter ? `, admitted by ${stay.admitter.full_name}` : ''}
           </>
         ) : (
-          <span className={styles.tag}>Outpatient</span>
+          <span className={findStyles.tag}>Outpatient</span>
         )}
       </p>
 
       {settled && canDischarge(staff) && asking === null && !discharging ? (
-        <p className={styles.ok}>
+        <p className={findStyles.ok}>
           <b>The bill is paid. Discharge this patient?</b>
         </p>
       ) : null}

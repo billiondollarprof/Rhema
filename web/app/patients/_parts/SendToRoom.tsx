@@ -18,6 +18,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './patients.module.css'
+import payStyles from './payments/payments.module.css'
 import { loadRooms, PRIORITIES, sendToRoom, type Priority } from '@/lib/patients/patients'
 import { movePatient } from '@/lib/queue/queue'
 
@@ -114,12 +115,12 @@ export default function SendToRoom({
           <span id="send-priority" className={styles.fieldName}>
             How urgent?
           </span>
-          <div className={styles.priorities} role="group" aria-labelledby="send-priority">
+          <div className={payStyles.priorities} role="group" aria-labelledby="send-priority">
             {PRIORITIES.map(([value, words]) => (
               <button
                 key={value}
                 type="button"
-                className={styles.priority}
+                className={payStyles.priority}
                 data-level={value}
                 aria-pressed={priority === value}
                 onClick={() => setPriority(value)}

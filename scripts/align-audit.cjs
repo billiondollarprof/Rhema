@@ -21,7 +21,7 @@
  * mark a real fault data-align-skip to get green.
  */
 const { chromium } = require('playwright')
-const { signIn, mockSupabase, pressFirst } = require('./screens/mock.cjs')
+const { signIn, mockSupabase, showScreen } = require('./screens/mock.cjs')
 const { alignmentFaults } = require('./align/alignRules.cjs')
 const list = require('./screens/screens-list.cjs')
 
@@ -48,9 +48,7 @@ async function open(browser, screen, width, look) {
   }, look)
   const page = await context.newPage()
   await mockSupabase(page, screen.extra ?? {})
-  await page.goto(APP + screen.path)
-  await page.getByText(screen.waitFor).first().waitFor({ timeout: 10000 })
-  await pressFirst(page, screen)
+  await showScreen(page, screen, APP + screen.path)
   // Let fades and slides finish before measuring.
   await page.waitForTimeout(600)
   return { context, page }
@@ -71,10 +69,8 @@ async function open(browser, screen, width, look) {
         let opened
         try {
           opened = await open(browser, screen, width, look)
-        } catch {
-          faults.push(
-            `${label} at ${width} ${look}: did not load ("${screen.waitFor}" never showed)`,
-          )
+        } catch (error) {
+          faults.push(`${label} at ${width} ${look}: ${error.message}`)
           continue
         }
         measured += 1

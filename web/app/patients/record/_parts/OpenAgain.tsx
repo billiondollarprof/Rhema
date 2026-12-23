@@ -17,6 +17,7 @@
 
 import { useEffect, useState } from 'react'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
 import { OLD_OPENING_EVENT } from '@/lib/record/record'
 import { OLD_OPENING_SCREEN } from '@/lib/record/opening'
 
@@ -44,7 +45,7 @@ export default function OpenAgain({ stale }: { stale: boolean }) {
       <span>{OLD_OPENING_SCREEN}</span>
       <button
         type="button"
-        className={`${styles.small} ${styles.primary}`}
+        className={`${lineStyles.small} ${lineStyles.primary}`}
         onClick={() => window.location.reload()}
       >
         Open the record again

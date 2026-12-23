@@ -1,0 +1,482 @@
+/*
+ * Payments on the patient's page, and what grew beside them.
+ *
+ * Why: split from patients.module.css, which had grown past 500 lines (request
+ *      363, 2026-12-23). Classes that meet on one element are in one file.
+ */
+
+/* Used by nobody. It makes the browser read files.module.css before this
+   file, always, so a rule here still wins over an equal one there. */
+.comesAfter {
+  composes: comesAfter from '../files.module.css';
+}
+
+/* ===== 14. Payments on the profile (request 123, part 2) ===== */
+.payBox {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.payLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 120px) 32px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Remove a line: a small x at its end, not a row of its own. */
+.lineRemove {
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.money {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.money > span {
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.payTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 18px;
+}
+
+.payList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.payList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.payList span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.payList small {
+  color: var(--mut);
+}
+
+/* After registering with a card fee: the fee, and its receipt (request 141). */
+.paidBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--good-bg);
+  border: 1px solid var(--c-bfe3cf);
+  color: var(--grn-2);
+  font-weight: 600;
+}
+
+/* Today: where the patient has been, one line per visit (request 140). */
+.trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.trail li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--c-fbfcfe);
+  min-width: 0;
+}
+
+.trail span {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+/* Adding a family member (request 160): what the family already paid. */
+.familyPaid {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.familyPaid ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.familyPaid li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--tint-1);
+  border: 1px solid var(--line);
+}
+
+.familyPaid li span {
+  display: grid;
+}
+
+.familyPaid small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+/* The note over a family member's form: what was filled in for them. */
+.familyNote {
+  margin: -6px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+/* A family member's category: the family, with Change category (request 165). */
+.familyCategory {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--c-f3eefb);
+  color: var(--c-4c2a85);
+}
+
+.linkButton {
+  font: inherit;
+  font-weight: 600;
+  justify-self: start;
+  margin-top: 6px;
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  cursor: pointer;
+}
+
+/* Find patient: the search, or one patient on a screen of their own
+   (request 169). One column either way. */
+.searchScreen,
+.patientScreen {
+  display: grid;
+  gap: 14px;
+  max-width: 900px;
+}
+
+.patientScreen > div {
+  display: grid;
+  gap: 14px;
+}
+
+/* A result card with Send to room on it (Anthony, 2026-11-10): the card
+   and the button share one border, so the card stays as tall as before. */
+.resultBox {
+  display: grid;
+  gap: 8px;
+}
+
+.sentNote {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--grn, #1a7f4b);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* The Pharmacy's list of a patient's medicines (2026-11-12). */
+.medList {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.medList li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+/* The Pharmacy's chart line: Last given and Next due (request 247). */
+.chartLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 4px;
+}
+
+.chartLine > span {
+  display: grid;
+}
+
+.chartLine small {
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.chartLate {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* The folded "More details" on Register from old file (2026-11-16). */
+.more {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.more > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--link);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.more[open] > summary {
+  margin-bottom: 4px;
+}
+
+/* "Card fee on the price list: ... Use it" under the fee box (2026-11-16). */
+.useFee {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  justify-self: start;
+  text-align: left;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--link);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--link);
+  cursor: pointer;
+}
+
+/* How many, under a drug line, with its stock (request 214). */
+.qtyLine {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+
+.stockOut {
+  color: var(--c-9a5b00, #9a5b00);
+  font-weight: 600;
+}
+
+/* How urgent, three big buttons (request 219c, number 1). */
+.priorities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.priority {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--field-line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.priority[aria-pressed='true'] {
+  background: var(--bl);
+  border-color: var(--bl);
+  color: #fff;
+}
+
+.priority[data-level='urgent'][aria-pressed='true'] {
+  background: var(--amb);
+  border-color: var(--amb);
+}
+
+.priority[data-level='emergency'][aria-pressed='true'] {
+  background: var(--c-b42318);
+  border-color: var(--c-b42318);
+}
+
+/* Register from old file: the antenatal card's details (request 227o). */
+.anteBox {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--tint-1);
+}
+
+.familyIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tint-3);
+  color: var(--link);
+  font-style: normal;
+}
+
+/* ===== The Discharge pop-up (request 260 and 273, 2026-12-02) ===== */
+.flowBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 31, 99, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.flowDialog {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  width: min(420px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+}
+
+.flowDialog h3 {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+  /* A question reads as a question, not in capitals. */
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+
+.flowDialog > p {
+  margin: 0;
+  text-align: center;
+}
+
+.flowBill {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.flowBill p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flowOwed {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.flowSettled {
+  color: #1d6b3a;
+  font-weight: 700;
+}
+
+.flowProblem {
+  color: #b42318;
+  text-align: center;
+}
+
+.flowButtons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.flowButtons > * {
+  flex: 1 1 140px;
+}
+
+/* A detail that is locked (request 358): plain words where the box was. */
+.fixed {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The patient's phone numbers on Edit patient: one row each. */
+.phones {
+  display: grid;
+  gap: 8px;
+}
+
+.phoneRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.phoneRow b {
+  color: var(--ink);
+}
+
+.phoneRow small {
+  color: var(--mut);
+  text-align: right;
+}

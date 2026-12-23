@@ -1,5 +1,5 @@
 /*
- * automations/_parts/data.ts: what the Automations page reads and changes
+ * lib/automations/automations.ts: what the Automations page reads and changes
  * for messages to patients (request 317).
  *
  * Why: one place for the database calls and the Worker call, so the two
@@ -10,6 +10,10 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinRefusal, type PinResult } from '@/lib/pin/pin'
+
+// Where the page's two lists are kept in memory.
+export const KINDS_KEY = 'message-kinds'
+export const COUNTS_KEY = 'message-counts'
 
 // ===== 1. The kinds of message =====
 export type Kind = {

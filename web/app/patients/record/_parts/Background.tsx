@@ -23,6 +23,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
 import Section, { EmptyLine } from './Section'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
 import {
   addLine,
   saveProfile,
@@ -94,7 +95,9 @@ export function AllergiesSection({ client, staffId, patientId, record, reload }:
             </>
           }
           status={
-            line.severe ? <span className={`${styles.pill} ${styles.red}`}>Severe</span> : null
+            line.severe ? (
+              <span className={`${lineStyles.pill} ${lineStyles.red}`}>Severe</span>
+            ) : null
           }
           meta={`Recorded by ${line.recorder?.full_name ?? 'staff'}, ${when(line.created_at)}`}
           voided={voidedOf(line)}
@@ -103,8 +106,8 @@ export function AllergiesSection({ client, staffId, patientId, record, reload }:
       ))}
       {adding ? (
         <div className={styles.form}>
-          <div className={styles.fields}>
-            <div className={styles.field}>
+          <div className={lineStyles.fields}>
+            <div className={lineStyles.field}>
               <label htmlFor="allergy-name">Allergic to</label>
               <OptionSelect
                 client={client}
@@ -117,7 +120,7 @@ export function AllergiesSection({ client, staffId, patientId, record, reload }:
                 otherLabel="Type what the patient is allergic to"
               />
             </div>
-            <div className={styles.field}>
+            <div className={lineStyles.field}>
               <label htmlFor="allergy-reaction">Reaction</label>
               <OptionSelect
                 client={client}
@@ -131,23 +134,23 @@ export function AllergiesSection({ client, staffId, patientId, record, reload }:
               />
             </div>
           </div>
-          <label className={styles.checkbox}>
+          <label className={lineStyles.checkbox}>
             <input type="checkbox" checked={severe} onChange={(e) => setSevere(e.target.checked)} />
             Severe reaction
           </label>
           {problem ? <p className={styles.error}>{problem}</p> : null}
           <div className={styles.actions}>
-            <button className={`${styles.small} ${styles.primary}`} onClick={add}>
+            <button className={`${lineStyles.small} ${lineStyles.primary}`} onClick={add}>
               Add allergy
             </button>
-            <button className={styles.small} onClick={() => setAdding(false)}>
+            <button className={lineStyles.small} onClick={() => setAdding(false)}>
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div className={styles.actions}>
-          <button className={styles.small} onClick={() => setAdding(true)}>
+          <button className={lineStyles.small} onClick={() => setAdding(true)}>
             + Add an allergy
           </button>
         </div>
@@ -204,9 +207,9 @@ export function ConditionsSection({ client, staffId, patientId, record, reload }
           what={<b>{line.name}</b>}
           status={
             line.status === 'active' ? (
-              <span className={`${styles.pill} ${styles.orange}`}>Active</span>
+              <span className={`${lineStyles.pill} ${lineStyles.orange}`}>Active</span>
             ) : (
-              <span className={`${styles.pill} ${styles.green}`}>Resolved</span>
+              <span className={`${lineStyles.pill} ${lineStyles.green}`}>Resolved</span>
             )
           }
           meta={`Recorded by ${line.recorder?.full_name ?? 'staff'}, ${when(line.created_at)}`}
@@ -214,7 +217,7 @@ export function ConditionsSection({ client, staffId, patientId, record, reload }
           voidable={{ client, table: 'conditions', id: line.id, staffId, onDone: reload }}
           actions={
             <button
-              className={styles.small}
+              className={lineStyles.small}
               onClick={() => flip(line.id, line.status === 'active' ? 'resolved' : 'active')}
             >
               {line.status === 'active' ? 'Mark resolved' : 'Active again'}
@@ -225,7 +228,7 @@ export function ConditionsSection({ client, staffId, patientId, record, reload }
       {!adding && problem ? <p className={styles.error}>{problem}</p> : null}
       {adding ? (
         <div className={styles.form}>
-          <div className={styles.field}>
+          <div className={lineStyles.field}>
             <label htmlFor="condition-name">Condition</label>
             <OptionSelect
               client={client}
@@ -240,17 +243,17 @@ export function ConditionsSection({ client, staffId, patientId, record, reload }
           </div>
           {problem ? <p className={styles.error}>{problem}</p> : null}
           <div className={styles.actions}>
-            <button className={`${styles.small} ${styles.primary}`} onClick={add}>
+            <button className={`${lineStyles.small} ${lineStyles.primary}`} onClick={add}>
               Add condition
             </button>
-            <button className={styles.small} onClick={() => setAdding(false)}>
+            <button className={lineStyles.small} onClick={() => setAdding(false)}>
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div className={styles.actions}>
-          <button className={styles.small} onClick={() => setAdding(true)}>
+          <button className={lineStyles.small} onClick={() => setAdding(true)}>
             + Add a condition
           </button>
         </div>
@@ -334,7 +337,7 @@ export function ProfileSection({
 
   return (
     <Section title="Blood group and profile" open>
-      <dl className={styles.readings}>
+      <dl className={lineStyles.readings}>
         {facts.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
@@ -344,12 +347,12 @@ export function ProfileSection({
       </dl>
       {editing ? (
         <div className={styles.form}>
-          <div className={styles.fields}>
-            <div className={styles.field}>
+          <div className={lineStyles.fields}>
+            <div className={lineStyles.field}>
               <label htmlFor="blood-group">Blood group</label>
               <select
                 id="blood-group"
-                className={styles.input}
+                className={lineStyles.input}
                 value={bloodGroup}
                 onChange={(e) => setBloodGroup(e.target.value)}
               >
@@ -359,11 +362,11 @@ export function ProfileSection({
                 ))}
               </select>
             </div>
-            <div className={styles.field}>
+            <div className={lineStyles.field}>
               <label htmlFor="genotype">Genotype</label>
               <select
                 id="genotype"
-                className={styles.input}
+                className={lineStyles.input}
                 value={genotype}
                 onChange={(e) => setGenotype(e.target.value)}
               >
@@ -375,22 +378,22 @@ export function ProfileSection({
             </div>
             {female ? (
               <>
-                <div className={`${styles.field} ${styles.fieldWide}`}>
+                <div className={`${lineStyles.field} ${lineStyles.fieldWide}`}>
                   <label htmlFor="lmp">Last period (first day)</label>
                   <input
                     id="lmp"
-                    className={styles.input}
+                    className={lineStyles.input}
                     type="date"
                     max={new Date().toISOString().slice(0, 10)}
                     value={lmp}
                     onChange={(e) => setLmp(e.target.value)}
                   />
                 </div>
-                <div className={styles.field}>
+                <div className={lineStyles.field}>
                   <label htmlFor="gravida">Gravida (pregnancies)</label>
                   <input
                     id="gravida"
-                    className={styles.input}
+                    className={lineStyles.input}
                     inputMode="numeric"
                     aria-invalid={
                       gravida !== '' && Number(gravida) > 30 && problem ? 'true' : undefined
@@ -399,11 +402,11 @@ export function ProfileSection({
                     onChange={(e) => setGravida(e.target.value.replace(/\D/g, ''))}
                   />
                 </div>
-                <div className={styles.field}>
+                <div className={lineStyles.field}>
                   <label htmlFor="para">Para (births)</label>
                   <input
                     id="para"
-                    className={styles.input}
+                    className={lineStyles.input}
                     inputMode="numeric"
                     aria-invalid={para !== '' && Number(para) > 30 && problem ? 'true' : undefined}
                     value={para}
@@ -414,7 +417,7 @@ export function ProfileSection({
             ) : null}
           </div>
           {hasAllergy ? null : (
-            <label className={styles.checkbox}>
+            <label className={lineStyles.checkbox}>
               <input
                 type="checkbox"
                 checked={noAllergies}
@@ -425,17 +428,17 @@ export function ProfileSection({
           )}
           {problem ? <p className={styles.error}>{problem}</p> : null}
           <div className={styles.actions}>
-            <button className={`${styles.small} ${styles.primary}`} onClick={save}>
+            <button className={`${lineStyles.small} ${lineStyles.primary}`} onClick={save}>
               Save
             </button>
-            <button className={styles.small} onClick={() => setEditing(false)}>
+            <button className={lineStyles.small} onClick={() => setEditing(false)}>
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div className={styles.actions}>
-          <button className={styles.small} onClick={() => setEditing(true)}>
+          <button className={lineStyles.small} onClick={() => setEditing(true)}>
             Edit
           </button>
         </div>

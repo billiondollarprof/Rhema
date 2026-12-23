@@ -23,7 +23,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PinWindow from '@/components/confirm/PinWindow'
 import Icon from '@/components/shell/Icon'
-import { setKind, WHEN, type Counts, type Kind } from './data'
+import { setKind, WHEN, type Counts, type Kind } from '@/lib/automations/automations'
 import styles from '../automations.module.css'
 
 const ICONS: Record<string, string> = {

@@ -29,6 +29,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './home.module.css'
+import cardStyles from './cards.module.css'
 import type { StaffMember } from '@/lib/auth/session'
 import { worksWithPatients } from '@/lib/auth/roles'
 import { waitedSince } from '@/lib/patients/age'
@@ -163,9 +164,9 @@ export default function QueueCard({ client, staff, entries, onChanged }: QueueCa
                 </small>
                 {entry.note ? <small className={styles.note}>Note: {entry.note}</small> : null}
               </div>
-              <span className={styles.badges}>
+              <span className={cardStyles.badges}>
                 {entry.priority === 'emergency' || entry.priority === 'urgent' ? (
-                  <span className={styles.priority} data-level={entry.priority}>
+                  <span className={cardStyles.priority} data-level={entry.priority}>
                     {entry.priority === 'emergency' ? 'Emergency' : 'Urgent'}
                   </span>
                 ) : null}

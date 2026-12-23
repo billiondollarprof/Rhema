@@ -3024,3 +3024,12 @@ CLAUDE.md and the demos repository. Each one's full words are in
 - 240. The director on bills, the medicine chart, the Pharmacy, lab results and a back button on phones. (2026-11-23) (notes say LIVE)
 - 135. A thorough screen check, and a click-through check (2026-11-02). Done the same day; both are skills now (`screens`, `clickthrough`).
 - 361. Compare his way of working with the Opus 5.6 article, then "Yes, change the checking rule and shorten CURRENT.md" (Anthony, 2026-12-23). Done the same day: CLAUDE.md section 5, the skills screens, clickthrough, align and ship, and this move. His rules stayed otherwise as they were.
+
+## Live 2026-12-23 (Rhema main 6d8124e)
+
+- 353. Only the Front Desk and Admin roles take payment. The money part of History follows the same rule. (The "Sample taken" question is still open in CURRENT.md.)
+- 355. Print the bill, as the preview shows it: "Medicines given", "Laboratory tests", no names; a stay ends with what was paid and the balance.
+- 356. An admin's discount on an unpaid bill, in Naira with the percentage beside it.
+- 358. Name, date of birth and phone lock after 1 hour; a number can be added and made the main one. (amaraMED gets it when its patients part exists.)
+- 360. Website: the Facebook button; Instagram removed ("They don't want to use Instagram"). Do not add it back.
+- 362. Everything checked, then live. A second agent found two faults the checks had missed; both fixed first. Notes in docs/REQUESTS.md.

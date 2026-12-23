@@ -12,6 +12,8 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$HERE/web"
+# The build has a name, so the new version check works here too (freshness.cjs).
+GITHUB_SHA=screens \
 NEXT_PUBLIC_SUPABASE_URL=http://fake-supabase.local \
 NEXT_PUBLIC_TURNSTILE_SITE_KEY="${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}" \
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fake \

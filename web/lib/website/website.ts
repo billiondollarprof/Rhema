@@ -51,6 +51,9 @@ export function linkProblem(link: string): string | null {
 }
 
 // ===== 3. Reading =====
+// Where the Website screen's lists are kept in memory.
+export const WEBSITE_KEY = 'website'
+
 export async function loadWebsite(client: SupabaseClient): Promise<WebsiteItems | null> {
   const [links, words, settings] = await Promise.all([
     client

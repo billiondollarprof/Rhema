@@ -1,0 +1,235 @@
+/*
+ * Finding a patient, and their details.
+ *
+ * Why: split from patients.module.css, which had grown past 500 lines (request
+ *      363, 2026-12-23). Classes that meet on one element are in one file.
+ */
+
+/* Used by nobody. It makes the browser read patients.module.css before this
+   file, always, so a rule here still wins over an equal one there. */
+.comesAfter {
+  composes: page from './patients.module.css';
+}
+
+/* ===== 5. Search and results (demo .srch, .pr) ===== */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 0 10px;
+  color: var(--mut);
+}
+
+.search input {
+  font: inherit;
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  background: none;
+}
+
+.result {
+  font: inherit;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.result[aria-current='true'],
+.result:hover {
+  border-color: #8fb4f0;
+  background: var(--tint-2);
+}
+
+.result > div {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+/* A long status ("In consultation · Consultant Room 1") drops under the
+   name on a small phone instead of running over it. */
+.result {
+  flex-wrap: wrap;
+}
+
+.result > .tag {
+  margin-left: auto;
+}
+
+.result small {
+  display: block;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: var(--tint-5);
+  color: var(--link);
+  white-space: nowrap;
+}
+
+.tagBusy {
+  background: var(--warn-bg-1);
+  color: var(--amb);
+}
+
+/* A possible duplicate: the button drops under the name on a small phone. */
+.match {
+  flex-wrap: wrap;
+}
+
+.match > div {
+  flex: 1 1 180px;
+}
+
+/* ===== 6. Find page: list and detail side by side when wide ===== */
+.split {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ===== 7. Patient details (demo .kv) ===== */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.factGroup {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.factGroup h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.facts div {
+  min-width: 0;
+}
+
+.facts dt {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ok {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--good-bg);
+  border: 1px solid var(--c-bfe3cf);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.ok b {
+  font-size: 18px;
+}
+
+.warn {
+  display: grid;
+  gap: 10px;
+  background: var(--warn-bg-2);
+  border: 1px solid var(--c-ffe0a3);
+  border-radius: 16px;
+  padding: 12px;
+}
+@media (min-width: 760px) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.resultRow:hover {
+  border-color: #8fb4f0;
+  background: var(--tint-2);
+}
+
+.resultRow > .result {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* On a small phone the round letters give way, so the card keeps its
+   height with the button on it. */
+@media (max-width: 420px) {
+  .resultRow > .result > :first-child:not(div) {
+    display: none;
+  }
+
+  .resultRow > .result {
+    padding: 8px 6px 8px 12px;
+  }
+
+  .resultRow > .result > .tag {
+    margin-left: 0;
+  }
+}
+
+/* A family in Find patient: tap it to line up its members (request 228b). */
+.familyResult {
+  border-style: dashed;
+}

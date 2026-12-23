@@ -23,6 +23,7 @@ import PinWindow from '@/components/confirm/PinWindow'
 import { pinRefusal, type PinResult } from '@/lib/pin/pin'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import styles from './patients.module.css'
+import findStyles from './find.module.css'
 
 // ===== 1. What the database says =====
 type State = {
@@ -96,12 +97,14 @@ export default function MessagesCard({
       : 'Reminders and check-ins go to the phone above.'
 
   return (
-    <div className={styles.factGroup}>
+    <div className={findStyles.factGroup}>
       <h3>Messages</h3>
       <p>
         <span
           className={
-            state.stopped || !state.has_phone ? styles.tag : `${styles.tag} ${styles.tagBusy}`
+            state.stopped || !state.has_phone
+              ? findStyles.tag
+              : `${findStyles.tag} ${findStyles.tagBusy}`
           }
         >
           {state.stopped ? 'Stopped' : state.has_phone ? 'On' : 'No phone'}

@@ -10,6 +10,7 @@
 
 import { useState } from 'react'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
 
 type ReasonProps = {
   question: string
@@ -44,12 +45,12 @@ export default function ReasonForm({
   return (
     <div className={styles.form}>
       <b>{question}</b>
-      <div className={styles.chips}>
+      <div className={lineStyles.chips}>
         {choices.map((choice) => (
           <button
             key={choice}
             type="button"
-            className={styles.chip}
+            className={lineStyles.chip}
             aria-pressed={reason === choice}
             onClick={() => {
               setReason(choice)
@@ -61,7 +62,7 @@ export default function ReasonForm({
         ))}
       </div>
       <input
-        className={styles.input}
+        className={lineStyles.input}
         aria-label="Reason"
         placeholder="Or type a short reason"
         maxLength={300}
@@ -73,10 +74,14 @@ export default function ReasonForm({
       />
       {problem ? <p className={styles.error}>{problem}</p> : null}
       <div className={styles.actions}>
-        <button className={`${styles.small} ${styles.primary}`} disabled={busy} onClick={confirm}>
+        <button
+          className={`${lineStyles.small} ${lineStyles.primary}`}
+          disabled={busy}
+          onClick={confirm}
+        >
           {busy ? 'Saving…' : confirmLabel}
         </button>
-        <button className={styles.small} onClick={onCancel}>
+        <button className={lineStyles.small} onClick={onCancel}>
           Cancel
         </button>
       </div>

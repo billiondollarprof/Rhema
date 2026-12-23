@@ -19,6 +19,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import FilePreview from './FilePreview'
 import styles from './patients.module.css'
+import fileStyles from './files.module.css'
 import Icon from '@/components/shell/Icon'
 import { MOST_AT_ONCE, prepareFile, sizeWords, type ReadyFile } from '@/lib/files/files'
 
@@ -67,7 +68,7 @@ export default function FilePicker({
   }
 
   return (
-    <div className={styles.filePicker}>
+    <div className={fileStyles.filePicker}>
       {/* ===== 2. The two buttons ===== */}
       <div className={styles.buttons}>
         <button
@@ -111,18 +112,18 @@ export default function FilePicker({
 
       {/* ===== 3. What is chosen so far ===== */}
       {files.length > 0 ? (
-        <ul className={styles.fileList}>
+        <ul className={fileStyles.fileList}>
           {files.map((file, at) => (
             <li key={`${file.name}-${at}`}>
               {file.type !== 'application/pdf' && addresses[at] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={styles.thumb} src={addresses[at]} alt="" />
+                <img className={fileStyles.thumb} src={addresses[at]} alt="" />
               ) : (
                 <Icon name="file" size={16} />
               )}
               <button
                 type="button"
-                className={styles.fileOpen}
+                className={fileStyles.fileOpen}
                 onClick={() => setShown(at)}
                 aria-label={`Preview ${file.name}`}
               >

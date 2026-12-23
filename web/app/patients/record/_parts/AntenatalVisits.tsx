@@ -22,30 +22,24 @@
  *
  * Never: save a visit in another person's name (the database refuses it), or
  * change one after it is saved (a wrong one is voided with a reason).
+ *
+ * Its pieces are in antenatal/ (request 363, 2026-12-23).
  */
 'use client'
-
 import { serverNow } from '@/lib/time/serverTime'
 import { useState } from 'react'
-import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
 import { EmptyLine } from './Section'
 import styles from './record.module.css'
-import OptionSelect from '@/components/options/OptionSelect'
+import lineStyles from './lines.module.css'
 import { addLine, type DoseGiven, type Vitals } from '@/lib/record/record'
-import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import MedicinePicker from '@/components/medicines/MedicinePicker'
-import { RANGES, VitalPick, type Range } from './Observations'
+import { RANGES } from './Observations'
 import {
   DIPSTICK,
-  EDUCATION,
-  MARITAL,
   OEDEMA,
   POSITIONS,
   PRESENTATIONS,
-  RELIGIONS,
-  SURGERIES,
-  saveBooking,
   type Booking,
   type Pregnancy,
   type Visit,
@@ -56,196 +50,28 @@ import {
   dipstickWords,
   newestNumber,
   newestValue,
-  shortBloodGroup,
   type LabLine,
 } from '@/lib/record/fromLab'
+import {
+  type Props,
+  EMPTY,
+  dayOf,
+  numberProblem,
+  today,
+  numberOrNull,
+  dateWords,
+  visitWords,
+  PickBox,
+  CARD_RANGES,
+  Choices,
+  inDays,
+} from './antenatal/visitParts'
+import { AtAGlance } from './antenatal/AtAGlance'
 
-type Props = { client: SupabaseClient; staffId: string; patientId: number; onDone: () => void }
-
-const dateWords = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-    : '-'
-// Today, by the internet's clock (request 225).
-const today = () => serverNow().toISOString().slice(0, 10)
-const inDays = (days: number) => {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
-}
-const numberOrNull = (typed: string) => (typed.trim() === '' ? null : Number(typed))
-
-// ===== 1. Small helpers =====
-// A row of buttons to pick one (tap the chosen one again to clear it).
-function Choices({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: string[]
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <div className={`${styles.field} ${styles.fieldWide}`}>
-      <span>{label}</span>
-      <div className={styles.chips} role="group" aria-label={label}>
-        {options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={styles.chip}
-            aria-pressed={value === option}
-            onClick={() => onChange(value === option ? '' : option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// The lists the card's numbers are picked from (request 246, 2026-11-24).
-// Fundus: palpable from about 12 weeks, and in centimetres it is close to
-// the weeks from 20 weeks on. Foetal heart: 110 to 160 is normal (NICE, and
-// the Irish national guideline); the list runs 60 to 200 so a worrying one
-// can still be written (60 is the lowest the database takes, request 248).
-// "Other" types anything outside a list.
-const CARD_RANGES: Record<string, Range> = {
-  fundal: { from: 12, to: 42, step: 1, start: '28', decimals: 0 },
-  fhr: { from: 60, to: 200, step: 1, start: '140', decimals: 0 },
-  hb: { from: 4, to: 18, step: 0.1, start: '11', decimals: 1 },
-}
-
-// A box with its label, holding one number list.
-function PickBox({
-  id,
-  label,
-  range,
-  value,
-  onChange,
-  invalid = false,
-}: {
-  id: string
-  label: string
-  range: Range
-  value: string
-  onChange: (value: string) => void
-  // A value the database would refuse: red (request 252).
-  invalid?: boolean
-}) {
-  return (
-    <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
-      <VitalPick id={id} range={range} value={value} onChange={onChange} invalid={invalid} />
-    </div>
-  )
-}
-
-// What the database takes for each number on the card (the checks on
-// antenatal_visits). A number outside these, or a decimal where it takes a
-// whole number, was refused with words that did not say which one
-// (request 248, 2026-11-25). Now the form names it before saving.
-const LIMITS: [keyof typeof EMPTY, string, number, number, boolean][] = [
-  ['fundal', 'Height of fundus', 8, 45, true],
-  ['fhr', 'Foetal heart rate', 60, 220, true],
-  ['systolic', 'BP top', 40, 300, true],
-  ['diastolic', 'BP bottom', 20, 200, true],
-  ['pulse', 'Pulse', 20, 260, true],
-  ['respiration', 'Respiration', 4, 80, true],
-  ['weight', 'Weight', 20, 250, false],
-  ['hb', 'Hb', 2, 25, false],
-]
-
-// The first number that the database would refuse: its box (shown red,
-// request 252) and the words; null if none.
-function numberProblem(form: typeof EMPTY): { key: keyof typeof EMPTY; words: string } | null {
-  for (const [key, label, min, max, whole] of LIMITS) {
-    const typed = form[key].trim()
-    if (typed === '') continue
-    const value = Number(typed)
-    if (Number.isNaN(value) || value < min || value > max) {
-      return { key, words: `${label} must be between ${min} and ${max}.` }
-    }
-    if (whole && !Number.isInteger(value)) return { key, words: `${label} must be a whole number.` }
-  }
-  return null
-}
-
-// The day of a moment, in the hospital's time zone, such as 2026-11-24.
-const dayOf = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-CA', { timeZone: HOSPITAL_TIME_ZONE })
-
-// ===== 2. The due date, from the last menstrual period =====
-export function DueDate({ lmp }: { lmp: string | null }) {
-  // Read once, when the screen opens.
-  const [now] = useState(() => Date.now())
-  if (!lmp) {
-    return (
-      <p className={styles.muted}>
-        Add the last period (first day) in Blood group and profile to see the due date.
-      </p>
-    )
-  }
-  const start = new Date(lmp)
-  const due = new Date(start)
-  due.setDate(due.getDate() + 280)
-  const days = Math.floor((now - start.getTime()) / (24 * 60 * 60 * 1000))
-  const weeks = Math.floor(days / 7)
-  return (
-    <p>
-      <b>Expected date of delivery: {dateWords(due.toISOString())}</b>
-      <br />
-      <span className={styles.muted}>
-        {days >= 0 && days <= 300
-          ? `Today she is ${weeks} weeks ${days % 7} days.`
-          : 'Check the last period date.'}
-      </span>
-    </p>
-  )
-}
-
-// ===== 3. The visits =====
-const visitWords = (visit: Visit) =>
-  [
-    visit.fundal_height !== null ? `Fundus ${visit.fundal_height} weeks` : '',
-    [visit.presentation, visit.position].filter(Boolean).join(' '),
-    visit.foetal_heart !== null ? `FHR ${visit.foetal_heart}` : '',
-    visit.systolic !== null && visit.diastolic !== null
-      ? `BP ${visit.systolic}/${visit.diastolic}`
-      : '',
-    visit.pulse !== null ? `Pulse ${visit.pulse}` : '',
-    visit.respiration !== null ? `Resp ${visit.respiration}` : '',
-    visit.weight_kg !== null ? `${visit.weight_kg} kg` : '',
-    visit.hb !== null ? `Hb ${visit.hb}` : '',
-    visit.urine_protein || visit.urine_sugar
-      ? `Urine: protein ${visit.urine_protein ?? '-'}, sugar ${visit.urine_sugar ?? '-'}`
-      : '',
-    visit.oedema ? `Oedema ${visit.oedema}` : '',
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
-const EMPTY = {
-  fundal: '',
-  presentation: '',
-  position: '',
-  fhr: '',
-  protein: '',
-  sugar: '',
-  systolic: '',
-  diastolic: '',
-  pulse: '',
-  respiration: '',
-  weight: '',
-  hb: '',
-  oedema: '',
-  remark: '',
-  returnOn: '',
-}
+// Kept reachable from here, so nobody who uses them had to change.
+export { DueDate } from './antenatal/visitParts'
+export { ClientPart } from './antenatal/ClientPart'
+export { HistoryPart } from './antenatal/HistoryPart'
 
 export function VisitsPart({
   client,
@@ -428,7 +254,7 @@ export function VisitsPart({
           }
           voidable={{ client, table: 'antenatal_visits', id: visit.id, staffId, onDone }}
         >
-          <p className={styles.note}>
+          <p className={lineStyles.note}>
             {visitWords(visit) || 'No readings'}
             {visit.drugs_given.length ? (
               <>
@@ -448,7 +274,7 @@ export function VisitsPart({
       {adding ? (
         <div className={styles.form}>
           <b>Palpation</b>
-          <div className={styles.fields}>
+          <div className={lineStyles.fields}>
             <PickBox
               id="v-fundal"
               label="Height of fundus (weeks)"
@@ -480,7 +306,7 @@ export function VisitsPart({
           </div>
           <b>Readings</b>
           {fromVitals ? <p className={styles.muted}>{fromVitals}</p> : null}
-          <div className={styles.fields}>
+          <div className={lineStyles.fields}>
             <PickBox
               id="v-sys"
               label="BP top"
@@ -546,7 +372,7 @@ export function VisitsPart({
           {/* Drugs given: a drop down of the hospital's medicine list, with
               Other for one that is missing (request 246). The ones chosen
               show under it; tap one to take it off. */}
-          <div className={`${styles.field} ${styles.fieldWide}`}>
+          <div className={`${lineStyles.field} ${lineStyles.fieldWide}`}>
             <label htmlFor="v-drug">Drugs given</label>
             <MedicinePicker
               client={client}
@@ -569,19 +395,19 @@ export function VisitsPart({
             {pickName && !pickStrength ? (
               <button
                 type="button"
-                className={styles.small}
+                className={lineStyles.small}
                 onClick={() => pickMedicine(pickName, '')}
               >
                 Add {pickName} without a strength
               </button>
             ) : null}
             {drugs.length ? (
-              <div className={styles.chips} role="group" aria-label="Drugs chosen">
+              <div className={lineStyles.chips} role="group" aria-label="Drugs chosen">
                 {drugs.map((drug) => (
                   <button
                     key={drug}
                     type="button"
-                    className={styles.chip}
+                    className={lineStyles.chip}
                     aria-pressed
                     aria-label={`Remove ${drug}`}
                     onClick={() => setDrugs(drugs.filter((d) => d !== drug))}
@@ -600,9 +426,9 @@ export function VisitsPart({
             value={form.remark}
             onChange={set('remark')}
           />
-          <div className={`${styles.field} ${styles.fieldWide}`}>
+          <div className={`${lineStyles.field} ${lineStyles.fieldWide}`}>
             <span>Comes back</span>
-            <div className={styles.chips} role="group" aria-label="Comes back">
+            <div className={lineStyles.chips} role="group" aria-label="Comes back">
               {[
                 ['In 1 week', 7],
                 ['In 2 weeks', 14],
@@ -611,7 +437,7 @@ export function VisitsPart({
                 <button
                   key={words}
                   type="button"
-                  className={styles.chip}
+                  className={lineStyles.chip}
                   aria-pressed={form.returnOn === inDays(days as number)}
                   onClick={() => set('returnOn')(inDays(days as number))}
                 >
@@ -620,7 +446,7 @@ export function VisitsPart({
               ))}
               <input
                 aria-label="Return date"
-                className={styles.input}
+                className={lineStyles.input}
                 type="date"
                 min={today()}
                 value={form.returnOn}
@@ -630,391 +456,21 @@ export function VisitsPart({
           </div>
           {problem ? <p className={styles.error}>{problem}</p> : null}
           <div className={styles.actions}>
-            <button className={`${styles.small} ${styles.primary}`} onClick={save}>
+            <button className={`${lineStyles.small} ${lineStyles.primary}`} onClick={save}>
               Save visit
             </button>
-            <button className={styles.small} onClick={() => setAdding(false)}>
+            <button className={lineStyles.small} onClick={() => setAdding(false)}>
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div className={styles.actions}>
-          <button className={styles.small} onClick={startVisit}>
+          <button className={lineStyles.small} onClick={startVisit}>
             + Add a visit
           </button>
         </div>
       )}
-    </div>
-  )
-}
-
-// ===== 3c. At a glance =====
-// Gravida and para, blood group and genotype, the last HB, allergies, her
-// medical history and the births before, in one small block. Each comes
-// from where it was written: the profile, the lab, the allergies, the
-// booking, the previous pregnancies. Nothing here is typed.
-function AtAGlance({
-  profile,
-  allergies,
-  booking,
-  pregnancies,
-  lab,
-  visits,
-}: {
-  profile: Profile | null
-  allergies: Allergy[]
-  booking: Booking | null
-  pregnancies: Pregnancy[]
-  lab: LabLine[]
-  visits: Visit[]
-}) {
-  const births = pregnancies.filter((one) => !one.voided_at)
-  const caesareans =
-    births.filter((one) => (one.delivery_method ?? '').toLowerCase().startsWith('caesarean'))
-      .length + (booking?.surgery_type === 'Caesarean section' && births.length === 0 ? 1 : 0)
-  // The last HB: the lab's, or else the last visit's.
-  const labHb = newestNumber(lab, LAB_NAMES.hb)
-  const visitHb = visits.find((visit) => !visit.voided_at && visit.hb !== null)
-  const hb = labHb
-    ? `${labHb.value} g/dl (lab, ${dateWords(labHb.at)})`
-    : visitHb
-      ? `${visitHb.hb} g/dl (visit, ${dateWords(visitHb.visit_on)})`
-      : 'Not done yet'
-  const labGroup = newestValue(lab, LAB_NAMES.bloodGroup)
-  const labGenotype = newestValue(lab, LAB_NAMES.genotype)
-  const live = allergies.filter((one) => !one.voided_at)
-  const facts: [string, string][] = [
-    [
-      'Gravida / para',
-      profile?.gravida != null || profile?.para != null
-        ? `G${profile?.gravida ?? '?'} P${profile?.para ?? '?'}`
-        : 'Not recorded',
-    ],
-    [
-      'Blood group',
-      profile?.blood_group ?? (labGroup ? shortBloodGroup(labGroup.value) : 'Not recorded'),
-    ],
-    ['Genotype', profile?.genotype ?? labGenotype?.value ?? 'Not recorded'],
-    ['Last HB', hb],
-    [
-      'Allergies',
-      live.length
-        ? live.map((one) => one.allergen).join(', ')
-        : profile?.no_known_allergies
-          ? 'None known'
-          : 'Not asked yet',
-    ],
-    [
-      'Medical history',
-      !booking?.history_asked
-        ? 'Not asked yet'
-        : booking.history_yes.length
-          ? booking.history_yes.join(', ')
-          : 'Nil',
-    ],
-    [
-      'Births before',
-      births.length
-        ? `${births.length}${caesareans ? `, ${caesareans} by caesarean section` : ''}`
-        : 'None recorded',
-    ],
-  ]
-  return (
-    <>
-      <b>At a glance</b>
-      <dl className={styles.readings} aria-label="At a glance">
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </>
-  )
-}
-
-// ===== 4. The woman herself =====
-export function ClientPart({
-  client,
-  staffId,
-  patientId,
-  onDone,
-  booking,
-}: Props & { booking: Booking | null }) {
-  const [editing, setEditing] = useState(false)
-  const [marital, setMarital] = useState(booking?.client_marital_status ?? '')
-  const [religion, setReligion] = useState(booking?.client_religion ?? '')
-  const [education, setEducation] = useState(booking?.client_education ?? '')
-  const [occupation, setOccupation] = useState(booking?.client_occupation ?? '')
-  const [tribe, setTribe] = useState(booking?.client_tribe ?? '')
-  const [problem, setProblem] = useState<string | null>(null)
-
-  async function save() {
-    const result = await saveBooking(
-      client,
-      patientId,
-      staffId,
-      {
-        client_marital_status: marital || null,
-        client_religion: religion || null,
-        client_education: education || null,
-        client_occupation: occupation || null,
-        client_tribe: tribe || null,
-      },
-      Boolean(booking),
-    )
-    if (result) setProblem(result)
-    else {
-      setEditing(false)
-      setProblem(null)
-      onDone()
-    }
-  }
-
-  if (!editing) {
-    const facts = [
-      booking?.client_marital_status,
-      booking?.client_religion,
-      booking?.client_education,
-      booking?.client_occupation,
-      booking?.client_tribe,
-    ].filter(Boolean)
-    return (
-      <div className={styles.form}>
-        <b>About her</b>
-        <p className={styles.muted}>{facts.length ? facts.join(' · ') : 'Not filled in yet.'}</p>
-        <div className={styles.actions}>
-          <button className={styles.small} onClick={() => setEditing(true)}>
-            {facts.length ? 'Edit' : 'Fill in'}
-          </button>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className={styles.form}>
-      <b>About her</b>
-      <Choices label="Marital status" options={MARITAL} value={marital} onChange={setMarital} />
-      <Choices label="Religion" options={RELIGIONS} value={religion} onChange={setReligion} />
-      <Choices
-        label="Level of education"
-        options={EDUCATION}
-        value={education}
-        onChange={setEducation}
-      />
-      <div className={styles.fields}>
-        <div className={styles.field}>
-          <label htmlFor="client-occupation">Occupation</label>
-          <OptionSelect
-            client={client}
-            staffId={staffId}
-            list="occupation"
-            id="client-occupation"
-            value={occupation}
-            onChange={setOccupation}
-            placeholder="Choose the occupation"
-            otherLabel="Type the occupation"
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="client-tribe">Tribe</label>
-          <OptionSelect
-            client={client}
-            staffId={staffId}
-            list="tribe"
-            id="client-tribe"
-            value={tribe}
-            onChange={setTribe}
-            placeholder="Choose the tribe"
-            otherLabel="Type the tribe"
-          />
-        </div>
-      </div>
-      {problem ? <p className={styles.error}>{problem}</p> : null}
-      <div className={styles.actions}>
-        <button className={`${styles.small} ${styles.primary}`} onClick={save}>
-          Save
-        </button>
-        <button className={styles.small} onClick={() => setEditing(false)}>
-          Cancel
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ===== 5. Medical and surgical history =====
-export function HistoryPart({
-  client,
-  staffId,
-  patientId,
-  onDone,
-  booking,
-}: Props & { booking: Booking | null }) {
-  const [editing, setEditing] = useState(false)
-  const [yes, setYes] = useState<string[]>(booking?.history_yes ?? [])
-  const [surgery, setSurgery] = useState(booking?.surgery_type ?? '')
-  const [reason, setReason] = useState(booking?.surgery_reason ?? '')
-  const [problem, setProblem] = useState<string | null>(null)
-  const [typingSurgery, setTypingSurgery] = useState(false)
-
-  // One more history line, typed or picked, once only.
-  function addHistory(item: string) {
-    const words = item.trim().slice(0, 120)
-    if (words && !yes.some((had) => had.toLowerCase() === words.toLowerCase())) {
-      setYes([...yes, words])
-    }
-  }
-
-  async function save() {
-    const result = await saveBooking(
-      client,
-      patientId,
-      staffId,
-      {
-        history_asked: true,
-        history_yes: yes,
-        surgery_type: surgery || null,
-        surgery_reason: reason.trim() || null,
-      },
-      Boolean(booking),
-    )
-    if (result) setProblem(result)
-    else {
-      setEditing(false)
-      setProblem(null)
-      onDone()
-    }
-  }
-
-  if (!editing) {
-    return (
-      <div className={styles.form}>
-        <b>Medical and surgical history</b>
-        <p className={styles.muted}>
-          {!booking?.history_asked
-            ? 'Not asked yet.'
-            : booking.history_yes.length
-              ? `Medical: ${booking.history_yes.join(', ')}`
-              : 'Medical: Nil'}
-          {booking?.surgery_type ? (
-            <>
-              <br />
-              Surgical: {booking.surgery_type}
-              {booking.surgery_reason ? ` (${booking.surgery_reason})` : ''}
-            </>
-          ) : booking?.history_asked ? (
-            <>
-              <br />
-              Surgical: Nil
-            </>
-          ) : null}
-        </p>
-        <div className={styles.actions}>
-          <button className={styles.small} onClick={() => setEditing(true)}>
-            {booking?.history_asked ? 'Edit' : 'Ask now'}
-          </button>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className={styles.form}>
-      <b>Medical history</b>
-      {/* More than 8 choices: a drop down with a search box, and Other to
-          type one that is missing (CLAUDE.md "Pick, never type", request
-          254). Each one chosen shows under it; tap it to take it off. */}
-      <div className={`${styles.field} ${styles.fieldWide}`}>
-        <label htmlFor="history-pick">Choose each one she has had. Leave empty for Nil.</label>
-        {/* The hospital's list (pick_options, antenatal_history): Other
-            types one that is missing, with "Save it to the list for
-            everybody", so next time it is one tap (CLAUDE.md, 254). */}
-        <OptionSelect
-          client={client}
-          staffId={staffId}
-          list="antenatal_history"
-          id="history-pick"
-          value=""
-          onChange={addHistory}
-          placeholder="Choose"
-          otherLabel="Type it"
-        />
-        {yes.length ? (
-          <div className={styles.chips} role="group" aria-label="Medical history">
-            {yes.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={styles.chip}
-                aria-pressed
-                aria-label={`Remove ${item}`}
-                onClick={() => setYes(yes.filter((had) => had !== item))}
-              >
-                {item} ✕
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className={styles.muted}>Nil so far.</p>
-        )}
-      </div>
-      {/* Up to 8 choices: quick buttons, and Other to type one (254). */}
-      <Choices
-        label="Surgical history (leave empty for Nil)"
-        options={[...SURGERIES, ...(surgery && !SURGERIES.includes(surgery) ? [surgery] : [])]}
-        value={surgery}
-        onChange={(value) => {
-          setTypingSurgery(false)
-          setSurgery(value)
-        }}
-      />
-      {typingSurgery ? (
-        <div className={styles.field}>
-          <label htmlFor="surgery-other">Other surgery</label>
-          <input
-            id="surgery-other"
-            className={styles.input}
-            autoFocus
-            maxLength={120}
-            value={surgery}
-            onChange={(event) => setSurgery(event.target.value)}
-          />
-        </div>
-      ) : (
-        <button
-          type="button"
-          className={styles.linkButton}
-          onClick={() => {
-            setSurgery('')
-            setTypingSurgery(true)
-          }}
-        >
-          Other surgery
-        </button>
-      )}
-      {surgery ? (
-        <div className={styles.field}>
-          <label htmlFor="surgery-reason">Reason (optional)</label>
-          <input
-            id="surgery-reason"
-            className={styles.input}
-            maxLength={300}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </div>
-      ) : null}
-      {problem ? <p className={styles.error}>{problem}</p> : null}
-      <div className={styles.actions}>
-        <button className={`${styles.small} ${styles.primary}`} onClick={save}>
-          Save
-        </button>
-        <button className={styles.small} onClick={() => setEditing(false)}>
-          Cancel
-        </button>
-      </div>
     </div>
   )
 }

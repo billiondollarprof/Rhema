@@ -17,6 +17,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
 import Section, { EmptyLine } from './Section'
 import styles from './record.module.css'
+import lineStyles from './lines.module.css'
 import { addLine, openingIsOld, when } from '@/lib/record/record'
 import { loadMediaConsents, type MediaConsent } from '@/lib/record/antenatal'
 import { onChange } from '@/lib/live/changes'
@@ -88,7 +89,7 @@ export default function MediaConsentSection({ client, staffId, patientId }: Prop
               <span className={styles.muted}>Gave permission, {dateWords(line.consented_on)}</span>
             </>
           }
-          status={<span className={`${styles.pill} ${styles.green}`}>Consented</span>}
+          status={<span className={`${lineStyles.pill} ${lineStyles.green}`}>Consented</span>}
           meta={`Recorded by ${line.recorder?.full_name ?? 'staff'}, ${when(line.created_at)}`}
           voided={
             line.voided_at ? { reason: line.void_reason, by: line.voider?.full_name ?? null } : null
@@ -103,7 +104,7 @@ export default function MediaConsentSection({ client, staffId, patientId }: Prop
         />
       ))}
       {adding ? (
-        <label className={styles.checkbox}>
+        <label className={lineStyles.checkbox}>
           <input
             type="checkbox"
             checked={ticked}
@@ -117,11 +118,15 @@ export default function MediaConsentSection({ client, staffId, patientId }: Prop
       <div className={styles.actions}>
         {adding ? (
           <>
-            <button className={`${styles.small} ${styles.primary}`} disabled={saving} onClick={add}>
+            <button
+              className={`${lineStyles.small} ${lineStyles.primary}`}
+              disabled={saving}
+              onClick={add}
+            >
               {saving ? 'Saving…' : 'Save consent'}
             </button>
             <button
-              className={styles.small}
+              className={lineStyles.small}
               onClick={() => {
                 setAdding(false)
                 setTicked(false)
@@ -132,7 +137,7 @@ export default function MediaConsentSection({ client, staffId, patientId }: Prop
             </button>
           </>
         ) : (
-          <button className={styles.small} onClick={() => setAdding(true)}>
+          <button className={lineStyles.small} onClick={() => setAdding(true)}>
             + Record a consent
           </button>
         )}
