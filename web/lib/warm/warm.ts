@@ -24,6 +24,7 @@
  * itself, or load for somebody who would not see it on that screen.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { takesPayments } from '@/lib/auth/roles'
 import type { StaffMember } from '@/lib/auth/session'
 import { remember } from '@/lib/cache/memory'
 import { loadMessages, loadReads, loadRoomStaff, loadRooms } from '@/lib/messages/messages'
@@ -95,7 +96,7 @@ async function warmHistory(client: SupabaseClient, staff: StaffMember) {
     const shiftStart = (await loadShiftStart(client)) ?? new Date(new Date().setHours(0, 0, 0, 0))
     const range = frontDesk ? { from: shiftStart, to: new Date() } : periodRange('today')
     if (!range) return
-    const seesMoney = staff.role === 'front_desk' || staff.can_admin
+    const seesMoney = takesPayments(staff)
     const [money, lab, pharmacy, work] = await Promise.all([
       seesMoney ? loadMoney(client, range.from, range.to, false, null) : null,
       staff.role === 'laboratory' ? loadLab(client, range.from, range.to) : null,

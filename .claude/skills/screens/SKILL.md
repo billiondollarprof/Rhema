@@ -8,15 +8,24 @@ description: Screenshot a screen with made up data, run the thorough layout chec
 Nothing is done until it has been used and looked at. This skill does the
 looking without a real database, so no patient data can reach a picture.
 
+## How much to check (CLAUDE.md section 5, 2026-12-23)
+
+- **While working:** the screens you changed. The layout,
+  contrast, visible, align and click-through checks take
+  `ONLY=/bills/,/payments/` in front.
+- **Before the go-live:** every check on every screen, once (skill `ship`,
+  step 2a).
+
 ## Steps
 
 1. **Build and serve the screens build** (fake Supabase address):
    ```
    scripts/screens/serve.sh
    ```
-2. **Run the layout check on every screen:**
+2. **Run the layout check:**
    ```
-   node scripts/overflow-audit.cjs
+   ONLY=/bills/ node scripts/overflow-audit.cjs   # what you changed
+   node scripts/overflow-audit.cjs                # every screen
    ```
    At 320, 360, 390, tablet portrait (820), tablet landscape (1180) and
    desktop (1440) it fails on: anything past the edge, text cut off, a
@@ -85,6 +94,8 @@ looking without a real database, so no patient data can reach a picture.
    It presses each visible button on a fresh page. It fails if a button
    breaks the page. It lists buttons that changed nothing: read every one;
    only an option that was already chosen is fine.
+   After a change to the bill, read the paper it prints too:
+   `node scripts/screens/printbill.cjs`
 2c. **Ask what is missing.** Anthony, 2026-11-02: "There are certain
    things that I might not remember to include... you should know that,
    oh, we'll probably need this thing... for easy flow. Without clutter."
@@ -134,3 +145,14 @@ looking without a real database, so no patient data can reach a picture.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-22: six checks at once overloaded the machine and all timed out.
+  `SHARD=1/4` to `SHARD=4/4` now splits one check in four parts (every screen
+  is still covered): run the four parts of one check together, then the next
+  check. Also: `waitFor` must name the last thing to load, not the first.
+- 2026-12-22: click-through passed after pressing 0 buttons, because it did
+  not read two addresses in `ONLY`. It does now, and it fails if no screen
+  matches. New `printbill.cjs` reads the printed bill: it found a blank
+  second page that no screen check could see.
+- 2026-12-23: every small change was checked on every screen. It took a long time and
+  found no fault in the app that day. Now: what changed while working,
+  everything once before the go-live. `ONLY=` works for all five.

@@ -375,3 +375,20 @@ textarea[aria-invalid='true'] {
   text-underline-offset: 4px;
   cursor: pointer;
 }
+
+/* Print bill (request 355): while a bill prints, only its paper is on the
+   page. Everything else is taken out, not only hidden, so a long screen
+   behind it never adds blank pages. */
+@media print {
+  body.printing-bill {
+    background: #fff !important;
+  }
+  body.printing-bill > *:not(.bill-sheet) {
+    display: none !important;
+  }
+  body.printing-bill > .bill-sheet {
+    position: static !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+}

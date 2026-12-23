@@ -29,6 +29,8 @@ const BILL_ROWS = [
     ],
   },
 ]
+// The same bill with a discount of 1,500 (request 356): 10% of 15,000.
+const DISCOUNT_BILL_ROWS = BILL_ROWS.map((bill) => ({ ...bill, discount: 1500 }))
 // An inpatient (request 240): the stay, and its statement with a medicine
 // given, a take home prescription, a lab test paid, and a deposit.
 const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front Desk Ada' } }
@@ -36,6 +38,16 @@ const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front D
 // (one record) and everybody in the hospital now (a list of patient numbers,
 // for the In and Out pill, request 258). Each gets its own shape, or the list
 // read breaks with "t.map is not a function" (found 2026-12-02, request 269).
+// A patient registered long ago, with a second phone number (request 358).
+const EDIT_LOCKED = {
+  'select=created_at%2Cname_saved_at': {
+    created_at: '2026-01-05T09:00:00Z',
+    name_saved_at: null,
+    birth_saved_at: null,
+  },
+  '/rest/v1/patient_phones': [{ phone: '08099990000' }],
+}
+
 // Made up people who owe (request 276): a stay discharged on credit and an
 // outpatient's old drugs.
 const DEBT_ROWS = [
@@ -1034,6 +1046,28 @@ module.exports.SCREENS = [
   },
   { path: '/patients/register/', waitFor: 'Register patient' },
   { path: '/patients/edit/?p=1', waitFor: 'Edit patient' },
+  // Request 358: registered long ago, so the name, date of birth and phone are
+  // words, not boxes; with a second number; and the two windows.
+  {
+    path: '/patients/edit/?p=1',
+    waitFor: '08099990000',
+    extra: EDIT_LOCKED,
+    mustSee: ['Add a number', 'Make main'],
+  },
+  {
+    path: '/patients/edit/?p=1',
+    waitFor: '08099990000',
+    extra: EDIT_LOCKED,
+    press: 'Add a number',
+    mustSee: ['Add a phone number', 'Yes, make it main'],
+  },
+  {
+    path: '/patients/edit/?p=1',
+    waitFor: '08099990000',
+    extra: EDIT_LOCKED,
+    press: 'Make main',
+    mustSee: ['Make 08099990000 the main number?'],
+  },
   { path: '/patients/record/?p=1', waitFor: 'Current medications', medical: true },
   // Request 217c: the nurse's record (plan, chart) and the doctor's (note open).
   {
@@ -1848,6 +1882,31 @@ module.exports.SCREENS = [
     press: 'Take payment',
     mustSee: ['Bills', 'Not paid yet', "Doctor's price", 'Record payment · ₦15,000'],
   },
+  // Request 355 and 356: the Front Desk sees the discount, the amount left
+  // to pay, and can print the bill; paying asks for the amount after it.
+  {
+    path: '/',
+    waitFor: 'Bills to pay',
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    mustSee: ['Bills to pay', 'To pay ₦13,500', 'Print bill'],
+  },
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Not paid yet',
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    press: 'Take payment',
+    mustSee: ['After the discount', 'Record payment · ₦13,500'],
+  },
+  // An admin gives or removes a discount on the patient's page (not the Front Desk).
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Not paid yet',
+    role: 'admin',
+    admin: true,
+    medical: true,
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    mustSee: ['Discount (₦)', 'Save discount', 'Remove discount', 'Print bill', '10% of ₦15,000.'],
+  },
   // Everybody sees the bill (Anthony, 2026-11-22); only the Front Desk pays.
   {
     path: '/patients/?p=1',
@@ -1859,3 +1918,21 @@ module.exports.SCREENS = [
     mustSee: ['Bills', 'Not paid yet', 'Wound dressing'],
   },
 ]
+
+// ONLY=/bills/,/payments/ checks only the screens whose address starts with one
+// of these, for every check that uses this list. While working, that is the
+// rule: check what changed. The full run is once, before the go-live
+// (CLAUDE.md section 5, Anthony, 2026-12-23).
+if (process.env.ONLY) {
+  const only = process.env.ONLY.split(',')
+  exports.SCREENS = exports.SCREENS.filter((one) => only.some((path) => one.path.startsWith(path)))
+  // Checking nothing must never look like passing.
+  if (!exports.SCREENS.length) throw new Error(`No screen starts with ONLY=${process.env.ONLY}`)
+}
+
+// SHARD=2/4 checks only the second quarter of the screens, so a slow check can
+// run in four parts at once and still cover every screen (2026-12-22).
+if (process.env.SHARD) {
+  const [part, parts] = process.env.SHARD.split('/').map(Number)
+  exports.SCREENS = exports.SCREENS.filter((_, i) => i % parts === part - 1)
+}

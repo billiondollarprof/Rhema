@@ -1277,3 +1277,34 @@
 .flowButtons > * {
   flex: 1 1 140px;
 }
+
+/* A detail that is locked (request 358): plain words where the box was. */
+.fixed {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The patient's phone numbers on Edit patient: one row each. */
+.phones {
+  display: grid;
+  gap: 8px;
+}
+
+.phoneRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.phoneRow b {
+  color: var(--ink);
+}
+
+.phoneRow small {
+  color: var(--mut);
+  text-align: right;
+}

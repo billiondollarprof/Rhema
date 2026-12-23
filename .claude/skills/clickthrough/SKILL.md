@@ -18,9 +18,11 @@ nothing never reports an error, so it looks exactly like one that works.
 2. **Make sure the new screen is in the list:** `scripts/screens/screens-list.cjs`
    (its path, the text that shows it loaded, `medical`/`admin` if needed,
    and `extra` made up rows if it needs data).
-3. **Press everything:**
+3. **Press the buttons.** While working, on the screens you changed; before
+   the go-live, on every screen once (CLAUDE.md section 5):
    ```
-   node scripts/screens/clickthrough.cjs
+   ONLY=/bills/,/payments/ node scripts/screens/clickthrough.cjs
+   SHARD=1/16 node scripts/screens/clickthrough.cjs   # to 16/16, 4 at a time
    ```
    Each visible button is pressed on a fresh page. A file window or the
    print window counts as doing something.
@@ -48,3 +50,8 @@ nothing never reports an error, so it looks exactly like one that works.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-23: while working, press only what changed; every screen once
+  before the go-live, in 16 parts, 4 at a time (8 at once overloaded it).
+- 2026-12-23: the part that always timed out was the Pharmacy's medicine
+  list: 563 buttons, about 17 minutes on its own. It is not a stuck page.
+  In 39 parts it is number 32: give it 20 minutes.

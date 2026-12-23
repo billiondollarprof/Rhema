@@ -4,6 +4,20 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-23: two changes to how we work, his yes. Checking: what changed
+  while working, everything once before the go-live (CLAUDE.md section 5,
+  skill ship step 2a). CURRENT.md shortened from 11,256 words to about 2,700;
+  the old one is docs/history/CURRENT-to-2026-12-23.md. No app code changed.
+- 2026-12-22: live go-live of the 18 to 21 December work; request 353 (who
+  takes payment) on testing; WhatsApp and SMS both arrived on testing.
+  Request 357 (AmaraMed) agreed and step 1, setup by code, built in the
+  stellaxafe-pharmacy repo. Nothing more goes live on Rhema until he says.
+  Later: request 358 built (name, date of birth and phone lock after 1 hour;
+  phone numbers are added, never changed), waiting for his yes on the SQL.
+  359 (answer patients by hand on WhatsApp, send files) recorded for later.
+  Then: his yes, 358 to testing. The doctor confirmed "Medicines given"; the
+  printed bill now ends with paid and balance like the preview (355). Website:
+  Facebook added, Instagram removed (360), on web-testing.
 - 2026-12-15: request 327 tests. (a) Error reports email him daily
   (needs GitHub secret ERROR_REPORT_EMAIL). (b) Load test 500 staff with
   50,000 patients on a throwaway copy: held, nothing lost, but slower

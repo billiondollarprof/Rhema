@@ -47,6 +47,7 @@ import PersonBadge from '@/components/auth/PersonBadge'
 import Icon from '@/components/shell/Icon'
 import styles from './patients.module.css'
 import { ageFrom } from '@/lib/patients/age'
+import { loadOtherPhones } from '@/lib/patients/lock'
 import StayPill from '@/components/stay/StayPill'
 import {
   firstRegisteredWords,
@@ -163,6 +164,18 @@ export default function PatientDetail({
   }, [client, patient.id, patient.category])
   const card = { ...patient, ...antenatal }
 
+  // ===== 0b. Their other phone numbers (request 358) =====
+  const [otherPhones, setOtherPhones] = useState<string[]>([])
+  useEffect(() => {
+    let current = true
+    void loadOtherPhones(client, patient.id, patient.phone).then((found) => {
+      if (current) setOtherPhones(found)
+    })
+    return () => {
+      current = false
+    }
+  }, [client, patient.id, patient.phone])
+
   // ===== 1. The facts, in the order the front desk asks for them =====
   const groups: { title: string; facts: [string, string][] }[] = [
     {
@@ -188,6 +201,9 @@ export default function PatientDetail({
       title: 'Contact',
       facts: [
         ['Phone / WhatsApp', patient.phone ?? 'Not given'],
+        ...(otherPhones.length
+          ? ([['Other numbers', otherPhones.join(', ')]] as [string, string][])
+          : []),
         ['Email', patient.email ?? 'Not given'],
         [
           'Address',

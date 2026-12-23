@@ -104,6 +104,8 @@ export type Bill = {
   status: 'awaiting_payment' | 'paid' | 'voided'
   created_at: string
   created_by: string
+  // Taken off by an admin (request 356). 0 when none.
+  discount: number
   // The stay it belongs to (an inpatient's bill), or null.
   admission_id: number | null
   patient: { full_name: string; patient_number: string } | null
@@ -112,7 +114,7 @@ export type Bill = {
 }
 
 const COLUMNS =
-  'id, patient_id, note, status, created_at, created_by, admission_id, ' +
+  'id, patient_id, note, status, created_at, created_by, admission_id, discount, ' +
   'patient:patients(full_name, patient_number), ' +
   'maker:staff!bills_created_by_fkey(full_name), ' +
   'lines:bill_lines(id, kind, item, amount)'
@@ -120,6 +122,17 @@ const COLUMNS =
 // The total of a bill, for the eye only.
 export function billTotal(bill: Pick<Bill, 'lines'>): number {
   return bill.lines.reduce((sum, line) => sum + line.amount, 0)
+}
+
+// What is left to pay: the lines less the discount (request 356).
+export function billDue(bill: Pick<Bill, 'lines' | 'discount'>): number {
+  return billTotal(bill) - Number(bill.discount ?? 0)
+}
+
+// The discount as a share of the total, one decimal: 11.1 for 5,000 of 45,000.
+export function discountPercent(discount: number, total: number): number {
+  if (!(total > 0) || !(discount > 0)) return 0
+  return Math.round((discount / total) * 1000) / 10
 }
 
 // ===== 3. Read =====
@@ -136,6 +149,7 @@ export async function listBills(
   if (error || !data) return null
   return (data as unknown as Bill[]).map((bill) => ({
     ...bill,
+    discount: Number(bill.discount ?? 0),
     lines: [...bill.lines]
       .sort((a, b) => a.id - b.id)
       .map((line) => ({ ...line, amount: Number(line.amount) })),
@@ -163,12 +177,24 @@ export async function addBill(
   return null
 }
 
+// Said when the amount on the screen is no longer the amount to pay.
+export const AMOUNT_CHANGED =
+  'The amount to pay changed. Tap Take payment again to see the new amount.'
+
 export async function payBill(
   client: SupabaseClient,
   billId: number,
   lines: { label: string; amount: number }[],
   mode: PaymentMode,
+  // The discount the amounts on the screen were worked out with. If an admin
+  // changed it since, the amounts are wrong and nothing is recorded.
+  discount: number,
 ): Promise<string | null> {
+  const now = await client.from('bills').select('discount').eq('id', billId).maybeSingle()
+  if (now.error || !now.data) {
+    return 'The payment could not be saved. Check the internet and try again.'
+  }
+  if (Number(now.data.discount ?? 0) !== discount) return AMOUNT_CHANGED
   const { data, error } = await client.rpc('pay_bill', { bill: billId, lines, paid_by: mode })
   if (data === 'voided') return 'The doctor cancelled this bill.'
   // "already_paid": paid at another desk a moment ago. The list refreshes.
@@ -191,6 +217,23 @@ export async function voidBill(
   if (error?.code === '42501') return 'Only the person who made a bill can cancel it.'
   if (error || data !== 'voided')
     return 'That could not be saved. Check the internet and try again.'
+  return null
+}
+
+// An admin takes an amount off a bill waiting for payment; 0 clears it.
+// Answers null when it saved, or the words to show (request 356).
+export async function setDiscount(
+  client: SupabaseClient,
+  billId: number,
+  amount: number,
+): Promise<string | null> {
+  const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount })
+  if (error?.code === '42501') return 'Only an admin gives a discount.'
+  if (error?.code === '22023') return 'The discount must be less than the total.'
+  if (data === 'already_paid') return 'This bill is already paid, so its discount cannot change.'
+  if (data === 'voided') return 'This bill was cancelled.'
+  if (error || data !== 'saved')
+    return 'The discount could not be saved. Check the internet and try again.'
   return null
 }
 
@@ -249,6 +292,7 @@ export async function billForPayment(
   const bill = data as unknown as Bill
   return {
     ...bill,
+    discount: Number(bill.discount ?? 0),
     lines: [...bill.lines]
       .sort((a, b) => a.id - b.id)
       .map((line) => ({ ...line, amount: Number(line.amount) })),

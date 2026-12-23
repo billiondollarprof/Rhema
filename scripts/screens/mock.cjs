@@ -126,7 +126,12 @@ async function mockSupabase(page, extra = {}) {
       route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
     const single = (req.headers().accept || '').includes('vnd.pgrst.object')
     for (const [part, rows] of Object.entries(extra)) {
-      if (url.includes(part)) return json(typeof rows === 'function' ? rows(req) : rows)
+      if (!url.includes(part)) continue
+      const answer = typeof rows === 'function' ? rows(req) : rows
+      // Asked for a list of patients (the offline copy does), the database
+      // sends a list, even of one.
+      const oneOfMany = url.includes('/rest/v1/patients') && !single && !Array.isArray(answer)
+      return json(oneOfMany ? [answer] : answer)
     }
     // Request 354: Immunisation is switched on in the mock, unless a script says otherwise.
     if (url.includes('/rest/v1/feature_switches')) return json({ switched_on: true })

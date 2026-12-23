@@ -18,6 +18,10 @@
  * A family member changed to Individual pays the card fee before the change
  * saves (request 160, 2026-11-09).
  *
+ * The name, date of birth and phone number can be corrected for 1 hour after
+ * registering, then they are locked; a new phone number is added instead
+ * (request 358, 2026-12-22). The database holds the lock.
+ *
  * Never: delete a patient from here. A wrong registration is voided with a
  * reason, by the admin, in a later step.
  */
@@ -38,6 +42,7 @@ import {
   type PatientDetails,
   type PatientResult,
 } from '@/lib/patients/patients'
+import { detailLock, loadDetailTimes, type DetailLock } from '@/lib/patients/lock'
 import { takePayment } from '@/lib/payments/payments'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
@@ -51,6 +56,10 @@ function EditPatient() {
   const { client, staff } = auth
 
   const [patient, setPatient] = useState<PatientResult | null | undefined>(undefined)
+  // Worked out once, when the page opens. If the hour ends while somebody is
+  // typing, the database refuses the save and the form says why; the
+  // correction is never dropped quietly.
+  const [lock, setLock] = useState<DetailLock>()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -63,7 +72,10 @@ function EditPatient() {
       // so the form opens with them filled in (request 227g).
       const extra =
         found && found.category === 'antenatal' ? await loadAntenatalDetails(client, found.id) : {}
-      if (current) setPatient(found ? { ...found, ...extra } : found)
+      const opened = found ? detailLock(found, await loadDetailTimes(client, found)) : undefined
+      if (!current) return
+      setLock(opened)
+      setPatient(found ? { ...found, ...extra } : found)
     })
     return () => {
       current = false
@@ -108,7 +120,11 @@ function EditPatient() {
         return
       }
     }
-    const result = await updatePatient(client, id, details)
+    const result = await updatePatient(client, id, details, [
+      ...(lock && !lock.name ? (['full_name'] as const) : []),
+      ...(lock && !lock.birth ? (['date_of_birth'] as const) : []),
+      ...(lock && !lock.phone ? (['phone'] as const) : []),
+    ])
     setBusy(false)
     if (result) setProblem(result)
     else router.push(`/patients/?p=${id}`)
@@ -162,6 +178,8 @@ function EditPatient() {
                 next_of_kin_age: patient.next_of_kin_age ?? null,
                 family_id: patient.family_id,
               }}
+              lock={lock}
+              patientId={patient.id}
               saveLabel="Save changes"
               busy={busy}
               problem={problem}

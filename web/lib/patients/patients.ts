@@ -192,7 +192,17 @@ export async function searchPatients(
       `full_name.ilike.%${safe}%`,
       `patient_number.ilike.%${number.replace(/[,()]/g, '')}%`,
     ]
-    if (phone.length >= 4) parts.push(`phone.like.%${phone}%`)
+    if (phone.length >= 4) {
+      parts.push(`phone.like.%${phone}%`)
+      // Any of their other numbers finds them too (request 358).
+      const { data: others } = await client
+        .from('patient_phones')
+        .select('patient_id')
+        .like('phone', `%${phone}%`)
+        .limit(30)
+      const ids = ((others as { patient_id: number }[] | null) ?? []).map((row) => row.patient_id)
+      if (ids.length) parts.push(`id.in.(${ids.join(',')})`)
+    }
     query = query.or(parts.join(','))
   }
 
@@ -629,8 +639,13 @@ export async function updatePatient(
   client: SupabaseClient,
   id: number,
   details: PatientDetails,
+  // Details that are locked (request 358): left out, so saving the rest of
+  // the form never touches them.
+  locked: ('full_name' | 'date_of_birth' | 'phone')[] = [],
 ): Promise<string | null> {
-  const { patient: values, antenatal } = splitAntenatal(details)
+  const { patient, antenatal } = splitAntenatal(details)
+  const values: Partial<typeof patient> = { ...patient }
+  for (const key of locked) delete values[key]
   const { error } = await client.from('patients').update(values).eq('id', id)
   if (!error && antenatal) {
     const problem = await saveAntenatalDetails(client, id, antenatal)
@@ -638,6 +653,9 @@ export async function updatePatient(
   }
   if (error) {
     console.warn(`Patient ${id} could not be updated: ${error.code}`)
+    // The hour ended while the form was open.
+    if ((error.message ?? '').includes('details locked'))
+      return 'The name, date of birth and phone number can only be corrected within 1 hour. Open the patient again.'
     return 'The changes could not be saved. Check the details and try again.'
   }
   return null

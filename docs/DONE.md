@@ -2989,3 +2989,38 @@ The Rhema branch `claude/rema-project-planning-1yjeo1` held 5 notes from
   the dark screen). Kept in CURRENT.md.
 The branch was merged into `testing` keeping today's files, so nothing on it
 is lost and it no longer differs.
+
+## Moved 2026-12-23 (live, or a rule now kept elsewhere)
+
+Moved when CURRENT.md was shortened. 354, 346 and 342 are on `main` since the
+22 December go-live or before. 263, 265 and 277 are standing rules in
+CLAUDE.md and the demos repository. Each one's full words are in
+`docs/REQUESTS.md`.
+
+- 354. Immunisation stays built, and becomes a switch (Anthony, 2026-12-21, correcting the earlier note that it is not needed): "all those questions relating to immunization, bedtime reminders... we are going to still build them complete. But if the immunization reminder is turned on, then the parts where it is required to fill the form in the antenatal turns on... If it's switched off, it stays off... this is not just for Rhema, we are still reusing it, so the hospital that needs it will have it switched on." So: one switch for immunisation. On: the vaccine messages work and the vaccine parts of the baby and antenatal records show. Off: both stay hidden. Pregnancy tracking stays on either way. Rhema starts with it OFF. Confirmed 2026-12-21: only what is for vaccines alone goes behind the switch (the vaccine messages, the vaccine reminders on screen, and the vaccine part of the baby and mother records); anything that also serves another feature stays on (pregnancy tracking, the births, the baby record itself). A reminder on a screen can be cancelled by staff, and once cancelled it does not come back. BUILT 2026-12-21 on the feature branch and local checks (not live): his yes to the SQL batch given the same day. Migration 20261221141816_immunisation_switch (table feature_switches, set_feature door for the admin, the vaccine doors and the vaccine reminders refuse while off), undo file, test 098 (and 087 now switches it on first). Screens: Admin > Settings has the Immunisation switch with a confirmation window; the Vaccines tab, the baby's Vaccines section and the two vaccine messages in Automations are hidden while off. Rhema starts OFF. The antenatal form has nothing vaccine only. Mutation proof: 13 breaks, all caught. Checks run: verify, local database, click-through, visible, window fit, align (admin). Left: push to testing so the testing database takes the migration, use it there, then live at 21:00.
+- 346. Home: extended shifts as ONE line, not red cards that block the screen; a tap opens a section of its own listing who extended (2026-12-17: "it should have just been one line... Staffs who extended their shift. Then when somebody click it, it opens a different section entirely... Shouldn't block the screen"). Many staff work round the clock, so "Back before their rest was over" fires for people like Okiki Franca. BUILT 2026-12-17, on testing: Home shows one line (and one calm line for patterns to approve) that opens /shifts/, where Decide, Allow, End shift, Approve and Change are. The rule itself (rest hours, 12 hour default) is his design, not touched; for people who work round the clock he may want a per person choice, to ask him.
+- 342. Download our data includes the newer tables (Anthony, 2026-12-17: "you talk about download our data. It does not include the newer tables yet. So what should you do to that?"). His yes 2026-12-17; built (migration 20261217112452, test 096), on testing. Goes live at 21:00.
+- 314. After 313: put Rhema's testing skills and rules that StellaXafe needs into the StellaXafe repository, self-improving, so the StellaXafe session can use them to test its own work (2026-12-11)
+  - Built 2026-12-11 on StellaXafe branch `claude/self-check-from-rhema`, merged into its `testing` (a82f9ab): skill `self-check`, one list of screens, visible, contrast, window fit and click through checks, the four align measurer fixes. Visible and window fit run in its `npm run flow`. Waiting there for his decision: its brand green as text in the light theme is 2.8 to 1 (written in its docs/state/OPEN.md). The contrast check's colour mixing fault was found there and fixed in Rhema too.
+- 313. Always test my own work by myself; the align skill from the Drive (file 10) into this repository, run every time, improving, so every session uses it (2026-12-11). HIS YES 2026-12-11: "go ahead with the plan"
+  - Built and pushed to the feature branch: the align skill, the measurer, the walk over every screen (4 widths, light and dark), CLAUDE.md section 5. First whole walk: 136 faults; 84 were the measurer misreading, now fixed. 52 real faults wait for his yes, because he would see the change:
+    1. Typing boxes are 42px tall and the pick buttons beside them 45px (Register, Edit, Old file, record). One fix in the shared style: make them one height. HIS ANSWER 2026-12-11: "Yes".
+    2. A button label that wraps to two lines makes it taller than its neighbour: "Save consultation" at 320, the vitals boxes at 320, "Pick or type" at 320, "Choose the local government" at 1280. HIS ANSWER 2026-12-11: "Yes".
+    3. On Admin at desktop width, cards side by side are different heights (Staff and "Tap a name", Invite and Invitations, Rooms and Add a room, Data, Prices). HIS ANSWER 2026-12-11: "Make them same".
+- 308. Website: Midwife OJ, midwife and matron, photo in the care team. Her agreement given; live 2026-12-09, headroom added the same day
+- 278. Floating windows for every confirmation and PIN; humanizer 4.0 (2026-12-02) (notes say DONE)
+- 277. The demos follow the app, always (2026-12-02)
+- 272. Central Google connector so no hospital repeats the Google setup (2026-12-01) (notes say DONE)
+- 271. StellaXafe's own Google app, and its Privacy Policy and Terms on stellaxafe.com (2026-12-01) (notes say DONE)
+- 270. Obule Hospital app demo (2026-12-01) (notes say LIVE)
+- 269. Click-through check fails on the inpatient screens (notes say FIXED)
+- 268. Admin Staff list: online or offline, last seen, and a history on a tap. (2026-11-30) (notes say LIVE)
+- 267. MASCAP website: tray and button fixes; app still slow on his iPhone. (2026-11-28) (notes say DONE)
+- 266. MASCAP demo app: faster first open, two install buttons, top of Home, no announcement, role drop down. (2026-11-28) (notes say LIVE)
+- 265. Our footprint at the bottom of everything we design. (2026-11-27)
+- 263. The humanizer is a rule in every repository. (2026-11-27)
+- 250. Go through every aspect of the platform: everything saves, everything is accurate, the system works. (2026-11-26) (notes say DONE)
+- 245. Only what was selected, with an amount, is on the receipt. (2026-11-24) (notes say LIVE)
+- 240. The director on bills, the medicine chart, the Pharmacy, lab results and a back button on phones. (2026-11-23) (notes say LIVE)
+- 135. A thorough screen check, and a click-through check (2026-11-02). Done the same day; both are skills now (`screens`, `clickthrough`).
+- 361. Compare his way of working with the Opus 5.6 article, then "Yes, change the checking rule and shorten CURRENT.md" (Anthony, 2026-12-23). Done the same day: CLAUDE.md section 5, the skills screens, clickthrough, align and ship, and this move. His rules stayed otherwise as they were.

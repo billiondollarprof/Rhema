@@ -511,3 +511,9 @@ button.row:hover {
 .row:has(.tagSeen) .rowText {
   flex-basis: 110px;
 }
+
+/* A link inside a sentence, tall enough to tap with a thumb (2026-12-23). */
+.tapLink {
+  display: inline-block;
+  padding: 10px 0;
+}

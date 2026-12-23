@@ -33,7 +33,7 @@ that up"). When it misses a fault, or flags something that was fine:
    ```
    ONLY=/admin/,/lab/ node scripts/align-audit.cjs
    ```
-   Run the whole walk before saying done.
+   The whole walk runs once, before the go-live (CLAUDE.md section 5).
 3. **A new screen** goes into `screens-list.cjs` (it is already there if the
    `screens` skill was followed). A state only reached by a tap uses
    `press`, like the other checks.
@@ -73,3 +73,5 @@ that up"). When it misses a fault, or flags something that was fine:
   above it has no bottom edge to see (the medicine rows on the Pharmacy
   list, 80 false faults). Left: real faults, listed in `CURRENT.md` under
   request 313 for Anthony's yes.
+- 2026-12-23: the whole walk moved from every change to once before the
+  go-live.

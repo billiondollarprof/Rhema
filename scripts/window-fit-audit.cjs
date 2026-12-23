@@ -6,7 +6,7 @@
  * like landscape, it should fit well." For each window (Write off the debt,
  * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
  * windows of request 311, Stop messages and Switch on a message of request
- * 317, Add name (request 335), Cancel bill and Cancel this lab result with
+ * 317, Add name (request 335), Add a number and Make main (request 358), Cancel bill and Cancel this lab result with
  * the PIN (request 334), and Baby born, Pregnancy ended another way and Remove vaccines of
  * requests 324 and 325) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
@@ -120,6 +120,19 @@ async function fit(page, label, vw, vh) {
     await page.waitForTimeout(300)
     if (!(await fit(page, 'Discharge: the PIN', vw, vh))) bad++
     await ctx.close()
+    // 2a. Add a phone number, and Make main (request 358)
+    for (const press of ['Add a number', 'Make main']) {
+      const screen = S.find((e) => e.path === '/patients/edit/?p=1' && e.press === press)
+      ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+      await signIn(ctx, { role: 'front_desk', roomId: 1 })
+      page = await ctx.newPage()
+      await mockSupabase(page, screen.extra)
+      await page.goto('http://127.0.0.1:3100' + screen.path)
+      await page.getByRole('button', { name: press }).click({ timeout: 15000 })
+      await page.waitForTimeout(300)
+      if (!(await fit(page, press, vw, vh))) bad++
+      await ctx.close()
+    }
     // 2b. Inviting a person revoked before (request 310)
     const revoked = S.find((e) => (e.mustSee || []).includes('This person was revoked before'))
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })
