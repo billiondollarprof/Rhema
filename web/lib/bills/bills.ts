@@ -19,6 +19,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinRefusal, type PinResult } from '../pin/pin'
 import type { PaymentMode } from '@/lib/lab/lab'
+import { ALREADY_PAID } from '@/lib/payments/closed'
 
 // ===== 1. The kinds of line, and the name each starts with =====
 // The hospital's Discharge / Billing Form (photo, 2026-11-23), with the bed
@@ -183,7 +184,7 @@ export const AMOUNT_CHANGED =
 
 // Paid at another desk a moment ago. Saying "Payment saved" here would let two
 // desks each take the money (found 2026-12-23).
-export const ALREADY_PAID = 'This was already paid. Nothing was recorded a second time.'
+export { ALREADY_PAID }
 
 export const CANCELLED = 'The doctor cancelled this bill.'
 

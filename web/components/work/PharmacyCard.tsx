@@ -24,6 +24,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PriceForm from './PriceForm'
+import { ClosedLines, useClosedWhilePaying } from './useClosedWhilePaying'
 import SameWarning from '@/components/warnings/SameWarning'
 import { elsewhereWords, sameDrugsElsewhere, type Earlier } from '@/lib/orders/duplicates'
 import styles from './work.module.css'
@@ -39,7 +40,9 @@ import {
   payPrescription,
   type Prescription,
 } from '@/lib/pharmacy/pharmacy'
-import { onChange } from '@/lib/live/changes'
+import type { PaymentMode } from '@/lib/lab/lab'
+import { useRefresh } from '@/lib/live/useRefresh'
+import { isClosed, whyOrderClosed } from '@/lib/payments/closed'
 import { takesPayments } from '@/lib/auth/roles'
 import StayPill from '@/components/stay/StayPill'
 import {
@@ -96,38 +99,36 @@ export default function PharmacyCard({
 
   // The patient just paid for, to offer their receipt.
   const [paidFor, setPaidFor] = useState<number | null>(null)
-  const load = useCallback(async () => {
-    const keep = (found: Prescription[]) =>
-      setList(
-        remember(staff.id, patientId ? `pharmacy-pay-${patientId}` : `pharmacy-${view}`, found),
-      )
-    if (view === 'pay') keep(await listAwaitingPayment(client, patientId))
-    else if (view === 'dispense' && patientId) keep(await listToGive(client, patientId))
-    else if (view === 'dispense') keep(await listAwaitingDispense(client))
-  }, [client, staff.id, view, patientId])
+  // Paid at another desk first, cancelled or expired, while Take payment was
+  // open here: said on the card, because the line itself leaves the list.
+  const why = useCallback(
+    (line: Prescription) => whyOrderClosed(client, 'prescriptions', line.id),
+    [client],
+  )
+  const { closed, watch, say, check, clear } = useClosedWhilePaying<Prescription>(why)
 
-  // Load now, then every 30 seconds, like the rest of Home.
-  useEffect(() => {
-    if (!view) return
-    let current = true
-    const run = () => {
-      if (current) load()
-    }
-    const first = window.setTimeout(run, 0)
-    const timer = window.setInterval(run, 30000)
-    // Something saved anywhere: fetch at once (request 157).
-    const stopListening = client ? onChange(client, 'records', run) : () => {}
-    return () => {
-      stopListening()
-      current = false
-      window.clearTimeout(first)
-      window.clearInterval(timer)
-    }
-  }, [view, load])
+  const load = useCallback(async () => {
+    const found =
+      view === 'pay'
+        ? await listAwaitingPayment(client, patientId)
+        : patientId
+          ? await listToGive(client, patientId)
+          : await listAwaitingDispense(client)
+    // No network: what is showing stays.
+    if (!found) return false
+    setList(remember(staff.id, patientId ? `pharmacy-pay-${patientId}` : `pharmacy-${view}`, found))
+    // "Payment saved" goes, because it has no name and could be read as the
+    // closed one's.
+    if (await check((was) => found.some((line) => line.id === was.id))) setPaidFor(null)
+    return true
+  }, [client, staff.id, view, patientId, check])
+
+  // Now, every 30 seconds, and at once when anything is saved.
+  useRefresh(client, Boolean(view), load)
 
   if (!view) return null
   // On a patient's page, nothing unpaid: no card at all (request 227k).
-  if (patientId && list && list.length === 0) return null
+  if (patientId && list && list.length === 0 && !paidFor && closed.length === 0) return null
   const [title, empty] = patientId && view === 'dispense' ? TO_GIVE : TITLES[view]
 
   return (
@@ -156,6 +157,7 @@ export default function PharmacyCard({
           </Link>
         </div>
       ) : null}
+      <ClosedLines lines={closed} />
       <div className={styles.queue}>
         {(list ?? []).map((prescription) => (
           <Entry
@@ -163,8 +165,15 @@ export default function PharmacyCard({
             client={client}
             view={view}
             prescription={prescription}
-            onDone={load}
+            onDone={() => void load()}
+            onPaying={(open) => watch(prescription, open)}
+            onClosed={(words) => {
+              setPaidFor(null)
+              say(prescription, words)
+              void load()
+            }}
             onPaid={(patientId) => {
+              clear()
               setPaidFor(patientId)
               void load()
             }}
@@ -181,12 +190,17 @@ function Entry({
   view,
   prescription,
   onDone,
+  onPaying,
+  onClosed,
   onPaid,
 }: {
   client: SupabaseClient
   view: View
   prescription: Prescription
   onDone: () => void
+  // Told when Take payment opens and closes.
+  onPaying: (open: boolean) => void
+  onClosed: (words: string) => void
   onPaid: (patientId: number) => void
 }) {
   const [paying, setPaying] = useState(false)
@@ -208,7 +222,31 @@ function Entry({
     )
     setChecking(false)
     if (earlier.length > 0) setSame(earlier)
-    else setPaying(true)
+    else openForm()
+  }
+
+  function openForm() {
+    onPaying(true)
+    setPaying(true)
+  }
+  function closeForm() {
+    onPaying(false)
+    setPaying(false)
+  }
+
+  // From here this function says what happened, not the list.
+  async function pay(lines: { label: string; amount: number }[], mode: PaymentMode) {
+    onPaying(false)
+    const answer = await payPrescription(client, prescription.id, lines, mode)
+    if (isClosed(answer)) {
+      closeForm()
+      onClosed(answer ?? '')
+    } else if (answer) {
+      // Not saved. Watch it again, and look at once whether it is still there.
+      onPaying(true)
+      onDone()
+    }
+    return answer
   }
 
   async function done() {
@@ -288,7 +326,7 @@ function Entry({
           goLabel="Take payment anyway"
           onGo={() => {
             setSame(null)
-            setPaying(true)
+            openForm()
           }}
           onCancel={() => setSame(null)}
         />
@@ -301,8 +339,8 @@ function Entry({
           // change them (request 239).
           prices={prescription.items.map((item) => (item.price ? Number(item.price) : undefined))}
           fromDoctor={prescription.items.map((item) => Boolean(item.price))}
-          save={(lines, mode) => payPrescription(client, prescription.id, lines, mode)}
-          onCancel={() => setPaying(false)}
+          save={pay}
+          onCancel={closeForm}
           onDone={() => onPaid(prescription.patient_id)}
         />
       ) : null}

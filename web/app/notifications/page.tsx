@@ -23,7 +23,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import styles from './notifications.module.css'
 import AppShell from '@/components/shell/AppShell'
 import Icon from '@/components/shell/Icon'
@@ -41,6 +41,23 @@ import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { onChange } from '@/lib/live/changes'
 
+const PAYMENT_NOTICES: Record<string, string> = {
+  'pay-tests': 'Lab tests to pay for.',
+  'pay-drugs': 'Drugs to pay for.',
+}
+
+// The fresh notices, and any payment notice still unfolded, in its old place.
+function keepUnfolded(before: Notice[], fresh: Notice[], unfolded: string[]): Notice[] {
+  const kept = [...fresh]
+  before.forEach((notice, at) => {
+    const words = PAYMENT_NOTICES[notice.key]
+    if (!words || !unfolded.includes(notice.key)) return
+    if (fresh.some((one) => one.key === notice.key)) return
+    kept.splice(at, 0, { ...notice, words, count: 0, items: [] })
+  })
+  return kept
+}
+
 export default function NotificationsPage() {
   const auth = useAuth()
   useRightPage(auth.status, '/notifications/')
@@ -51,10 +68,19 @@ export default function NotificationsPage() {
   // The notices unfolded now, by key.
   const [open, setOpen] = useState<string[]>([])
 
+  // A payment notice that is unfolded stays when its last line is paid, here or
+  // at another desk, so its card can say so (request 364). Once it
+  // is folded, the next load takes it away.
+  const unfoldedNow = useRef<string[]>([])
+  useEffect(() => {
+    unfoldedNow.current = open
+  }, [open])
+
   // ===== 1. Load now, then every 30 seconds =====
   const load = useCallback(async () => {
     if (!client || !staff) return
-    setNotices(await loadNotices(client, staff))
+    const fresh = await loadNotices(client, staff)
+    setNotices((before) => keepUnfolded(before ?? [], fresh, unfoldedNow.current))
   }, [client, staff])
 
   useEffect(() => {

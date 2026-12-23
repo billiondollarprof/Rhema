@@ -176,9 +176,30 @@ const sq = (t) => t.replace(/\s+/g, ' ')
       papers.length === 1 && /Musa Bello/.test(papers[0]) && !/Adaeze/.test(papers[0]),
       `second bill printed alone (${papers.length} paper)`,
     )
+    // An iPhone says "afterprint" while its print window is still open. The
+    // paper must still be there, or a blank page comes out (request 364).
     await p.evaluate(() => window.dispatchEvent(new Event('afterprint')))
     await p.waitForTimeout(200)
-    ok((await p.locator('.bill-sheet').count()) === 0, 'no paper left behind after printing')
+    const still = await p.evaluate(() => {
+      const logo = document.querySelector('.bill-sheet img')
+      return document.body.classList.contains('printing-bill') && Boolean(logo?.naturalWidth)
+    })
+    ok(still, 'afterprint said early, as an iPhone does: the paper and its logo stay')
+    await p.getByRole('heading', { name: /Bills to pay/ }).click()
+    await p.waitForTimeout(200)
+    ok((await p.locator('.bill-sheet').count()) === 0, 'the next touch takes the paper away')
+    // Tapped twice quickly: one paper, one print window.
+    await p.evaluate(() => {
+      window.prints = 0
+      window.print = () => (window.prints += 1)
+    })
+    await p.getByRole('button', { name: 'Print bill' }).first().dblclick()
+    await p.waitForTimeout(500)
+    ok(
+      (await p.evaluate(() => window.prints)) === 1 &&
+        (await p.locator('.bill-sheet').count()) === 1,
+      'tapped twice: printed once',
+    )
     // Printed, never said it ended, then another screen: nothing stays behind.
     await p.getByRole('button', { name: 'Print bill' }).first().click()
     await p.waitForTimeout(300)

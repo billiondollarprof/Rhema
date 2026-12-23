@@ -25,9 +25,10 @@
 
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PriceForm from './PriceForm'
+import { ClosedLines, useClosedWhilePaying } from './useClosedWhilePaying'
 import SameWarning from '@/components/warnings/SameWarning'
 import { elsewhereWords, sameTestsElsewhere, type Earlier } from '@/lib/orders/duplicates'
 import {
@@ -50,8 +51,10 @@ import {
   markSeen,
   payLabRequestLines,
   type LabRequest,
+  type PaymentMode,
 } from '@/lib/lab/lab'
-import { onChange } from '@/lib/live/changes'
+import { useRefresh } from '@/lib/live/useRefresh'
+import { isClosed, whyOrderClosed } from '@/lib/payments/closed'
 import { takesPayments } from '@/lib/auth/roles'
 import StayPill from '@/components/stay/StayPill'
 
@@ -95,36 +98,36 @@ export default function LabCard({
 
   // The patient just paid for, to offer their receipt.
   const [paidFor, setPaidFor] = useState<number | null>(null)
-  const load = useCallback(async () => {
-    const keep = (found: LabRequest[]) =>
-      setRequests(remember(staff.id, patientId ? `lab-pay-${patientId}` : `lab-${view}`, found))
-    if (view === 'pay') keep(await listAwaitingPayment(client, patientId))
-    else if (view === 'lab') keep(await listAwaitingTest(client))
-    else if (view === 'mine') keep(await listMyReadyResults(client, staff.id))
-  }, [client, staff.id, view, patientId])
+  // Paid at another desk first, cancelled or expired, while Take payment was
+  // open here: said on the card, because the line itself leaves the list.
+  const why = useCallback(
+    (line: LabRequest) => whyOrderClosed(client, 'lab_requests', line.id),
+    [client],
+  )
+  const { closed, watch, say, check, clear } = useClosedWhilePaying<LabRequest>(why)
 
-  // Load now, then every 30 seconds, like the rest of Home.
-  useEffect(() => {
-    if (!view) return
-    let current = true
-    const run = () => {
-      if (current) load()
-    }
-    const first = window.setTimeout(run, 0)
-    const timer = window.setInterval(run, 30000)
-    // Something saved anywhere: fetch at once (request 157).
-    const stopListening = client ? onChange(client, 'records', run) : () => {}
-    return () => {
-      stopListening()
-      current = false
-      window.clearTimeout(first)
-      window.clearInterval(timer)
-    }
-  }, [view, load])
+  const load = useCallback(async () => {
+    const found =
+      view === 'pay'
+        ? await listAwaitingPayment(client, patientId)
+        : view === 'lab'
+          ? await listAwaitingTest(client)
+          : await listMyReadyResults(client, staff.id)
+    // No network: what is showing stays.
+    if (!found) return false
+    setRequests(remember(staff.id, patientId ? `lab-pay-${patientId}` : `lab-${view}`, found))
+    // "Payment saved" goes, because it has no name and could be read as the
+    // closed one's.
+    if (await check((was) => found.some((line) => line.id === was.id))) setPaidFor(null)
+    return true
+  }, [client, staff.id, view, patientId, check])
+
+  // Now, every 30 seconds, and at once when anything is saved.
+  useRefresh(client, Boolean(view), load)
 
   if (!view) return null
   // On a patient's page, nothing unpaid: no card at all (request 227k).
-  if (patientId && requests && requests.length === 0) return null
+  if (patientId && requests && requests.length === 0 && !paidFor && closed.length === 0) return null
   // A doctor with nothing new sees no card at all, so Home stays quiet.
   if (view === 'mine' && (!requests || requests.length === 0)) return null
 
@@ -170,6 +173,7 @@ export default function LabCard({
           </Link>
         </div>
       ) : null}
+      <ClosedLines lines={closed} />
       <div className={styles.queue}>
         {(requests ?? []).map((request) => (
           <LabEntry
@@ -177,8 +181,15 @@ export default function LabCard({
             client={client}
             view={view}
             request={request}
-            onDone={load}
+            onDone={() => void load()}
+            onPaying={(open) => watch(request, open)}
+            onClosed={(words) => {
+              setPaidFor(null)
+              say(request, words)
+              void load()
+            }}
             onPaid={(patientId) => {
+              clear()
               setPaidFor(patientId)
               void load()
             }}
@@ -195,12 +206,17 @@ function LabEntry({
   view,
   request,
   onDone,
+  onPaying,
+  onClosed,
   onPaid,
 }: {
   client: SupabaseClient
   view: View
   request: LabRequest
   onDone: () => void
+  // Told when Take payment opens and closes.
+  onPaying: (open: boolean) => void
+  onClosed: (words: string) => void
   onPaid: (patientId: number) => void
 }) {
   const [paying, setPaying] = useState(false)
@@ -227,11 +243,32 @@ function LabEntry({
 
   function startPaying() {
     setSame(null)
+    onPaying(true)
     setPaying(true)
     Promise.all([loadPrices(client), loadPriceChanges(client)]).then(([found, changes]) => {
       setWaiting(changes ?? [])
       setPrices(found ?? [])
     })
+  }
+
+  function closeForm() {
+    onPaying(false)
+    setPaying(false)
+  }
+
+  // From here this function says what happened, not the list.
+  async function pay(lines: { label: string; amount: number }[], mode: PaymentMode) {
+    onPaying(false)
+    const answer = await payLabRequestLines(client, request.id, lines, mode)
+    if (isClosed(answer)) {
+      closeForm()
+      onClosed(answer ?? '')
+    } else if (answer) {
+      // Not saved. Watch it again, and look at once whether it is still there.
+      onPaying(true)
+      onDone()
+    }
+    return answer
   }
 
   // The standard price; a test with none takes the new price still waiting,
@@ -364,8 +401,8 @@ function LabEntry({
           )}
           fromDoctor={request.tests.map((test) => Boolean(request.prices?.[test]))}
           notes={request.tests.map((test) => lineFor(test).note)}
-          save={(lines, mode) => payLabRequestLines(client, request.id, lines, mode)}
-          onCancel={() => setPaying(false)}
+          save={pay}
+          onCancel={closeForm}
           onDone={() => onPaid(request.patient_id)}
         />
       ) : null}

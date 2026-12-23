@@ -145,11 +145,11 @@ export async function loadNotices(client: SupabaseClient, staff: StaffMember): P
     staff.room_id ? loadRooms(client) : empty,
     activeAnnouncements(client),
     myAnnouncementReads(client, staff.id),
-    listMyReadyResults(client, staff.id),
-    payer ? listAwaitingPayment(client) : empty,
-    payer ? drugsAwaitingPayment(client) : empty,
-    staff.role === 'laboratory' ? listAwaitingTest(client) : empty,
-    staff.role === 'pharmacy' ? listAwaitingDispense(client) : empty,
+    listMyReadyResults(client, staff.id).then((found) => found ?? []),
+    payer ? listAwaitingPayment(client).then((found) => found ?? []) : empty,
+    payer ? drugsAwaitingPayment(client).then((found) => found ?? []) : empty,
+    staff.role === 'laboratory' ? listAwaitingTest(client).then((found) => found ?? []) : empty,
+    staff.role === 'pharmacy' ? listAwaitingDispense(client).then((found) => found ?? []) : empty,
     // The person who prescribed hears it was dispensed (request 241: anybody
     // in a consulting room prescribes too).
     actsAsDoctor(staff) ? listMyDispensed(client, staff.id) : empty,
