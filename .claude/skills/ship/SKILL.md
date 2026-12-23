@@ -31,8 +31,12 @@ it goes live without asking again. This skill is that rule as steps.
 2a. **Before going live, not for a push to testing: every check on every
    screen, once** (CLAUDE.md section 5). `scripts/screens/serve.sh`, then
    layout, contrast, visible and align in 4 parts each (`SHARD=1/4` to
-   `4/4`), `window-fit-audit.cjs`, `csp-check.cjs`, `printbill.cjs`, and the
-   click-through in 16 parts, 4 at a time. A red one: stop, as in step 4.
+   `4/4`), `window-fit-audit.cjs`, `printbill.cjs`, `discount.cjs`,
+   `csp-check.cjs` (after `headers-finish.mjs`, skill `screens`), and the
+   click-through in 39 parts, 4 at a time. A red one: stop, as in step 4.
+2b. **A fresh second agent reads the whole difference between main and
+   testing** (his decision, 2026-12-22), reading only. Check each thing it
+   finds yourself, write a check that fails on it, then fix it.
 3. **If there was a migration, read the testing security line.** Open the
    log of the `Database (testing)` job (job id printed in step 2) with the
    GitHub tool `get_job_logs` (`return_content: true`, `tail_lines: 40`).
@@ -77,3 +81,7 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
 - 2026-12-23: step 2a added. The full screen checks moved here from every
   small change, so they still always run before anything goes live.
+- 2026-12-23: step 2b added, and discount.cjs. The second agent found two
+  faults every check had passed: a second printed bill carried the first
+  patient's bill, and a discount given while Take payment was open recorded
+  the old amounts. Each now has a check that fails on the old code.

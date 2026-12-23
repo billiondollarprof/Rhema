@@ -66,8 +66,10 @@ export default function SettingsTab({
         {on ? (
           <p className={styles.muted}>
             Reminder messages to mothers are separate. To send them, open{' '}
-            <Link href="/automations/">Automations →</Link> and switch on the two baby vaccine
-            messages.
+            <Link className={styles.tapLink} href="/automations/">
+              Automations →
+            </Link>{' '}
+            and switch on the two baby vaccine messages.
           </p>
         ) : null}
         <div className={styles.buttons}>

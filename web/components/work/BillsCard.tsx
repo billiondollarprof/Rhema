@@ -162,7 +162,12 @@ function BillEntry({
   onDone: () => void
   onPaid: (patientId: number) => void
 }) {
-  const [paying, setPaying] = useState(false)
+  // The discount when Take payment was opened; null when it is not open. If an
+  // admin changes the discount meanwhile, the form closes, because the amounts
+  // in it are the old ones.
+  const [payingWith, setPayingWith] = useState<number | null>(null)
+  const paying = payingWith !== null && payingWith === bill.discount
+  const discountChanged = payingWith !== null && payingWith !== bill.discount
   const [asking, setAsking] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const open = bill.status === 'awaiting_payment'
@@ -172,8 +177,9 @@ function BillEntry({
 
   async function startPaying() {
     setProblem(null)
+    const discount = bill.discount
     if (!bill.admission_id) {
-      setPaying(true)
+      setPayingWith(discount)
       return
     }
     setReading(true)
@@ -184,7 +190,7 @@ function BillEntry({
       return
     }
     setStatement(found.admitted && found.admission_id === bill.admission_id ? found : null)
-    setPaying(true)
+    setPayingWith(discount)
   }
   const balance = statement ? Number(statement.balance ?? 0) : null
 
@@ -286,6 +292,11 @@ function BillEntry({
       ) : null}
 
       {problem ? <p className={styles.muted}>{problem}</p> : null}
+      {open && discountChanged ? (
+        <p className={styles.muted} role="alert">
+          The discount changed. Tap Take payment again to see the new amount.
+        </p>
+      ) : null}
       {paying && statement ? (
         <p className={styles.muted}>
           This stay: billed {naira(Number(statement.billed ?? 0))} · paid since admission{' '}
@@ -304,10 +315,10 @@ function BillEntry({
           formId={`bill-${bill.id}`}
           labels={['Balance']}
           prices={[balance ?? 0]}
-          save={(lines, mode) => payBill(client, bill.id, lines, mode)}
-          onCancel={() => setPaying(false)}
+          save={(lines, mode) => payBill(client, bill.id, lines, mode, bill.discount)}
+          onCancel={() => setPayingWith(null)}
           onDone={() => {
-            setPaying(false)
+            setPayingWith(null)
             onPaid(bill.patient_id)
           }}
         />
@@ -319,10 +330,10 @@ function BillEntry({
           labels={bill.discount > 0 ? ['After the discount'] : bill.lines.map((line) => line.item)}
           prices={bill.discount > 0 ? [billDue(bill)] : bill.lines.map((line) => line.amount)}
           fromDoctor={bill.discount > 0 ? [true] : bill.lines.map(() => true)}
-          save={(lines, mode) => payBill(client, bill.id, lines, mode)}
-          onCancel={() => setPaying(false)}
+          save={(lines, mode) => payBill(client, bill.id, lines, mode, bill.discount)}
+          onCancel={() => setPayingWith(null)}
           onDone={() => {
-            setPaying(false)
+            setPayingWith(null)
             onPaid(bill.patient_id)
           }}
         />

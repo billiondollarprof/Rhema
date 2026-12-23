@@ -22,6 +22,8 @@
  * Never: show a price that is not on the bill, or call the bill a receipt.
  * Never: print a stay's bill without its balance when the stay could not be
  * read. It says so instead.
+ * Never: leave a paper on the page. Two papers there print together, and the
+ * second patient would be handed the first patient's bill (found 2026-12-23).
  */
 'use client'
 
@@ -61,6 +63,10 @@ const when = (iso?: string | null) =>
   })
 
 // ===== 2. The button, and the paper behind it =====
+// Takes the last paper off the page. Kept here, outside the button, because
+// each bill has its own button and only one paper may exist among them all.
+let removeLastPaper: (() => void) | null = null
+
 export default function PrintBill({
   paper,
   readStay,
@@ -96,6 +102,9 @@ export default function PrintBill({
       }
       setReadNow(found)
     }
+    // First the paper of any bill printed before this one, in case that phone
+    // never said its printing had ended.
+    removeLastPaper?.()
     setAsked(true)
     const title = document.title
     document.title = `${paper.patientName} bill${paper.billNo ? ` ${paper.billNo}` : ''}`
@@ -104,7 +113,10 @@ export default function PrintBill({
       document.body.classList.remove('printing-bill')
       document.title = title
       window.removeEventListener('afterprint', done)
+      setAsked(false)
+      removeLastPaper = null
     }
+    removeLastPaper = done
     window.addEventListener('afterprint', done)
     // A moment for the paper to be drawn before the print window opens.
     window.setTimeout(() => window.print(), 80)

@@ -151,5 +151,35 @@ const sq = (t) => t.replace(/\s+/g, ' ')
     { 'rest/v1/bills': [bill()], 'rpc/bill_statement': null },
   )
   ok(r.n === 1 && !/Balance/.test(r.text), 'nurse: the lines and total, no balance')
+  // Two bills printed one after the other: the second paper carries nothing of
+  // the first patient (found by the review before the go-live, 2026-12-23).
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 } })
+    await signIn(c, fd)
+    const p = await c.newPage()
+    // A phone that never says the printing ended: the worst case.
+    await p.addInitScript(() => (window.print = () => {}))
+    const second = bill({
+      id: 22,
+      patient: { full_name: 'Musa Bello', patient_number: 'RMC-000002' },
+      admission_id: null,
+    })
+    await mockSupabase(p, { 'rest/v1/bills': [bill({ admission_id: null }), second] })
+    await p.goto('http://127.0.0.1:3100/')
+    await p.getByText('Not paid yet').first().waitFor()
+    for (const at of [0, 1]) {
+      await p.getByRole('button', { name: 'Print bill' }).nth(at).click()
+      await p.waitForTimeout(400)
+    }
+    const papers = await p.locator('.bill-sheet').allTextContents()
+    ok(
+      papers.length === 1 && /Musa Bello/.test(papers[0]) && !/Adaeze/.test(papers[0]),
+      `second bill printed alone (${papers.length} paper)`,
+    )
+    await p.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+    await p.waitForTimeout(200)
+    ok((await p.locator('.bill-sheet').count()) === 0, 'no paper left behind after printing')
+    await c.close()
+  }
   await b.close()
 })()

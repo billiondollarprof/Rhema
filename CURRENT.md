@@ -12,7 +12,8 @@ read it whole.
 
 ## Right now
 
-- **Nothing goes live until Anthony says so** (2026-12-22: "don't touch anything on the live site yet"). The 21:00 go-live is paused until then.
+- **362. GO LIVE, his word 2026-12-23:** "check everything that was built, especially the build preview printing and the percentage, the discount in percentage. Check it very well and make sure everything passed. Then we push to live... then we focus back on the pharmacy app". Covers what is on testing today; the next go-live is again by CLAUDE.md section 9.
+  Left for him from the review: may a doctor or nurse with admin access see the money totals in History (today: hidden)? And the message stop on a changed number (SQL, rare). Both in `docs/REQUESTS.md`.
 - **On testing, waiting for his word to go live:** 353 (who takes payment), 355 (print the bill), 356 (discount), 358 (patient details lock). Website testing: 360 (Facebook added, Instagram removed).
 - **Asked of him:** print a bill from his iPhone or iPad on testing. Printing was only tried in Chrome.
 - **Next job:** 357, the amaraMED setup changes.

@@ -2328,6 +2328,21 @@ His answer, 2026-12-22: "About the bill preview; he said medicine given is okay 
 
 Notes: the screenshot is the Receipt preview, which ends with Paid since admission and Balance; the first printed bill left those out, so they were added. For a bill already sent, the balance is read when Print is tapped; if it cannot be read, nothing prints and the screen says so. A nurse prints the lines and the total only, because the database does not let a nurse read what the stay paid. A paid bill prints without the balance, because the receipt shows the money.
 
+## 362: check it all very well, then live (2026-12-23)
+
+His words: "Also, when you are done, check everything that was built, especially the build preview printing and the percentage, the discount in percentage. Check it very well and make sure everything passed. Then we push to live. I forgot last night when it was 21 o'clock. So once you're done, we push everything that was done to live, and then we focus back on the pharmacy app or Amara made that we are building."
+
+A fresh second agent read the whole difference between live and testing. What it found, each checked by hand:
+
+1. Fixed: printing a second bill also printed the first patient's bill. One paper only now (`PrintBill.tsx`, check in `printbill.cjs`).
+2. Fixed: a discount given, changed or removed while Take payment was open could record the old amounts. The form now closes and says so, and the payment looks at the bill again first (`BillsCard.tsx`, `bills.ts`, check `discount.cjs`).
+3. For Anthony: the database itself does not compare the payment with the discount, because the Front Desk may change prices. A phone still showing the old app would not show a discount. So every device refreshes the app before the first discount.
+4. Fixed: a doctor, nurse, laboratory or pharmacy person with admin access saw a false ₦0 in History, because only the Front Desk and the Admin role take payment (353). The money part is not shown to them. Anthony may want them to see the totals: his decision, and it would be SQL.
+5. Left: a bill printed from a paid receipt has no balance lines. Written so in 355.
+6. For later, needs SQL and his yes: a patient who stopped messages and whose number is changed to a number that once stopped and started again would get messages again (358). Rare.
+
+Also fixed: the small "Automations" link in Admin, Settings, now tall enough to tap.
+
 ## 360: the Facebook page on the website (2026-12-22)
 
 His words: "Also you can add the Facebook page address to the website." The share link he sent opens the page "Rhema Medical"; the button uses that page's own address, which does not expire.
