@@ -4,6 +4,12 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-23: GO-LIVE of 363 (main f420206), before 21:00 on his word. All
+  checks green on every screen, 0 security warnings. The second agent read it
+  twice: a reload of my own that would lose picked readings, and bills paid at
+  another desk that vanished without a word, fixed first, with new checks
+  (twodesks.cjs, freshness.cjs). Demos synced and a payment tried in both.
+  Next: the amaraMED setup rework (357), setup code screen first.
 - 2026-12-23: GO-LIVE of 353, 355, 356, 358 and website 360 (main 6d8124e),
   his word. All checks green, 0 security warnings. The second agent found
   that a second printed bill carried the first patient's, and that a changed

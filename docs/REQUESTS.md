@@ -2332,7 +2332,7 @@ Notes: the screenshot is the Receipt preview, which ends with Paid since admissi
 
 His words: "Yes, they should see the total. Yes prepare the small database. Also, cross-check the process again, especially the bill and the discounts. Make sure any little or any notice fault is fixed. And ensure that the page still loads the required data the moment the website is opened or the moment the app is loaded, so that every screen is instantly populated on click. Ensure everything still works as fine as it is. All right, and every feature has its own personal folder. And our files, there are still some files that are more than 500 lines of code. I think we talked about those before, and that was how we decided we are going to work on those. So yeah, because we also want it to be very easy to add features, that features added don't affect any other feature, especially those shared globals or dependencies. So you look through those and see that everything works out fine. And like you said, the discount will not appear until the app is closed. But what if the app is just refreshed? It's not supposed to show it when it's refreshed. It's supposed to now."
 
-**Built 2026-12-23 (on testing, not live):**
+**Built 2026-12-23, live the same day (main f420206):**
 - Every screen loads ahead (`web/lib/warm/`), 1.5 s after opening. Proof:
   `scripts/screens/filled.cjs`: with the database slowed to 3 s, all 12 taps
   showed their data in under 0.3 s. Medical records, a stay's bill and one

@@ -3033,3 +3033,9 @@ CLAUDE.md and the demos repository. Each one's full words are in
 - 358. Name, date of birth and phone lock after 1 hour; a number can be added and made the main one. (amaraMED gets it when its patients part exists.)
 - 360. Website: the Facebook button; Instagram removed ("They don't want to use Instagram"). Do not add it back.
 - 362. Everything checked, then live. A second agent found two faults the checks had missed; both fixed first. Notes in docs/REQUESTS.md.
+
+363. **History totals, stopped messages, bills and discounts checked again,
+     instant screens, one folder per feature, no file over 500 lines, and a
+     refresh that brings the new version** (2026-12-23). Live the same day
+     (main f420206), 0 security warnings. The details are in
+     `docs/REQUESTS.md` 363.
