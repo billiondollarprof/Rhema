@@ -27,7 +27,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 365 (2026-12-23). Said back to him, waiting for his yes: bills locked for the Front Desk (only an admin or who made it edits), newest payment first, a notice and a banner for new requests, no queue on the Front Desk's Home, the bill's paper shaped like the receipt, the receipt's lines once. Replaces 239 for bills.
+- 365 (2026-12-23). His answers are in, being built. Next: show him the SQL batch and wait for his yes. Bills and set prices locked for the Front Desk (only an admin or who made the bill edits), part payment is a deposit, only an admin makes a price standard, whoever prepares a bill can discount it, newest payment first, notice and banner, no queue on the Front Desk's Home, the bill's paper like the receipt, the receipt's lines once. Replaces 239.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 

@@ -2439,3 +2439,18 @@ where you are preparing the bill, I can't see discounts... On the preview, no
 discount. How does the doctor add a discount to the payment?" Today the
 discount box is only on a bill already sent, for an admin.
 
+His answers, the same evening (2026-12-23):
+- Receipt: "should not be showing a bill and showing receipt itself. You should
+  just show the things once and the total and the discount."
+- Prices: "only an admin can make a price standard and only an admin can change
+  the standard price. Others, when they are preparing their bill, can decide to
+  put another price... it remains in their own computer... But the admin price
+  is always showing as the suggested amount." A price a doctor set "is locked".
+- Part payment: "Any money paid that is not paid to clear their bill is called
+  deposit... The front desk just say, take deposits... When the person is
+  checking out, the system works out the balance, and they can still apply
+  discounts." Not item by item: "the cleanest way would be... a deposit."
+- The Front Desk still takes the registration fee and lab test payments.
+- Discount: "Anyone who prepares bill can put discounts... anyone who can
+  prepare bill today, that's just it, can give discount."
+
