@@ -13,8 +13,8 @@ read it whole.
 ## Right now
 
 - **Live since 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
-- **Before the first discount:** every device at the hospital closes and opens the app once, because an old copy does not show discounts.
-- **For him to decide** (from the review, notes in `docs/REQUESTS.md` 362): may a doctor or nurse with admin access see the money totals in History (today: hidden)? And a small database fix, so a patient who stopped messages stays stopped when the number changes (rare).
+- **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
+- **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. On testing, live at 21:00.
 - **Asked of him:** print a bill from his iPhone or iPad. Printing was only tried in Chrome.
 - **Next job:** 357, the amaraMED setup changes. (The patient details lock, 358, goes into amaraMED with its patients part.)
 
@@ -42,6 +42,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Recorded for later, not started
 
+- Laboratory and Pharmacy payments (found 2026-12-23, also on live): if another desk takes the payment while the form is open here, the line can leave the list without a word. Bills are fixed (`payingBill` in BillsCard.tsx); do the same in LabCard and PharmacyCard.
 - 359. Answer patients by hand on WhatsApp once they write first, and send files. Agree first who may send medical records and how the patient agrees (data protection law).
 - 347. A place of its own for messages from patients (WhatsApp and Email). 348. Automations: numbers and cost for each kind of message.
 - 349. SaaS message allowance: about 1,000 a month, then a bundle at three times its cost.
