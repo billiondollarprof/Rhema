@@ -9,13 +9,15 @@
  * gone, nothing happens. So:
  *   1. When the app comes back to the front (and every 10 minutes), it asks
  *      /version.json which version is live. If it is newer, the app reloads
- *      when it comes back to the front, but only if nothing is typed on the
- *      screen; otherwise, and while somebody is using it, it waits for the
+ *      when it comes back to the front, but only if nothing is typed and no
+ *      button was pressed on the screen (a picked blood pressure is work
+ *      too, 2026-12-23); otherwise, and while somebody is using it, it waits for the
  *      next tap of a menu link (a full page load, which always works), so
  *      nobody ever loses what they are typing.
- *      A computer left open on one screen, that nobody has touched for 5
- *      minutes, reloads by itself too (request 363, 2026-12-23), so a desk
- *      that never leaves Home does not stay on an old version.
+ *      A computer left alone locks after 15 minutes. If a newer version is
+ *      live, it reloads there, on the lock screen, where nobody has work
+ *      open (request 363, 2026-12-23), so a desk that never leaves Home
+ *      does not stay on an old version.
  *   2. If a screen file still fails to load, the app reloads itself (at
  *      most once a minute, so a real outage cannot loop).
  *   3. A tap on a link that has not opened its screen after 2.5 seconds
@@ -26,7 +28,9 @@
  *      newer version is live, because Refresh on its own only fetches the
  *      data again.
  *
- * Never: reload while somebody is typing.
+ * Never: reload while somebody is typing or picking, and never by itself on
+ * any screen but the lock screen: that would lose picked work, put off the
+ * 15 minute lock, and leave the bell silent until the next touch.
  */
 'use client'
 
@@ -60,13 +64,20 @@ function somethingTyped(): boolean {
   return false
 }
 
-// Nobody is in the middle of something: nothing typed, no window open, and
-// no touch, key or scroll for 5 minutes.
-function leftAlone(lastTouch: number): boolean {
-  if (Date.now() - lastTouch < LEFT_ALONE) return false
-  return (
-    !somethingTyped() && !document.querySelector('[role=dialog], [role=alertdialog], dialog[open]')
-  )
+// True once a button, a tick box or a list was pressed on this screen. Most of
+// the app is picked, never typed, and a pick leaves nothing in a text box.
+let pressedHere = false
+function notePress(event: Event) {
+  const target = event.target as Element | null
+  if (target?.closest?.('main')?.contains(target.closest('button, select, input, label'))) {
+    pressedHere = true
+  }
+}
+
+// The lock screen, with no PIN being typed and nobody near it for 5 minutes.
+function lockedAndAlone(lastTouch: number): boolean {
+  if (window.location.pathname !== '/lock/') return false
+  return Date.now() - lastTouch >= LEFT_ALONE && !somethingTyped()
 }
 
 async function liveBuild(): Promise<string | null> {
@@ -85,6 +96,8 @@ async function liveBuild(): Promise<string | null> {
 // can change while the screen itself never arrives.
 let shownPath = ''
 export function screenShown(path: string) {
+  // A new screen: nothing is pressed on it yet.
+  if (path !== shownPath) pressedHere = false
   shownPath = path
 }
 
@@ -124,7 +137,7 @@ export default function AppFreshness() {
       const live = await liveBuild()
       if (!live || live === MINE) return
       stale = true
-      if (comingBack && !somethingTyped()) reloadOnce()
+      if (comingBack && !somethingTyped() && !pressedHere) reloadOnce()
     }
 
     function cameBack() {
@@ -177,16 +190,18 @@ export default function AppFreshness() {
 
     document.addEventListener('visibilitychange', cameBack)
     document.addEventListener('click', tapped, true)
+    document.addEventListener('click', notePress, true)
     window.addEventListener('error', onError)
     window.addEventListener('unhandledrejection', onRejection)
     for (const kind of TOUCHES) document.addEventListener(kind, touched, { passive: true })
     const timer = window.setInterval(() => void check(false), 10 * 60_000)
     const quiet = window.setInterval(() => {
-      if (stale && leftAlone(lastTouch)) reloadOnce()
+      if (stale && lockedAndAlone(lastTouch)) reloadOnce()
     }, 60_000)
     return () => {
       document.removeEventListener('visibilitychange', cameBack)
       document.removeEventListener('click', tapped, true)
+      document.removeEventListener('click', notePress, true)
       window.removeEventListener('error', onError)
       window.removeEventListener('unhandledrejection', onRejection)
       for (const kind of TOUCHES) document.removeEventListener(kind, touched)

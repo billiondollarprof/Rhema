@@ -2337,8 +2337,9 @@ His words: "Yes, they should see the total. Yes prepare the small database. Also
   `scripts/screens/filled.cjs`: with the database slowed to 3 s, all 12 taps
   showed their data in under 0.3 s. Medical records, a stay's bill and one
   debt are never loaded ahead: opening them is written in the activity log.
-- A refresh brings the new version. Also, a computer nobody touches for 5
-  minutes reloads by itself when a newer version is live.
+- A refresh brings the new version. Also, a computer left alone
+  reloads on the lock screen when a newer version is live (never on another
+  screen: the second agent found it would lose picked readings).
 - Fault found: when 2 desks took the same payment, both saw "Payment saved"
   (one payment was recorded). Now the second is told it was already paid.
 - No code file is over 500 lines (there were 33). `npm run check:size` is
@@ -2349,6 +2350,11 @@ His words: "Yes, they should see the total. Yes prepare the small database. Also
   pharmacist or lab person with admin access cannot discharge or open
   Outstanding balances. The screens use it: `seesMoneyTotals`
   in History and warm.ts, and payBill calls `pay_bill_if_same`.
+- Found by the second agent before the go-live, and fixed (screens only):
+  coming back to the app no longer clears picked choices; a bill paid or
+  cancelled elsewhere while Take payment is open is always said; payments
+  keep working in the minute between the app and its database change.
+  Checks: `scripts/screens/twodesks.cjs` and `freshness.cjs`.
 
 ## 362: check it all very well, then live (2026-12-23)
 

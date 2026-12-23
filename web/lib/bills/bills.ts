@@ -185,6 +185,17 @@ export const AMOUNT_CHANGED =
 // desks each take the money (found 2026-12-23).
 export const ALREADY_PAID = 'This was already paid. Nothing was recorded a second time.'
 
+export const CANCELLED = 'The doctor cancelled this bill.'
+
+// Why a bill can no longer be paid, in words, or null when it still can (or
+// when the internet is away).
+export async function whyClosed(client: SupabaseClient, billId: number): Promise<string | null> {
+  const { data } = await client.from('bills').select('status').eq('id', billId).maybeSingle()
+  if (data?.status === 'paid') return ALREADY_PAID
+  if (data?.status === 'voided') return CANCELLED
+  return null
+}
+
 export async function payBill(
   client: SupabaseClient,
   billId: number,
@@ -203,14 +214,13 @@ export async function payBill(
     return 'The payment could not be saved. Check the internet and try again.'
   }
   if (Number(now.data.discount ?? 0) !== discount) return AMOUNT_CHANGED
-  const { data, error } = await client.rpc('pay_bill_if_same', {
-    bill: billId,
-    lines,
-    paid_by: mode,
-    amount_due: due,
-  })
+  const payment = { bill: billId, lines, paid_by: mode }
+  let { data, error } = await client.rpc('pay_bill_if_same', { ...payment, amount_due: due })
+  // The new version of the app can go live a minute before its database
+  // change. Until then the earlier function still takes the payment.
+  if (error?.code === 'PGRST202') ({ data, error } = await client.rpc('pay_bill', payment))
   if (data === 'changed') return AMOUNT_CHANGED
-  if (data === 'voided') return 'The doctor cancelled this bill.'
+  if (data === 'voided') return CANCELLED
   if (data === 'already_paid') return ALREADY_PAID
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
