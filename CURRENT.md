@@ -12,10 +12,10 @@ read it whole.
 
 ## Right now
 
-- **Ready for the 21:00 go-live, 2026-12-23** (app version 85364ae on testing): full screen checks 62 of 62 green, the browser policy check green, the second agent read it twice (its 3 last small finds fixed and checked after), GitHub green, testing database 0 security warnings. Unexplained: Home once did not show Bills to pay in 10 s, then showed 962 of 962 times; the checks now write the reason.
-- **Live since 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
+- **Live since 2026-12-23, 16:06** (main f420206, his word: "Start the process now"): request 363. Every screen filled when opened, files split by feature, who sees money, payment checks at two desks, stopped messages. Unexplained from the checks: Home once did not show Bills to pay in 10 s, then showed 962 of 962 times; the checks now write the reason. The 21:00 reminder of that day is removed.
+- **Live earlier on 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
 - **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
-- **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. On testing, live at 21:00.
+- **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. Live.
 - **Asked of him:** print a bill from his iPhone or iPad. Printing was only tried in Chrome.
 - **Next job:** 357, the amaraMED setup changes. (The patient details lock, 358, goes into amaraMED with its patients part.)
 
@@ -27,7 +27,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 363 (2026-12-23). On testing: every screen filled when opened, files over 500 lines split, a refresh brings the new version, a bill paid at 2 desks. His yes 2026-12-23 to the SQL batch (`20261223073028`: History totals, discharge for admin access, message stop, payment check): testing now, live at the 21:00 go-live if every check is green. Notes in REQUESTS.md.
+- 364 (2026-12-23). Finish what was left open from 363: Laboratory and Pharmacy payments taken at another desk must be said; the one time Home did not show Bills to pay; check the printed bill is built like the receipt (he tests it on his iPhone, on testing). Then live at 21:00, his word. Tomorrow: amaraMED (357).
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 

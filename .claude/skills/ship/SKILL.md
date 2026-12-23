@@ -32,7 +32,7 @@ it goes live without asking again. This skill is that rule as steps.
    screen, once** (CLAUDE.md section 5). `scripts/screens/serve.sh`, then
    layout, contrast, visible and align in 4 parts each (`SHARD=1/4` to
    `4/4`), `window-fit-audit.cjs`, `printbill.cjs`, `discount.cjs`,
-   `twodesks.cjs`, `freshness.cjs`, `filled.cjs`, `payroles.cjs`,
+   `twodesks.cjs`, `twoorders.cjs`, `freshness.cjs`, `filled.cjs`, `payroles.cjs`,
    `csp-check.cjs` (after `headers-finish.mjs`, skill `screens`), and the
    click-through in 39 parts, 4 at a time. A red one: stop, as in step 4.
 2b. **A fresh second agent reads the whole difference between main and
@@ -90,3 +90,7 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   to step 2a. The second agent found that a new idle reload would lose picked
   readings, and that a stay's bill paid at another desk left the screen
   without a word. Run 2b before 2a, so a fix is covered by the full checks.
+- 2026-12-23: twoorders.cjs added to 2a (laboratory and pharmacy payments at
+  two desks, lists that cannot be read). A check for a failed read must answer
+  with an error (500): the database library hides a dropped connection by
+  trying again itself, so the check passed on the broken code.

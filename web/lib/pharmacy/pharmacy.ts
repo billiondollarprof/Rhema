@@ -13,6 +13,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PaymentMode } from '@/lib/lab/lab'
+import { ALREADY_PAID } from '@/lib/payments/closed'
 import { EXPIRED_WORDS, isExpiredRefusal, withExpiry } from '@/lib/payments/expiry'
 
 // ===== 1. Shapes and words =====
@@ -102,6 +103,8 @@ export async function prescribe(
 }
 
 // ===== 3. Lists =====
+// Null when it could not be read, so a screen never says "nothing waiting"
+// because the internet went (request 364).
 // Each list lets the database expire what was not paid in 72 hours
 // (request 228a) as it loads, so an expired one never shows as waiting.
 function listWhere(client: SupabaseClient, filter: string, patientId?: number) {
@@ -109,7 +112,7 @@ function listWhere(client: SupabaseClient, filter: string, patientId?: number) {
     let query = client.from('prescriptions').select(COLUMNS).or(filter)
     if (patientId) query = query.eq('patient_id', patientId)
     const { data } = await query.order('prescribed_at')
-    return (data as unknown as Prescription[] | null) ?? []
+    return data as unknown as Prescription[] | null
   })
 }
 
@@ -185,7 +188,7 @@ export async function payPrescription(
     paid_by: mode,
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
-  if (data === 'already_paid') return 'This was already paid. Nothing was recorded a second time.'
+  if (data === 'already_paid') return ALREADY_PAID
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }

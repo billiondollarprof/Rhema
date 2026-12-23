@@ -24,6 +24,7 @@
  * read. It says so instead.
  * Never: leave a paper on the page. Two papers there print together, and the
  * second patient would be handed the first patient's bill (found 2026-12-23).
+ * Never: take the paper away at "afterprint". See print() below.
  */
 'use client'
 
@@ -67,6 +68,17 @@ const when = (iso?: string | null) =>
 // each bill has its own button and only one paper may exist among them all.
 let removeLastPaper: (() => void) | null = null
 
+// Waits for the logo on the paper, a second at most: a bill without its logo
+// is better than a bill that never prints.
+async function logoDrawn() {
+  const logo = document.querySelector<HTMLImageElement>('.bill-sheet img')
+  if (!logo) return
+  await Promise.race([
+    logo.decode().catch(() => {}),
+    new Promise((late) => window.setTimeout(late, 1000)),
+  ])
+}
+
 export default function PrintBill({
   paper,
   readStay,
@@ -90,12 +102,14 @@ export default function PrintBill({
   // The bill left the page (paid, or another screen opened): take its paper
   // off too, or the next thing printed would come out blank.
   const mine = useRef<(() => void) | null>(null)
-  useEffect(
-    () => () => {
+  const gone = useRef(false)
+  useEffect(() => {
+    gone.current = false
+    return () => {
+      gone.current = true
       if (mine.current && mine.current === removeLastPaper) mine.current()
-    },
-    [],
-  )
+    }
+  }, [])
 
   const total = paper.lines.reduce((sum, line) => sum + line.amount, 0)
   const percent = discountPercent(paper.discount, total)
@@ -105,6 +119,8 @@ export default function PrintBill({
     if (readStay) {
       setBusy(true)
       const found = await readStay()
+      // Another screen was opened while the balance was read: print nothing.
+      if (gone.current) return
       setBusy(false)
       if (found === undefined) {
         setProblem(true)
@@ -119,18 +135,32 @@ export default function PrintBill({
     const title = document.title
     document.title = `${paper.patientName} bill${paper.billNo ? ` ${paper.billNo}` : ''}`
     document.body.classList.add('printing-bill')
+    let over = false
     const done = () => {
+      over = true
       document.body.classList.remove('printing-bill')
       document.title = title
-      window.removeEventListener('afterprint', done)
+      window.removeEventListener('pointerdown', done, true)
+      window.removeEventListener('keydown', done, true)
+      window.removeEventListener('click', done, true)
       setAsked(false)
       removeLastPaper = null
     }
     removeLastPaper = done
     mine.current = done
-    window.addEventListener('afterprint', done)
-    // A moment for the paper to be drawn before the print window opens.
-    window.setTimeout(() => window.print(), 80)
+    // A moment for the paper to be drawn, then its logo, then the print window.
+    await new Promise((ready) => window.setTimeout(ready, 80))
+    await logoDrawn()
+    // Tapped twice, or another screen opened, while waiting.
+    if (over) return
+    window.print()
+    // The paper goes at the next touch or key in the app, never at the
+    // browser's "afterprint": an iPhone or iPad says that while its print
+    // window is still open, and the bill would come out blank (request 364).
+    window.addEventListener('pointerdown', done, true)
+    window.addEventListener('keydown', done, true)
+    // A screen reader presses a button with a click and no touch.
+    window.addEventListener('click', done, true)
   }
 
   return (

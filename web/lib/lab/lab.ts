@@ -15,6 +15,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinRefusal, type PinResult } from '../pin/pin'
 import { COMMON_LAB_TESTS } from './catalogue'
+import { ALREADY_PAID } from '@/lib/payments/closed'
 import { EXPIRED_WORDS, isExpiredRefusal, withExpiry } from '@/lib/payments/expiry'
 
 // ===== 1. Shapes and words =====
@@ -108,13 +109,16 @@ export async function requestLab(
   return error ? 'The request could not be sent. Check the internet and try again.' : null
 }
 
+// The lists of sections 3, 4 and 5 answer null when they could not be read, so a
+// screen never says "nothing waiting" because the internet went (request 364).
+
 // ===== 3. The Front Desk: tests waiting for payment, and the payment =====
 // Every test not paid and not cancelled, however it was sent, even one
 // already tested (request 227k). With a patient: that patient's only.
 export async function listAwaitingPayment(
   client: SupabaseClient,
   patientId?: number,
-): Promise<LabRequest[]> {
+): Promise<LabRequest[] | null> {
   // The database expires what was not paid in 72 hours as this loads (228a).
   return withExpiry(client, async () => {
     let query = client
@@ -124,7 +128,7 @@ export async function listAwaitingPayment(
       .neq('status', 'voided')
     if (patientId) query = query.eq('patient_id', patientId)
     const { data } = await query.order('requested_at')
-    return (data as unknown as LabRequest[] | null) ?? []
+    return data as unknown as LabRequest[] | null
   })
 }
 
@@ -142,7 +146,7 @@ export async function payLabRequest(
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
   // Somebody else at the desk paid it a moment ago. It must be said, or both
   // desks take the money (2026-12-23).
-  if (data === 'already_paid') return 'This was already paid. Nothing was recorded a second time.'
+  if (data === 'already_paid') return ALREADY_PAID
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
@@ -163,7 +167,7 @@ export async function payLabRequestLines(
     paid_by: mode,
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
-  if (data === 'already_paid') return 'This was already paid. Nothing was recorded a second time.'
+  if (data === 'already_paid') return ALREADY_PAID
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
@@ -175,7 +179,7 @@ export async function payLabRequestLines(
 // as the Front Desk sees it for payment (Anthony, 2026-11-09: "request lab
 // goes to lab and front desk simultaneously"). An unpaid one shows as
 // waiting for payment and turns ready the moment it is paid.
-export async function listAwaitingTest(client: SupabaseClient): Promise<LabRequest[]> {
+export async function listAwaitingTest(client: SupabaseClient): Promise<LabRequest[] | null> {
   return withExpiry(client, async () => {
     const { data } = await client
       .from('lab_requests')
@@ -184,7 +188,7 @@ export async function listAwaitingTest(client: SupabaseClient): Promise<LabReque
       // Sent to the Lab, or paid (sent to the Front Desk only), request 233.
       .or('sent_to_lab.eq.true,payment_id.not.is.null')
       .order('requested_at')
-    return (data as unknown as LabRequest[] | null) ?? []
+    return data as unknown as LabRequest[] | null
   })
 }
 
@@ -312,7 +316,7 @@ export async function listPaidRequests(
 export async function listMyReadyResults(
   client: SupabaseClient,
   staffId: string,
-): Promise<LabRequest[]> {
+): Promise<LabRequest[] | null> {
   const { data } = await client
     .from('lab_requests')
     .select(REQUEST_COLUMNS)
@@ -322,7 +326,7 @@ export async function listMyReadyResults(
     .neq('status', 'voided')
     .is('result_seen_at', null)
     .order('results_at', { ascending: false, nullsFirst: false })
-  return (data as unknown as LabRequest[] | null) ?? []
+  return data as unknown as LabRequest[] | null
 }
 
 export async function markSeen(client: SupabaseClient, requestId: number) {

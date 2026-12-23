@@ -176,9 +176,30 @@ const sq = (t) => t.replace(/\s+/g, ' ')
       papers.length === 1 && /Musa Bello/.test(papers[0]) && !/Adaeze/.test(papers[0]),
       `second bill printed alone (${papers.length} paper)`,
     )
+    // An iPhone says "afterprint" while its print window is still open. The
+    // paper must still be there, or a blank page comes out (request 364).
     await p.evaluate(() => window.dispatchEvent(new Event('afterprint')))
     await p.waitForTimeout(200)
-    ok((await p.locator('.bill-sheet').count()) === 0, 'no paper left behind after printing')
+    const still = await p.evaluate(() => {
+      const logo = document.querySelector('.bill-sheet img')
+      return document.body.classList.contains('printing-bill') && Boolean(logo?.naturalWidth)
+    })
+    ok(still, 'afterprint said early, as an iPhone does: the paper and its logo stay')
+    await p.getByRole('heading', { name: /Bills to pay/ }).click()
+    await p.waitForTimeout(200)
+    ok((await p.locator('.bill-sheet').count()) === 0, 'the next touch takes the paper away')
+    // Tapped twice quickly: one paper, one print window.
+    await p.evaluate(() => {
+      window.prints = 0
+      window.print = () => (window.prints += 1)
+    })
+    await p.getByRole('button', { name: 'Print bill' }).first().dblclick()
+    await p.waitForTimeout(500)
+    ok(
+      (await p.evaluate(() => window.prints)) === 1 &&
+        (await p.locator('.bill-sheet').count()) === 1,
+      'tapped twice: printed once',
+    )
     // Printed, never said it ended, then another screen: nothing stays behind.
     await p.getByRole('button', { name: 'Print bill' }).first().click()
     await p.waitForTimeout(300)
@@ -190,6 +211,35 @@ const sq = (t) => t.replace(/\s+/g, ' ')
       during && !(await p.evaluate(() => document.body.classList.contains('printing-bill'))),
       'leaving the page ends the printing',
     )
+    await c.close()
+  }
+  // Another screen is opened while the stay's balance is still being read:
+  // nothing prints (found by the second agent, 2026-12-23).
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 } })
+    await signIn(c, { role: 'front_desk', roomId: 1 })
+    const p = await c.newPage()
+    await p.addInitScript(() => {
+      window.prints = 0
+      window.print = () => (window.prints += 1)
+    })
+    await mockSupabase(p, { 'rest/v1/bills': [bill({})], 'rpc/bill_statement': st({}) })
+    let reading = false
+    await p.route(/rpc\/bill_statement/, async (route) => {
+      reading = true
+      await new Promise((later) => setTimeout(later, 1500))
+      await route.fallback()
+    })
+    await p.goto('http://127.0.0.1:3100/')
+    await p.getByRole('button', { name: 'Print bill' }).first().click()
+    await p.getByRole('link', { name: 'Patients' }).first().click()
+    await p.waitForURL('**/patients/**')
+    await p.waitForTimeout(2500)
+    const left = await p.evaluate(() => [
+      window.prints,
+      document.body.classList.contains('printing-bill'),
+    ])
+    ok(reading && left[0] === 0 && !left[1], 'left while the balance was read: nothing prints')
     await c.close()
   }
   await b.close()
