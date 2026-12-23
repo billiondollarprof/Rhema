@@ -17,7 +17,6 @@ read it whole.
 - **Live earlier on 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
 - **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
 - **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. Live.
-- **Asked of him:** print a bill from his iPhone or iPad. Printing was only tried in Chrome.
 - **Next job:** 357, the amaraMED setup changes. (The patient details lock, 358, goes into amaraMED with its patients part.)
 
 ## ANTHONY'S OPEN REQUESTS
