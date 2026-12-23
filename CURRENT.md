@@ -12,6 +12,7 @@ read it whole.
 
 ## Right now
 
+- **Ready for the 21:00 go-live, 2026-12-23** (app version 85364ae on testing): full screen checks 62 of 62 green, the browser policy check green, the second agent read it twice (its 3 last small finds fixed and checked after), GitHub green, testing database 0 security warnings. Unexplained: Home once did not show Bills to pay in 10 s, then showed 962 of 962 times; the checks now write the reason.
 - **Live since 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
 - **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
 - **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. On testing, live at 21:00.
