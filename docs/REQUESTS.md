@@ -2335,7 +2335,7 @@ His words: "Also, when you are done, check everything that was built, especially
 A fresh second agent read the whole difference between live and testing. What it found, each checked by hand:
 
 1. Fixed: printing a second bill also printed the first patient's bill. One paper only now (`PrintBill.tsx`, check in `printbill.cjs`).
-2. Fixed: a discount given, changed or removed while Take payment was open could record the old amounts. The form now closes and says so, and the payment looks at the bill again first (`BillsCard.tsx`, `bills.ts`, check `discount.cjs`).
+2. Fixed: a discount given, changed or removed while Take payment was open could record the old amounts. The form now closes and says so, and the payment looks at the bill again first (`BillsCard.tsx`, `bills.ts`, check `discount.cjs`). The same for a stay: the balance is read again, because another bill's discount or a deposit changes it.
 3. For Anthony: the database itself does not compare the payment with the discount, because the Front Desk may change prices. A phone still showing the old app would not show a discount. So every device refreshes the app before the first discount.
 4. Fixed: a doctor, nurse, laboratory or pharmacy person with admin access saw a false ₦0 in History, because only the Front Desk and the Admin role take payment (353). The money part is not shown to them. Anthony may want them to see the totals: his decision, and it would be SQL.
 5. Left: a bill printed from a paid receipt has no balance lines. Written so in 355.

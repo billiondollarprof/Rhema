@@ -177,8 +177,9 @@ export async function addBill(
   return null
 }
 
-export const DISCOUNT_CHANGED =
-  'The discount changed. Tap Cancel, then Take payment again to see the new amount.'
+// Said when the amount on the screen is no longer the amount to pay.
+export const AMOUNT_CHANGED =
+  'The amount to pay changed. Tap Take payment again to see the new amount.'
 
 export async function payBill(
   client: SupabaseClient,
@@ -193,7 +194,7 @@ export async function payBill(
   if (now.error || !now.data) {
     return 'The payment could not be saved. Check the internet and try again.'
   }
-  if (Number(now.data.discount ?? 0) !== discount) return DISCOUNT_CHANGED
+  if (Number(now.data.discount ?? 0) !== discount) return AMOUNT_CHANGED
   const { data, error } = await client.rpc('pay_bill', { bill: billId, lines, paid_by: mode })
   if (data === 'voided') return 'The doctor cancelled this bill.'
   // "already_paid": paid at another desk a moment ago. The list refreshes.

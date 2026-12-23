@@ -27,7 +27,7 @@
  */
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Logo from '@/components/brand/Logo'
 import { BRAND } from '@/lib/brand/brand'
@@ -87,6 +87,16 @@ export default function PrintBill({
   const [problem, setProblem] = useState(false)
   const stay = paper.stay ?? readNow
 
+  // The bill left the page (paid, or another screen opened): take its paper
+  // off too, or the next thing printed would come out blank.
+  const mine = useRef<(() => void) | null>(null)
+  useEffect(
+    () => () => {
+      if (mine.current && mine.current === removeLastPaper) mine.current()
+    },
+    [],
+  )
+
   const total = paper.lines.reduce((sum, line) => sum + line.amount, 0)
   const percent = discountPercent(paper.discount, total)
 
@@ -117,6 +127,7 @@ export default function PrintBill({
       removeLastPaper = null
     }
     removeLastPaper = done
+    mine.current = done
     window.addEventListener('afterprint', done)
     // A moment for the paper to be drawn before the print window opens.
     window.setTimeout(() => window.print(), 80)

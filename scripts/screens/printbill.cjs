@@ -179,6 +179,17 @@ const sq = (t) => t.replace(/\s+/g, ' ')
     await p.evaluate(() => window.dispatchEvent(new Event('afterprint')))
     await p.waitForTimeout(200)
     ok((await p.locator('.bill-sheet').count()) === 0, 'no paper left behind after printing')
+    // Printed, never said it ended, then another screen: nothing stays behind.
+    await p.getByRole('button', { name: 'Print bill' }).first().click()
+    await p.waitForTimeout(300)
+    const during = await p.evaluate(() => document.body.classList.contains('printing-bill'))
+    await p.getByRole('link', { name: 'Patients' }).first().click()
+    await p.waitForURL('**/patients/**')
+    await p.waitForTimeout(500)
+    ok(
+      during && !(await p.evaluate(() => document.body.classList.contains('printing-bill'))),
+      'leaving the page ends the printing',
+    )
     await c.close()
   }
   await b.close()

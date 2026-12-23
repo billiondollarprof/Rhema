@@ -38,10 +38,11 @@ import { setsPrices, takesPayments } from '@/lib/auth/roles'
 import { recall, remember } from '@/lib/cache/memory'
 import { onChange } from '@/lib/live/changes'
 import { waitedSince } from '@/lib/patients/age'
-import { naira } from '@/lib/lab/lab'
+import { naira, type PaymentMode } from '@/lib/lab/lab'
 import StayPill from '@/components/stay/StayPill'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import {
+  AMOUNT_CHANGED,
   billDue,
   billTotal,
   discountPercent,
@@ -126,7 +127,7 @@ export default function BillsCard({
             seesStay={canPay || setsPrices(staff)}
             mine={bill.created_by === staff.id}
             isAdmin={Boolean(staff.can_admin)}
-            onDone={() => void load()}
+            onDone={load}
             onPaid={(paidPatient) => {
               setPaidFor(paidPatient)
               void load()
@@ -159,7 +160,8 @@ function BillEntry({
   mine: boolean
   // An admin may give a discount on a bill not paid yet (request 356).
   isAdmin: boolean
-  onDone: () => void
+  // Loads the bills again, and is finished when the new ones show.
+  onDone: () => Promise<void>
   onPaid: (patientId: number) => void
 }) {
   // The discount when Take payment was opened; null when it is not open. If an
@@ -193,6 +195,28 @@ function BillEntry({
     setPayingWith(discount)
   }
   const balance = statement ? Number(statement.balance ?? 0) : null
+
+  // Records the payment only if the amount is still the right one. For a stay,
+  // the balance is read again: another bill's discount or a deposit taken at
+  // another desk changes it while this form is open. If the amount changed,
+  // the form closes, the bills load again, and nothing is recorded.
+  async function pay(lines: { label: string; amount: number }[], mode: PaymentMode) {
+    let answer: string | null = null
+    if (statement) {
+      const now = await loadStatement(client, bill.patient_id)
+      if (!now) return 'The payment could not be saved. Check the internet and try again.'
+      const same =
+        now.admission_id === statement.admission_id && Number(now.balance ?? 0) === balance
+      if (!same) answer = AMOUNT_CHANGED
+    }
+    answer ??= await payBill(client, bill.id, lines, mode, bill.discount)
+    if (answer === AMOUNT_CHANGED) {
+      await onDone()
+      setPayingWith(null)
+      setProblem(AMOUNT_CHANGED)
+    }
+    return answer
+  }
 
   // The stay's amounts for the printed bill, read when Print is tapped. A
   // stay that has ended has no balance to show.
@@ -294,7 +318,7 @@ function BillEntry({
       {problem ? <p className={styles.muted}>{problem}</p> : null}
       {open && discountChanged ? (
         <p className={styles.muted} role="alert">
-          The discount changed. Tap Take payment again to see the new amount.
+          {AMOUNT_CHANGED}
         </p>
       ) : null}
       {paying && statement ? (
@@ -315,7 +339,7 @@ function BillEntry({
           formId={`bill-${bill.id}`}
           labels={['Balance']}
           prices={[balance ?? 0]}
-          save={(lines, mode) => payBill(client, bill.id, lines, mode, bill.discount)}
+          save={pay}
           onCancel={() => setPayingWith(null)}
           onDone={() => {
             setPayingWith(null)
@@ -330,7 +354,7 @@ function BillEntry({
           labels={bill.discount > 0 ? ['After the discount'] : bill.lines.map((line) => line.item)}
           prices={bill.discount > 0 ? [billDue(bill)] : bill.lines.map((line) => line.amount)}
           fromDoctor={bill.discount > 0 ? [true] : bill.lines.map(() => true)}
-          save={(lines, mode) => payBill(client, bill.id, lines, mode, bill.discount)}
+          save={pay}
           onCancel={() => setPayingWith(null)}
           onDone={() => {
             setPayingWith(null)

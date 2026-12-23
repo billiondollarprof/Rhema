@@ -145,24 +145,15 @@ const bill = () => ({
       db.discount = after
       if (listReloads) {
         await p.clock.runFor(31000).catch(() => {})
-        await p.getByText('The discount changed').waitFor()
+        await p.getByText('The amount to pay changed').waitFor()
       } else {
         await pay.click()
-        await p.getByText('The discount changed').first().waitFor()
+        await p.getByText('The amount to pay changed').first().waitFor()
       }
       ok(
         !sent.some((one) => 'lines' in one || 'mode' in one),
         `discount ${words} while paying, ${listReloads ? 'list reloads' : 'before the list reloads'}: nothing recorded`,
       )
-      if (!listReloads) {
-        await p
-          .getByRole('button', { name: 'Cancel' })
-          .last()
-          .click()
-          .catch(() => {})
-        await p.reload()
-        await p.getByText('Not paid yet').first().waitFor()
-      }
       await p.getByRole('button', { name: 'Take payment' }).click()
       const due = '₦' + (45000 - after).toLocaleString('en-NG')
       await p.getByRole('button', { name: /^Record payment/ }).click()
@@ -174,6 +165,49 @@ const bill = () => ({
       ok(sum === 45000 - after, `opened again: ${due} recorded (${sum})`)
       await p.context().close()
     }
+  }
+  // A stay with two bills: the OTHER bill gets a discount, or a deposit is
+  // taken, while Take payment is open on this one. The balance is new.
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 } })
+    await signIn(c, fd)
+    p = await c.newPage()
+    await p.clock.install()
+    let balance = 60000
+    const paid = []
+    const stay = () => ({
+      admitted: true,
+      admission_id: 5,
+      billed: 65000,
+      paid: 65000 - balance,
+      balance,
+    })
+    db.discount = 0
+    const row = () => ({ ...bill(), admission_id: 5 })
+    await mockSupabase(p, {
+      'rest/v1/bills': (r) => ((r.headers().accept || '').includes('object') ? row() : [row()]),
+      'rpc/bill_statement': stay,
+      'rpc/pay_bill': (r) => {
+        paid.push(r.postDataJSON())
+        return JSON.parse('"paid"')
+      },
+    })
+    await p.goto('http://127.0.0.1:3100/')
+    await p.getByRole('button', { name: 'Take payment' }).click()
+    await p.getByRole('button', { name: /^Record payment/ }).waitFor()
+    balance = 55000
+    await p.getByRole('button', { name: /^Record payment/ }).click()
+    await p.getByText('The amount to pay changed').waitFor()
+    ok(paid.length === 0, 'a stay: the balance changed while paying, nothing recorded')
+    ok((await p.getByText('Payment saved').count()) === 0, 'and it does not say saved')
+    await p.getByRole('button', { name: 'Take payment' }).click()
+    await p.getByRole('button', { name: /^Record payment/ }).click()
+    await p.waitForTimeout(500)
+    ok(
+      paid.length === 1 && paid[0].lines[0].amount === 55000,
+      'opened again: ' + JSON.stringify(paid),
+    )
+    await c.close()
   }
   await b.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
