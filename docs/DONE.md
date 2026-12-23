@@ -3039,3 +3039,8 @@ CLAUDE.md and the demos repository. Each one's full words are in
      refresh that brings the new version** (2026-12-23). Live the same day
      (main f420206), 0 security warnings. The details are in
      `docs/REQUESTS.md` 363.
+
+364. **Laboratory and pharmacy payments at two desks, the missing Bills to pay,
+     and the bill printed on an iPhone** (2026-12-23). Live the same day at
+     21:05 (main d3127fd). He printed a bill and a receipt on his iPhone from
+     testing, also after changing the paper size.

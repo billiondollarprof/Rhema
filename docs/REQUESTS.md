@@ -2403,3 +2403,33 @@ just deploy to live. I'll check it on testing right away... it will be 21
 o'clock soon, so that you can take everything to live. So by tomorrow we can
 continue with the amaraMED that we are building."
 
+## 365: Bills locked for the Front Desk, newest first, banners, bill and receipt paper (2026-12-23)
+
+He printed a bill and a receipt on his iPhone from testing: both came out, also
+after changing the paper size.
+
+His words: "front desk can actually edit a [bill] that has been prepared by the
+doctor... It's supposed to be showing the amount, but not that they will be able
+to change it. The [bill] that has been prepared by the doctor or anybody higher
+than the front desk in the office cannot be changed. Only an admin or the person
+who prepared the [bill] can adjust or edit [it]." This replaces 239 ("a set price
+only acts as a suggestion", 2026-11-22) for bills.
+
+"The latest take payment should always come at the top in the home page... When a
+bill is prepared and the bill is sent out to front desk, they should receive the
+notification... Whether it's for lab payments, medical payments, every latest
+request is usually at the top."
+
+"Any new notification should show at the top like a banner, which they can click
+the X button and remove. But that doesn't stop the counter in the notification."
+
+"There's no need to show front desk patients in queue in their home page... It's
+the doctors that know that one... Doctors are always seeing the oldest that is
+still waiting for them first... So what do you think?"
+
+"The printed bill does not have the shape of the receipt... if we can get the
+bill to also look like that." "Why does the receipt look as if it's writing the
+description of what was paid for twice?"
+
+Not started: said back to him with a plan first. The bill lock is database work.
+

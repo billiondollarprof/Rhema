@@ -12,7 +12,8 @@ read it whole.
 
 ## Right now
 
-- **Live since 2026-12-23, 16:06** (main f420206, his word: "Start the process now"): request 363. Every screen filled when opened, files split by feature, who sees money, payment checks at two desks, stopped messages. Unexplained from the checks: Home once did not show Bills to pay in 10 s, then showed 962 of 962 times; the checks now write the reason. The 21:00 reminder of that day is removed.
+- **Live since 2026-12-23, 21:05** (main d3127fd): request 364. Laboratory and pharmacy payments taken at another desk are said, lists that fail to load are tried again after 3 seconds, the bill's paper stays while an iPhone's print window is open. He printed a bill and a receipt from testing on his iPhone. No database change.
+- **Live earlier, 2026-12-23, 16:06** (main f420206, his word: "Start the process now"): request 363. Every screen filled when opened, files split by feature, who sees money, payment checks at two desks, stopped messages. Home once not showing Bills to pay: most likely a failed read, fixed in 364, not proven. The 21:00 reminder of that day is removed.
 - **Live earlier on 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
 - **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
 - **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. Live.
@@ -27,7 +28,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 364 (2026-12-23). Finish what was left open from 363: Laboratory and Pharmacy payments taken at another desk must be said; the one time Home did not show Bills to pay; check the printed bill is built like the receipt (he tests it on his iPhone, on testing). Then live at 21:00, his word. Tomorrow: amaraMED (357).
+- 365 (2026-12-23). Said back to him, waiting for his yes: bills locked for the Front Desk (only an admin or who made it edits), newest payment first, a notice and a banner for new requests, no queue on the Front Desk's Home, the bill's paper shaped like the receipt, the receipt's lines once. Replaces 239 for bills.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
