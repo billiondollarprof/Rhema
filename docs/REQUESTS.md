@@ -2474,3 +2474,6 @@ Built (2026-12-23), how his words were read:
 - "Has left" is on the patient's page, now that the queue is off the Front
   Desk's Home.
 - The emailed receipt lists the same lines as the printed one.
+- His yes to the SQL batch, 2026-12-23: "Yes go ahead", for testing now and live
+  at the 21:00 of 2026-12-24 if every check is green. He said again: "Anyone who
+  prepares a bill can put a discount."
