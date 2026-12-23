@@ -19,6 +19,7 @@ const ok = (right, words) => {
 }
 const HOME = 'http://127.0.0.1:3100/'
 const PAID = 'Adaeze Okafor: This was already paid'
+const OURS = 'Adaeze Okafor: This is now paid. It may be your own payment'
 const SAVED = 'Payment saved'
 const ENDS = {
   paid: [{ payment_id: 9, status: 'awaiting_test' }, PAID],
@@ -160,6 +161,34 @@ async function checkKind(browser, name) {
       (await count(page, SAVED)) === 1 && !(await count(page, PAID)) && db.payments === 1,
       `${name}, our own payment, /${where}: saved, with its receipt, once`,
     )
+    await context.close()
+  }
+  // 3b. Our own payment is saved, but the list cannot be read after it: the
+  // form is closed, so nobody can press Record payment again.
+  {
+    let away = false
+    const { context, page, record } = await desk(browser, kind, { fails: () => away })
+    await page.goto(HOME)
+    await open(page)
+    away = true
+    await record.click()
+    await shows(page, SAVED)
+    await page.waitForTimeout(300)
+    ok(
+      (await count(page, SAVED)) === 1 && !(await record.count()),
+      `${name}, saved: the form closes`,
+    )
+    await context.close()
+  }
+  // 3c. The payment was saved and its answer lost: never "somebody else's".
+  {
+    const { context, page, db, record } = await desk(browser, kind, { answer: 'lost' })
+    await page.goto(HOME)
+    await open(page)
+    db.row = { ...db.row, payment_id: 8 }
+    await record.click()
+    await shows(page, OURS)
+    ok((await count(page, OURS)) === 1 && !(await count(page, PAID)), `${name}, answer lost: said`)
     await context.close()
   }
   // 4. The form was closed first: nobody is waiting, so nothing is said.

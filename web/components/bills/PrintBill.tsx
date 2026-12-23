@@ -102,12 +102,14 @@ export default function PrintBill({
   // The bill left the page (paid, or another screen opened): take its paper
   // off too, or the next thing printed would come out blank.
   const mine = useRef<(() => void) | null>(null)
-  useEffect(
-    () => () => {
+  const gone = useRef(false)
+  useEffect(() => {
+    gone.current = false
+    return () => {
+      gone.current = true
       if (mine.current && mine.current === removeLastPaper) mine.current()
-    },
-    [],
-  )
+    }
+  }, [])
 
   const total = paper.lines.reduce((sum, line) => sum + line.amount, 0)
   const percent = discountPercent(paper.discount, total)
@@ -117,6 +119,8 @@ export default function PrintBill({
     if (readStay) {
       setBusy(true)
       const found = await readStay()
+      // Another screen was opened while the balance was read: print nothing.
+      if (gone.current) return
       setBusy(false)
       if (found === undefined) {
         setProblem(true)
@@ -138,6 +142,7 @@ export default function PrintBill({
       document.title = title
       window.removeEventListener('pointerdown', done, true)
       window.removeEventListener('keydown', done, true)
+      window.removeEventListener('click', done, true)
       setAsked(false)
       removeLastPaper = null
     }
@@ -154,6 +159,8 @@ export default function PrintBill({
     // window is still open, and the bill would come out blank (request 364).
     window.addEventListener('pointerdown', done, true)
     window.addEventListener('keydown', done, true)
+    // A screen reader presses a button with a click and no touch.
+    window.addEventListener('click', done, true)
   }
 
   return (

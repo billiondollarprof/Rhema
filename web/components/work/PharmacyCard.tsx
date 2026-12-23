@@ -105,7 +105,7 @@ export default function PharmacyCard({
     (line: Prescription) => whyOrderClosed(client, 'prescriptions', line.id),
     [client],
   )
-  const { closed, watch, say, check, clear } = useClosedWhilePaying<Prescription>(why)
+  const { closed, watch, unsure, say, check, clear } = useClosedWhilePaying<Prescription>(why)
 
   const load = useCallback(async () => {
     const found =
@@ -167,6 +167,7 @@ export default function PharmacyCard({
             prescription={prescription}
             onDone={() => void load()}
             onPaying={(open) => watch(prescription, open)}
+            onUnsure={() => unsure(prescription)}
             onClosed={(words) => {
               setPaidFor(null)
               say(prescription, words)
@@ -191,6 +192,7 @@ function Entry({
   prescription,
   onDone,
   onPaying,
+  onUnsure,
   onClosed,
   onPaid,
 }: {
@@ -200,6 +202,8 @@ function Entry({
   onDone: () => void
   // Told when Take payment opens and closes.
   onPaying: (open: boolean) => void
+  // Told when a payment was sent and no clear answer came back.
+  onUnsure: () => void
   onClosed: (words: string) => void
   onPaid: (patientId: number) => void
 }) {
@@ -242,8 +246,8 @@ function Entry({
       closeForm()
       onClosed(answer ?? '')
     } else if (answer) {
-      // Not saved. Watch it again, and look at once whether it is still there.
-      onPaying(true)
+      // Not saved, or saved and the answer was lost. Look at once.
+      onUnsure()
       onDone()
     }
     return answer
@@ -341,7 +345,10 @@ function Entry({
           fromDoctor={prescription.items.map((item) => Boolean(item.price))}
           save={pay}
           onCancel={closeForm}
-          onDone={() => onPaid(prescription.patient_id)}
+          onDone={() => {
+            closeForm()
+            onPaid(prescription.patient_id)
+          }}
         />
       ) : null}
     </div>

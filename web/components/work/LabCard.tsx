@@ -104,7 +104,7 @@ export default function LabCard({
     (line: LabRequest) => whyOrderClosed(client, 'lab_requests', line.id),
     [client],
   )
-  const { closed, watch, say, check, clear } = useClosedWhilePaying<LabRequest>(why)
+  const { closed, watch, unsure, say, check, clear } = useClosedWhilePaying<LabRequest>(why)
 
   const load = useCallback(async () => {
     const found =
@@ -183,6 +183,7 @@ export default function LabCard({
             request={request}
             onDone={() => void load()}
             onPaying={(open) => watch(request, open)}
+            onUnsure={() => unsure(request)}
             onClosed={(words) => {
               setPaidFor(null)
               say(request, words)
@@ -207,6 +208,7 @@ function LabEntry({
   request,
   onDone,
   onPaying,
+  onUnsure,
   onClosed,
   onPaid,
 }: {
@@ -216,6 +218,8 @@ function LabEntry({
   onDone: () => void
   // Told when Take payment opens and closes.
   onPaying: (open: boolean) => void
+  // Told when a payment was sent and no clear answer came back.
+  onUnsure: () => void
   onClosed: (words: string) => void
   onPaid: (patientId: number) => void
 }) {
@@ -264,8 +268,8 @@ function LabEntry({
       closeForm()
       onClosed(answer ?? '')
     } else if (answer) {
-      // Not saved. Watch it again, and look at once whether it is still there.
-      onPaying(true)
+      // Not saved, or saved and the answer was lost. Look at once.
+      onUnsure()
       onDone()
     }
     return answer
@@ -403,7 +407,10 @@ function LabEntry({
           notes={request.tests.map((test) => lineFor(test).note)}
           save={pay}
           onCancel={closeForm}
-          onDone={() => onPaid(request.patient_id)}
+          onDone={() => {
+            closeForm()
+            onPaid(request.patient_id)
+          }}
         />
       ) : null}
     </div>

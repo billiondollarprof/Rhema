@@ -11,6 +11,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { EXPIRED_WORDS } from './expiry'
 
 export const ALREADY_PAID = 'This was already paid. Nothing was recorded a second time.'
+// This desk tried to pay it and never heard back.
+export const NOW_PAID =
+  'This is now paid. It may be your own payment: check the payments before you give money back.'
 export const ORDER_CANCELLED = 'This was cancelled. There is nothing to pay.'
 
 // A lab request or a prescription that left the list of what to pay for.

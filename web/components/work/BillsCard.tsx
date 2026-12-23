@@ -80,7 +80,7 @@ export default function BillsCard({
   // Paid at another desk first, or cancelled: said on the card, because the
   // bill itself leaves the list.
   const why = useCallback((bill: Bill) => whyClosed(client, bill.id), [client])
-  const { closed, watch, say, check, clear } = useClosedWhilePaying<Bill>(why)
+  const { closed, watch, unsure, say, check, clear } = useClosedWhilePaying<Bill>(why)
 
   const load = useCallback(async () => {
     const found = await listBills(client, patientId ? { patientId } : { toPay: true })
@@ -131,6 +131,7 @@ export default function BillsCard({
             isAdmin={Boolean(staff.can_admin)}
             onDone={load}
             onPaying={(now) => watch(bill, now)}
+            onUnsure={() => unsure(bill)}
             onClosed={(words) => {
               setPaidFor(null)
               say(bill, words)
@@ -158,6 +159,7 @@ function BillEntry({
   isAdmin,
   onDone,
   onPaying,
+  onUnsure,
   onClosed,
   onPaid,
 }: {
@@ -174,6 +176,8 @@ function BillEntry({
   onDone: () => Promise<unknown>
   // Told when Take payment opens and closes.
   onPaying: (open: boolean) => void
+  // Told when a payment was sent and no clear answer came back.
+  onUnsure: () => void
   onClosed: (why: string) => void
   onPaid: (patientId: number) => void
 }) {
@@ -243,7 +247,7 @@ function BillEntry({
       if (answer === AMOUNT_CHANGED) setProblem(answer)
       else onClosed(answer)
       await onDone()
-    } else if (answer) onPaying(true)
+    } else if (answer) onUnsure()
     return answer
   }
 

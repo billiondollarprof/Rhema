@@ -15,6 +15,7 @@
  */
 import { useCallback, useRef, useState } from 'react'
 import styles from './work.module.css'
+import { ALREADY_PAID, NOW_PAID } from '@/lib/payments/closed'
 
 type Line = { id: number; patient?: { full_name: string } | null }
 
@@ -28,8 +29,18 @@ export function useClosedWhilePaying<T extends Line>(why: (line: T) => Promise<s
     else paying.current.delete(line.id)
   }, [])
 
+  // Lines this desk tried to pay and got no clear answer for: the internet may
+  // have gone after the payment was saved. If one turns out paid, it may be
+  // this desk's own payment, so the words must not say it was somebody else's.
+  const tried = useRef(new Set<number>())
+  const unsure = useCallback((line: T) => {
+    tried.current.add(line.id)
+    paying.current.set(line.id, line)
+  }, [])
+
   const say = useCallback((line: T, words: string) => {
-    setClosed((before) => [...before, `${line.patient?.full_name ?? 'Patient'}: ${words}`])
+    const right = words === ALREADY_PAID && tried.current.has(line.id) ? NOW_PAID : words
+    setClosed((before) => [...before, `${line.patient?.full_name ?? 'Patient'}: ${right}`])
   }, [])
 
   // Answers true when something was said.
@@ -53,7 +64,7 @@ export function useClosedWhilePaying<T extends Line>(why: (line: T) => Promise<s
   )
   const clear = useCallback(() => setClosed([]), [])
 
-  return { closed, watch, say, check, clear }
+  return { closed, watch, unsure, say, check, clear }
 }
 
 export function ClosedLines({ lines }: { lines: string[] }) {
