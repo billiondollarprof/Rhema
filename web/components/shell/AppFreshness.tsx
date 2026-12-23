@@ -13,6 +13,9 @@
  *      screen; otherwise, and while somebody is using it, it waits for the
  *      next tap of a menu link (a full page load, which always works), so
  *      nobody ever loses what they are typing.
+ *      A computer left open on one screen, that nobody has touched for 5
+ *      minutes, reloads by itself too (request 363, 2026-12-23), so a desk
+ *      that never leaves Home does not stay on an old version.
  *   2. If a screen file still fails to load, the app reloads itself (at
  *      most once a minute, so a real outage cannot loop).
  *   3. A tap on a link that has not opened its screen after 2.5 seconds
@@ -31,6 +34,7 @@ import { useEffect } from 'react'
 
 const MINE = process.env.NEXT_PUBLIC_BUILD_ID ?? 'local'
 const RELOADED_AT = 'rhema-reloaded-at'
+const LEFT_ALONE = 5 * 60_000
 
 // Reload, but never twice in one minute.
 function reloadOnce() {
@@ -54,6 +58,15 @@ function somethingTyped(): boolean {
   )
   for (const field of fields) if (field.value.trim() !== '') return true
   return false
+}
+
+// Nobody is in the middle of something: nothing typed, no window open, and
+// no touch, key or scroll for 5 minutes.
+function leftAlone(lastTouch: number): boolean {
+  if (Date.now() - lastTouch < LEFT_ALONE) return false
+  return (
+    !somethingTyped() && !document.querySelector('[role=dialog], [role=alertdialog], dialog[open]')
+  )
 }
 
 async function liveBuild(): Promise<string | null> {
@@ -99,6 +112,11 @@ function screenOf(link: HTMLAnchorElement): string | null {
 export default function AppFreshness() {
   useEffect(() => {
     let stale = false
+    let lastTouch = Date.now()
+    const touched = () => {
+      lastTouch = Date.now()
+    }
+    const TOUCHES = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const
 
     async function check(comingBack: boolean) {
       // A local build never checks for a new version.
@@ -161,13 +179,19 @@ export default function AppFreshness() {
     document.addEventListener('click', tapped, true)
     window.addEventListener('error', onError)
     window.addEventListener('unhandledrejection', onRejection)
+    for (const kind of TOUCHES) document.addEventListener(kind, touched, { passive: true })
     const timer = window.setInterval(() => void check(false), 10 * 60_000)
+    const quiet = window.setInterval(() => {
+      if (stale && leftAlone(lastTouch)) reloadOnce()
+    }, 60_000)
     return () => {
       document.removeEventListener('visibilitychange', cameBack)
       document.removeEventListener('click', tapped, true)
       window.removeEventListener('error', onError)
       window.removeEventListener('unhandledrejection', onRejection)
+      for (const kind of TOUCHES) document.removeEventListener(kind, touched)
       window.clearInterval(timer)
+      window.clearInterval(quiet)
       if (watching) window.clearTimeout(watching)
     }
   }, [])

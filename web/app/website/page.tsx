@@ -23,9 +23,10 @@ import Icon from '@/components/shell/Icon'
 import Platform from './_parts/Platform'
 import Videos from './_parts/Videos'
 import WrittenWords from './_parts/WrittenWords'
+import { useRemembered } from '@/lib/cache/useRemembered'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
-import { loadWebsite, type WebsiteItems } from '@/lib/website/website'
+import { WEBSITE_KEY, loadWebsite, type WebsiteItems } from '@/lib/website/website'
 
 const WEBSITE = 'https://web.rhemamedical.app'
 
@@ -36,14 +37,14 @@ export default function WebsitePage() {
   const isAdmin = Boolean(me?.can_admin)
 
   // ===== 1. What is on the website now =====
-  const [items, setItems] = useState<WebsiteItems | null>(null)
+  const [items, setItems] = useRemembered<WebsiteItems | null>(me?.id, WEBSITE_KEY, null)
   const [failed, setFailed] = useState(false)
   const reload = useCallback(async () => {
     if (!client) return
     const found = await loadWebsite(client)
     if (found) setItems(found)
     setFailed(!found)
-  }, [client])
+  }, [client, setItems])
 
   useEffect(() => {
     if (auth.status !== 'ready' || !isAdmin) return

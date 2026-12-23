@@ -240,6 +240,9 @@ export type ExpiringBatch = {
   } | null
 }
 
+// Where the stock that expires soon is kept in memory.
+export const EXPIRING_KEY = 'expiring'
+
 export async function loadExpiring(client: SupabaseClient): Promise<ExpiringBatch[]> {
   const soon = new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString().slice(0, 10)
   const { data } = await client

@@ -40,6 +40,9 @@ export const STATE_WORDS: Record<DebtRow['state'], string> = {
   outpatient: 'Outpatient',
 }
 
+// Where the plain list (no search, not the old ones) is kept in memory.
+export const DEBTS_KEY = 'debts'
+
 // null: no network, or not allowed.
 export async function loadDebts(
   client: SupabaseClient,

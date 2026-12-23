@@ -28,7 +28,7 @@ import {
   sendAnswer,
   type Conversation,
   type Line,
-} from './data'
+} from '@/lib/automations/automations'
 import styles from '../automations.module.css'
 
 // Ready answers: one tap puts the words in the box, to send or change.

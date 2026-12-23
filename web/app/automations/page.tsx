@@ -26,8 +26,16 @@ import AppShell from '@/components/shell/AppShell'
 import Conversations from './_parts/Conversations'
 import MessageKinds from './_parts/MessageKinds'
 import SendNow from './_parts/SendNow'
-import { loadCounts, loadKinds, type Counts, type Kind } from './_parts/data'
+import {
+  COUNTS_KEY,
+  KINDS_KEY,
+  loadCounts,
+  loadKinds,
+  type Counts,
+  type Kind,
+} from '@/lib/automations/automations'
 import Icon from '@/components/shell/Icon'
+import { useRemembered } from '@/lib/cache/useRemembered'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { IMMUNISATION_MESSAGES, useFeature } from '@/lib/features/features'
@@ -87,8 +95,8 @@ export default function AutomationsPage() {
   const immunisation = useFeature(client, 'immunisation')
 
   // ===== 2. The messages to patients, and their last 7 days =====
-  const [kinds, setKinds] = useState<Kind[] | null>(null)
-  const [counts, setCounts] = useState<Counts[] | null>(null)
+  const [kinds, setKinds] = useRemembered<Kind[] | null>(me?.id, KINDS_KEY, null)
+  const [counts, setCounts] = useRemembered<Counts[] | null>(me?.id, COUNTS_KEY, null)
   const reload = useCallback(async () => {
     if (!client) return
     const [found, numbers] = await Promise.all([
@@ -96,8 +104,8 @@ export default function AutomationsPage() {
       isAdmin ? loadCounts(client) : null,
     ])
     if (found) setKinds(found)
-    setCounts(numbers)
-  }, [client, isAdmin])
+    if (numbers) setCounts(numbers)
+  }, [client, isAdmin, setKinds, setCounts])
 
   useEffect(() => {
     if (auth.status !== 'ready') return

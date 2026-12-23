@@ -533,3 +533,17 @@ export function lineWords(line: LogRow): string {
   const forWhom = patient ? ` for ${patient}` : ''
   return line.action === 'insert' ? `Added ${thing}${forWhom}` : `Updated ${thing}${forWhom}${what}`
 }
+
+// ===== The three lists the Admin screen opens with =====
+// One question for the screen and for lib/warm, so both keep the same thing.
+export type AdminLists = { staff: StaffRow[]; invites: InviteRow[]; rooms: RoomRow[] }
+export const ADMIN_KEY = 'admin-lists'
+export async function loadAdminLists(client: SupabaseClient): Promise<AdminLists | null> {
+  const [staff, invites, rooms] = await Promise.all([
+    listStaff(client),
+    listInvites(client),
+    listRooms(client),
+  ])
+  // There is always at least one admin, so no staff at all means no answer.
+  return staff.length ? { staff, invites, rooms } : null
+}

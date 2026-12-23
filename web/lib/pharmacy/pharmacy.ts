@@ -185,7 +185,8 @@ export async function payPrescription(
     paid_by: mode,
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
-  if (error || (data !== 'paid' && data !== 'already_paid')) {
+  if (data === 'already_paid') return 'This was already paid. Nothing was recorded a second time.'
+  if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
   return null

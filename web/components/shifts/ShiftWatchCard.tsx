@@ -21,6 +21,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useRemembered } from '@/lib/cache/useRemembered'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import FloatingWindow from '@/components/confirm/FloatingWindow'
 import windowStyles from '@/components/confirm/FloatingWindow.module.css'
@@ -60,8 +61,8 @@ export default function ShiftWatchCard({
 }) {
   const isAdmin = staff.can_admin
   const supervises = isAdmin || staff.role === 'matron'
-  const [extended, setExtended] = useState<ExtendedShift[]>([])
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
+  const [extended, setExtended] = useRemembered<ExtendedShift[]>(staff.id, 'shifts-extended', [])
+  const [suggestions, setSuggestions] = useRemembered<Suggestion[]>(staff.id, 'shifts-learned', [])
   const [asking, setAsking] = useState<Asking>(null)
   const [saving, setSaving] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -75,7 +76,7 @@ export default function ShiftWatchCard({
     ])
     setExtended(found)
     setSuggestions(learned)
-  }, [client, isAdmin, supervises])
+  }, [client, isAdmin, supervises, setExtended, setSuggestions])
 
   useEffect(() => {
     // A moment after the screen draws, not during it.

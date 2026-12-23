@@ -209,6 +209,34 @@ const bill = () => ({
     )
     await c.close()
   }
+  // Two desks, one bill: the second is told it was already paid, and is never
+  // offered "Payment saved" (found 2026-12-23).
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 } })
+    await signIn(c, fd)
+    p = await c.newPage()
+    db.discount = 0
+    let paidElsewhere = false
+    await mockSupabase(p, {
+      'rest/v1/bills': (r) =>
+        (r.headers().accept || '').includes('object') ? bill() : paidElsewhere ? [] : [bill()],
+      'rpc/pay_bill': () => {
+        paidElsewhere = true
+        return JSON.parse('"already_paid"')
+      },
+    })
+    await p.goto('http://127.0.0.1:3100/')
+    await p.getByRole('button', { name: 'Take payment' }).click()
+    await p.getByRole('button', { name: /^Record payment/ }).click()
+    await p.getByText('This was already paid').waitFor()
+    await p.waitForTimeout(500)
+    ok(
+      (await p.getByText('This was already paid').count()) === 1,
+      'the second desk is told, after the bill left the list',
+    )
+    ok((await p.getByText('Payment saved').count()) === 0, 'and never "Payment saved"')
+    await c.close()
+  }
   await b.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

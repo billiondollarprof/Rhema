@@ -42,6 +42,7 @@ import { naira, type PaymentMode } from '@/lib/lab/lab'
 import StayPill from '@/components/stay/StayPill'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import {
+  ALREADY_PAID,
   AMOUNT_CHANGED,
   billDue,
   billTotal,
@@ -73,6 +74,9 @@ export default function BillsCard({
   // The last list shown, at once, while a fresh one loads.
   const [bills, setBills] = useState<Bill[] | null>(() => recall(staff.id, memoryKey))
   const [paidFor, setPaidFor] = useState<number | null>(null)
+  // Paid at another desk first: said on the card, because the bill itself
+  // leaves the list.
+  const [paidBefore, setPaidBefore] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     const found = await listBills(client, patientId ? { patientId } : { toPay: true })
@@ -99,7 +103,7 @@ export default function BillsCard({
   }, [shown, load, client])
 
   // Nothing to show: no card at all, so the page stays quiet.
-  if (!shown || !bills || (bills.length === 0 && !paidFor)) return null
+  if (!shown || !bills || (bills.length === 0 && !paidFor && !paidBefore)) return null
 
   return (
     <div className={patientId ? `${styles.bare} ${styles.inPatient}` : styles.card} id="bills">
@@ -116,6 +120,13 @@ export default function BillsCard({
           </Link>
         </div>
       ) : null}
+      {paidBefore ? (
+        <div className={styles.paidBar} role="alert">
+          <span>
+            {paidBefore}: {ALREADY_PAID}
+          </span>
+        </div>
+      ) : null}
       <div className={styles.queue}>
         {bills.map((bill) => (
           <BillEntry
@@ -128,7 +139,12 @@ export default function BillsCard({
             mine={bill.created_by === staff.id}
             isAdmin={Boolean(staff.can_admin)}
             onDone={load}
+            onPaidBefore={() => {
+              setPaidFor(null)
+              setPaidBefore(bill.patient?.full_name ?? 'Bill')
+            }}
             onPaid={(paidPatient) => {
+              setPaidBefore(null)
               setPaidFor(paidPatient)
               void load()
             }}
@@ -149,6 +165,7 @@ function BillEntry({
   mine,
   isAdmin,
   onDone,
+  onPaidBefore,
   onPaid,
 }: {
   client: SupabaseClient
@@ -162,6 +179,7 @@ function BillEntry({
   isAdmin: boolean
   // Loads the bills again, and is finished when the new ones show.
   onDone: () => Promise<void>
+  onPaidBefore: () => void
   onPaid: (patientId: number) => void
 }) {
   // The discount when Take payment was opened; null when it is not open. If an
@@ -210,10 +228,11 @@ function BillEntry({
       if (!same) answer = AMOUNT_CHANGED
     }
     answer ??= await payBill(client, bill.id, lines, mode, bill.discount)
-    if (answer === AMOUNT_CHANGED) {
-      await onDone()
+    if (answer === AMOUNT_CHANGED || answer === ALREADY_PAID) {
       setPayingWith(null)
-      setProblem(AMOUNT_CHANGED)
+      if (answer === ALREADY_PAID) onPaidBefore()
+      else setProblem(answer)
+      await onDone()
     }
     return answer
   }

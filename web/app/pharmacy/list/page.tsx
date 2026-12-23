@@ -32,6 +32,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import AppShell from '@/components/shell/AppShell'
 import styles from '../_parts/pharmacy.module.css'
 import {
+  EXPIRING_KEY,
   addMedicine,
   confirmMedicine,
   confirmStarterMedicines,
@@ -49,6 +50,7 @@ import {
 } from '@/lib/medicines/medicines'
 import SearchSelect from '@/components/options/SearchSelect'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { useRemembered } from '@/lib/cache/useRemembered'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { quantityWrong } from '@/lib/forms/wrong'
@@ -78,7 +80,7 @@ export default function MedicineListPage() {
   const [moreStrength, setMoreStrength] = useState('')
 
   // Stock that expires within 90 days (request 219c).
-  const [expiring, setExpiring] = useState<ExpiringBatch[]>([])
+  const [expiring, setExpiring] = useRemembered<ExpiringBatch[]>(auth.staff?.id, EXPIRING_KEY, [])
 
   const staffId = staff?.id
   const reload = useCallback(async () => {
@@ -86,7 +88,7 @@ export default function MedicineListPage() {
     const [fresh, soon] = await Promise.all([loadMedicines(client, staffId), loadExpiring(client)])
     if (fresh) setLines(fresh)
     setExpiring(soon)
-  }, [client, staffId])
+  }, [client, staffId, setExpiring])
 
   useEffect(() => {
     if (auth.status !== 'ready') return

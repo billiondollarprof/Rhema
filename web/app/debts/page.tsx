@@ -23,8 +23,9 @@ import AppShell from '@/components/shell/AppShell'
 import styles from './debts.module.css'
 import DebtView from './_parts/DebtView'
 import { useAuth } from '@/lib/auth/session'
+import { useRemembered } from '@/lib/cache/useRemembered'
 import { useRightPage } from '@/lib/auth/routes'
-import { canSeeDebts, loadDebts, STATE_WORDS, type DebtRow } from '@/lib/debts/debts'
+import { DEBTS_KEY, canSeeDebts, loadDebts, STATE_WORDS, type DebtRow } from '@/lib/debts/debts'
 import { naira } from '@/lib/history/history'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 
@@ -43,14 +44,20 @@ export default function DebtsPage() {
   useRightPage(status, '/debts/')
   const [old, setOld] = useState(false)
   const [search, setSearch] = useState('')
-  const [rows, setRows] = useState<DebtRow[] | null | undefined>(undefined)
+  // The list as last loaded shows at once (request 363). A search is not kept.
+  const [kept, setKept] = useRemembered<DebtRow[] | undefined>(staff?.id, DEBTS_KEY, undefined)
+  const [found, setFound] = useState<DebtRow[] | null | undefined>(undefined)
+  const plain = !old && !search.trim()
+  const rows = plain ? (kept ?? found) : found
   const [openId, setOpenId] = useState<number | null>(null)
   const allowed = Boolean(staff && canSeeDebts(staff))
 
   const load = useCallback(async () => {
     if (!client || !allowed) return
-    setRows(await loadDebts(client, search, old))
-  }, [client, allowed, search, old])
+    const list = await loadDebts(client, search, old)
+    if (list && !old && !search.trim()) setKept(list)
+    setFound(list)
+  }, [client, allowed, search, old, setKept])
 
   // Asked again when the tab or the search changes (a short wait while typing).
   useEffect(() => {

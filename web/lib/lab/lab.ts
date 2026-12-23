@@ -140,9 +140,10 @@ export async function payLabRequest(
     paid_by: mode,
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
-  // "already_paid": somebody else at the desk paid it a moment ago. The
-  // list refreshes and it drops off, so there is nothing to say.
-  if (error || (data !== 'paid' && data !== 'already_paid')) {
+  // Somebody else at the desk paid it a moment ago. It must be said, or both
+  // desks take the money (2026-12-23).
+  if (data === 'already_paid') return 'This was already paid. Nothing was recorded a second time.'
+  if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
   return null
@@ -162,7 +163,8 @@ export async function payLabRequestLines(
     paid_by: mode,
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
-  if (error || (data !== 'paid' && data !== 'already_paid')) {
+  if (data === 'already_paid') return 'This was already paid. Nothing was recorded a second time.'
+  if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
   return null

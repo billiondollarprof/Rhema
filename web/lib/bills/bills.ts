@@ -181,6 +181,10 @@ export async function addBill(
 export const AMOUNT_CHANGED =
   'The amount to pay changed. Tap Take payment again to see the new amount.'
 
+// Paid at another desk a moment ago. Saying "Payment saved" here would let two
+// desks each take the money (found 2026-12-23).
+export const ALREADY_PAID = 'This was already paid. Nothing was recorded a second time.'
+
 export async function payBill(
   client: SupabaseClient,
   billId: number,
@@ -197,8 +201,8 @@ export async function payBill(
   if (Number(now.data.discount ?? 0) !== discount) return AMOUNT_CHANGED
   const { data, error } = await client.rpc('pay_bill', { bill: billId, lines, paid_by: mode })
   if (data === 'voided') return 'The doctor cancelled this bill.'
-  // "already_paid": paid at another desk a moment ago. The list refreshes.
-  if (error || (data !== 'paid' && data !== 'already_paid')) {
+  if (data === 'already_paid') return ALREADY_PAID
+  if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
   return null

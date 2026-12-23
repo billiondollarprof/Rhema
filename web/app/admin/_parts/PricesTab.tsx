@@ -35,8 +35,6 @@ import {
   cardPriceFor,
   CONSULTATION_ITEM,
   decidePrice,
-  loadPriceChanges,
-  loadPrices,
   priceOf,
   standardOn,
   type PriceChange,
@@ -45,34 +43,18 @@ import {
   type Price,
   type PriceKind,
 } from '@/lib/prices/prices'
+import { usePrices } from '@/lib/prices/usePrices'
 
 // "₦2,000" for the eye.
 function nairaWords(amount: number): string {
   return `₦${amount.toLocaleString('en-GB', { maximumFractionDigits: 2 })}`
 }
 
-export default function PricesTab({ client }: { client: SupabaseClient }) {
-  const [prices, setPrices] = useState<Price[] | null>(null)
-  const [changes, setChanges] = useState<PriceChange[]>([])
-
-  // ===== 1. Read the list, and read it again after a change =====
-  async function reload() {
-    setPrices((await loadPrices(client)) ?? [])
-    setChanges((await loadPriceChanges(client)) ?? [])
-  }
-  useEffect(() => {
-    let current = true
-    Promise.all([loadPrices(client), loadPriceChanges(client)]).then(([found, waiting]) => {
-      if (!current) return
-      setPrices(found ?? [])
-      setChanges(waiting ?? [])
-    })
-    return () => {
-      current = false
-    }
-  }, [client])
-
-  if (prices === null) return <p className={styles.muted}>Loading the prices…</p>
+export default function PricesTab({ client, myId }: { client: SupabaseClient; myId: string }) {
+  // ===== 1. The list, and again after a change =====
+  const { lists, reload } = usePrices(client, myId)
+  if (!lists) return <p className={styles.muted}>Loading the prices…</p>
+  const { prices, changes } = lists
 
   const labPrices = prices.filter((price) => price.kind === 'lab_test')
   const drugPrices = prices.filter((price) => price.kind === 'drug')
