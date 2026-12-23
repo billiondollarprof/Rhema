@@ -2454,3 +2454,23 @@ His answers, the same evening (2026-12-23):
 - Discount: "Anyone who prepares bill can put discounts... anyone who can
   prepare bill today, that's just it, can give discount."
 
+Built (2026-12-23), how his words were read:
+- The Front Desk sees each line, the total, the discount and what is left, and
+  picks Cash, POS or Transfer. Take deposit is beside Take payment. A deposit
+  must be less than what is left.
+- Edit bill and the discount on a sent bill: whoever made it, or an admin, until
+  it is paid. The bill says who changed it, and the database keeps what it said
+  before (`bill_edits`). It cannot go below a deposit already paid, and a bill
+  with a deposit cannot be cancelled.
+- A standard price is also taken as it is: laboratory tests, prescribed drugs,
+  the consultation and the card. An admin at the desk may change it. Drugs sold
+  from the patient's page without a prescription are still typed, because one
+  price cannot fit every quantity.
+- A price the Laboratory proposes waits for the admin, however long. Before, it
+  became standard by itself after 72 hours (208).
+- The banner says what is new, never a patient's name, because it shows on every
+  screen. 2 at a time. It opens the thing's own place; X only closes it. What
+  was waiting when the app opened gets no banner, only the counter.
+- "Has left" is on the patient's page, now that the queue is off the Front
+  Desk's Home.
+- The emailed receipt lists the same lines as the printed one.

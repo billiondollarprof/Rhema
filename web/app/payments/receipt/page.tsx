@@ -21,11 +21,11 @@
  * a button beside Print sends this receipt to it, through the Worker
  * (worker/src/receipts.ts), the same way staff invitations go.
  *
- * A bill's payment (request 240, 2026-11-23): the bill's own lines, the
- * total, what was paid now, and for an inpatient still in, what was paid
- * since admission and the balance; then lines for the doctor and the
- * patient to sign, as on the hospital's Discharge / Billing Form. The bill's
- * lines never name a medicine or a test.
+ * A bill's payment (request 240, 2026-11-23): the bill's own lines, once each
+ * (request 365: "just show the things once and the total and the discount",
+ * BillLines.tsx), then lines for the doctor and the patient to sign, as on the
+ * hospital's Discharge / Billing Form. The bill's lines never name a medicine
+ * or a test.
  *
  * Never: show a receipt to anybody but the Front Desk and admins (the
  * database refuses them too), or show the email button when there is no
@@ -37,6 +37,7 @@ import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import Link from 'next/link'
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import BillLines from './BillLines'
 import styles from './receipt.module.css'
 import AppShell from '@/components/shell/AppShell'
 import Logo from '@/components/brand/Logo'
@@ -46,6 +47,7 @@ import {
   PURPOSE_WORDS,
   getPayment,
   latestPayment,
+  paymentRows,
   paymentsOnDay,
   receiptCode,
   emailReceipt,
@@ -55,16 +57,8 @@ import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
 import { BRAND } from '@/lib/brand/brand'
 import PrintBill from '@/components/bills/PrintBill'
-import {
-  billForPayment,
-  balanceWords,
-  billDue,
-  billTotal,
-  discountPercent,
-  loadStatement,
-  type Bill,
-  type Statement,
-} from '@/lib/bills/bills'
+import paper from '@/components/bills/paper.module.css'
+import { billForPayment, loadStatement, type Bill, type Statement } from '@/lib/bills/bills'
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', {
@@ -75,6 +69,9 @@ const when = (iso: string) =>
     hour: '2-digit',
     minute: '2-digit',
   })
+
+// A discount, or what was paid before, comes off: "- ₦500".
+const signedNaira = (amount: number) => (amount < 0 ? `- ${naira(-amount)}` : naira(amount))
 
 function Receipt() {
   const auth = useAuth()
@@ -209,25 +206,25 @@ function Receipt() {
 
         {/* ===== 3. The receipt, as it prints ===== */}
         {payments && payments.length > 0 && patient ? (
-          <article className={`${styles.receipt} lightOnly`}>
-            <header className={styles.letterhead}>
+          <article className={`${paper.receipt} lightOnly`}>
+            <header className={paper.letterhead}>
               <Logo size={64} />
               <div>
                 <h1>{BRAND.name.toUpperCase()}</h1>
                 {BRAND.address ? <p>{BRAND.address}</p> : null}
               </div>
             </header>
-            <div className={styles.redLine} aria-hidden="true" />
+            <div className={paper.redLine} aria-hidden="true" />
 
-            <div className={styles.titleRow}>
+            <div className={paper.titleRow}>
               <h2>Receipt</h2>
-              <div className={styles.receiptNo}>
+              <div className={paper.receiptNo}>
                 <small>Receipt no.</small>
                 <span>{numbers}</span>
               </div>
             </div>
 
-            <dl className={styles.facts}>
+            <dl className={paper.facts}>
               <div>
                 <dt>Patient</dt>
                 <dd>{patient.full_name}</dd>
@@ -243,90 +240,44 @@ function Receipt() {
             </dl>
 
             {bill ? (
-              // ----- A bill: its lines, as on the hospital's form -----
-              <table className={styles.lines}>
+              <BillLines bill={bill} paid={total} statement={statement} />
+            ) : (
+              <table className={paper.lines}>
                 <thead>
                   <tr>
-                    <th>Service</th>
-                    <th>Bill</th>
+                    <th>Item</th>
+                    <th>Amount</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {bill.lines.map((line) => (
-                    <tr key={line.id}>
-                      <td>{line.item}</td>
-                      <td>{naira(line.amount)}</td>
-                    </tr>
-                  ))}
+                  {payments.map((payment) =>
+                    paymentRows(payment).map((line, at) => (
+                      <tr key={`${payment.id}-${at}`}>
+                        <td>
+                          {line.label}
+                          {payments.length > 1 && at === 0 ? (
+                            <small>
+                              {PURPOSE_WORDS[payment.purpose]} ·{' '}
+                              {receiptCode(payment.receipt_number, payment.received_at)} ·{' '}
+                              {MODE_WORDS[payment.mode]}
+                            </small>
+                          ) : null}
+                        </td>
+                        <td>{signedNaira(Number(line.amount))}</td>
+                      </tr>
+                    )),
+                  )}
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td>Total</td>
-                    <td>{naira(billTotal(bill))}</td>
+                    <td>Total paid</td>
+                    <td>{naira(total)}</td>
                   </tr>
-                  {bill.discount > 0 ? (
-                    <>
-                      <tr>
-                        <td>Discount ({discountPercent(bill.discount, billTotal(bill))}%)</td>
-                        <td>- {naira(bill.discount)}</td>
-                      </tr>
-                      <tr>
-                        <td>To pay</td>
-                        <td>{naira(billDue(bill))}</td>
-                      </tr>
-                    </>
-                  ) : null}
-                  {statement ? (
-                    <tr>
-                      <td>Paid since admission (deposits too)</td>
-                      <td>{naira(Number(statement.paid ?? 0))}</td>
-                    </tr>
-                  ) : null}
-                  {statement ? (
-                    <tr>
-                      <td>Balance</td>
-                      <td>{balanceWords(Number(statement.balance ?? 0), naira)}</td>
-                    </tr>
-                  ) : null}
                 </tfoot>
               </table>
-            ) : null}
+            )}
 
-            <table className={styles.lines}>
-              <thead>
-                <tr>
-                  <th>{bill ? 'Paid now' : 'Item'}</th>
-                  <th>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment) =>
-                  payment.lines.map((line, at) => (
-                    <tr key={`${payment.id}-${at}`}>
-                      <td>
-                        {line.label}
-                        {payments.length > 1 && at === 0 ? (
-                          <small>
-                            {PURPOSE_WORDS[payment.purpose]} ·{' '}
-                            {receiptCode(payment.receipt_number, payment.received_at)} ·{' '}
-                            {MODE_WORDS[payment.mode]}
-                          </small>
-                        ) : null}
-                      </td>
-                      <td>{naira(Number(line.amount))}</td>
-                    </tr>
-                  )),
-                )}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td>Total paid</td>
-                  <td>{naira(total)}</td>
-                </tr>
-              </tfoot>
-            </table>
-
-            <dl className={styles.facts}>
+            <dl className={paper.facts}>
               {payments.length === 1 ? (
                 <div>
                   <dt>Paid by</dt>
@@ -344,12 +295,12 @@ function Receipt() {
             </dl>
             {bill ? (
               // Signed by the doctor and the patient, as on the paper form.
-              <div className={styles.signatures}>
+              <div className={paper.signatures}>
                 <span>Signed: Doctor</span>
                 <span>Patient</span>
               </div>
             ) : null}
-            <p className={styles.thanks}>Thank you.</p>
+            <p className={paper.thanks}>Thank you.</p>
           </article>
         ) : null}
       </div>

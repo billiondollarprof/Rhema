@@ -10,10 +10,10 @@
  * The total shown here is only for the eye. The database adds up the same
  * lines itself, so what is saved is always the true sum.
  *
- * A line the doctor priced (request 235) shows filled in, marked Doctor's
- * price. It is a suggestion: the Front Desk can change it (request 239,
- * 2026-11-22: "A set price only acts as a suggestion not a blocker or a
- * must").
+ * A line with a price the doctor set, or the admin's standard price, shows as
+ * it is and cannot be changed (request 365, 2026-12-23, instead of 239: "only
+ * someone who has admin access can change price"). The database checks too. A
+ * line with neither is typed.
  *
  * Never: send a total of our own; send the lines and let the database add.
  */
@@ -40,6 +40,7 @@ export default function PriceForm({
   prices = [],
   notes = [],
   fromDoctor = [],
+  locked = [],
 }: {
   // Keeps each box's label tied to its own box when several forms are open.
   formId: string
@@ -48,14 +49,14 @@ export default function PriceForm({
   save: (lines: Line[], mode: PaymentMode) => Promise<string | null>
   onCancel: () => void
   onDone: () => void
-  // The price list's amount for each line, filled in (Settings, 2026-11-16).
-  // The Front Desk can still change it. Missing lines start empty.
+  // The amount for each line, filled in. Missing lines start empty.
   prices?: (number | undefined)[]
   // A word under a line, such as "New price, not yet approved" (request 208).
   notes?: (string | undefined)[]
-  // Lines the doctor priced (request 235): filled in and marked, and still
-  // open to change (request 239).
+  // Lines the doctor priced (request 235), marked so.
   fromDoctor?: boolean[]
+  // Lines whose price is set: shown, not typed (request 365).
+  locked?: boolean[]
 }) {
   const [typed, setTyped] = useState<string[]>(
     labels.map((_, at) => (prices[at] ? String(prices[at]) : '')),
@@ -85,28 +86,34 @@ export default function PriceForm({
       {/* ----- A price for each line ----- */}
       {labels.map((label, at) => (
         <div key={label + at} className={styles.priceLine}>
-          <label htmlFor={`${formId}-${at}`}>{label}</label>
-          <div className={styles.money}>
-            <span aria-hidden="true">₦</span>
-            <input
-              id={`${formId}-${at}`}
-              inputMode="decimal"
-              placeholder="e.g. 2,000"
-              aria-invalid={
-                typed[at].trim() !== '' && !(amounts[at] > 0 && amounts[at] < 100000000)
-                  ? 'true'
-                  : undefined
-              }
-              value={typed[at]}
-              autoFocus={at === 0 && !fromDoctor[at]}
-              onChange={(event) => {
-                const value = event.target.value.replace(/[^\d.,\s]/g, '')
-                setTyped((all) => all.map((old, index) => (index === at ? value : old)))
-              }}
-            />
-          </div>
+          <label htmlFor={locked[at] ? undefined : `${formId}-${at}`}>{label}</label>
+          {locked[at] ? (
+            <b className={styles.setPrice}>{naira(amounts[at])}</b>
+          ) : (
+            <div className={styles.money}>
+              <span aria-hidden="true">₦</span>
+              <input
+                id={`${formId}-${at}`}
+                inputMode="decimal"
+                placeholder="e.g. 2,000"
+                aria-invalid={
+                  typed[at].trim() !== '' && !(amounts[at] > 0 && amounts[at] < 100000000)
+                    ? 'true'
+                    : undefined
+                }
+                value={typed[at]}
+                autoFocus={at === 0 && !prices[at]}
+                onChange={(event) => {
+                  const value = event.target.value.replace(/[^\d.,\s]/g, '')
+                  setTyped((all) => all.map((old, index) => (index === at ? value : old)))
+                }}
+              />
+            </div>
+          )}
           {fromDoctor[at] ? (
             <small className={styles.muted}>Doctor&apos;s price</small>
+          ) : locked[at] ? (
+            <small className={styles.muted}>Standard price</small>
           ) : notes[at] ? (
             <small className={styles.muted}>{notes[at]}</small>
           ) : null}

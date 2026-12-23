@@ -27,6 +27,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import styles from './notifications.module.css'
 import AppShell from '@/components/shell/AppShell'
 import Icon from '@/components/shell/Icon'
+import BillsCard from '@/components/work/BillsCard'
 import LabCard from '@/components/work/LabCard'
 import PharmacyCard from '@/components/work/PharmacyCard'
 import { markAnnouncementRead, markRead } from '@/lib/messages/messages'
@@ -44,6 +45,7 @@ import { onChange } from '@/lib/live/changes'
 const PAYMENT_NOTICES: Record<string, string> = {
   'pay-tests': 'Lab tests to pay for.',
   'pay-drugs': 'Drugs to pay for.',
+  'pay-bills': 'Bills to pay.',
 }
 
 // The fresh notices, and any payment notice still unfolded, in its old place.
@@ -157,6 +159,9 @@ export default function NotificationsPage() {
               {unfolded ? (
                 <div id={`notice-${notice.key}`} className={styles.inside}>
                   {notice.card === 'lab' ? <LabCard client={client} staff={staff} bare /> : null}
+                  {notice.card === 'bills' ? (
+                    <BillsCard client={client} staff={staff} bare />
+                  ) : null}
                   {notice.card === 'pharmacy' ? (
                     <PharmacyCard client={client} staff={staff} bare />
                   ) : null}

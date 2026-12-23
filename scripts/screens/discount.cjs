@@ -3,6 +3,7 @@
  * Why: request 356. It is money, so the percentage, the amount to pay, the
  * printed bill and the payment must all agree, also when the discount changes
  * while the Front Desk has Take payment open.
+ * The maker does the same on their own bill since request 365 (bills.cjs).
  * How: an admin gives, changes and removes a discount; the Front Desk sees,
  * prints and takes the payment.
  * Needs scripts/screens/serve.sh running. Made up data only.
@@ -57,9 +58,13 @@ const bill = () => ({
         db.discount = Number(a.amount)
         return JSON.parse('"saved"')
       },
-      'rpc/pay_bill': (r) => {
-        sent.push(r.postDataJSON())
-        return JSON.parse('"paid"')
+      'rpc/bill_to_pay': () => 45000 - db.discount,
+      'rpc/pay_bill_if_same': (r) => {
+        const a = r.postDataJSON()
+        // The database compares the amount while it holds the bill.
+        if (a.amount_due !== 45000 - db.discount) return 'changed'
+        sent.push(a)
+        return 'paid'
       },
     })
     await p.goto('http://127.0.0.1:3100' + url)
@@ -159,9 +164,7 @@ const bill = () => ({
       await p.getByRole('button', { name: /^Record payment/ }).click()
       await p.waitForTimeout(500)
       const paid = sent.find((one) => JSON.stringify(one).includes('amount'))
-      const sum = JSON.stringify(paid ?? {})
-        .match(/"amount":\d+/g)
-        ?.reduce((all, one) => all + Number(one.slice(9)), 0)
+      const sum = paid?.amount_due
       ok(sum === 45000 - after, `opened again: ${due} recorded (${sum})`)
       await p.context().close()
     }
@@ -187,9 +190,11 @@ const bill = () => ({
     await mockSupabase(p, {
       'rest/v1/bills': (r) => ((r.headers().accept || '').includes('object') ? row() : [row()]),
       'rpc/bill_statement': stay,
-      'rpc/pay_bill': (r) => {
+      'rpc/bill_to_pay': () => balance,
+      'rpc/pay_bill_if_same': (r) => {
+        if (r.postDataJSON().amount_due !== balance) return 'changed'
         paid.push(r.postDataJSON())
-        return JSON.parse('"paid"')
+        return 'paid'
       },
     })
     await p.goto('http://127.0.0.1:3100/')
@@ -220,7 +225,8 @@ const bill = () => ({
     await mockSupabase(p, {
       'rest/v1/bills': (r) =>
         (r.headers().accept || '').includes('object') ? bill() : paidElsewhere ? [] : [bill()],
-      'rpc/pay_bill': () => {
+      'rpc/bill_to_pay': 45000,
+      'rpc/pay_bill_if_same': () => {
         paidElsewhere = true
         return JSON.parse('"already_paid"')
       },
@@ -246,6 +252,7 @@ const bill = () => ({
     let asked = null
     await mockSupabase(p, {
       'rest/v1/bills': (r) => ((r.headers().accept || '').includes('object') ? bill() : [bill()]),
+      'rpc/bill_to_pay': 44000,
       'rpc/pay_bill_if_same': (r) => {
         asked = r.postDataJSON()
         return JSON.parse('"changed"')

@@ -1063,7 +1063,7 @@ begin
         when what = 'lab_test' then private.standard_price('lab_test', line ->> 'label')
         when what = 'drugs' then null
         when what = 'consultation' then private.standard_price('consultation', line ->> 'label')
-        when what = 'registration_card' and lower(trim(line ->> 'label')) = 'registration card'
+        when what = 'registration_card' and lower(trim(line ->> 'label')) in ('registration card', 'card')
           then private.card_price(patient)
       end as amount
     ) fixed

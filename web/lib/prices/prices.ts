@@ -3,8 +3,8 @@
  *
  * Why: Anthony, 2026-11-16 (requests 197 and 201). The admin keeps one
  * price for the card, the consultation and each lab test. The Front Desk
- * sees the price filled in when it takes a payment and can still change it
- * for one patient.
+ * takes that price as it is (request 365, 2026-12-23: "only someone who has
+ * admin access can change price and can set price").
  *
  * Only an admin can change a price: the database function set_price checks
  * (supabase/migrations/20261116072103_price_list.sql). The screens only ask.
@@ -88,8 +88,8 @@ export function amountWrong(typed: string | undefined | null): boolean {
 }
 
 // ===== 4. Lab test prices the Laboratory proposed (request 208) =====
-// A proposal waits for the admin. After 72 hours with no answer it becomes
-// standard on its own (the backup job runs it every 2 hours).
+// A proposal waits for the admin, however long (request 365, instead of the
+// 72 hours of 208).
 export type PriceChange = {
   id: number
   item: string
@@ -146,11 +146,6 @@ export async function decidePrice(
   return 'That could not be saved. Check the internet and try again.'
 }
 
-// When a waiting price becomes standard on its own: 72 hours after it was sent.
-export function standardOn(change: PriceChange): Date {
-  return new Date(new Date(change.proposed_at).getTime() + 72 * 60 * 60 * 1000)
-}
-
 // ===== My own prices (request 235, part 2, 2026-11-22) =====
 // The doctor or matron sets the price of each drug and test. Their last
 // price for each one is kept, to fill in next time ("so that particular
@@ -172,9 +167,9 @@ export function myPriceOf(mine: MyPrice[], kind: MyPrice['kind'], key: string): 
   return mine.find((one) => one.kind === kind && one.item === key)?.amount
 }
 
-// ===== Standard prices from a doctor or the matron (request 236) =====
-// "Make these the standard prices?" after sending: they fill in for everybody
-// next time. Answers the words to show when it did not go.
+// ===== Standard prices, by an admin only (requests 236, 365) =====
+// "Make these the standard prices?" after an admin sends: they fill in for
+// everybody next time. Answers the words to show when it did not go.
 export type StandardPrice = {
   kind: 'drug' | 'lab_test' | 'procedure'
   item: string
@@ -187,6 +182,6 @@ export async function makeStandardPrices(
 ): Promise<string | null> {
   const { error } = await client.rpc('make_standard_prices', { prices })
   if (!error) return null
-  if (error.code === '42501') return 'Only a doctor, the matron or an admin sets standard prices.'
+  if (error.code === '42501') return 'Only an admin sets standard prices.'
   return 'The prices could not be saved. Check the internet and try again.'
 }

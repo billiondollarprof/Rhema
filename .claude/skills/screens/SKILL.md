@@ -96,6 +96,8 @@ looking without a real database, so no patient data can reach a picture.
    only an option that was already chosen is fine.
    After a change to the bill, read the paper it prints too:
    `node scripts/screens/printbill.cjs`
+   After a change to who may do what with a bill, a deposit, a discount, a
+   receipt or the banner: `node scripts/screens/bills.cjs`
 2c. **Ask what is missing.** Anthony, 2026-11-02: "There are certain
    things that I might not remember to include... you should know that,
    oh, we'll probably need this thing... for easy flow. Without clutter."
@@ -156,3 +158,7 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-23: every small change was checked on every screen. It took a long time and
   found no fault in the app that day. Now: what changed while working,
   everything once before the go-live. `ONLY=` works for all five.
+- 2026-12-23: new `bills.cjs` (request 365) signs in as each role and presses
+  every rule about a bill. A picture also showed white words on pale blue on
+  the discount button just tapped: look at a pressed button while the pointer
+  is still on it.

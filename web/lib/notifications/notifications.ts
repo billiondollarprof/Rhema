@@ -10,7 +10,7 @@
  *   - messages to your room not read yet, per room
  *   - announcements you have not tapped Got it on
  *   - lab results ready for tests you asked for
- *   - work waiting for your role: tests to pay for and drugs to pay for
+ *   - work waiting for your role: bills, tests and drugs to pay for
  *     (Front Desk), tests sent to the Lab or paid (Laboratory), prescriptions
  *     sent to the Pharmacy or paid (Pharmacy)
  *   - patients waiting in your room (doctors, nurses, matron, Lab, Pharmacy)
@@ -59,6 +59,7 @@ import {
   listAwaitingPayment as drugsAwaitingPayment,
   type Prescription,
 } from '../pharmacy/pharmacy'
+import { listBills } from '../bills/bills'
 import { when } from '../record/record'
 import { loadOpenQueue } from '../queue/queue'
 import { knownMedicines, loadMedicines } from '../medicines/medicines'
@@ -87,13 +88,13 @@ export type Notice = {
   count: number
   words: string
   items: NoticeItem[]
-  card?: 'lab' | 'pharmacy'
+  card?: 'lab' | 'pharmacy' | 'bills'
   info?: boolean
 }
 
 const many = (count: number, one: string, more: string) => `${count} ${count === 1 ? one : more}`
 
-function patientWords(row: { patient: { full_name: string; patient_number: string } | null }) {
+function patientWords(row: { patient?: { full_name: string; patient_number: string } | null }) {
   return row.patient ? `${row.patient.full_name} · ${row.patient.patient_number}` : 'Patient'
 }
 
@@ -135,6 +136,7 @@ export async function loadNotices(client: SupabaseClient, staff: StaffMember): P
     ready,
     testsToPay,
     drugsToPay,
+    billsToPay,
     testsToDo,
     toDispense,
     dispensed,
@@ -148,6 +150,7 @@ export async function loadNotices(client: SupabaseClient, staff: StaffMember): P
     listMyReadyResults(client, staff.id).then((found) => found ?? []),
     payer ? listAwaitingPayment(client).then((found) => found ?? []) : empty,
     payer ? drugsAwaitingPayment(client).then((found) => found ?? []) : empty,
+    payer ? listBills(client, { toPay: true }).then((found) => found ?? []) : empty,
     staff.role === 'laboratory' ? listAwaitingTest(client).then((found) => found ?? []) : empty,
     staff.role === 'pharmacy' ? listAwaitingDispense(client).then((found) => found ?? []) : empty,
     // The person who prescribed hears it was dispensed (request 241: anybody
@@ -259,6 +262,22 @@ export async function loadNotices(client: SupabaseClient, staff: StaffMember): P
   }
 
   // ----- d. Work waiting for my role -----
+  // Bills from doctors (request 365).
+  if (billsToPay.length) {
+    notices.push({
+      key: 'pay-bills',
+      card: 'bills',
+      count: billsToPay.length,
+      words: `${many(billsToPay.length, 'bill is', 'bills are')} waiting for payment.`,
+      items: billsToPay.map((bill) => ({
+        key: `bill-${bill.id}`,
+        title: patientWords(bill),
+        detail: bill.lines.map((line) => line.item).join(', '),
+        time: when(bill.created_at),
+        action: { label: 'Take payment', href: '/#bills' },
+      })),
+    })
+  }
   if (testsToPay.length) {
     notices.push({
       key: 'pay-tests',

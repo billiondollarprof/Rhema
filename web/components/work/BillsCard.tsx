@@ -9,19 +9,15 @@
  *                         (Anthony, 2026-11-22: "let everyone see the
  *                         bill"): Not paid yet or Paid. The Front Desk takes
  *                         payment here too; the person who made a bill can
- *                         cancel it before it is paid.
+ *                         edit or cancel it before it is paid.
+ *   Notifications         the bills to pay, inside their notice (request 365).
  *
  * Why: the director's voice note and Anthony, 2026-11-21 and 22 (request
  * 235, part 3). A bill never expires.
  *
- * Each line's amount is the doctor's, filled in. The Front Desk can change
- * it before taking payment (request 239, 2026-11-22: "A set price only acts
- * as a suggestion"). The bill itself stays as the doctor wrote it.
- *
- * An inpatient's bill (request 240, 2026-11-23): Take payment first reads
- * the stay's statement and asks for the Balance (the stay's bills less the
- * deposits and payments since admission), which the Front Desk can still
- * change. When the deposits already cover it, it says so.
+ * The amounts are the doctor's and the Front Desk cannot change them (request
+ * 365, 2026-12-23, instead of 239). One bill, and what each person may do on
+ * it, is in bills/BillEntry.tsx.
  *
  * Never: take payment from anybody but the Front Desk (the database checks).
  */
@@ -30,45 +26,28 @@
 import Link from 'next/link'
 import { useCallback, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import PriceForm from './PriceForm'
+import BillEntry from './bills/BillEntry'
 import { ClosedLines, useClosedWhilePaying } from './useClosedWhilePaying'
 import styles from './work.module.css'
-import PinWindow from '@/components/confirm/PinWindow'
 import type { StaffMember } from '@/lib/auth/session'
 import { setsPrices, takesPayments } from '@/lib/auth/roles'
 import { recall, remember } from '@/lib/cache/memory'
 import { useRefresh } from '@/lib/live/useRefresh'
-import { waitedSince } from '@/lib/patients/age'
-import { naira, type PaymentMode } from '@/lib/lab/lab'
-import StayPill from '@/components/stay/StayPill'
-import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
-import {
-  ALREADY_PAID,
-  AMOUNT_CHANGED,
-  CANCELLED,
-  billDue,
-  billTotal,
-  discountPercent,
-  listBills,
-  loadStatement,
-  payBill,
-  setDiscount,
-  voidBill,
-  type Bill,
-  type Statement,
-  whyClosed,
-} from '@/lib/bills/bills'
+import { listBills, whyClosed, type Bill } from '@/lib/bills/bills'
 
 // ===== 1. The card =====
 export default function BillsCard({
   client,
   staff,
   patientId,
+  bare = false,
 }: {
   client: SupabaseClient
   staff: StaffMember
   // On a patient's page: that patient's bills, for everybody.
   patientId?: number
+  // Inside a notice: no frame and no heading, the notice is the heading.
+  bare?: boolean
 }) {
   const canPay = takesPayments(staff)
   // Home is for the Front Desk only.
@@ -99,15 +78,23 @@ export default function BillsCard({
   // Now, every 30 seconds, and at once when anything is saved.
   useRefresh(client, shown, load)
 
-  // Nothing to show: no card at all, so the page stays quiet.
+  // A deposit or a payment closes a bill, so the list may be empty with
+  // something still to say. Nothing to show: no card, so the page stays quiet.
   if (!shown || !bills || (bills.length === 0 && !paidFor && closed.length === 0)) return null
 
   return (
-    <div className={patientId ? `${styles.bare} ${styles.inPatient}` : styles.card} id="bills">
-      <h3>
-        {patientId ? 'Bills' : 'Bills to pay'}
-        {!patientId && bills.length ? <span className={styles.count}>{bills.length}</span> : null}
-      </h3>
+    <div
+      className={
+        bare ? styles.bare : patientId ? `${styles.bare} ${styles.inPatient}` : styles.card
+      }
+      id={bare ? undefined : 'bills'}
+    >
+      {bare ? null : (
+        <h3>
+          {patientId ? 'Bills' : 'Bills to pay'}
+          {!patientId && bills.length ? <span className={styles.count}>{bills.length}</span> : null}
+        </h3>
+      )}
       {/* Straight after a payment: its receipt, one tap away. */}
       {paidFor ? (
         <div className={styles.paidBar}>
@@ -128,7 +115,9 @@ export default function BillsCard({
             canPay={canPay}
             seesStay={canPay || setsPrices(staff)}
             mine={bill.created_by === staff.id}
-            isAdmin={Boolean(staff.can_admin)}
+            canChange={
+              Boolean(staff.can_admin) || (bill.created_by === staff.id && setsPrices(staff))
+            }
             onDone={load}
             onPaying={(now) => watch(bill, now)}
             onUnsure={() => unsure(bill)}
@@ -143,328 +132,6 @@ export default function BillsCard({
             }}
           />
         ))}
-      </div>
-    </div>
-  )
-}
-
-// ===== 2. One bill =====
-function BillEntry({
-  client,
-  bill,
-  onHome,
-  canPay,
-  seesStay,
-  mine,
-  isAdmin,
-  onDone,
-  onPaying,
-  onUnsure,
-  onClosed,
-  onPaid,
-}: {
-  client: SupabaseClient
-  bill: Bill
-  onHome: boolean
-  canPay: boolean
-  // May read what the stay cost and paid, as the database decides it.
-  seesStay: boolean
-  mine: boolean
-  // An admin may give a discount on a bill not paid yet (request 356).
-  isAdmin: boolean
-  // Loads the bills again, and is finished when the new ones show.
-  onDone: () => Promise<unknown>
-  // Told when Take payment opens and closes.
-  onPaying: (open: boolean) => void
-  // Told when a payment was sent and no clear answer came back.
-  onUnsure: () => void
-  onClosed: (why: string) => void
-  onPaid: (patientId: number) => void
-}) {
-  // The discount when Take payment was opened; null when it is not open. If an
-  // admin changes the discount meanwhile, the form closes, because the amounts
-  // in it are the old ones.
-  const [payingWith, setPayingWith] = useState<number | null>(null)
-  const paying = payingWith !== null && payingWith === bill.discount
-  const discountChanged = payingWith !== null && payingWith !== bill.discount
-  const [asking, setAsking] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-  const open = bill.status === 'awaiting_payment'
-  // An inpatient's bill: the stay's statement, read when Take payment opens.
-  const [statement, setStatement] = useState<Statement | null>(null)
-  const [reading, setReading] = useState(false)
-
-  function openForm(discount: number) {
-    onPaying(true)
-    setPayingWith(discount)
-  }
-  function closeForm() {
-    onPaying(false)
-    setPayingWith(null)
-  }
-
-  async function startPaying() {
-    setProblem(null)
-    const discount = bill.discount
-    if (!bill.admission_id) {
-      openForm(discount)
-      return
-    }
-    setReading(true)
-    const found = await loadStatement(client, bill.patient_id)
-    setReading(false)
-    if (!found) {
-      setProblem('The stay could not be read. Check the internet and try again.')
-      return
-    }
-    setStatement(found.admitted && found.admission_id === bill.admission_id ? found : null)
-    openForm(discount)
-  }
-  const balance = statement ? Number(statement.balance ?? 0) : null
-
-  // Records the payment only if the amount is still the right one. For a stay,
-  // the balance is read again: another bill's discount or a deposit taken at
-  // another desk changes it while this form is open. If the amount changed,
-  // the form closes, the bills load again, and nothing is recorded.
-  async function pay(lines: { label: string; amount: number }[], mode: PaymentMode) {
-    let answer: string | null = null
-    // From here this function says what happened, not the list.
-    onPaying(false)
-    if (statement) {
-      const now = await loadStatement(client, bill.patient_id)
-      if (!now) {
-        onPaying(true)
-        return 'The payment could not be saved. Check the internet and try again.'
-      }
-      const same =
-        now.admission_id === statement.admission_id && Number(now.balance ?? 0) === balance
-      // Paid at another desk also changes the balance: say that, if so.
-      if (!same) answer = (await whyClosed(client, bill.id)) ?? AMOUNT_CHANGED
-    }
-    answer ??= await payBill(client, bill.id, lines, mode, bill.discount, balance ?? billDue(bill))
-    if (answer === AMOUNT_CHANGED || answer === ALREADY_PAID || answer === CANCELLED) {
-      closeForm()
-      if (answer === AMOUNT_CHANGED) setProblem(answer)
-      else onClosed(answer)
-      await onDone()
-    } else if (answer) onUnsure()
-    return answer
-  }
-
-  // The stay's amounts for the printed bill, read when Print is tapped. A
-  // stay that has ended has no balance to show.
-  async function readStay(): Promise<StayPaper | null | undefined> {
-    const found = await loadStatement(client, bill.patient_id)
-    if (!found) return undefined
-    if (!found.admitted || found.admission_id !== bill.admission_id) return null
-    return {
-      paid: Number(found.paid ?? 0),
-      otherBills: Number(found.billed ?? 0) - billDue(bill),
-      balance: Number(found.balance ?? 0),
-    }
-  }
-  // Only while the bill is unpaid (after that, the receipt shows the money),
-  // and only for the people the database lets read the stay's bill.
-  const showsStay = open && Boolean(bill.admission_id) && seesStay
-
-  return (
-    <div className={styles.entry}>
-      <div className={styles.entryTop}>
-        <div>
-          {onHome ? (
-            <>
-              <b>{bill.patient?.full_name ?? 'Patient'}</b>
-              <StayPill client={client} patientId={bill.patient_id} />
-              <small>{bill.patient?.patient_number}</small>
-            </>
-          ) : (
-            <b>{naira(billDue(bill))}</b>
-          )}
-          <small>
-            {bill.lines.map((line) => `${line.item} ${naira(line.amount)}`).join(' · ')}
-          </small>
-          {bill.discount > 0 ? (
-            <small>
-              Total {naira(billTotal(bill))} · discount {naira(bill.discount)} (
-              {discountPercent(bill.discount, billTotal(bill))}%) ·{' '}
-              <b>To pay {naira(billDue(bill))}</b>
-            </small>
-          ) : onHome ? (
-            <small>Total {naira(billTotal(bill))}</small>
-          ) : null}
-          <small>
-            By {bill.maker?.full_name ?? 'staff'} · {waitedSince(bill.created_at)} ago
-          </small>
-          {bill.note ? <small className={styles.note}>Note: {bill.note}</small> : null}
-        </div>
-      </div>
-
-      <div className={styles.entryButtons}>
-        {open ? <span className={styles.waitingPay}>Not paid yet</span> : <span>Paid</span>}
-        {open && canPay && !paying ? (
-          <button
-            className={`${styles.button} ${styles.primary}`}
-            disabled={reading}
-            onClick={startPaying}
-          >
-            Take payment
-          </button>
-        ) : null}
-        <PrintBill
-          className={styles.button}
-          paper={{
-            patientName: bill.patient?.full_name ?? 'Patient',
-            patientNumber: bill.patient?.patient_number,
-            lines: bill.lines.map((line) => ({ item: line.item, amount: line.amount })),
-            discount: bill.discount,
-            billNo: bill.id,
-            at: bill.created_at,
-          }}
-          readStay={showsStay ? readStay : undefined}
-        />
-        {open && mine && !asking ? (
-          <button className={styles.button} onClick={() => setAsking(true)}>
-            Cancel bill
-          </button>
-        ) : null}
-      </div>
-
-      {open && isAdmin ? <DiscountBox client={client} bill={bill} onDone={onDone} /> : null}
-
-      {/* Cancel asks once, in a floating window with the PIN (request 334), so a slip of the finger changes nothing. */}
-      {asking ? (
-        <PinWindow
-          title="Cancel this bill?"
-          why="It is marked cancelled and can no longer be paid. It stays on record, with your name."
-          action="Yes, cancel it"
-          danger
-          keepWords="Keep it"
-          run={(pin) => voidBill(client, bill.id, pin)}
-          onDone={() => {
-            setAsking(false)
-            onDone()
-          }}
-          onCancel={() => setAsking(false)}
-        />
-      ) : null}
-
-      {problem ? <p className={styles.muted}>{problem}</p> : null}
-      {open && discountChanged ? (
-        <p className={styles.muted} role="alert">
-          {AMOUNT_CHANGED}
-        </p>
-      ) : null}
-      {paying && statement ? (
-        <p className={styles.muted}>
-          This stay: billed {naira(Number(statement.billed ?? 0))} · paid since admission{' '}
-          {naira(Number(statement.paid ?? 0))} · <b>balance {naira(balance ?? 0)}</b>
-        </p>
-      ) : null}
-      {paying && statement && (balance ?? 0) <= 0 ? (
-        <p className={styles.muted}>
-          The deposits already cover this bill
-          {(balance ?? 0) < 0 ? `, with ${naira(-(balance ?? 0))} over` : ''}. Nothing to take.
-        </p>
-      ) : null}
-      {paying && statement && (balance ?? 0) > 0 ? (
-        // An inpatient: the balance, which the Front Desk may change.
-        <PriceForm
-          formId={`bill-${bill.id}`}
-          labels={['Balance']}
-          prices={[balance ?? 0]}
-          save={pay}
-          onCancel={closeForm}
-          onDone={() => {
-            closeForm()
-            onPaid(bill.patient_id)
-          }}
-        />
-      ) : null}
-      {paying && !statement ? (
-        // The doctor's amounts filled in; the Front Desk may change them.
-        <PriceForm
-          formId={`bill-${bill.id}`}
-          labels={bill.discount > 0 ? ['After the discount'] : bill.lines.map((line) => line.item)}
-          prices={bill.discount > 0 ? [billDue(bill)] : bill.lines.map((line) => line.amount)}
-          fromDoctor={bill.discount > 0 ? [true] : bill.lines.map(() => true)}
-          save={pay}
-          onCancel={closeForm}
-          onDone={() => {
-            closeForm()
-            onPaid(bill.patient_id)
-          }}
-        />
-      ) : null}
-    </div>
-  )
-}
-
-// ===== 3. The discount box (an admin, a bill not paid yet) =====
-// Typed in Naira; the share of the total shows beside it. Save puts it on the
-// bill, Remove puts the full amount back (request 356).
-function DiscountBox({
-  client,
-  bill,
-  onDone,
-}: {
-  client: SupabaseClient
-  bill: Bill
-  onDone: () => void
-}) {
-  const total = billTotal(bill)
-  const [typed, setTyped] = useState(bill.discount > 0 ? String(bill.discount) : '')
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-  const amount = Number(typed.replace(/[^0-9.]/g, '')) || 0
-  const tooMuch = amount >= total
-  const same = amount === bill.discount
-
-  async function save(value: number) {
-    setBusy(true)
-    setProblem(null)
-    const answer = await setDiscount(client, bill.id, value)
-    setBusy(false)
-    if (answer) {
-      setProblem(answer)
-      return
-    }
-    if (value === 0) setTyped('')
-    onDone()
-  }
-
-  return (
-    <div className={styles.discountBox}>
-      <label htmlFor={`discount-${bill.id}`}>Discount (₦)</label>
-      <input
-        id={`discount-${bill.id}`}
-        className={styles.discountInput}
-        inputMode="decimal"
-        value={typed}
-        placeholder="0"
-        onChange={(event) => setTyped(event.target.value)}
-      />
-      <span className={styles.muted}>
-        {amount > 0 && !tooMuch
-          ? `${discountPercent(amount, total)}% of ${naira(total)}. To pay ${naira(total - amount)}`
-          : `Total ${naira(total)}`}
-      </span>
-      {tooMuch ? (
-        <small className={styles.muted}>The discount must be less than the total.</small>
-      ) : null}
-      {problem ? <small className={styles.muted}>{problem}</small> : null}
-      <div className={styles.entryButtons}>
-        <button
-          className={`${styles.button} ${styles.primary}`}
-          disabled={busy || tooMuch || same}
-          onClick={() => void save(amount)}
-        >
-          Save discount
-        </button>
-        {bill.discount > 0 ? (
-          <button className={styles.button} disabled={busy} onClick={() => void save(0)}>
-            Remove discount
-          </button>
-        ) : null}
       </div>
     </div>
   )

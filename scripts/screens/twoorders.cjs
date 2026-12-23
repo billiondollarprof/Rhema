@@ -265,7 +265,9 @@ async function checkRetry(browser) {
     await page.clock.runFor(3000)
     await page.waitForTimeout(20)
   }
-  ok(reads <= 8, `not readable for 2 minutes: ${reads} tries`)
+  // The card's own 8, and one each 30 seconds for the red counter, which
+  // counts bills too since request 365.
+  ok(reads <= 12, `not readable for 2 minutes: ${reads} tries`)
   await context.close()
 }
 

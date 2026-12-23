@@ -368,6 +368,7 @@ export default function PatientDetail({
           staffId={staffId}
           category={patient.category}
           inpatient={Boolean(stay)}
+          isAdmin={Boolean(staff?.can_admin)}
         />
       ) : null}
 

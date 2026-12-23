@@ -180,6 +180,7 @@ export default function LabCard({
             key={request.id}
             client={client}
             view={view}
+            isAdmin={Boolean(staff.can_admin)}
             request={request}
             onDone={() => void load()}
             onPaying={(open) => watch(request, open)}
@@ -205,6 +206,7 @@ export default function LabCard({
 function LabEntry({
   client,
   view,
+  isAdmin,
   request,
   onDone,
   onPaying,
@@ -214,6 +216,8 @@ function LabEntry({
 }: {
   client: SupabaseClient
   view: View
+  // An admin may change a set price (request 365).
+  isAdmin: boolean
   request: LabRequest
   onDone: () => void
   // Told when Take payment opens and closes.
@@ -398,12 +402,17 @@ function LabEntry({
         <PriceForm
           formId={`lab-${request.id}`}
           labels={request.tests}
-          // The doctor's price first (request 235), which the Front Desk
-          // may change (request 239); else the list.
+          // The doctor's price first (request 235), else the standard one. A
+          // set price is taken as it is (request 365).
           prices={request.tests.map((test) =>
             request.prices?.[test] ? Number(request.prices[test]) : lineFor(test).price,
           )}
           fromDoctor={request.tests.map((test) => Boolean(request.prices?.[test]))}
+          locked={request.tests.map(
+            (test) =>
+              !isAdmin &&
+              Boolean(request.prices?.[test] || priceOf(prices, 'lab_test', test) !== undefined),
+          )}
           notes={request.tests.map((test) => lineFor(test).note)}
           save={pay}
           onCancel={closeForm}

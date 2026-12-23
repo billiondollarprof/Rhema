@@ -189,7 +189,7 @@ module.exports = [
     roomId: 2,
     extra: { 'rpc/bill_statement': STATEMENT },
     press: 'Preview',
-    mustSee: ['Receipt preview', 'Paid since admission', 'Balance', 'Send bill'],
+    mustSee: ['Bill preview', 'RMC-000001', 'Paid since admission', 'Balance', 'Send bill'],
   },
   // The Pharmacy dispenses from the chart.
   {
@@ -255,9 +255,9 @@ module.exports = [
   {
     path: '/patients/?p=1',
     waitFor: 'Not paid yet',
-    extra: { 'rest/v1/bills': BILL_ROWS },
+    extra: { 'rest/v1/bills': BILL_ROWS, 'rpc/bill_to_pay': 15000 },
     press: 'Take payment',
-    mustSee: ['Bills', 'Not paid yet', "Doctor's price", 'Record payment · ₦15,000'],
+    mustSee: ['Bills', 'Not paid yet', 'To pay', 'Record payment · ₦15,000'],
   },
   // Request 355 and 356: the Front Desk sees the discount, the amount left
   // to pay, and can print the bill; paying asks for the amount after it.
@@ -270,9 +270,9 @@ module.exports = [
   {
     path: '/patients/?p=1',
     waitFor: 'Not paid yet',
-    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS, 'rpc/bill_to_pay': 13500 },
     press: 'Take payment',
-    mustSee: ['After the discount', 'Record payment · ₦13,500'],
+    mustSee: ['Discount', 'Record payment · ₦13,500'],
   },
   // An admin gives or removes a discount on the patient's page (not the Front Desk).
   {
@@ -293,5 +293,21 @@ module.exports = [
     roomId: 6,
     extra: { 'rest/v1/bills': BILL_ROWS },
     mustSee: ['Bills', 'Not paid yet', 'Wound dressing'],
+  },
+  // Request 365: a deposit on a bill, editing it, its discount while preparing.
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Not paid yet',
+    extra: { 'rest/v1/bills': BILL_ROWS, 'rpc/bill_to_pay': 15000 },
+    press: 'Take deposit',
+    mustSee: ['Deposit', 'Left after this', 'Record deposit'],
+  },
+  {
+    path: '/bills/edit/?b=1',
+    waitFor: 'Save bill',
+    role: 'admin',
+    admin: true,
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS[0] },
+    mustSee: ['Edit bill', 'Discount ₦ (optional)', '₦13,500', 'Save bill'],
   },
 ]

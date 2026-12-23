@@ -388,3 +388,58 @@ a.button {
   color: inherit;
   max-width: 220px;
 }
+
+/* ===== Taking a bill's money (request 365) ===== */
+/* A set price, shown and not typed: it sits where the box would be. */
+.setPrice {
+  font-size: 18px;
+  min-height: 28px;
+}
+
+/* What the amount to pay is made of. */
+.billRows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.billRows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.billRows dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.billRows dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The usual deposits, one tap each. */
+.quickAmounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickAmounts button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--link);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.quickAmounts button[aria-pressed='true'] {
+  background: #1f5fd0;
+  color: #fff;
+}

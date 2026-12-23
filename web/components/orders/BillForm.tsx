@@ -16,10 +16,13 @@
  *      back as its own choice next time (request 240g, 2026-11-23: "that
  *      new name... becomes what appears in the field, not [Other]").
  *   2. "+ Add another line" for more. The total shows.
- *   3. Preview: the receipt as the patient will see it, line by line, each
+ *      A discount in naira, with its share beside it (request 365,
+ *      2026-12-23: "Anyone who prepares bill can put discounts").
+ *   3. Preview: the bill as the patient will see it, line by line, each
  *      line still open to change (request 240f). Then Send bill: the Front
- *      Desk sees it in Bills to pay. Then "Make these the standard prices?"
- *      for amounts that are new or not the standard.
+ *      Desk sees it in Bills to pay. Then, for somebody with admin access,
+ *      "Make these the standard prices?" for amounts that are new or not the
+ *      standard.
  *
  * An inpatient (request 240, 2026-11-23): the bill starts with the lines
  * worked out from the stay: Medicines given (doses given × the price of a
@@ -49,7 +52,6 @@ import DraftBack from '@/components/drafts/DraftBack'
 import { useDraft } from '@/lib/drafts/drafts'
 import { naira } from '@/lib/lab/lab'
 import {
-  BILL_KINDS,
   addBill,
   billKindWords,
   balanceWords,
@@ -58,23 +60,15 @@ import {
   type BillKind,
   type Statement,
 } from '@/lib/bills/bills'
-import {
-  loadMyPrices,
-  loadPrices,
-  myPriceOf,
-  priceKey,
-  priceOf,
-  amountWrong,
-  readAmount,
-  type MyPrice,
-  type Price,
-} from '@/lib/prices/prices'
+import { amountWrong, priceOf, readAmount } from '@/lib/prices/prices'
 import type { PatientResult } from '@/lib/patients/patients'
 import { emptyLine, newKey, stayLines } from './bill/lines'
 import { type Line, AutoLine } from './bill/AutoLine'
 import { TypedLine } from './bill/TypedLine'
 import { BillPreview } from './bill/BillPreview'
 import { BillSent } from './bill/BillSent'
+import DiscountField, { discountOf, discountProblem } from './bill/DiscountField'
+import { boxValue, changedLine, picked, useBillPrices } from './bill/useBillPrices'
 
 export default function BillForm({
   client,
@@ -83,10 +77,12 @@ export default function BillForm({
 }: {
   client: SupabaseClient
   staffId: string
-  patient: Pick<PatientResult, 'id' | 'full_name'>
+  patient: Pick<PatientResult, 'id' | 'full_name' | 'patient_number'>
 }) {
   const [lines, setLines] = useState<Line[]>(() => [emptyLine()])
   const [note, setNote] = useState('')
+  // The discount as typed, in naira (request 365).
+  const [discount, setDiscount] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<string | null>(null)
@@ -122,94 +118,36 @@ export default function BillForm({
     }
   }, [client, patient.id])
 
-  // ===== 1. The standard prices and this person's last prices =====
-  const [list, setList] = useState<Price[]>([])
-  const [mine, setMine] = useState<MyPrice[]>([])
-  useEffect(() => {
-    let current = true
-    void Promise.all([loadMyPrices(client), loadPrices(client)]).then(([own, standard]) => {
-      if (!current) return
-      setMine(own)
-      setList(standard ?? [])
-    })
-    return () => {
-      current = false
-    }
-  }, [client])
-  // The standard price first, else this person's last price.
-  const priceFor = (item: string) =>
-    priceOf(list, 'procedure', item) ?? myPriceOf(mine, 'procedure', priceKey(item))
-
-  // ===== 1b. What a line can be for: the kinds, then every name used
-  // before (a standard price, or this person's own), then Other. =====
-  const kindWords = new Set(BILL_KINDS.map((one) => one.words.toLowerCase()))
-  const usedNames: string[] = []
-  for (const name of [
-    ...list.filter((price) => price.kind === 'procedure').map((price) => price.item),
-    // Own prices are kept in small letters: a capital first, to read well.
-    ...mine
-      .filter((price) => price.kind === 'procedure')
-      .map((price) => price.item.charAt(0).toUpperCase() + price.item.slice(1)),
-  ]) {
-    const seen = usedNames.some((one) => one.toLowerCase() === name.toLowerCase())
-    if (!seen && !kindWords.has(name.toLowerCase())) usedNames.push(name)
-  }
-  const choices = [
-    ...BILL_KINDS.filter((one) => one.kind !== 'others').map((one) => ({
-      value: one.kind as string,
-      label: one.words,
-    })),
-    ...usedNames.map((name) => ({ value: name, label: name, group: 'Used before' })),
-  ]
-  // The box shows the kind, or for Others, the name typed.
-  const boxValue = (line: Line) => (line.kind === 'others' ? line.item || 'Others' : line.kind)
-  // A kind, or a name: a name is an Others line with that name.
-  function pick(at: number, value: string) {
-    if (BILL_KINDS.some((one) => one.kind === value)) change(at, { kind: value as BillKind })
-    else change(at, { kind: 'others', item: value })
-  }
+  // ===== 1. The prices, and what a line can be for =====
+  const { list, priceFor, choices } = useBillPrices(client)
 
   // The unsaved bill, kept 30 minutes on this device, like every form.
   const draft = useDraft({
     staffId,
     name: `bill-${patient.id}`,
-    value: { lines, note },
+    value: { lines, note, discount },
     isEmpty: (typed) =>
       !typed.note.trim() &&
+      !typed.discount?.trim() &&
       typed.lines.every((line) => line.auto || (!line.kind && !line.item && !line.amount)),
     restore: (typed) => {
       setLines(typed.lines.map((line) => ({ ...line, key: newKey() })))
       setNote(typed.note)
+      // A draft from before there was a discount has none.
+      setDiscount(typed.discount ?? '')
     },
   })
 
   // ===== 2. Changing a line =====
-  function change(at: number, part: Partial<Omit<Line, 'key'>>) {
+  const change = (at: number, part: Partial<Omit<Line, 'key'>>) =>
     setLines((all) =>
-      all.map((line, index) => {
-        if (index !== at) return line
-        const next = { ...line, ...part }
-        // A kind picked: its name fills in, unless a name was typed already
-        // or comes with it (a name chosen or typed with Other).
-        if (part.kind !== undefined && part.item === undefined) {
-          const before = line.kind ? billKindWords(line.kind) : ''
-          if (!line.item.trim() || line.item === before) {
-            next.item = part.kind === 'others' ? '' : billKindWords(part.kind as BillKind)
-          }
-        }
-        // The amount fills in for the name, unless one was typed already.
-        if ((part.kind !== undefined || part.item !== undefined) && !line.amount.trim()) {
-          const known = next.item.trim() ? priceFor(next.item) : undefined
-          if (known) next.amount = String(known)
-        }
-        return next
-      }),
+      all.map((line, index) => (index === at ? changedLine(line, part, priceFor) : line)),
     )
-  }
 
   // A line of the stay left off this bill counts for nothing.
   const amounts = lines.map((line) => (line.auto && !line.on ? 0 : (readAmount(line.amount) ?? 0)))
   const total = amounts.reduce((sum, amount) => sum + amount, 0)
+  const off = discountOf(discount)
   // An inpatient: paid since admission, counting the drugs and tests of this
   // bill already paid on their own (the database counts them once the bill
   // covers them), and what this stay owes once this bill is added.
@@ -227,7 +165,9 @@ export default function BillForm({
           .map((one) => one.amount),
       )
     : 0
-  const stayBalance = statement?.admitted ? Number(statement.billed ?? 0) + total - paidSoFar : null
+  const stayBalance = statement?.admitted
+    ? Number(statement.billed ?? 0) + total - off - paidSoFar
+    : null
 
   // The same three amounts on the printed bill as on the preview.
   const stayPaper: StayPaper | null =
@@ -267,7 +207,8 @@ export default function BillForm({
       }
       ready.push({ kind: line.kind, item: line.item.trim(), amount })
     }
-    return ready.length ? ready : 'Add a line.'
+    if (!ready.length) return 'Add a line.'
+    return discountProblem(discount, total) ?? ready
   }
 
   // ===== 3. Send =====
@@ -280,7 +221,7 @@ export default function BillForm({
     }
     setBusy(true)
     setError(null)
-    const problem = await addBill(client, patient.id, ready, note)
+    const problem = await addBill(client, patient.id, ready, note, off)
     setBusy(false)
     if (problem) {
       setError(problem)
@@ -307,7 +248,7 @@ export default function BillForm({
       ready.map((line) => ({ item: line.item || billKindWords(line.kind), amount: line.amount })),
     )
     setSentStay(stayPaper)
-    setSent(`Bill sent to the Front Desk: ${naira(total)}.`)
+    setSent(`Bill sent to the Front Desk: ${naira(total - off)}.`)
   }
 
   // ===== 4. Sent =====
@@ -319,6 +260,7 @@ export default function BillForm({
         toStandard={toStandard}
         patient={patient}
         sentLines={sentLines}
+        discount={off}
         sentStay={sentStay}
       />
     )
@@ -334,6 +276,7 @@ export default function BillForm({
           patient={patient}
           previewLines={previewLines}
           total={total}
+          discount={off}
           statement={statement}
           paidSoFar={paidSoFar}
           stayBalance={stayBalance}
@@ -352,11 +295,12 @@ export default function BillForm({
             className={styles.button}
             paper={{
               patientName: patient.full_name,
+              patientNumber: patient.patient_number,
               lines: previewLines.map((line) => ({
                 item: line.item || billKindWords(line.kind),
                 amount: line.amount,
               })),
-              discount: 0,
+              discount: off,
               stay: stayPaper,
             }}
           />
@@ -383,6 +327,7 @@ export default function BillForm({
           onDiscard={() => {
             setLines([emptyLine()])
             setNote('')
+            setDiscount('')
             draft.clear()
           }}
         />
@@ -410,7 +355,7 @@ export default function BillForm({
             setLines={setLines}
             boxValue={boxValue}
             choices={choices}
-            pick={pick}
+            pick={(at, value) => change(at, picked(value))}
             change={change}
           />
         ),
@@ -432,6 +377,7 @@ export default function BillForm({
           Total <b>{naira(total)}</b>
         </p>
       ) : null}
+      {total > 0 ? <DiscountField total={total} typed={discount} onType={setDiscount} /> : null}
       {/* An inpatient: what was paid since admission, and what is left. */}
       {statement?.admitted ? (
         <p className={styles.muted}>

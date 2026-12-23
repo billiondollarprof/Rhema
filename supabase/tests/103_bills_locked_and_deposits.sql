@@ -430,6 +430,8 @@ begin
   perform public.take_payment(who, 'consultation', '[{"label": "Consultation", "amount": 5000}, {"label": "After hours", "amount": 800}]', 'cash');
   reset role;
   if not pg_temp.refused(1, format('select public.take_payment(%s, ''registration_card'', ''[{"label": "Registration card", "amount": 2000}]'', ''cash'')', who))
+     -- "Card" is what the form calls it.
+     or not pg_temp.refused(1, format('select public.take_payment(%s, ''registration_card'', ''[{"label": "Card", "amount": 2000}]'', ''cash'')', who))
      or not pg_temp.refused(1, format('select public.take_payment(%s, ''consultation'', ''[{"label": "Consultation", "amount": 4000}]'', ''cash'')', who))
      or not pg_temp.refused(1, format('select public.take_payment(%s, ''lab_test'', ''[{"label": "T103 genotype", "amount": 4000}]'', ''cash'')', who)) then
     raise exception 'FAIL 9: the Front Desk changed a standard price in Take payment';

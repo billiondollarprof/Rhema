@@ -1,7 +1,9 @@
 /*
  * components/orders/MakeStandard.tsx: "Make these the standard prices?",
- * shown after a doctor or the matron sends a prescription or a lab request
- * with prices that are new or differ from the standard (request 236).
+ * shown to somebody with admin access after they send a prescription, a lab
+ * request or a bill with prices that are new or differ from the standard
+ * (request 236). Only an admin since request 365 (Anthony, 2026-12-23: "only an
+ * admin can make a price standard"); anybody else's price stays their own.
  *
  * Why: Anthony, 2026-11-22: "once they press save, show them a dialogue
  * button to make the price a standard price... it sticks. Can also decide
@@ -18,6 +20,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './orders.module.css'
 import { naira } from '@/lib/lab/lab'
+import { useAuth } from '@/lib/auth/session'
 import { makeStandardPrices, type StandardPrice } from '@/lib/prices/prices'
 
 // A price to offer, with the standard it would replace (if any).
@@ -35,6 +38,8 @@ export default function MakeStandard({
   const [state, setState] = useState<'asking' | 'busy' | 'saved' | 'skipped'>('asking')
   const [problem, setProblem] = useState<string | null>(null)
 
+  const { staff } = useAuth()
+  if (!staff?.can_admin) return null
   if (candidates.length === 0 || state === 'skipped') return null
   if (state === 'saved') return <p className={styles.good}>Saved as the standard prices.</p>
 

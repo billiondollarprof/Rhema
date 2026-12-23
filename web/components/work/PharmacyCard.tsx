@@ -41,6 +41,7 @@ import {
   type Prescription,
 } from '@/lib/pharmacy/pharmacy'
 import type { PaymentMode } from '@/lib/lab/lab'
+import { loadPrices, priceOf, type Price } from '@/lib/prices/prices'
 import { useRefresh } from '@/lib/live/useRefresh'
 import { isClosed, whyOrderClosed } from '@/lib/payments/closed'
 import { takesPayments } from '@/lib/auth/roles'
@@ -164,6 +165,7 @@ export default function PharmacyCard({
             key={prescription.id}
             client={client}
             view={view}
+            isAdmin={Boolean(staff.can_admin)}
             prescription={prescription}
             onDone={() => void load()}
             onPaying={(open) => watch(prescription, open)}
@@ -189,6 +191,7 @@ export default function PharmacyCard({
 function Entry({
   client,
   view,
+  isAdmin,
   prescription,
   onDone,
   onPaying,
@@ -198,6 +201,8 @@ function Entry({
 }: {
   client: SupabaseClient
   view: View
+  // An admin may change a set price (request 365).
+  isAdmin: boolean
   prescription: Prescription
   onDone: () => void
   // Told when Take payment opens and closes.
@@ -229,10 +234,14 @@ function Entry({
     else openForm()
   }
 
+  // The standard prices, read when the form opens (request 365).
+  const [prices, setPrices] = useState<Price[] | null>(null)
   function openForm() {
     onPaying(true)
     setPaying(true)
+    void loadPrices(client).then((found) => setPrices(found ?? []))
   }
+  const standardOf = (label: string) => priceOf(prices ?? [], 'drug', label)
   function closeForm() {
     onPaying(false)
     setPaying(false)
@@ -335,13 +344,19 @@ function Entry({
           onCancel={() => setSame(null)}
         />
       ) : null}
-      {paying ? (
+      {paying && prices === null ? <p className={styles.muted}>Loading the prices…</p> : null}
+      {paying && prices !== null ? (
         <PriceForm
           formId={`rx-${prescription.id}`}
           labels={labels}
-          // The doctor's prices filled in (request 235); the Front Desk may
-          // change them (request 239).
-          prices={prescription.items.map((item) => (item.price ? Number(item.price) : undefined))}
+          // The doctor's price first (request 235), else the standard one. A
+          // set price is taken as it is (request 365).
+          prices={prescription.items.map((item, at) =>
+            item.price ? Number(item.price) : standardOf(labels[at]),
+          )}
+          locked={prescription.items.map(
+            (item, at) => !isAdmin && (Boolean(item.price) || standardOf(labels[at]) !== undefined),
+          )}
           fromDoctor={prescription.items.map((item) => Boolean(item.price))}
           save={pay}
           onCancel={closeForm}

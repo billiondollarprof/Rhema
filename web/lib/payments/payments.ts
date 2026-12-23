@@ -13,6 +13,7 @@
  *
  * Never: send a total of our own; never log a patient's name or an amount.
  */
+import { PRICE_SET } from './closed'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PaymentMode } from '../lab/lab'
 
@@ -70,6 +71,8 @@ export type Payment = {
   receiver: { full_name: string } | null
   patient: { id: number; full_name: string; patient_number: string; email: string | null } | null
   lines: { label: string; amount: number }[]
+  // The bill it paid, if it was a bill's payment.
+  bills?: { discount: number; lines: { item: string; amount: number }[] }[]
 }
 
 // ===== 1b. The receipt number, as people see it =====
@@ -97,7 +100,30 @@ const COLUMNS =
   'id, receipt_number, amount, purpose, mode, received_at, voided_at, ' +
   'receiver:staff!payments_received_by_fkey(full_name), ' +
   'patient:patients(id, full_name, patient_number, email), ' +
-  'lines:payment_lines(label, amount)'
+  'lines:payment_lines(label, amount), ' +
+  'bills:bills!bills_payment_id_fkey(discount, lines:bill_lines(item, amount))'
+
+// A bill's payment lists the bill's lines, each once, then its discount
+// (request 365). When the payment is not the bill's own amount, a line says
+// why: a deposit paid before, or the stay's other bills. Anything else lists
+// its own lines. The same rule is in worker/src/receipts.ts: change both together.
+export function paymentRows(payment: {
+  amount: number
+  lines: { label: string; amount: number }[]
+  bills?: { discount: number; lines: { item: string; amount: number }[] }[]
+}): { label: string; amount: number }[] {
+  const bill = payment.bills?.[0]
+  if (!bill) return payment.lines
+  const rows = bill.lines.map((line) => ({ label: line.item, amount: Number(line.amount) }))
+  const discount = Number(bill.discount ?? 0)
+  if (discount > 0) rows.push({ label: 'Discount', amount: -discount })
+  const rest =
+    Math.round((Number(payment.amount) - rows.reduce((sum, row) => sum + row.amount, 0)) * 100) /
+    100
+  if (rest !== 0)
+    rows.push({ label: rest < 0 ? 'Paid before' : 'Other bills in this stay', amount: rest })
+  return rows
+}
 
 // ===== 2. Take a payment =====
 // Answers the payment's id (the same id again for a double tap), or the
@@ -115,6 +141,8 @@ export async function takePayment(
     lines,
     paid_by: mode,
   })
+  // A standard price changed while the form was open (request 365).
+  if (error?.message?.includes('standard price')) return PRICE_SET
   if (error || typeof data !== 'number') {
     return 'The payment could not be saved. Check the network and try again.'
   }

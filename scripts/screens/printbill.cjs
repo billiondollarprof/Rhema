@@ -94,7 +94,7 @@ const sq = (t) => t.replace(/\s+/g, ' ')
     { 'rpc/bill_statement': st() },
     async (p) => {
       await p.getByRole('button', { name: 'Preview' }).click()
-      await p.getByText('Receipt preview').waitFor()
+      await p.getByText('Bill preview').waitFor()
     },
   )
   ok(
@@ -107,6 +107,7 @@ const sq = (t) => t.replace(/\s+/g, ' ')
     'doctor, preview: ' + r.text,
   )
   ok(!/Ceftriaxone|Widal/.test(r.text), 'no medicine or test named')
+  ok(/Patient numberRMC-000001/.test(r.text), 'the patient number is on it (request 365)')
   const billed = st({ billed: 18000, balance: 8000, medicines: [], labs: [] })
   for (const [w, url] of [
     ['fd-home', '/'],

@@ -13,7 +13,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PaymentMode } from '@/lib/lab/lab'
-import { ALREADY_PAID } from '@/lib/payments/closed'
+import { ALREADY_PAID, PRICE_SET } from '@/lib/payments/closed'
 import { EXPIRED_WORDS, isExpiredRefusal, withExpiry } from '@/lib/payments/expiry'
 
 // ===== 1. Shapes and words =====
@@ -107,12 +107,24 @@ export async function prescribe(
 // because the internet went (request 364).
 // Each list lets the database expire what was not paid in 72 hours
 // (request 228a) as it loads, so an expired one never shows as waiting.
-function listWhere(client: SupabaseClient, filter: string, patientId?: number) {
+function listWhere(
+  client: SupabaseClient,
+  filter: string,
+  patientId?: number,
+  newestFirst = false,
+) {
   return withExpiry(client, async () => {
     let query = client.from('prescriptions').select(COLUMNS).or(filter)
     if (patientId) query = query.eq('patient_id', patientId)
-    const { data } = await query.order('prescribed_at')
-    return data as unknown as Prescription[] | null
+    const { data } = await query.order('prescribed_at', { ascending: !newestFirst })
+    // The drugs in the order they were written: a payment's prices are
+    // checked in that order (request 365).
+    return (
+      ((data as unknown as Prescription[] | null) ?? null)?.map((one) => ({
+        ...one,
+        items: [...one.items].sort((a, b) => Number(a.id) - Number(b.id)),
+      })) ?? null
+    )
   })
 }
 
@@ -121,7 +133,8 @@ function listWhere(client: SupabaseClient, filter: string, patientId?: number) {
 // 2026-11-18: "Anything awaiting payment will always show"). With a patient:
 // that patient's only, for their details page.
 export const listAwaitingPayment = (client: SupabaseClient, patientId?: number) =>
-  listWhere(client, 'and(payment_id.is.null,status.neq.voided)', patientId)
+  // The newest first (request 365).
+  listWhere(client, 'and(payment_id.is.null,status.neq.voided)', patientId, true)
 
 // The Pharmacy: ready to dispense, or sent to the Front Desk and also to
 // the Pharmacy (shown as waiting for payment until it is paid).
@@ -189,6 +202,7 @@ export async function payPrescription(
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
   if (data === 'already_paid') return ALREADY_PAID
+  if (data === 'price_set') return PRICE_SET
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
