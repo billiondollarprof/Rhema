@@ -2433,3 +2433,9 @@ description of what was paid for twice?"
 
 Not started: said back to him with a plan first. The bill lock is database work.
 
+Added the same evening (screenshots of Add a bill and its preview, as a doctor
+with admin access): "Where do they now add the discounts? Because on the place
+where you are preparing the bill, I can't see discounts... On the preview, no
+discount. How does the doctor add a discount to the payment?" Today the
+discount box is only on a bill already sent, for an admin.
+
