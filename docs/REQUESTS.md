@@ -2508,3 +2508,15 @@ own... You can run any SQL and make your fixes."
   still goes without one: the standard price is taken, and the Front Desk types
   it only where there is no standard.
 - What was sent without a price before this is still payable at the Front Desk.
+
+## 366. The first hour of the day (found by the agent, 2026-12-24)
+
+The database's own date (`current_date`) is London winter time, 1 hour behind
+Nigeria. Between 00:00 and 01:00 in Nigeria these refuse today's date:
+`patients` (date_of_birth, first_registered_on), `medical_profiles`
+(last_menstrual_period), `antenatal_visits`, `antenatal_tests`,
+`previous_pregnancies`, `operation_consents` (2 dates), `media_consents`.
+`send_announcement` counts its days from the same date.
+Proved on the local database at 00:04: a baby born that day was refused.
+Fix proposed: the same checks, with the date in Africa/Lagos. No data changes.
+Waits for his yes.
