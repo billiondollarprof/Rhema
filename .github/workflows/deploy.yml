@@ -16,6 +16,8 @@ on:
 
 permissions:
   contents: read
+  # To see whether this commit's database change is done (scripts/wait-database.sh).
+  actions: read
 
 concurrency:
   group: deploy-${{ github.ref_name }}
@@ -25,7 +27,7 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     # A stuck step fails after this many minutes, instead of 6 hours.
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -104,6 +106,14 @@ jobs:
       - name: Tighten the security policy for this build
         if: steps.gate.outputs.ready == 'yes'
         run: node scripts/headers-finish.mjs
+
+      # New screens can need new columns. So the database goes first, and if it
+      # refused the change, the screens do not go out either (2026-12-23).
+      - name: Wait for this commit's database change
+        if: steps.gate.outputs.ready == 'yes' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/wait-database.sh "${{ github.ref_name }}" "${{ github.sha }}"
 
       - name: Deploy to Cloudflare
         if: steps.gate.outputs.ready == 'yes'

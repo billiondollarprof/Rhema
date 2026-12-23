@@ -344,12 +344,12 @@ try {
   await owing.first().getByLabel('Deposit', { exact: true }).fill('5,000')
   await owing.first().getByRole('button', { name: 'POS', exact: true }).click()
   await owing.first().getByRole('button', { name: 'Record deposit' }).click()
-  await owing.getByText('Deposit paid ₦5,000').first().waitFor()
+  await desk.locator('#bills').getByText('Payment saved.').waitFor()
   await desk.reload()
-  await owing.getByText('Deposit paid ₦5,000').first().waitFor()
   await owing.first().getByRole('button', { name: 'Take payment' }).click()
   await owing
-    .getByRole('button', { name: /^Record payment/ })
+    // On admission: 80,000 less the 50,000 paid before and this 5,000.
+    .getByRole('button', { name: 'Record payment · ₦25,000' })
     .first()
     .waitFor()
   if (await owing.locator('input').count()) {

@@ -176,6 +176,12 @@ const count = (page, words) => page.getByText(words).count()
     await page.goto('http://127.0.0.1:3100/')
     await page.getByRole('button', { name: 'Take payment' }).nth(1).click()
     await page.getByRole('button', { name: 'Take payment' }).first().click()
+    // Each form opens when its amount is read. Both, or the first button could
+    // be the second patient's.
+    await page
+      .getByRole('button', { name: /^Record payment/ })
+      .nth(1)
+      .waitFor()
     if (way === 'one paid here') {
       await page
         .getByRole('button', { name: /^Record payment/ })

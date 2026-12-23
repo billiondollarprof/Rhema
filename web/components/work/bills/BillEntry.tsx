@@ -180,7 +180,7 @@ export default function BillEntry({
       all.push({ words: 'Other bills in this stay', amount: naira(billed - billDue(bill)) })
     // Gone home: the rest of the stay's balance is asked for with this bill.
     if (!stay && left > billed)
-      all.push({ words: 'Other bills in this stay', amount: naira(left - billed) })
+      all.push({ words: 'Left on other bills in this stay', amount: naira(left - billed) })
     if (stay || billed > left)
       all.push({
         words: stay ? 'Paid since admission' : 'Already paid',
@@ -265,7 +265,10 @@ export default function BillEntry({
             patientNumber: bill.patient?.patient_number,
             lines: bill.lines.map((line) => ({ item: line.item, amount: line.amount })),
             discount: bill.discount,
-            deposited: open && !bill.admission_id ? bill.deposited : 0,
+            // A stay's deposits are in its balance (readStay). One taken after
+            // the patient went home is on the bill itself, and can be for more
+            // than this one bill of the stay.
+            deposited: open ? Math.min(bill.deposited, billDue(bill)) : 0,
             billNo: bill.id,
             at: bill.created_at,
           }}

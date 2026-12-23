@@ -2,6 +2,13 @@
 -- Undo of 20261223202143_bills_locked_and_deposits.sql.
 -- Puts back each function as it was. Loses what bills said before a change
 -- (bill_edits) and which bill a deposit was for; the deposits themselves stay.
+--
+-- After this undo, by hand and before anybody takes money again:
+--   - An outpatient's bill with a deposit asks for its full amount again. List
+--     them first: select id, deposited from bills where deposited > 0.
+--   - A deposit taken after a patient went home stops counting for that stay.
+--   - Lab prices the Laboratory proposed more than 72 hours ago become
+--     standard at the next backup job. Decide on each one first.
 -- =============================================================================
 
 create or replace FUNCTION private.bill_statement(patient bigint)

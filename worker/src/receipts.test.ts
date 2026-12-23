@@ -137,7 +137,7 @@ describe('paymentRows', () => {
     const less = paymentRows({ amount: 9000, lines, bills: [bill] })
     expect(less.at(-1)).toEqual({ label: 'Paid before', amount: -6000 })
     const more = paymentRows({ amount: 20000, lines, bills: [bill] })
-    expect(more.at(-1)).toEqual({ label: 'Other bills in this stay', amount: 5000 })
+    expect(more.at(-1)).toEqual({ label: 'Left on other bills in this stay', amount: 5000 })
   })
   it('leaves any other payment as it is', () => {
     expect(paymentRows({ ...ROW, bills: [] })).toEqual(ROW.lines)

@@ -27,7 +27,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 365 (2026-12-23). Built. **He said yes to the 11 part SQL batch (migration 20261223202143), on testing now and on live at the 21:00 go-live of 2026-12-24 if every check is green.** Left: the second agent, the full run, go-live, demos. Replaces 239, and the 72 hours of 208. Notes in `docs/REQUESTS.md`.
+- 365 (2026-12-23). On testing, with his yes to the first SQL batch (20261223202143; live at the 21:00 of 2026-12-24 if green). The second agent then found faults. The fixes are built on the feature branch: **a second migration, 20261223231500, waits for his yes. Do not push it to `testing` before.** CI on testing stays red until then (the walk-through script, fixed in the same push). Also asked him: may the Front Desk type a prescribed drug's price when the doctor gave none? Left after that: full run, go-live, demos. Notes in `docs/REQUESTS.md`.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 

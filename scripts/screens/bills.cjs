@@ -156,9 +156,11 @@ async function edit(browser) {
   }
   // Change a line, take one off, add one, give a discount, save.
   let sent = null
+  let elsewhere = true
   const { context, page } = await screen(browser, DOCTOR, '/bills/edit/?b=21', {
     'rest/v1/bills': answer(() => [row({ created_by: STAFF_ID })]),
-    'rpc/edit_bill': (r) => {
+    'rpc/edit_bill_if_same': (r) => {
+      if (elsewhere) return 'changed'
       sent = r.postDataJSON()
       return 'saved'
     },
@@ -176,9 +178,16 @@ async function edit(browser) {
   )
   await button(page, '10%').click()
   await button(page, 'Save bill').click()
+  await page.getByText('Somebody else changed this bill.').waitFor()
+  ok(!sent, 'changed by somebody else meanwhile: not saved, and it says so')
+  elsewhere = false
+  await button(page, 'Save bill').click()
   await page.getByText('Bill changed. To pay: ₦14,400.').waitFor()
   ok(
-    sent.discount === 1600 && sent.lines.map((one) => one.amount).join() === '6000,10000',
+    sent.discount === 1600 &&
+      sent.discount_seen === 0 &&
+      sent.changes_seen === 0 &&
+      sent.lines.map((one) => one.amount).join() === '6000,10000',
     'saved: ' + JSON.stringify(sent),
   )
   await context.close()

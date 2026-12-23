@@ -121,7 +121,10 @@ export function paymentRows(payment: {
     Math.round((Number(payment.amount) - rows.reduce((sum, row) => sum + row.amount, 0)) * 100) /
     100
   if (rest !== 0)
-    rows.push({ label: rest < 0 ? 'Paid before' : 'Other bills in this stay', amount: rest })
+    rows.push({
+      label: rest < 0 ? 'Paid before' : 'Left on other bills in this stay',
+      amount: rest,
+    })
   return rows
 }
 

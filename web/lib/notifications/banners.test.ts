@@ -39,6 +39,13 @@ describe('banners', () => {
     hearNotices('a', bills(3, 1), none, '/')
     expect(keys()).toEqual([])
   })
+  it('does not bring closed banners back after a list that could not be read', () => {
+    hearNotices('a', bills(5, 3, 1), none, '/')
+    closeBanner('pay-bills/bill-5')
+    hearNotices('a', [], none, '/')
+    hearNotices('a', bills(5, 3, 1), none, '/')
+    expect(keys()).toEqual([])
+  })
   it('never names the patient', () => {
     hearNotices('a', bills(4, 3, 1), none, '/')
     expect(JSON.stringify(bannersNow())).not.toMatch(/Amina|RMC/)

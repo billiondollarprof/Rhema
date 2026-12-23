@@ -72,7 +72,11 @@ export function hearNotices(staffId: string, notices: Notice[], seen: Set<string
       })),
   )
   const before = known
-  known = new Set(waiting.map((one) => one.key))
+  const here = new Set(waiting.map((one) => one.key))
+  // What was here stays known, because a list that could not be read comes
+  // back empty, and a closed banner must not return when it is read again.
+  // Only Messages forgets: a room uses the same key for its next message.
+  known = new Set([...[...(before ?? [])].filter((key) => !key.startsWith('messages-')), ...here])
   const fresh = before
     ? waiting.filter(
         (one) =>
@@ -81,8 +85,7 @@ export function hearNotices(staffId: string, notices: Notice[], seen: Set<string
           !(one.key.startsWith('messages-') && path.startsWith('/messages')),
       )
     : []
-  const now = known
-  show([...fresh, ...showing.filter((one) => now.has(one.key))])
+  show([...fresh, ...showing.filter((one) => here.has(one.key))])
 }
 
 export const closeBanner = (key: string) => show(showing.filter((one) => one.key !== key))

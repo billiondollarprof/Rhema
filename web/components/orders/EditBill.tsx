@@ -7,7 +7,8 @@
  *
  * A line worked out from the patient's stay (Medicines given, Take Home Drugs,
  * Laboratory tests) keeps its name. Its amount can change, or it can be taken
- * off, and what it is made of waits for the next bill.
+ * off, and what it is made of waits for the next bill. Medicines given stays
+ * while a later bill counts the doses after it.
  *
  * Never: change a bill once it is paid (the database refuses it too).
  */
@@ -73,7 +74,7 @@ export default function EditBill({ client, bill }: { client: SupabaseClient; bil
     }
     setBusy(true)
     setError(null)
-    const problem = await editBill(client, bill.id, ready, note, off)
+    const problem = await editBill(client, bill, ready, note, off)
     setBusy(false)
     if (problem) setError(problem)
     else setSaved(ready)

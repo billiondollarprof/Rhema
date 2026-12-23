@@ -47,6 +47,7 @@ import {
   type Payment,
   type PaymentPurpose,
 } from '@/lib/payments/payments'
+import { PRICE_SET } from '@/lib/payments/closed'
 import { PaidList } from './payments/PaidList'
 import { SendOn } from './payments/SendOn'
 
@@ -111,6 +112,8 @@ export default function PaymentsCard({
   // takes its listed price as it is; only an admin changes it (request 365).
   const [prices, setPrices] = useState<Price[]>([])
   const [waiting, setWaiting] = useState<PriceChange[]>([])
+  // Read again when the database says a price changed while this was open.
+  const [pricesRead, readPricesAgain] = useState(0)
   useEffect(() => {
     let current = true
     Promise.all([loadPrices(client), loadPriceChanges(client)]).then(([found, changes]) => {
@@ -121,7 +124,7 @@ export default function PaymentsCard({
     return () => {
       current = false
     }
-  }, [client])
+  }, [client, pricesRead])
 
   // ===== 1b. What a lab test or drug line picks from (request 211) =====
   // Lab tests: the menu, under its sections, and tests the hospital added.
@@ -263,6 +266,7 @@ export default function PaymentsCard({
     setBusy(false)
     if (typeof answer === 'string') {
       setProblem(answer)
+      if (answer === PRICE_SET) readPricesAgain((times) => times + 1)
       return
     }
     setJustTaken(answer)

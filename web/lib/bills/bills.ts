@@ -263,7 +263,7 @@ export async function voidBill(
   if (refused) return refused
   if (data === 'already_paid') return 'This bill is already paid, so it cannot be cancelled.'
   if (data === 'has_deposit')
-    return 'A deposit is already paid on this bill, so it cannot be cancelled. Edit it instead.'
+    return 'A deposit is already paid, so this bill cannot be cancelled. Edit it instead.'
   if (error?.code === '42501') return 'Only the person who made a bill can cancel it.'
   if (error || data !== 'voided')
     return 'That could not be saved. Check the internet and try again.'
@@ -322,18 +322,25 @@ export async function takeDeposit(
 
 export async function editBill(
   client: SupabaseClient,
-  billId: number,
+  // The bill as the form was opened with it. Changed since: not saved.
+  bill: Bill,
   lines: { kind: BillKind; item: string; amount: number }[],
   note: string,
   discount: number,
 ): Promise<string | null> {
-  const { data, error } = await client.rpc('edit_bill', {
-    bill: billId,
+  const { data, error } = await client.rpc('edit_bill_if_same', {
+    bill: bill.id,
     lines,
     bill_note: note.trim() || null,
     discount,
+    discount_seen: bill.discount,
+    changes_seen: bill.edits.length,
   })
   if (data === 'saved') return null
+  if (data === 'changed')
+    return 'Somebody else changed this bill. Go back to the patient and open it again.'
+  if (data === 'later_bill')
+    return 'A later bill counts the medicines given after this one, so that line stays here.'
   if (data === 'already_paid') return 'This bill is already paid, so it cannot be changed.'
   if (data === 'voided') return 'This bill was cancelled.'
   if (data === 'below_deposit') return BELOW_DEPOSIT

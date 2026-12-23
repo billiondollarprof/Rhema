@@ -2477,3 +2477,21 @@ Built (2026-12-23), how his words were read:
 - His yes to the SQL batch, 2026-12-23: "Yes go ahead", for testing now and live
   at the 21:00 of 2026-12-24 if every check is green. He said again: "Anyone who
   prepares a bill can put a discount."
+
+The second agent's review (2026-12-23), each checked before fixing:
+- Migration 20261223231500 fixes: drugs or tests asked for twice after going
+  home on credit, a bill cut below its deposit after going home, a covered bill
+  left waiting with 0 to pay, doses left on no bill, an old Edit screen taking an
+  admin's discount away, a deposit at the same moment as a discharge, and
+  `bill_edits` missing from the admin's download.
+- Screens: closed banners came back after a network drop; the bill's paper left
+  out a deposit taken after going home; the words for a stay's other bills;
+  prices read again when one changed while Take payment was open.
+- The deploy now waits for the database change of the same push, and does not go
+  out if the database refused it (`scripts/wait-database.sh`).
+- Waiting for his word: a drug's standard price is one price, whatever the
+  quantity, and the Front Desk must take it as it is when the doctor gave none.
+- Left as it is: somebody who bypasses the screen can name a consultation line
+  differently and so miss its set price. The payment is in the log with their
+  name. Cancelling an earlier bill while a later one counts medicines after it
+  leaves those doses on no bill (since before 365).

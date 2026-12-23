@@ -65,7 +65,7 @@ export default function BillLines({
         ) : null}
         {others > 0 ? (
           <tr>
-            <td>Other bills in this stay</td>
+            <td>{statement ? 'Other bills in this stay' : 'Left on other bills in this stay'}</td>
             <td>{naira(others)}</td>
           </tr>
         ) : null}
