@@ -63,9 +63,9 @@ declare
   turned text := '[{"kind": "others", "item": "T107 b", "amount": 4000}, {"kind": "others", "item": " T107 a", "amount": 6000.00}]';
 begin
   perform pg_temp.be(3);
-  if public.add_bill(who, two::jsonb, null, 0) <> 'sent'
-     or public.add_bill(who, two::jsonb, null, 0) <> 'already_sent'
-     or public.add_bill(who, turned::jsonb, null, 0) <> 'already_sent' then
+  if public.add_bill(who, turned::jsonb, null, 0) <> 'sent'
+     or public.add_bill(who, turned::jsonb, null, 0) <> 'already_sent'
+     or public.add_bill(who, two::jsonb, null, 0) <> 'already_sent' then
     raise exception 'FAIL 1: a double tap was not seen';
   end if;
   reset role;
