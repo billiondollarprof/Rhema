@@ -168,3 +168,5 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-24: twoorders.cjs went red on a busy computer only: it waited half a
   second for a first read that had not come yet. It waits for the read now.
   `SLOW=6` slows the processor, to try a check as a busy computer would.
+- 2026-12-24: new `orderprices.cjs` (request 368): a prescription or lab request
+  with and without a price, the Front Desk's suggestion, and Cancel bill.

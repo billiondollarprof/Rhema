@@ -29,7 +29,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 ### Being worked on
 
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
-- **Ask him (small, since before 365):** after a patient goes home, a bill of the stay can still be cancelled when the deposit paid during the stay is more than what is left. The money stays on record, but nothing tells anybody it is owed back.
+- 368 (2026-12-24). Built and tested on this machine (20261224190000), waiting for his yes on its SQL. A prescription or lab request goes with or without a price (I had blocked it by mistake, live since today: correct soonest). With no doctor's price the Front Desk types it, with the standard, else the last amount used, as the suggestion. Only a bill needs an amount. Cancelling a bill shows what is cancelled and what is left; no message to anybody.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)
@@ -160,7 +160,7 @@ His words for each are in the history file named at the top.
 
 **Patients, bills and records**
 - Baby born is only for a baby born alive; anything else is "Pregnancy ended another way", with no reason and no record of the child. Any nurse, no midwife role. The due list starts 30 days before.
-- The Front Desk never types or changes the price of a doctor's bill or order. A doctor's prescription or lab request with no price is not sent (365, 2026-12-23). Whoever prepares a bill can give a discount, also on the preview (367). Every role can see bills.
+- The Front Desk never changes an amount the doctor set, on a bill or an order. Only a bill needs an amount: a prescription or lab request may go without, and then the Front Desk puts the price (368, 2026-12-24). Whoever prepares a bill can give a discount, also on the preview (367). Every role can see bills.
 - Outpatient bills are not filled in by themselves; an admitted patient's bill is.
 - A save more than 12 hours after opening a record is refused; the screen sends them to open it again.
 - The antenatal card keeps its arrangement and its order of sections.

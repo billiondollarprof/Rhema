@@ -2,11 +2,11 @@
 -- 105_nothing_sent_without_a_price.sql: tests for nothing_sent_without_a_price
 -- (request 365, 2026-12-23).
 --
--- What this proves:
---   1. A prescription with a drug that has no price is refused, and nothing of
---      it is kept.
---   2. A doctor's lab request needs a price for every test, on both ways in.
---   3. A nurse, who cannot set prices, still asks for tests.
+-- Changed by request 368 (2026-12-24): a price is optional again on a
+-- prescription and a lab request (test 108). What is left to prove here:
+--   1. A price that is not an amount is refused, and nothing of it is kept.
+--   2. The same for a lab request.
+--   3. A nurse, who cannot set prices, asks for tests.
 --   4. The Front Desk takes the doctor's price, and no other.
 --
 -- Runs inside one transaction that is rolled back. Made up people only.
@@ -57,11 +57,9 @@ values ('T105 One', '1980-01-01', 'female', '00000000-0000-0000-0000-00000000105
 -- ===== 1. A prescription =====
 do $$
 begin
-  if not pg_temp.refused(3, 'select public.prescribe(pg_temp.pat(''T105 One''), ''[{"drug": "T105 A", "price": 500}, {"drug": "T105 B"}]'', ''T105'', ''front_desk'')')
-     or not pg_temp.refused(3, 'select public.prescribe(pg_temp.pat(''T105 One''), ''[{"drug": "T105 A", "price": ""}]'', ''T105'', ''front_desk'')')
-     or not pg_temp.refused(3, 'select public.prescribe(pg_temp.pat(''T105 One''), ''[{"drug": "T105 A", "price": null}]'', ''T105'', ''pharmacy'')')
+  if not pg_temp.refused(3, 'select public.prescribe(pg_temp.pat(''T105 One''), ''[{"drug": "T105 A", "price": 500}, {"drug": "T105 B", "price": 0}]'', ''T105'', ''front_desk'')')
      or not pg_temp.refused(3, 'select public.prescribe(pg_temp.pat(''T105 One''), ''[{"drug": "T105 A", "price": 100000000}]'', ''T105'', ''front_desk'')') then
-    raise exception 'FAIL 1: a drug went without a price';
+    raise exception 'FAIL 1: a wrong price was taken';
   end if;
   if exists (select 1 from public.prescriptions where note = 'T105') then
     raise exception 'FAIL 1: part of a refused prescription was kept';
@@ -72,16 +70,15 @@ begin
   end if;
   reset role;
 end $$;
-\echo 'PASS 1: a prescription goes only with a price for every drug'
+\echo 'PASS 1: a wrong price is refused on a prescription'
 
 
 -- ===== 2 and 3. A lab request =====
 do $$
 begin
-  if not pg_temp.refused(3, 'select public.request_lab(pg_temp.pat(''T105 One''), array[''T105 X'', ''T105 Y''], ''T105 lab'', ''both'', ''{"T105 X": 100}'')')
-     or not pg_temp.refused(3, 'select public.request_lab(pg_temp.pat(''T105 One''), array[''T105 X''], ''T105 lab'', ''both'', null)')
-     or not pg_temp.refused(3, 'select public.request_lab(pg_temp.pat(''T105 One''), array[''T105 X''], ''T105 lab'', ''both'')') then
-    raise exception 'FAIL 2: a doctor''s test went without a price';
+  if not pg_temp.refused(3, 'select public.request_lab(pg_temp.pat(''T105 One''), array[''T105 X'', ''T105 Y''], ''T105 lab'', ''both'', ''{"T105 X": 0}'')')
+     or not pg_temp.refused(3, 'select public.request_lab(pg_temp.pat(''T105 One''), array[''T105 X''], ''T105 lab'', ''both'', ''{"T105 Z": 100}'')') then
+    raise exception 'FAIL 2: a wrong price was taken';
   end if;
   perform pg_temp.be(3);
   if public.request_lab(pg_temp.pat('T105 One'), array['T105 X ', 'T105 Y'], 'T105 lab', 'both', '{"T105 X": 100, " T105 Y": 200}') <> 'sent' then
@@ -95,7 +92,7 @@ begin
   end if;
   reset role;
 end $$;
-\echo 'PASS 2: a doctor''s lab request goes only with a price for every test'
+\echo 'PASS 2: a wrong price is refused on a lab request'
 \echo 'PASS 3: a nurse still asks for tests without prices'
 
 

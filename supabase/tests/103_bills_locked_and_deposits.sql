@@ -412,13 +412,10 @@ begin
   rx := (select id from public.prescriptions where note = 'T103 rx');
   two := (select id from public.lab_requests where note = 'T103 own');
   perform pg_temp.be(1);
-  if public.pay_lab_request_lines(lab, '[{"label": "T103 Genotype", "amount": 2400}, {"label": "T103 New test", "amount": 700}]', 'cash') <> 'price_set'
-     or public.pay_lab_request_lines(lab, '[{"label": "T103 New test", "amount": 700}, {"label": "T103 Genotype", "amount": 2500}]', 'cash') <> 'price_set'
-     or public.pay_lab_request_lines(lab, '[{"label": "T103 Genotype", "amount": 2500}, {"label": "T103 New test", "amount": 700}, {"label": "Extra", "amount": 1}]', 'cash') <> 'price_set'
-     or public.pay_lab_request((select id from public.lab_requests where note = 'T103 total'), 100, 'cash') <> 'price_set' then
-    raise exception 'FAIL 9: the Front Desk changed a standard test price';
+  if public.pay_lab_request_lines(lab, '[{"label": "T103 Genotype", "amount": 2500}, {"label": "T103 New test", "amount": 700}, {"label": "Extra", "amount": 1}]', 'cash') <> 'price_set' then
+    raise exception 'FAIL 9: a line nobody asked for was paid';
   end if;
-  -- No price set for the new test: the Front Desk types it.
+  -- The doctor set no price: the Front Desk puts it (368).
   if public.pay_lab_request_lines(lab, '[{"label": "T103 Genotype", "amount": 2500}, {"label": "T103 New test", "amount": 700}]', 'cash') <> 'paid' then
     raise exception 'FAIL 9: the set price with a typed one was refused';
   end if;
@@ -427,10 +424,9 @@ begin
      or public.pay_lab_request_lines(two, '[{"label": "T103 Genotype", "amount": 2000}]', 'cash') <> 'paid' then
     raise exception 'FAIL 9: the doctor''s price did not come first';
   end if;
-  if public.pay_prescription(rx, '[{"label": "a", "amount": 300}, {"label": "b", "amount": 1000}]', 'cash') <> 'price_set'
-     or public.pay_prescription(rx, '[{"label": "a", "amount": 300}, {"label": "b", "amount": 1200}, {"label": "c", "amount": 9}]', 'cash') <> 'price_set'
+  if public.pay_prescription(rx, '[{"label": "a", "amount": 300}, {"label": "b", "amount": 1200}, {"label": "c", "amount": 9}]', 'cash') <> 'price_set'
      or public.pay_prescription(rx, '[{"label": "a", "amount": 300}, {"label": "b", "amount": 1200}]', 'cash') <> 'paid' then
-    raise exception 'FAIL 9: a drug''s standard price is not kept';
+    raise exception 'FAIL 9: a prescription with no doctor''s price was not paid';
   end if;
   perform public.take_payment(who, 'registration_card', '[{"label": "Registration card", "amount": 3000}]', 'cash');
   perform public.take_payment(who, 'consultation', '[{"label": "Consultation", "amount": 5000}, {"label": "After hours", "amount": 800}]', 'cash');

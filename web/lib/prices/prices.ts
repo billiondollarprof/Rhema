@@ -154,6 +154,30 @@ export async function decidePrice(
   return 'That could not be saved. Check the internet and try again.'
 }
 
+// ===== What the Front Desk is offered (request 368, 2026-12-24) =====
+// The doctor may leave a price out; the Front Desk then puts it. The last
+// amount used for each name, whoever used it; {} when it could not be read.
+export async function loadLastPrices(
+  client: SupabaseClient,
+  what: 'drug' | 'lab_test',
+  names: string[],
+): Promise<Record<string, number>> {
+  const { data, error } = await client.rpc('last_prices', { what, names })
+  return error || !data ? {} : (data as Record<string, number>)
+}
+
+// The amount that fills in, and the word under it that says where it is from.
+export function suggestion(
+  standard: number | undefined,
+  waiting: number | undefined,
+  last: number | undefined,
+): { price?: number; note?: string } {
+  if (standard) return { price: standard, note: 'Standard price' }
+  if (waiting) return { price: waiting, note: 'New price, not yet approved by the admin' }
+  if (last) return { price: Number(last), note: 'Last price used' }
+  return {}
+}
+
 // ===== My own prices (request 235, part 2, 2026-11-22) =====
 // The doctor or matron sets the price of each drug and test. Their last
 // price for each one is kept, to fill in next time ("so that particular

@@ -38,6 +38,7 @@ import { useDraft } from '@/lib/drafts/drafts'
 import { naira } from '@/lib/lab/lab'
 import {
   amountFor,
+  amountWrong,
   loadMyPrices,
   loadPrices,
   myPriceOf,
@@ -165,10 +166,9 @@ export default function PrescribeForm({
 
   // anyway: true after the person saw the warning and chose Send anyway.
   async function send(anyway = false) {
-    // No price, no prescription (request 365): the Front Desk takes the
-    // doctor's price and cannot type one. The database refuses it too.
-    if (drafts.some((draft) => readAmount(draft.price ?? '') === null)) {
-      setError('Each drug needs its price in naira, like 2,500.')
+    // A price left empty is put by the Front Desk (request 368).
+    if (drafts.some((draft) => amountWrong(draft.price))) {
+      setError('The price in red is not an amount. Type it in naira, or leave it empty.')
       return
     }
     setBusy(true)

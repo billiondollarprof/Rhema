@@ -1,6 +1,6 @@
 // prices.test.ts: an amount follows its item, unless somebody typed it (367).
 import { describe, expect, it } from 'vitest'
-import { amountFor } from './prices'
+import { amountFor, suggestion } from './prices'
 import { changedLine, picked } from '@/components/orders/bill/useBillPrices'
 
 describe('amountFor', () => {
@@ -15,6 +15,15 @@ describe('amountFor', () => {
     expect(amountFor('', undefined, 900)).toBe('900')
     expect(amountFor('700', 500, 900)).toBe('700')
     expect(amountFor('700', undefined, undefined)).toBe('700')
+  })
+})
+
+describe('suggestion', () => {
+  it('takes the standard price, then one waiting, then the last used', () => {
+    expect(suggestion(500, 600, 700)).toEqual({ price: 500, note: 'Standard price' })
+    expect(suggestion(undefined, 600, 700).price).toBe(600)
+    expect(suggestion(undefined, undefined, 700)).toEqual({ price: 700, note: 'Last price used' })
+    expect(suggestion(undefined, undefined, undefined)).toEqual({})
   })
 })
 

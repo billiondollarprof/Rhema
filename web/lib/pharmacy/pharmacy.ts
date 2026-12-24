@@ -99,7 +99,6 @@ export async function prescribe(
     prescription_note: note,
     send_to: sendTo,
   })
-  if (error?.message.includes('needs its price')) return 'Each drug needs its price in naira.'
   return error ? 'The prescription could not be sent. Check the internet and try again.' : null
 }
 
