@@ -44,3 +44,4 @@ it patches has moved: fix the overlay, never the Rhema app for the demo.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-24: the two demo apps can be built side by side with the database try.
