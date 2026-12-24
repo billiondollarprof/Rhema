@@ -44,6 +44,7 @@ import {
 } from '@/lib/patients/patients'
 import { type FormProps, EMPTY_DETAILS, tidy, check, readFee } from './patient-form/details'
 import { PaymentPart } from './patient-form/PaymentPart'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 // Kept reachable from here, so nobody who uses them had to change.
 export { EMPTY_DETAILS, type CardFee } from './patient-form/details'
@@ -250,7 +251,7 @@ export default function PatientForm({
                     id="field-date_of_birth"
                     className={styles.input}
                     type="date"
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={hospitalToday()}
                     value={details.date_of_birth}
                     aria-invalid={shown.date_of_birth ? 'true' : undefined}
                     onChange={(event) => set('date_of_birth', event.target.value)}

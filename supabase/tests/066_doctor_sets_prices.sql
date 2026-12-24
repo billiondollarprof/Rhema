@@ -40,13 +40,13 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select public.prescribe((select id from public.patients where full_name = 'T66 Patient'),
   '[{"drug": "Ceftriaxone", "strength": "1 g injection", "price": 2500},
-    {"drug": "Paracetamol", "strength": "500 mg tablet"}]', 'T66 note', 'front_desk');
+    {"drug": "Paracetamol", "strength": "500 mg tablet", "price": 300}]', 'T66 note', 'front_desk');
 reset role;
 do $$
 begin
   if (select price from public.prescription_items where drug = 'Ceftriaxone') <> 2500
-     or (select price from public.prescription_items where drug = 'Paracetamol') is not null then
-    raise exception 'FAIL 1: the doctor''s price was not kept, or one was made up';
+     or (select price from public.prescription_items where drug = 'Paracetamol') <> 300 then
+    raise exception 'FAIL 1: the doctor''s price was not kept, or another was written';
   end if;
   if (select amount from public.my_prices where staff_id = '00000000-0000-0000-0000-000000000661'
       and kind = 'drug' and item = 'ceftriaxone 1 g injection') <> 2500 then
@@ -62,18 +62,16 @@ declare wanted bigint := (select id from public.prescriptions where note = 'T66 
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000662"}', true);
   set local role authenticated;
-  -- Since 20261123082024 the doctor's price is a suggestion the Front Desk
-  -- may change (request 239); test 069 proves that. Here: it pays it as set.
   if public.pay_prescription(wanted,
        '[{"label": "Ceftriaxone 1 g injection", "amount": 2500}, {"label": "Paracetamol 500 mg tablet", "amount": 300}]', 'cash') <> 'paid' then
     raise exception 'FAIL 2: the Front Desk could not pay the doctor''s price';
   end if;
   reset role;
   if (select amount from public.payments p join public.prescriptions r on r.payment_id = p.id where r.id = wanted) <> 2800 then
-    raise exception 'FAIL 2: the total is not the doctor''s price plus the other';
+    raise exception 'FAIL 2: the total is not the doctor''s prices';
   end if;
 end $$;
-\echo 'PASS 2: the Front Desk pays the doctor''s price, and types the rest'
+\echo 'PASS 2: the Front Desk pays the doctor''s price, for each drug'
 
 
 -- ===== 3. Prices on a lab request: a doctor and the matron, not a nurse =====
@@ -83,7 +81,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000661"}', true);
   set local role authenticated;
   perform public.request_lab(patient, array['Widal', 'Full Blood Count'], 'T66 lab doctor', 'both',
-    '{"Widal": 3000}');
+    '{"Widal": 3000, "Full Blood Count": 4000}');
   reset role;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000664"}', true);
   set local role authenticated;
@@ -116,7 +114,6 @@ declare wanted bigint := (select id from public.lab_requests where note = 'T66 l
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000662"}', true);
   set local role authenticated;
-  -- A changed price is allowed since 20261123082024 (request 239, test 069).
   if public.pay_lab_request_lines(wanted,
        '[{"label": "Widal", "amount": 3000}, {"label": "Full Blood Count", "amount": 4000}]', 'pos') <> 'paid' then
     raise exception 'FAIL 4: the Front Desk could not pay the doctor''s lab price';
@@ -140,7 +137,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$
 begin
-  if (select count(*) from public.my_prices) <> 2 then
+  if (select count(*) from public.my_prices) <> 4 then
     raise exception 'FAIL 5: the doctor does not read their own prices';
   end if;
 end $$;

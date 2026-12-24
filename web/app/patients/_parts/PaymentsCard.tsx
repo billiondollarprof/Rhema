@@ -13,7 +13,6 @@
  * Its pieces are in payments/ (request 363, 2026-12-23).
  */
 'use client'
-import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
 import Link from 'next/link'
 import {
   cardPriceFor,
@@ -45,10 +44,11 @@ import {
   TAKE_PURPOSES,
   patientPayments,
   takePayment,
-  receiptCode,
   type Payment,
   type PaymentPurpose,
 } from '@/lib/payments/payments'
+import { PRICE_SET } from '@/lib/payments/closed'
+import { PaidList } from './payments/PaidList'
 import { SendOn } from './payments/SendOn'
 
 // qty: how many, for a drug line (request 214). Needed only when the
@@ -69,6 +69,7 @@ export default function PaymentsCard({
   staffId,
   category,
   inpatient = false,
+  isAdmin = false,
 }: {
   client: SupabaseClient
   patientId: number
@@ -80,6 +81,8 @@ export default function PaymentsCard({
   staffId?: string
   // Individual, family or antenatal: which card fee applies (2026-11-16).
   category?: string
+  // An admin may change a standard price (request 365).
+  isAdmin?: boolean
 }) {
   const [payments, setPayments] = useState<Payment[] | null>(null)
   const [taking, setTaking] = useState(false)
@@ -106,9 +109,11 @@ export default function PaymentsCard({
   }, [client, patientId])
 
   // The price list (Settings, 2026-11-16): a card or consultation line
-  // starts with its listed price, which the Front Desk can still change.
+  // takes its listed price as it is; only an admin changes it (request 365).
   const [prices, setPrices] = useState<Price[]>([])
   const [waiting, setWaiting] = useState<PriceChange[]>([])
+  // Read again when the database says a price changed while this was open.
+  const [pricesRead, readPricesAgain] = useState(0)
   useEffect(() => {
     let current = true
     Promise.all([loadPrices(client), loadPriceChanges(client)]).then(([found, changes]) => {
@@ -119,7 +124,7 @@ export default function PaymentsCard({
     return () => {
       current = false
     }
-  }, [client])
+  }, [client, pricesRead])
 
   // ===== 1b. What a lab test or drug line picks from (request 211) =====
   // Lab tests: the menu, under its sections, and tests the hospital added.
@@ -198,7 +203,18 @@ export default function PaymentsCard({
   }
 
   // ===== 2. Take a payment =====
-  const amounts = lines.map((line) => readNaira(line.price))
+  // The admin's standard price, which only an admin changes (request 365).
+  // Undefined: there is none, so the Front Desk types the price.
+  function setPrice(line: Line): number | undefined {
+    if (isAdmin) return undefined
+    const name = line.label.trim().toLowerCase()
+    if (purpose === 'lab_test') return priceOf(prices, 'lab_test', line.label)
+    if (purpose === 'consultation') return priceOf(prices, 'consultation', line.label)
+    if (purpose === 'registration_card' && (name === 'card' || name === 'registration card'))
+      return cardPriceFor(prices, category ?? 'individual')
+    return undefined
+  }
+  const amounts = lines.map((line) => setPrice(line) ?? readNaira(line.price))
   const total = amounts.reduce((sum, amount) => sum + amount, 0)
   // A counted medicine needs how many (request 214); others do not.
   const qtyMissing = (line: Line) =>
@@ -250,6 +266,7 @@ export default function PaymentsCard({
     setBusy(false)
     if (typeof answer === 'string') {
       setProblem(answer)
+      if (answer === PRICE_SET) readPricesAgain((times) => times + 1)
       return
     }
     setJustTaken(answer)
@@ -311,6 +328,9 @@ export default function PaymentsCard({
                   onChange={(label) => pickLine(at, label)}
                   onOther={(typed) => pickLine(at, typed)}
                 />
+              ) : setPrice(line) !== undefined ? (
+                // Its price is set, so its name stays too.
+                <span className={payStyles.setName}>{line.label}</span>
               ) : (
                 <input
                   className={styles.input}
@@ -321,20 +341,27 @@ export default function PaymentsCard({
                   onChange={(event) => change(at, 'label', event.target.value)}
                 />
               )}
-              <div className={payStyles.money}>
-                <span aria-hidden="true">₦</span>
-                <input
-                  className={styles.input}
-                  aria-label={`Price for ${line.label || `line ${at + 1}`}`}
-                  inputMode="decimal"
-                  placeholder="e.g. 2,000"
-                  aria-invalid={priceWrong(at) ? 'true' : undefined}
-                  value={line.price}
-                  onChange={(event) =>
-                    change(at, 'price', event.target.value.replace(/[^\d.,\s]/g, ''))
-                  }
-                />
-              </div>
+              {setPrice(line) !== undefined ? (
+                <span className={payStyles.setPrice}>
+                  <b>{naira(amounts[at])}</b>
+                  <small className={styles.muted}>Standard price</small>
+                </span>
+              ) : (
+                <div className={payStyles.money}>
+                  <span aria-hidden="true">₦</span>
+                  <input
+                    className={styles.input}
+                    aria-label={`Price for ${line.label || `line ${at + 1}`}`}
+                    inputMode="decimal"
+                    placeholder="e.g. 2,000"
+                    aria-invalid={priceWrong(at) ? 'true' : undefined}
+                    value={line.price}
+                    onChange={(event) =>
+                      change(at, 'price', event.target.value.replace(/[^\d.,\s]/g, ''))
+                    }
+                  />
+                </div>
+              )}
               {purpose === 'drugs' && line.label ? (
                 <div className={payStyles.qtyLine}>
                   <input
@@ -455,34 +482,7 @@ export default function PaymentsCard({
         </div>
       )}
 
-      {/* ----- Recent payments ----- */}
-      {payments && payments.length > 0 ? (
-        <ul className={payStyles.payList}>
-          {payments.map((payment) => (
-            <li key={payment.id}>
-              <span>
-                <b>
-                  {PURPOSE_WORDS[payment.purpose]} · {naira(Number(payment.amount))}
-                </b>
-                <small>
-                  {receiptCode(payment.receipt_number, payment.received_at)} ·{' '}
-                  {new Date(payment.received_at).toLocaleString('en-GB', {
-                    timeZone: HOSPITAL_TIME_ZONE,
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </small>
-              </span>
-              <Link className={styles.button} href={`/payments/receipt/?id=${payment.id}`}>
-                Receipt
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <PaidList payments={payments ?? []} />
       {payments && payments.length === 0 && !taking ? (
         <p className={styles.muted}>No payments yet.</p>
       ) : null}

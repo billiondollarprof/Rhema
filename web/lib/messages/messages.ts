@@ -15,6 +15,7 @@
 import { announceChange } from '@/lib/live/changes'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { addToOutbox, isNetworkFailure } from '../offline/outbox'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 // ===== 1. Shapes =====
 export type RoomKind =
@@ -184,7 +185,7 @@ export type Announcement = {
 }
 
 export async function activeAnnouncements(client: SupabaseClient): Promise<Announcement[]> {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = hospitalToday()
   const { data } = await client
     .from('announcements')
     .select('id, body, show_until, created_at, sender:staff!announcements_sent_by_fkey(full_name)')

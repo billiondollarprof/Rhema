@@ -11,7 +11,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { type MedicalRecord } from '@/lib/record/record'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
-import { serverNow } from '@/lib/time/serverTime'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 // "Comes back" (request 317): the day the doctor wants the patient back.
 // The patient gets a reminder: the day before when it is 7 or more days
@@ -22,13 +22,7 @@ export const COME_BACK: [string, number][] = [
   ['In 1 month', 30],
   ['In 3 months', 91],
 ]
-const hospitalToday = () =>
-  serverNow().toLocaleDateString('en-CA', { timeZone: HOSPITAL_TIME_ZONE })
-export function afterDays(days: number): string {
-  const day = new Date(`${hospitalToday()}T12:00:00Z`)
-  day.setUTCDate(day.getUTCDate() + days)
-  return day.toISOString().slice(0, 10)
-}
+export const afterDays = (days: number) => hospitalToday(days)
 export const comeBackWords = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
     weekday: 'short',

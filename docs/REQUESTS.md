@@ -2403,3 +2403,147 @@ just deploy to live. I'll check it on testing right away... it will be 21
 o'clock soon, so that you can take everything to live. So by tomorrow we can
 continue with the amaraMED that we are building."
 
+## 365: Bills locked for the Front Desk, newest first, banners, bill and receipt paper (2026-12-23)
+
+He printed a bill and a receipt on his iPhone from testing: both came out, also
+after changing the paper size.
+
+His words: "front desk can actually edit a [bill] that has been prepared by the
+doctor... It's supposed to be showing the amount, but not that they will be able
+to change it. The [bill] that has been prepared by the doctor or anybody higher
+than the front desk in the office cannot be changed. Only an admin or the person
+who prepared the [bill] can adjust or edit [it]." This replaces 239 ("a set price
+only acts as a suggestion", 2026-11-22) for bills.
+
+"The latest take payment should always come at the top in the home page... When a
+bill is prepared and the bill is sent out to front desk, they should receive the
+notification... Whether it's for lab payments, medical payments, every latest
+request is usually at the top."
+
+"Any new notification should show at the top like a banner, which they can click
+the X button and remove. But that doesn't stop the counter in the notification."
+
+"There's no need to show front desk patients in queue in their home page... It's
+the doctors that know that one... Doctors are always seeing the oldest that is
+still waiting for them first... So what do you think?"
+
+"The printed bill does not have the shape of the receipt... if we can get the
+bill to also look like that." "Why does the receipt look as if it's writing the
+description of what was paid for twice?"
+
+Not started: said back to him with a plan first. The bill lock is database work.
+
+Added the same evening (screenshots of Add a bill and its preview, as a doctor
+with admin access): "Where do they now add the discounts? Because on the place
+where you are preparing the bill, I can't see discounts... On the preview, no
+discount. How does the doctor add a discount to the payment?" Today the
+discount box is only on a bill already sent, for an admin.
+
+His answers, the same evening (2026-12-23):
+- Receipt: "should not be showing a bill and showing receipt itself. You should
+  just show the things once and the total and the discount."
+- Prices: "only an admin can make a price standard and only an admin can change
+  the standard price. Others, when they are preparing their bill, can decide to
+  put another price... it remains in their own computer... But the admin price
+  is always showing as the suggested amount." A price a doctor set "is locked".
+- Part payment: "Any money paid that is not paid to clear their bill is called
+  deposit... The front desk just say, take deposits... When the person is
+  checking out, the system works out the balance, and they can still apply
+  discounts." Not item by item: "the cleanest way would be... a deposit."
+- The Front Desk still takes the registration fee and lab test payments.
+- Discount: "Anyone who prepares bill can put discounts... anyone who can
+  prepare bill today, that's just it, can give discount."
+
+Built (2026-12-23), how his words were read:
+- The Front Desk sees each line, the total, the discount and what is left, and
+  picks Cash, POS or Transfer. Take deposit is beside Take payment. A deposit
+  must be less than what is left.
+- Edit bill and the discount on a sent bill: whoever made it, or an admin, until
+  it is paid. The bill says who changed it, and the database keeps what it said
+  before (`bill_edits`). It cannot go below a deposit already paid, and a bill
+  with a deposit cannot be cancelled.
+- A standard price is also taken as it is: laboratory tests, prescribed drugs,
+  the consultation and the card. An admin at the desk may change it. Drugs sold
+  from the patient's page without a prescription are still typed, because one
+  price cannot fit every quantity.
+- A price the Laboratory proposes waits for the admin, however long. Before, it
+  became standard by itself after 72 hours (208).
+- The banner says what is new, never a patient's name, because it shows on every
+  screen. 2 at a time. It opens the thing's own place; X only closes it. What
+  was waiting when the app opened gets no banner, only the counter.
+- "Has left" is on the patient's page, now that the queue is off the Front
+  Desk's Home.
+- The emailed receipt lists the same lines as the printed one.
+- His yes to the SQL batch, 2026-12-23: "Yes go ahead", for testing now and live
+  at the 21:00 of 2026-12-24 if every check is green. He said again: "Anyone who
+  prepares a bill can put a discount."
+
+The second agent's review (2026-12-23), each checked before fixing:
+- Migration 20261223231500 fixes: drugs or tests asked for twice after going
+  home on credit, a bill cut below its deposit after going home, a covered bill
+  left waiting with 0 to pay, doses left on no bill, an old Edit screen taking an
+  admin's discount away, a deposit at the same moment as a discharge, and
+  `bill_edits` missing from the admin's download.
+- Screens: closed banners came back after a network drop; the bill's paper left
+  out a deposit taken after going home; the words for a stay's other bills;
+  prices read again when one changed while Take payment was open.
+- The deploy now waits for the database change of the same push, and does not go
+  out if the database refused it (`scripts/wait-database.sh`).
+- Left as it is: somebody who bypasses the screen can name a consultation line
+  differently and so miss its set price. The payment is in the log with their
+  name. Cancelling an earlier bill while a later one counts medicines after it
+  leaves those doses on no bill (since before 365).
+
+His answer on the price of prescribed drugs, 2026-12-23: "even if the price is
+suggested and the doctor is the one that prepared the bill, the doctor has to
+click that price... Front desk doesn't get to edit any bill... it means that the
+doctor approved the fee... a bill that has no amount on it is not a bill, so it
+refuses to go through... if the suggested prices are already filled in, the
+doctor can leave it like that... or the doctor can just clear it and add their
+own... You can run any SQL and make your fixes."
+- Built (20261223234500): a prescription needs a price for every drug, and a
+  doctor's or the matron's lab request a price for every test. The suggested
+  price is filled in as before (the standard, else that doctor's last one).
+- A nurse outside a consulting room cannot set prices, so a nurse's lab request
+  still goes without one: the standard price is taken, and the Front Desk types
+  it only where there is no standard.
+- What was sent without a price before this is still payable at the Front Desk.
+
+## 366. The first hour of the day (found by the agent, 2026-12-24)
+
+The database's own date (`current_date`) is London winter time, 1 hour behind
+Nigeria. Between 00:00 and 01:00 in Nigeria these refuse today's date:
+`patients` (date_of_birth, first_registered_on), `medical_profiles`
+(last_menstrual_period), `antenatal_visits`, `antenatal_tests`,
+`previous_pregnancies`, `operation_consents` (2 dates), `media_consents`.
+`send_announcement` counts its days from the same date.
+Proved on the local database at 00:04: a baby born that day was refused.
+His yes, 2026-12-24: "Okay, you make the date fix."
+- Found while fixing: the screens cut the date out of London time too. So a
+  visit or a consent in that hour was not refused, it was saved as yesterday.
+  Every screen now uses one `hospitalToday`.
+- Lines already saved in that hour keep the date they have. Not changed.
+- Test 106 fails if anything in the database uses its own date again.
+
+## 367. The discount on the bill's preview (Anthony, 2026-12-24)
+
+"I want you to tell me why your discounts can only be applied after the bill
+has been sent to front desk, while the discount cannot be applied in the preview
+screen... I can't see anywhere for discount."
+- His screenshot said "Receipt preview", the words of the version before 365.
+  Since 365 the discount is on Add a bill, above Preview, and the preview shows it.
+- Asked if it should also be on the preview itself, he said: "just fix everything
+  that needs to be fixed, check everything, run it, and then push to live. We are
+  not waiting for 21 o'clock." Built: the same buttons and box under the preview.
+  A discount that is too big stops Send bill and Print bill until it is put right.
+
+The second agent before this go-live (2026-12-24): nothing that blocks. Fixed:
+- A bill sent again after a lost answer, with another discount: the first bill
+  takes it (20261224170000), and "the same bill" now means the same lines.
+- A new drug, strength or bill line brings its own price, not the one before it.
+- The deploy stops when GitHub does not answer, or when the last database change
+  on the branch was refused.
+- A missing price is said in words, not "check the internet".
+- The old file's month box used London's date.
+Left: `below_deposits` counts only deposits paid on a bill after going home, not
+those paid during the stay, whatever the header of 20261223231500 says.

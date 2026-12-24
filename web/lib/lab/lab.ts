@@ -15,7 +15,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinRefusal, type PinResult } from '../pin/pin'
 import { COMMON_LAB_TESTS } from './catalogue'
-import { ALREADY_PAID } from '@/lib/payments/closed'
+import { ALREADY_PAID, PRICE_SET } from '@/lib/payments/closed'
 import { EXPIRED_WORDS, isExpiredRefusal, withExpiry } from '@/lib/payments/expiry'
 
 // ===== 1. Shapes and words =====
@@ -106,6 +106,8 @@ export async function requestLab(
     send_to: sendTo,
     ...(Object.keys(prices).length ? { test_prices: prices } : {}),
   })
+  if (error?.message.includes('needs its price'))
+    return 'Each test needs its price. Refresh the app, then type it.'
   return error ? 'The request could not be sent. Check the internet and try again.' : null
 }
 
@@ -127,7 +129,8 @@ export async function listAwaitingPayment(
       .is('payment_id', null)
       .neq('status', 'voided')
     if (patientId) query = query.eq('patient_id', patientId)
-    const { data } = await query.order('requested_at')
+    // The newest first (request 365).
+    const { data } = await query.order('requested_at', { ascending: false })
     return data as unknown as LabRequest[] | null
   })
 }
@@ -147,6 +150,7 @@ export async function payLabRequest(
   // Somebody else at the desk paid it a moment ago. It must be said, or both
   // desks take the money (2026-12-23).
   if (data === 'already_paid') return ALREADY_PAID
+  if (data === 'price_set') return PRICE_SET
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }
@@ -168,6 +172,7 @@ export async function payLabRequestLines(
   })
   if (isExpiredRefusal(error)) return EXPIRED_WORDS
   if (data === 'already_paid') return ALREADY_PAID
+  if (data === 'price_set') return PRICE_SET
   if (error || data !== 'paid') {
     return 'The payment could not be saved. Check the internet and try again.'
   }

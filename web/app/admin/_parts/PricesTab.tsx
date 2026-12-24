@@ -5,12 +5,12 @@
  *
  * Why: Anthony, 2026-11-16 (requests 197 and 201): settings for the admin,
  * one part at a time, prices first. The Front Desk then sees the price
- * filled in (or offered, for the optional card fee) and can still change it
- * for one patient.
+ * filled in (or offered, for the optional card fee) and takes it as it is
+ * (request 365).
  *
  * At the top (request 208, 2026-11-16): lab test prices the Laboratory sent,
- * waiting for the admin, with Approve and Refuse. One not answered within 72
- * hours becomes standard on its own.
+ * waiting for the admin, with Approve and Refuse. One not answered waits
+ * (request 365, 2026-12-23: "only an admin can make a price standard").
  *
  * How it goes:
  *   1. Card fee and consultation: type the amount, tap Save.
@@ -36,7 +36,6 @@ import {
   CONSULTATION_ITEM,
   decidePrice,
   priceOf,
-  standardOn,
   type PriceChange,
   readAmount,
   setPrice,
@@ -394,8 +393,7 @@ function WaitingPrices({
     <div className={`${styles.card} ${styles.waitingCard}`}>
       <h3>New lab prices waiting for you ({changes.length})</h3>
       <p className={styles.muted}>
-        Sent by the Laboratory. A price you do not answer becomes standard on its own 72 hours after
-        it was sent.
+        Sent by the Laboratory. The price in use stays until you approve the new one.
       </p>
       {problem ? <p className={styles.error}>{problem}</p> : null}
       <div className={styles.list}>
@@ -408,8 +406,8 @@ function WaitingPrices({
                 <small>
                   {now ? `₦${now.toLocaleString('en-GB')}` : 'No price'} to ₦
                   {change.amount.toLocaleString('en-GB')} · by{' '}
-                  {change.proposer?.full_name ?? 'staff'} · standard on its own{' '}
-                  {standardOn(change).toLocaleString('en-GB', {
+                  {change.proposer?.full_name ?? 'staff'} · sent{' '}
+                  {new Date(change.proposed_at).toLocaleString('en-GB', {
                     timeZone: HOSPITAL_TIME_ZONE,
                     day: 'numeric',
                     month: 'short',

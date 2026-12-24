@@ -34,10 +34,14 @@ grant all on t051 to authenticated;
 -- a lab test straight to the Lab.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000511"}', true);
 set local role authenticated;
-select public.prescribe((select patient from t051), '[{"drug": "Ibuprofen"}]'::jsonb, null, 'pharmacy');
-select public.prescribe((select patient from t051), '[{"drug": "Paracetamol"}]'::jsonb, null, 'front_desk');
-select public.request_lab((select patient from t051), array['Malaria test'], null, 'laboratory');
+select public.prescribe((select patient from t051), '[{"drug": "Ibuprofen", "price": 1}]'::jsonb, null, 'pharmacy');
+select public.prescribe((select patient from t051), '[{"drug": "Paracetamol", "price": 1}]'::jsonb, null, 'front_desk');
+select public.request_lab((select patient from t051), array['Malaria test'], null, 'laboratory', '{"Malaria test": 1}');
 reset role;
+-- A doctor's order carries its price since request 365. This one is as it was
+-- sent before that, with none, so the Front Desk types it.
+update public.prescription_items set price = null;
+update public.lab_requests set prices = null;
 update t051 set
   straight = (select id from public.prescriptions where status = 'awaiting_dispense' order by id desc limit 1),
   waiting  = (select id from public.prescriptions where status = 'awaiting_payment' order by id desc limit 1),

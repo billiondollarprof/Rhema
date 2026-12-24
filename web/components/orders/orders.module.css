@@ -328,3 +328,16 @@ textarea.input {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+
+/* The discount on a bill being prepared (request 365). */
+.discount {
+  display: grid;
+  gap: 8px;
+}
+
+/* Also under a finger or the mouse, or the white words sit on pale blue. */
+.discount button[aria-pressed='true'],
+.discount button[aria-pressed='true']:hover:not(:disabled) {
+  background: #1f5fd0;
+  color: #fff;
+}

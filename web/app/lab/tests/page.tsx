@@ -13,7 +13,7 @@
  *   3. each test opens to show its boxes, units, normal ranges and picks;
  *   4. tests the hospital added with Other (pick list "lab_test");
  *   5. each test's price. The Laboratory sends a new price; it waits for the
- *      admin, and becomes standard on its own after 72 hours (request 208).
+ *      admin's yes, however long (requests 208, 365).
  *      An admin's new price is standard at once.
  *
  * The list itself lives in lib/lab/catalogue.ts. This page only shows it.
@@ -34,7 +34,6 @@ import {
   proposePrice,
   readAmount,
   setPrice,
-  standardOn,
   waitingPriceOf,
   type PriceChange,
 } from '@/lib/prices/prices'
@@ -219,8 +218,8 @@ function TestDetails({
 }
 
 // ===== 6. Change a test's price =====
-// The Laboratory's price waits for the admin (standard on its own after 72
-// hours). An admin's price is standard at once.
+// The Laboratory's price waits for the admin. An admin's price is standard at
+// once.
 function PriceChanger({
   client,
   test,
@@ -258,7 +257,7 @@ function PriceChanger({
       good: true,
       words: isAdmin
         ? 'Saved. This is now the standard price.'
-        : 'Sent to the admin. If the admin does not answer, it becomes the standard price in 72 hours.',
+        : 'Sent to the admin. It becomes the standard price when the admin approves it.',
     })
     await onSaved()
   }
@@ -268,8 +267,8 @@ function PriceChanger({
       {waiting ? (
         <small className={styles.muted}>
           Waiting for the admin: ₦{waiting.amount.toLocaleString('en-GB')}, sent by{' '}
-          {waiting.proposer?.full_name ?? 'staff'}. Standard on its own on{' '}
-          {standardOn(waiting).toLocaleString('en-GB', {
+          {waiting.proposer?.full_name ?? 'staff'}, on{' '}
+          {new Date(waiting.proposed_at).toLocaleString('en-GB', {
             timeZone: HOSPITAL_TIME_ZONE,
             day: 'numeric',
             month: 'short',

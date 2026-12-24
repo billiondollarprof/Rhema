@@ -50,6 +50,10 @@ async function desk(browser, { stay = false, more = {} } = {}) {
       paid: 45000 - db.balance,
       balance: db.balance,
     }),
+    'rpc/bill_to_pay': () => db.balance,
+    // The database is the last to check, as the real one does.
+    'rpc/pay_bill_if_same': () =>
+      db.status === 'paid' ? 'already_paid' : db.status === 'voided' ? 'voided' : 'paid',
     ...more,
   })
   page.on('request', (r) => {
@@ -78,7 +82,7 @@ const count = (page, words) => page.getByText(words).count()
       .waitFor({ timeout: 5000 })
       .catch(() => {})
     ok((await count(page, PAID)) === 1, "a stay's bill paid elsewhere: said, once")
-    ok(db.calls.length === 0 && !(await count(page, SAVED)), 'nothing recorded, never "saved"')
+    ok(db.calls.length === 1 && !(await count(page, SAVED)), 'refused once, never "saved"')
     await context.close()
   }
 
@@ -106,7 +110,7 @@ const count = (page, words) => page.getByText(words).count()
       more: {
         'rpc/pay_bill_if_same': () => {
           db0.status = 'paid'
-          return JSON.parse('"paid"')
+          return 'paid'
         },
       },
     }).then((made) => {
@@ -132,30 +136,7 @@ const count = (page, words) => page.getByText(words).count()
     await context.close()
   }
 
-  // 5. The app is live a minute before its database change.
-  {
-    const { context, page, db, record } = await desk(browser, {
-      more: { 'rpc/pay_bill': () => JSON.parse('"paid"') },
-    })
-    await page.route(/rpc\/pay_bill_if_same/, (route) =>
-      route.fulfill({
-        status: 404,
-        headers: { 'access-control-allow-origin': '*' },
-        contentType: 'application/json',
-        body: JSON.stringify({ code: 'PGRST202', message: 'not found', details: '', hint: '' }),
-      }),
-    )
-    await record.click()
-    await page
-      .getByText(SAVED)
-      .waitFor({ timeout: 5000 })
-      .catch(() => {})
-    ok((await count(page, SAVED)) === 1, 'before the database change: the payment still saves')
-    ok(db.calls.join() === 'pay_bill_if_same,pay_bill', 'by the earlier function, once')
-    await context.close()
-  }
-
-  // 6. Two forms open, for two patients: each is said, by name, and "Payment
+  // 5. Two forms open, for two patients: each is said, by name, and "Payment
   // saved" for one never stands beside "already paid" for the other.
   for (const way of ['both paid elsewhere', 'one paid here']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -186,6 +167,7 @@ const count = (page, words) => page.getByText(words).count()
         const row = rows.find((found) => found.id === Number(one[1]))
         return [{ ...row, status: paid.has(row.id) ? 'paid' : row.status }]
       },
+      'rpc/bill_to_pay': 45000,
       'rpc/pay_bill_if_same': (r) => {
         paid.add(r.postDataJSON().bill)
         return JSON.parse('"paid"')
@@ -194,6 +176,12 @@ const count = (page, words) => page.getByText(words).count()
     await page.goto('http://127.0.0.1:3100/')
     await page.getByRole('button', { name: 'Take payment' }).nth(1).click()
     await page.getByRole('button', { name: 'Take payment' }).first().click()
+    // Each form opens when its amount is read. Both, or the first button could
+    // be the second patient's.
+    await page
+      .getByRole('button', { name: /^Record payment/ })
+      .nth(1)
+      .waitFor()
     if (way === 'one paid here') {
       await page
         .getByRole('button', { name: /^Record payment/ })

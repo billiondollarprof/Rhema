@@ -38,9 +38,9 @@ insert into public.push_devices (staff_id, endpoint, p256dh, auth_key) values
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000831"}', true);
 set local role authenticated;
 select public.request_lab((select id from public.patients where full_name = 'T83 Patient'),
-  array['Full Blood Count (FBC)'], 'T83 fbc', 'both', null);
+  array['Full Blood Count (FBC)'], 'T83 fbc', 'both', '{"Full Blood Count (FBC)": 1}');
 select public.request_lab((select id from public.patients where full_name = 'T83 Patient'),
-  array['Widal'], 'T83 widal', 'both', null);
+  array['Widal'], 'T83 widal', 'both', '{"Widal": 1}');
 reset role;
 delete from net.http_request_queue;
 
@@ -134,7 +134,7 @@ end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000831"}', true);
 set local role authenticated;
 select public.request_lab((select id from public.patients where full_name = 'T83 Patient'),
-  array['Widal', 'Genotype'], 'T83 two', 'both', null);
+  array['Widal', 'Genotype'], 'T83 two', 'both', '{"Widal": 1, "Genotype": 1}');
 reset role;
 do $$
 declare wanted bigint := (select id from public.lab_requests where note = 'T83 two');

@@ -12,7 +12,7 @@
  *   1. Tap the common tests, or "Add a test" to find any other.
  *   2. A doctor or the matron sets a price for each test (request 235),
  *      filled in from their last price, or else the price list; the total
- *      shows. A note for the lab, if needed.
+ *      shows. None can be left empty (365). A nurse sees no prices. A note for the lab, if needed.
  *   3. Send to the Front Desk and the Lab (the default), or to the Front
  *      Desk only: the Lab gets it once it is paid (request 233).
  *   4. A test already asked for this patient and not done yet: a warning
@@ -133,11 +133,11 @@ export default function LabRequestForm({
     const priced: Record<string, number> = {}
     if (setsPrices) {
       for (const test of tests) {
-        const typed = priceFor(test).trim()
-        if (!typed) continue
-        const amount = readAmount(typed)
+        // No price, no request (365): the Front Desk takes this price and
+        // cannot type one. The database refuses it too.
+        const amount = readAmount(priceFor(test))
         if (amount === null) {
-          setError('Type each price in naira, like 3,000, or leave it empty.')
+          setError('Each test needs its price in naira, like 3,000.')
           return
         }
         priced[test] = amount
@@ -252,7 +252,7 @@ export default function LabRequestForm({
       {/* ----- The price of each test, for a doctor or the matron (235) ----- */}
       {setsPrices && tests.length > 0 ? (
         <div className={styles.prices}>
-          <span className={styles.label}>Prices ₦ (optional)</span>
+          <span className={styles.label}>Prices ₦</span>
           {tests.map((test) => (
             <div key={test} className={styles.priceRow}>
               <label htmlFor={`lab-price-${test}`}>{test}</label>

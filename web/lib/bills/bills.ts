@@ -11,10 +11,11 @@
  * lines itself (supabase/migrations/20261122204301_bills.sql). These
  * functions only ask.
  *
- * Paying sends each line with its amount: the doctor's, or the one the
- * Front Desk changed it to (request 239). The database adds them up.
+ * The amounts on a bill belong to whoever made it (request 365, 2026-12-23,
+ * instead of 239): the Front Desk takes what is left to pay, or part of it as
+ * a deposit. Only its maker or an admin changes it, before it is paid.
  *
- * Never: send a total. The database adds the lines up itself.
+ * Never: let the Front Desk decide an amount. The database checks too.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinRefusal, type PinResult } from '../pin/pin'
@@ -105,20 +106,39 @@ export type Bill = {
   status: 'awaiting_payment' | 'paid' | 'voided'
   created_at: string
   created_by: string
-  // Taken off by an admin (request 356). 0 when none.
+  // Taken off by its maker or an admin (requests 356, 365). 0 when none.
   discount: number
+  // Deposits taken on this bill so far (request 365). A stay's deposits are
+  // in the stay's balance instead.
+  deposited: number
   // The stay it belongs to (an inpatient's bill), or null.
   admission_id: number | null
   patient: { full_name: string; patient_number: string } | null
   maker: { full_name: string } | null
   lines: BillLine[]
+  // Each time it was changed, the newest first.
+  edits: { edited_at: string; editor: { full_name: string } | null }[]
 }
 
 const COLUMNS =
-  'id, patient_id, note, status, created_at, created_by, admission_id, discount, ' +
+  'id, patient_id, note, status, created_at, created_by, admission_id, discount, deposited, ' +
   'patient:patients(full_name, patient_number), ' +
   'maker:staff!bills_created_by_fkey(full_name), ' +
-  'lines:bill_lines(id, kind, item, amount)'
+  'lines:bill_lines(id, kind, item, amount), ' +
+  'edits:bill_edits(edited_at, editor:staff!bill_edits_edited_by_fkey(full_name))'
+
+// Numbers as numbers, the lines in their order, the newest change first.
+function tidy(bill: Bill): Bill {
+  return {
+    ...bill,
+    discount: Number(bill.discount ?? 0),
+    deposited: Number(bill.deposited ?? 0),
+    lines: [...bill.lines]
+      .sort((a, b) => a.id - b.id)
+      .map((line) => ({ ...line, amount: Number(line.amount) })),
+    edits: [...(bill.edits ?? [])].sort((a, b) => b.edited_at.localeCompare(a.edited_at)),
+  }
+}
 
 // The total of a bill, for the eye only.
 export function billTotal(bill: Pick<Bill, 'lines'>): number {
@@ -128,6 +148,11 @@ export function billTotal(bill: Pick<Bill, 'lines'>): number {
 // What is left to pay: the lines less the discount (request 356).
 export function billDue(bill: Pick<Bill, 'lines' | 'discount'>): number {
   return billTotal(bill) - Number(bill.discount ?? 0)
+}
+
+// The same, less the deposits taken on it (request 365).
+export function billLeft(bill: Pick<Bill, 'lines' | 'discount' | 'deposited'>): number {
+  return billDue(bill) - Number(bill.deposited ?? 0)
 }
 
 // The discount as a share of the total, one decimal: 11.1 for 5,000 of 45,000.
@@ -148,13 +173,17 @@ export async function listBills(
   if (patientId) query = query.eq('patient_id', patientId)
   const { data, error } = await query.order('created_at', { ascending: false }).limit(200)
   if (error || !data) return null
-  return (data as unknown as Bill[]).map((bill) => ({
-    ...bill,
-    discount: Number(bill.discount ?? 0),
-    lines: [...bill.lines]
-      .sort((a, b) => a.id - b.id)
-      .map((line) => ({ ...line, amount: Number(line.amount) })),
-  }))
+  return (data as unknown as Bill[]).map(tidy)
+}
+
+// One bill, to change it. undefined: it could not be read.
+export async function getBill(
+  client: SupabaseClient,
+  billId: number,
+): Promise<Bill | null | undefined> {
+  const { data, error } = await client.from('bills').select(COLUMNS).eq('id', billId).maybeSingle()
+  if (error) return undefined
+  return data ? tidy(data as unknown as Bill) : null
 }
 
 // ===== 4. Add, pay, void =====
@@ -164,13 +193,17 @@ export async function addBill(
   patientId: number,
   lines: { kind: BillKind; item: string; amount: number }[],
   note: string,
+  discount = 0,
 ): Promise<string | null> {
   const { data, error } = await client.rpc('add_bill', {
     patient: patientId,
     lines,
     bill_note: note.trim() || null,
+    discount,
   })
   if (error?.code === '42501') return 'Only a doctor or the matron adds a bill.'
+  if (data === 'discount_not_changed')
+    return 'This bill was already sent, with its first discount. It can no longer change here.'
   // "already_sent": the same bill went a moment ago (a double tap).
   if (error || (data !== 'sent' && data !== 'already_sent')) {
     return 'The bill could not be sent. Check the internet and try again.'
@@ -200,26 +233,18 @@ export async function whyClosed(client: SupabaseClient, billId: number): Promise
 export async function payBill(
   client: SupabaseClient,
   billId: number,
-  lines: { label: string; amount: number }[],
   mode: PaymentMode,
-  // The discount the amounts on the screen were worked out with. If an admin
-  // changed it since, the amounts are wrong and nothing is recorded.
-  discount: number,
-  // The amount to pay when the form was opened: the bill less its discount, or
-  // a stay's balance. The database compares it while it holds the bill, so a
-  // change at the same moment cannot slip past.
-  due: number,
+  // What was left to pay when the form was opened. The database compares it
+  // while it holds the bill, so a change at the same moment cannot slip past,
+  // and writes the payment's lines from the bill itself.
+  left: number,
 ): Promise<string | null> {
-  const now = await client.from('bills').select('discount').eq('id', billId).maybeSingle()
-  if (now.error || !now.data) {
-    return 'The payment could not be saved. Check the internet and try again.'
-  }
-  if (Number(now.data.discount ?? 0) !== discount) return AMOUNT_CHANGED
-  const payment = { bill: billId, lines, paid_by: mode }
-  let { data, error } = await client.rpc('pay_bill_if_same', { ...payment, amount_due: due })
-  // The new version of the app can go live a minute before its database
-  // change. Until then the earlier function still takes the payment.
-  if (error?.code === 'PGRST202') ({ data, error } = await client.rpc('pay_bill', payment))
+  const { data, error } = await client.rpc('pay_bill_if_same', {
+    bill: billId,
+    lines: [{ label: 'Bill', amount: left }],
+    paid_by: mode,
+    amount_due: left,
+  })
   if (data === 'changed') return AMOUNT_CHANGED
   if (data === 'voided') return CANCELLED
   if (data === 'already_paid') return ALREADY_PAID
@@ -239,27 +264,91 @@ export async function voidBill(
   const refused = pinRefusal(data)
   if (refused) return refused
   if (data === 'already_paid') return 'This bill is already paid, so it cannot be cancelled.'
+  if (data === 'has_deposit')
+    return 'A deposit is already paid, so this bill cannot be cancelled. Edit it instead.'
   if (error?.code === '42501') return 'Only the person who made a bill can cancel it.'
   if (error || data !== 'voided')
     return 'That could not be saved. Check the internet and try again.'
   return null
 }
 
-// An admin takes an amount off a bill waiting for payment; 0 clears it.
-// Answers null when it saved, or the words to show (request 356).
+// Its maker or an admin takes an amount off a bill waiting for payment; 0
+// clears it. Answers null when it saved, or the words to show (356, 365).
 export async function setDiscount(
   client: SupabaseClient,
   billId: number,
   amount: number,
 ): Promise<string | null> {
   const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount })
-  if (error?.code === '42501') return 'Only an admin gives a discount.'
+  if (error?.code === '42501') return 'Only an admin, or who made the bill, gives a discount.'
   if (error?.code === '22023') return 'The discount must be less than the total.'
   if (data === 'already_paid') return 'This bill is already paid, so its discount cannot change.'
   if (data === 'voided') return 'This bill was cancelled.'
+  if (data === 'below_deposit') return BELOW_DEPOSIT
   if (error || data !== 'saved')
     return 'The discount could not be saved. Check the internet and try again.'
   return null
+}
+
+export const BELOW_DEPOSIT = 'The patient already paid more than that as a deposit.'
+
+// ===== 4b. What is left, a deposit, and changing a bill (request 365) =====
+// What the Front Desk may take now: the bill less its discount and deposits,
+// or the stay's balance. Null when it could not be read.
+export async function billToPay(client: SupabaseClient, billId: number): Promise<number | null> {
+  const { data, error } = await client.rpc('bill_to_pay', { bill: billId })
+  return error || data === null ? null : Number(data)
+}
+
+// Part of a bill is a deposit. Answers null when it is saved, or the words.
+export async function takeDeposit(
+  client: SupabaseClient,
+  billId: number,
+  amount: number,
+  mode: PaymentMode,
+): Promise<string | null> {
+  const { data, error } = await client.rpc('take_bill_deposit', {
+    bill: billId,
+    amount,
+    paid_by: mode,
+  })
+  if (data === 'taken') return null
+  if (data === 'already_taken')
+    return 'You took this same deposit a moment ago. It is saved once, not twice.'
+  if (data === 'covers_it') return 'That pays all of it. Cancel, then tap Take payment.'
+  if (data === 'already_paid') return ALREADY_PAID
+  if (data === 'voided') return CANCELLED
+  if (error?.code === '42501') return 'Only the Front Desk takes money.'
+  return 'The deposit could not be saved. Check the internet and try again.'
+}
+
+export async function editBill(
+  client: SupabaseClient,
+  // The bill as the form was opened with it. Changed since: not saved.
+  bill: Bill,
+  lines: { kind: BillKind; item: string; amount: number }[],
+  note: string,
+  discount: number,
+): Promise<string | null> {
+  const { data, error } = await client.rpc('edit_bill_if_same', {
+    bill: bill.id,
+    lines,
+    bill_note: note.trim() || null,
+    discount,
+    discount_seen: bill.discount,
+    changes_seen: bill.edits.length,
+  })
+  if (data === 'saved') return null
+  if (data === 'changed')
+    return 'Somebody else changed this bill. Go back to the patient and open it again.'
+  if (data === 'later_bill')
+    return 'A later bill counts the medicines given after this one, so that line stays here.'
+  if (data === 'already_paid') return 'This bill is already paid, so it cannot be changed.'
+  if (data === 'voided') return 'This bill was cancelled.'
+  if (data === 'below_deposit') return BELOW_DEPOSIT
+  if (error?.code === '42501') return 'Only an admin, or who made the bill, changes it.'
+  if (error?.code === '22023') return 'Each line needs a name and an amount, like 5,000.'
+  return 'The bill could not be saved. Check the internet and try again.'
 }
 
 // ===== 5. The stay's statement (request 240, 2026-11-23) =====
@@ -314,14 +403,7 @@ export async function billForPayment(
     .eq('payment_id', paymentId)
     .maybeSingle()
   if (!data) return null
-  const bill = data as unknown as Bill
-  return {
-    ...bill,
-    discount: Number(bill.discount ?? 0),
-    lines: [...bill.lines]
-      .sort((a, b) => a.id - b.id)
-      .map((line) => ({ ...line, amount: Number(line.amount) })),
-  }
+  return tidy(data as unknown as Bill)
 }
 
 // The balance in words: what is owed, or that more was paid than billed.

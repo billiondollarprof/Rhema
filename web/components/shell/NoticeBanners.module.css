@@ -1,0 +1,78 @@
+/*
+ * components/shell/NoticeBanners.module.css: new notifications under the top
+ * bar (request 365). Under the floating windows and the attention cards, over
+ * the page.
+ */
+.stack {
+  position: fixed;
+  top: calc(72px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  width: min(440px, calc(100vw - 24px));
+}
+
+.banner {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--link);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(10, 42, 94, 0.22);
+  overflow: hidden;
+}
+
+.banner a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 14px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.banner a svg {
+  flex-shrink: 0;
+  color: var(--link);
+}
+
+.banner button {
+  flex-shrink: 0;
+  width: 48px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.banner a:hover,
+.banner button:hover {
+  background: var(--tint-3);
+}
+
+.more {
+  justify-self: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--link);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(10, 42, 94, 0.18);
+}
+
+@media print {
+  .stack {
+    display: none;
+  }
+}

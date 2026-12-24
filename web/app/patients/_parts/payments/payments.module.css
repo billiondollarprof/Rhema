@@ -480,3 +480,16 @@
   color: var(--mut);
   text-align: right;
 }
+
+/* A line whose price is set: its name and price, not boxes (request 365). */
+.setName {
+  align-self: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.setPrice {
+  display: grid;
+  justify-items: end;
+  align-self: center;
+}

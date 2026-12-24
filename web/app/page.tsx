@@ -151,7 +151,11 @@ export default function HomePage() {
         />
         <CountTiles counts={counts} />
         <SeenChart client={client} staffId={staff.id} />
-        <QueueCard client={client} staff={staff} entries={entries} onChanged={refresh} />
+        {/* Not for the Front Desk (request 365); "Has left" is on the
+            patient's page. */}
+        {staff.role === 'front_desk' ? null : (
+          <QueueCard client={client} staff={staff} entries={entries} onChanged={refresh} />
+        )}
         {/* Due for birth (request 324): the nurses and the admin. */}
         <BirthsDueCard client={client} staff={staff} />
         <LabCard client={client} staff={staff} />

@@ -4,6 +4,17 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-23, late evening: request 365 built, database and screens, feature
+  branch only. New check `scripts/screens/bills.cjs` signs in as each role and
+  presses every rule. Found while building: Take payment calls the card fee
+  "Card", so the lock on its price missed it (fixed, tested). Next: his yes to
+  the SQL batch, then testing.
+- 2026-12-23, 21:05: GO-LIVE of 364 (main d3127fd). 63 of 63 check parts and
+  the policy check green, no database change. The second agent found our own
+  payment could be called somebody else's on a weak network: fixed first, with
+  a check (twoorders.cjs). Next: request 365 (bills locked for the Front Desk,
+  newest first, banners, papers), said back to him, waiting for his yes. Then
+  the amaraMED setup rework (357).
 - 2026-12-23: GO-LIVE of 363 (main f420206), before 21:00 on his word. All
   checks green on every screen, 0 security warnings. The second agent read it
   twice: a reload of my own that would lose picked readings, and bills paid at

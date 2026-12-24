@@ -33,10 +33,13 @@ insert into t values (null, null);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1"}', true);
 set local role authenticated;
 select public.prescribe((select id from public.patients where full_name = 'Sa Made Up'),
-  '[{"drug": "Paracetamol"}]'::jsonb, null, 'front_desk');
+  '[{"drug": "Paracetamol", "price": 1}]'::jsonb, null, 'front_desk');
 select public.prescribe((select id from public.patients where full_name = 'Sa Made Up'),
-  '[{"drug": "Amoxicillin"}]'::jsonb, null, 'pharmacy');
+  '[{"drug": "Amoxicillin", "price": 1}]'::jsonb, null, 'pharmacy');
 reset role;
+-- A doctor's order carries its price since request 365. This one is as it was
+-- sent before that, with none, so the Front Desk types it.
+update public.prescription_items set price = null;
 update t set to_desk = (select id from public.prescriptions where status = 'awaiting_payment'),
              to_pharmacy = (select id from public.prescriptions where status = 'awaiting_dispense');
 
@@ -138,8 +141,9 @@ end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1"}', true);
 set local role authenticated;
 select public.prescribe((select id from public.patients where full_name = 'Sa Made Up'),
-  '[{"drug": "Ibuprofen"}]'::jsonb, null, 'pharmacy');
+  '[{"drug": "Ibuprofen", "price": 1}]'::jsonb, null, 'pharmacy');
 reset role;
+update public.prescription_items set price = null;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d3"}', true);
 set local role authenticated;
 do $$

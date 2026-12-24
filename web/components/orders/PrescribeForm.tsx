@@ -11,7 +11,8 @@
  * How it goes:
  *   1. One block per drug: name and strength, dose, how often, how many
  *      days, quantity, a price (request 235: the doctor sets it, filled in
- *      from their last price for that drug), a note. "Add another drug" adds
+ *      from the standard price or their last price for that drug; request
+ *      365: it cannot be left empty), a note. "Add another drug" adds
  *      a block. The total shows as prices are typed.
  *   2. Send to the Front Desk and the Pharmacy (the default), or to the
  *      Front Desk only: the Pharmacy gets it once it is paid (request 233).
@@ -36,6 +37,7 @@ import { prescribe, sendAlso, type PrescriptionItem } from '@/lib/pharmacy/pharm
 import { useDraft } from '@/lib/drafts/drafts'
 import { naira } from '@/lib/lab/lab'
 import {
+  amountFor,
   loadMyPrices,
   loadPrices,
   myPriceOf,
@@ -120,17 +122,15 @@ export default function PrescribeForm({
   const [toStandard, setToStandard] = useState<Candidate[]>([])
 
   // ===== 2. Changing one drug =====
-  // A new drug or strength fills in this doctor's last price for it, when
-  // the price box is still empty (it can be cleared and typed again).
+  // A new drug or strength brings its own price; one the doctor typed stays.
+  const priceAfter = (was: Draft, now: Draft) =>
+    amountFor(was.price ?? '', fillPrice(was.drug, was.strength), fillPrice(now.drug, now.strength))
   function change(index: number, part: keyof Draft, value: string) {
     setDrafts((all) =>
       all.map((draft, at) => {
         if (at !== index) return draft
         const next = { ...draft, [part]: value }
-        if ((part === 'drug' || part === 'strength') && !(draft.price ?? '').trim()) {
-          const last = fillPrice(next.drug, next.strength)
-          if (last) next.price = String(last)
-        }
+        if (part === 'drug' || part === 'strength') next.price = priceAfter(draft, next)
         return next
       }),
     )
@@ -165,11 +165,10 @@ export default function PrescribeForm({
 
   // anyway: true after the person saw the warning and chose Send anyway.
   async function send(anyway = false) {
-    // A price, when typed, must read as naira (request 235).
-    if (
-      drafts.some((draft) => (draft.price ?? '').trim() && readAmount(draft.price ?? '') === null)
-    ) {
-      setError('Type each price in naira, like 2,500, or leave it empty.')
+    // No price, no prescription (request 365): the Front Desk takes the
+    // doctor's price and cannot type one. The database refuses it too.
+    if (drafts.some((draft) => readAmount(draft.price ?? '') === null)) {
+      setError('Each drug needs its price in naira, like 2,500.')
       return
     }
     setBusy(true)
@@ -304,7 +303,7 @@ export default function PrescribeForm({
           setDrafts={setDrafts}
           client={client}
           staffId={staffId}
-          fillPrice={fillPrice}
+          priceAfter={priceAfter}
           change={change}
           counted={counted}
           needsQuantity={needsQuantity}

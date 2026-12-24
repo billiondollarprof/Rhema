@@ -225,6 +225,9 @@ async function checkRetry(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
   await signIn(context, { role: 'front_desk', roomId: 1 })
   const page = await context.newPage()
+  // SLOW=6 slows the processor 6 times, to be a busy computer.
+  const processor = await context.newCDPSession(page)
+  await processor.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) || 1 })
   await page.clock.install()
   let away = true
   const bill = {
@@ -246,9 +249,18 @@ async function checkRetry(browser) {
     reads++
     return away ? refuse(route) : route.fallback()
   })
+  // Every read asked for has come and been answered: half a second with no new
+  // one. On a busy computer a fixed wait ended before the first read.
+  const settled = async () => {
+    for (let quiet = 0, seen = reads; quiet < 5 || reads === 0;) {
+      await page.waitForTimeout(100)
+      quiet = reads === seen ? quiet + 1 : 0
+      seen = reads
+    }
+  }
   await page.goto(HOME)
   await page.clock.runFor(1000)
-  await page.waitForTimeout(500)
+  await settled()
   const missing = (await count(page, 'Bills to pay')) === 0 && reads > 0
   away = false
   await page.clock.runFor(4000)
@@ -260,12 +272,15 @@ async function checkRetry(browser) {
   // Not readable for a long time: it does not keep asking quickly.
   away = true
   await page.clock.runFor(31000)
+  await settled()
   reads = 0
   for (let second = 0; second < 120; second += 3) {
     await page.clock.runFor(3000)
     await page.waitForTimeout(20)
   }
-  ok(reads <= 8, `not readable for 2 minutes: ${reads} tries`)
+  // The card's own 8, and one each 30 seconds for the red counter, which
+  // counts bills too since request 365.
+  ok(reads <= 12, `not readable for 2 minutes: ${reads} tries`)
   await context.close()
 }
 

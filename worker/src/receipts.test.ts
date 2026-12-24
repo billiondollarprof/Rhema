@@ -1,7 +1,7 @@
 // Tests for the receipt email route (request 159). Supabase and Resend are
 // pretend: `post` records what would be sent. Made up people only.
 import { describe, expect, it } from 'vitest'
-import { emailReceipt, receiptCode, receiptEmail } from './receipts'
+import { emailReceipt, paymentRows, receiptCode, receiptEmail } from './receipts'
 
 const ENV = { SUPABASE_URL: 'https://db.test', SUPABASE_KEY: 'public', RESEND_API_KEY: 'rk' }
 const TOKEN = 'a'.repeat(40)
@@ -109,5 +109,45 @@ describe('the receipt email', () => {
   it('makes a name harmless in the HTML', () => {
     const rows = [{ ...ROW, patient: { ...PATIENT, full_name: '<script>x</script>' } }]
     expect(receiptEmail(rows).html).not.toContain('<script>')
+  })
+})
+
+// A bill's receipt lists each thing once, and always adds up (request 365).
+describe('paymentRows', () => {
+  const bill = {
+    discount: 0,
+    lines: [
+      { item: 'Wound dressing', amount: 5000 },
+      { item: 'Bed fee', amount: 10000 },
+    ],
+  }
+  const adds = (rows: { amount: number }[]) => rows.reduce((sum, row) => sum + row.amount, 0)
+
+  it('lists the lines of the bill, then the discount', () => {
+    const rows = paymentRows({
+      amount: 13500,
+      lines: [{ label: 'After the discount', amount: 13500 }],
+      bills: [{ ...bill, discount: 1500 }],
+    })
+    expect(rows.map((row) => row.label)).toEqual(['Wound dressing', 'Bed fee', 'Discount'])
+    expect(adds(rows)).toBe(13500)
+  })
+  it('says what was paid before, or the other bills, when the amount differs', () => {
+    const lines = [{ label: 'Balance', amount: 1 }]
+    const less = paymentRows({ amount: 9000, lines, bills: [bill] })
+    expect(less.at(-1)).toEqual({ label: 'Paid before', amount: -6000 })
+    const more = paymentRows({ amount: 20000, lines, bills: [bill] })
+    expect(more.at(-1)).toEqual({ label: 'Left on other bills in this stay', amount: 5000 })
+  })
+  it('leaves any other payment as it is', () => {
+    expect(paymentRows({ ...ROW, bills: [] })).toEqual(ROW.lines)
+  })
+  it('writes the discount in the email with its sign', () => {
+    const { text, total } = receiptEmail([
+      { ...ROW, amount: 13500, bills: [{ ...bill, discount: 1500 }] },
+    ])
+    expect(text).toContain('Discount: - ₦1,500')
+    expect(text).toContain('Total paid: ₦13,500')
+    expect(total).toBe(13500)
   })
 })

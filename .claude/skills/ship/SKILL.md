@@ -31,7 +31,7 @@ it goes live without asking again. This skill is that rule as steps.
 2a. **Before going live, not for a push to testing: every check on every
    screen, once** (CLAUDE.md section 5). `scripts/screens/serve.sh`, then
    layout, contrast, visible and align in 4 parts each (`SHARD=1/4` to
-   `4/4`), `window-fit-audit.cjs`, `printbill.cjs`, `discount.cjs`,
+   `4/4`), `window-fit-audit.cjs`, `printbill.cjs`, `discount.cjs`, `bills.cjs`,
    `twodesks.cjs`, `twoorders.cjs`, `freshness.cjs`, `filled.cjs`, `payroles.cjs`,
    `csp-check.cjs` (after `headers-finish.mjs`, skill `screens`), and the
    click-through in 39 parts, 4 at a time. A red one: stop, as in step 4.
@@ -94,3 +94,8 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   two desks, lists that cannot be read). A check for a failed read must answer
   with an error (500): the database library hides a dropped connection by
   trying again itself, so the check passed on the broken code.
+- 2026-12-23: the deploy waits for the database change of the same push
+  (`scripts/wait-database.sh`), and does not go out if it was refused. The
+  second agent found that new screens on the old database showed no bills.
+- 2026-12-23: bills.cjs added to step 2a (who may change a bill, and that
+  nothing is sent without a price).

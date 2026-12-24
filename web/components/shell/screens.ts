@@ -33,6 +33,7 @@ export const SCREENS_TO_FETCH = [
   '/pharmacy/prescribe/',
   '/payments/receipt/',
   '/bills/add/',
+  '/bills/edit/',
   '/debts/',
   '/announce/',
   '/automations/',

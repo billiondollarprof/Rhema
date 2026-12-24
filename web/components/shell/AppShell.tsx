@@ -32,10 +32,12 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 import MainMenu from './MainMenu'
+import NoticeBanners from './NoticeBanners'
 import AttentionAlerts from '@/components/attention/AttentionAlerts'
 import { newVersionWaiting, screenShown } from './AppFreshness'
 import OutboxSender from '@/components/offline/OutboxSender'
 import { loadNotices } from '@/lib/notifications/notifications'
+import { hearNotices } from '@/lib/notifications/banners'
 import { bubbleOf, seenKeys } from '@/lib/notifications/seen'
 import { syncClock } from '@/lib/time/serverTime'
 import { onChange, refreshHere } from '@/lib/live/changes'
@@ -205,6 +207,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           notices.filter((notice) => notice.key.startsWith('messages-')),
           seen,
         )
+        // Each new thing gets a banner at the top (request 365).
+        hearNotices(staff.id, notices, seen, pathNow.current)
         // Something new waiting: the notification sound (request 171d). Not
         // on the first count, and not for a message while Messages is open
         // (that screen plays its own pom).
@@ -350,6 +354,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
         </div>
+
+        {/* New notifications, at the top (request 365). */}
+        <NoticeBanners />
 
         {/* ===== 5. Call attention cards, over every screen ===== */}
         <AttentionAlerts client={client} staffId={staff.id} />

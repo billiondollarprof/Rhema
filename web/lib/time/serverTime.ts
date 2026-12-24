@@ -17,6 +17,8 @@
  * Never: trust the device's clock when the server's time is known.
  */
 
+import { hospitalDay } from './zone'
+
 const KEY = 'rhema-clock-offset'
 // Milliseconds to add to the device's clock to get the right time.
 let offset = (() => {
@@ -56,4 +58,14 @@ export function inputNow(): string {
   const now = serverNow()
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
   return now.toISOString().slice(0, 16)
+}
+
+// ===== 3. Today =====
+// The date at the hospital, some days from now, like "2026-12-24". Never cut
+// the date out of toISOString(): that is London's winter date, so from 00:00
+// to 01:00 in Nigeria it still says yesterday (request 366).
+export function hospitalToday(plusDays = 0): string {
+  const noon = new Date(`${hospitalDay(serverNow())}T12:00:00Z`)
+  noon.setUTCDate(noon.getUTCDate() + plusDays)
+  return noon.toISOString().slice(0, 10)
 }

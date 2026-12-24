@@ -276,6 +276,10 @@ try {
   await page.getByRole('link', { name: 'Request lab' }).first().click()
   await page.getByRole('heading', { name: 'Request lab test' }).waitFor()
   await page.getByRole('button', { name: 'Malaria Parasite (MP)' }).click()
+  // In a consulting room a nurse sets prices: none, and it is not sent (365).
+  await page.getByRole('button', { name: 'Send request' }).click()
+  await page.getByText('Each test needs its price').waitFor()
+  await page.getByRole('textbox', { name: 'Malaria Parasite (MP)' }).fill('2,000')
   await page.getByRole('button', { name: 'Send request' }).click()
   await page
     .getByText('Sent to the Lab, and to the Front Desk for payment: Malaria Parasite (MP).')
@@ -290,6 +294,8 @@ try {
   await page.goto(requestPage)
   await page.getByRole('heading', { name: 'Request lab test' }).waitFor()
   await page.getByRole('button', { name: 'Malaria Parasite (MP)' }).click()
+  // The price from last time is filled in.
+  await page.getByText('Total ₦2,000').waitFor()
   await page.getByRole('button', { name: 'Send request' }).click()
   await page.getByText('Malaria Parasite (MP) was already requested for this patient at').waitFor()
   await shot(page, 'lab-same-warning')
@@ -321,21 +327,39 @@ try {
   }
   await desk.getByRole('button', { name: 'Take payment' }).first().click()
   await desk.getByRole('button', { name: 'Take payment anyway' }).click()
-  // One price box per test; the app shows the total on the button.
-  await desk.getByLabel('Malaria Parasite (MP)').fill('2,000')
-  await desk.getByRole('button', { name: 'POS' }).click()
+  // The price came with the request, so there is nothing to type (365).
+  await desk.getByRole('button', { name: 'POS', exact: true }).click()
   await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).click()
   // The second one: the first is paid now, and the warning says so.
   await desk.getByRole('button', { name: 'Take payment' }).first().click()
   await desk.getByText(/paid\). Check before taking payment twice\./).waitFor()
   await desk.getByRole('button', { name: 'Take payment anyway' }).click()
-  await desk.getByLabel('Malaria Parasite (MP)').fill('2,000')
-  await desk.getByRole('button', { name: 'POS' }).click()
+  await desk.getByRole('button', { name: 'POS', exact: true }).click()
   await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).click()
   await desk.getByText('Nothing waiting for payment.').waitFor()
   await desk.reload()
   await desk.getByText('Nothing waiting for payment.').waitFor()
   await shot(desk, 'lab-paid')
+
+  // Request 365: a part payment on a bill, and it is still there after a refresh.
+  step('A bill: its amount cannot be typed over, and a deposit is taken on it')
+  const owing = desk.locator('#bills [class*=entry]').filter({ hasText: 'Made Up Owing Inpatient' })
+  await owing.first().getByRole('button', { name: 'Take deposit' }).click()
+  await owing.first().getByLabel('Deposit', { exact: true }).fill('5,000')
+  await owing.first().getByRole('button', { name: 'POS', exact: true }).click()
+  await owing.first().getByRole('button', { name: 'Record deposit' }).click()
+  await desk.locator('#bills').getByText('Payment saved.').waitFor()
+  await desk.reload()
+  await owing.first().getByRole('button', { name: 'Take payment' }).click()
+  await owing
+    // On admission: 80,000 less the 50,000 paid before and this 5,000.
+    .getByRole('button', { name: 'Record payment · ₦25,000' })
+    .first()
+    .waitFor()
+  if (await owing.locator('input').count()) {
+    throw new Error("The Front Desk could type over a bill's amount")
+  }
+  await shot(desk, 'bill-deposit')
 
   step('Lab: the record shows the test awaiting its result')
   await page.getByRole('link', { name: 'Open the record' }).click()

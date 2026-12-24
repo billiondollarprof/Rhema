@@ -41,6 +41,8 @@ type Row = {
   receiver: { full_name: string } | null
   patient: { id: number; full_name: string; patient_number: string; email: string | null } | null
   lines: { label: string; amount: number }[]
+  // The bill it paid, if it was a bill's payment.
+  bills?: { discount: number; lines: { item: string; amount: number }[] }[]
 }
 
 const no = (status: number, error: string) => Response.json({ error }, { status })
@@ -61,8 +63,10 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;')
 }
 
+// What comes off (a discount) reads "- ₦500".
 const naira = (amount: number) =>
-  '₦' + Number(amount).toLocaleString('en-NG', { maximumFractionDigits: 2 })
+  (Number(amount) < 0 ? '- ₦' : '₦') +
+  Math.abs(Number(amount)).toLocaleString('en-NG', { maximumFractionDigits: 2 })
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', {
@@ -88,12 +92,37 @@ export function receiptCode(receiptNumber: string, receivedAt: string): string {
   return (part('year') + part('month') + part('day') + sequence).replace(/(\d{4})(?=\d)/g, '$1 ')
 }
 
+// A bill's payment lists the bill's lines, each once, then its discount
+// (request 365). When the payment is not the bill's own amount, a line says
+// why: a deposit paid before, or the stay's other bills. Anything else lists
+// its own lines. The same rule is in web/lib/payments/payments.ts: change both together.
+export function paymentRows(payment: {
+  amount: number
+  lines: { label: string; amount: number }[]
+  bills?: { discount: number; lines: { item: string; amount: number }[] }[]
+}): { label: string; amount: number }[] {
+  const bill = payment.bills?.[0]
+  if (!bill) return payment.lines
+  const rows = bill.lines.map((line) => ({ label: line.item, amount: Number(line.amount) }))
+  const discount = Number(bill.discount ?? 0)
+  if (discount > 0) rows.push({ label: 'Discount', amount: -discount })
+  const rest =
+    Math.round((Number(payment.amount) - rows.reduce((sum, row) => sum + row.amount, 0)) * 100) /
+    100
+  if (rest !== 0)
+    rows.push({
+      label: rest < 0 ? 'Paid before' : 'Left on other bills in this stay',
+      amount: rest,
+    })
+  return rows
+}
+
 // ===== 3. The email =====
 export function receiptEmail(rows: Row[]) {
   const patient = rows[0].patient!
   const numbers = rows.map((row) => receiptCode(row.receipt_number, row.received_at)).join(', ')
   const total = rows.reduce((sum, row) => sum + Number(row.amount), 0)
-  const lines = rows.flatMap((row) => row.lines)
+  const lines = rows.flatMap(paymentRows)
   const paidBy = [...new Set(rows.map((row) => MODE_WORDS[row.mode] ?? row.mode))].join(', ')
   const receivedBy = [...new Set(rows.map((row) => row.receiver?.full_name ?? 'Staff'))].join(', ')
   const date = when(rows[rows.length - 1].received_at)
@@ -151,7 +180,8 @@ export async function emailReceipt(
     'id,receipt_number,amount,mode,received_at,' +
     'receiver:staff!payments_received_by_fkey(full_name),' +
     'patient:patients(id,full_name,patient_number,email),' +
-    'lines:payment_lines(label,amount)'
+    'lines:payment_lines(label,amount),' +
+    'bills:bills!bills_payment_id_fkey(discount,lines:bill_lines(item,amount))'
   const ask = await post(
     `${env.SUPABASE_URL}/rest/v1/payments?select=${columns}&id=in.(${ids.join(',')})` +
       '&voided_at=is.null&order=received_at',

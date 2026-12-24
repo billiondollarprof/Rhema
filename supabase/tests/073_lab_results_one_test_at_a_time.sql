@@ -40,9 +40,10 @@ insert into public.push_devices (staff_id, endpoint, p256dh, auth_key) values
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000731"}', true);
 set local role authenticated;
 select public.request_lab((select id from public.patients where full_name = 'T73 Patient'),
-  array['Widal', 'Full Blood Count', 'Malaria test'], 'T73 three', 'both', null);
+  array['Widal', 'Full Blood Count', 'Malaria test'], 'T73 three', 'both',
+  '{"Widal": 1, "Full Blood Count": 1, "Malaria test": 1}');
 select public.request_lab((select id from public.patients where full_name = 'T73 Patient'),
-  array['Urinalysis', 'Genotype'], 'T73 two', 'both', null);
+  array['Urinalysis', 'Genotype'], 'T73 two', 'both', '{"Urinalysis": 1, "Genotype": 1}');
 reset role;
 delete from net.http_request_queue;
 

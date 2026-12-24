@@ -271,7 +271,7 @@ end $$;
 
 
 -- ===== 7. Procedures take standard prices =====
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000681"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000687"}', true);
 set local role authenticated;
 select public.make_standard_prices('[{"kind": "procedure", "item": "T68 Wound suturing", "amount": 16000}]');
 reset role;

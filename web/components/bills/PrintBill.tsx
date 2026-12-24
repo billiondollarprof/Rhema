@@ -15,6 +15,9 @@
  * the lines as they are on the bill ("Medicines given", "Laboratory tests"),
  * never each medicine or test (decided with the receipt, request 245).
  *
+ * It has the shape of the receipt, from the same styles (Anthony, 2026-12-23,
+ * request 365), with the patient's number.
+ *
  * A patient on admission: the paper ends as the preview on the screen does,
  * with what was paid since admission and the balance (Anthony, 2026-12-22:
  * "the screenshot he used to send is what he wants to be able to print").
@@ -35,6 +38,7 @@ import { BRAND } from '@/lib/brand/brand'
 import { balanceWords, discountPercent } from '@/lib/bills/bills'
 import { naira } from '@/lib/lab/lab'
 import { HOSPITAL_TIME_ZONE } from '@/lib/time/zone'
+import paperStyles from './paper.module.css'
 import styles from './printbill.module.css'
 
 // ===== 1. What is printed =====
@@ -43,9 +47,11 @@ export type StayPaper = { paid: number; otherBills: number; balance: number }
 
 export type BillPaper = {
   patientName: string
-  patientNumber?: string | null
+  patientNumber: string | null | undefined
   lines: { item: string; amount: number }[]
   discount: number
+  // Deposits already paid on this bill (request 365).
+  deposited?: number
   // The bill's own number when it has been sent; a preview has none.
   billNo?: number | null
   // ISO time of the bill; today when it is still a preview.
@@ -84,6 +90,7 @@ export default function PrintBill({
   readStay,
   label = 'Print bill',
   className,
+  disabled = false,
 }: {
   paper: BillPaper
   // For a bill of a stay whose balance is not on the screen: read it when
@@ -91,6 +98,7 @@ export default function PrintBill({
   readStay?: () => Promise<StayPaper | null | undefined>
   label?: string
   className?: string
+  disabled?: boolean
 }) {
   // The paper only exists once somebody asks, so a list of bills stays light.
   const [asked, setAsked] = useState(false)
@@ -112,7 +120,33 @@ export default function PrintBill({
   }, [])
 
   const total = paper.lines.reduce((sum, line) => sum + line.amount, 0)
-  const percent = discountPercent(paper.discount, total)
+  const toPay = total - paper.discount
+  const deposited = paper.deposited ?? 0
+  // The amounts under the lines, in order.
+  const rows: { words: string; amount: string; due?: boolean }[] = [
+    { words: 'Total', amount: naira(total) },
+  ]
+  if (paper.discount > 0)
+    rows.push(
+      {
+        words: `Discount (${discountPercent(paper.discount, total)}%)`,
+        amount: `- ${naira(paper.discount)}`,
+      },
+      { words: 'To pay', amount: naira(toPay), due: deposited === 0 && !stay },
+    )
+  if (deposited > 0)
+    rows.push(
+      { words: 'Deposit paid', amount: `- ${naira(deposited)}` },
+      { words: 'Left to pay', amount: naira(toPay - deposited), due: true },
+    )
+  if (stay) {
+    if (stay.otherBills > 0)
+      rows.push({ words: 'Other bills in this stay', amount: naira(stay.otherBills) })
+    rows.push(
+      { words: 'Paid since admission', amount: naira(stay.paid) },
+      { words: 'Balance', amount: balanceWords(stay.balance, naira), due: true },
+    )
+  }
 
   async function print() {
     setProblem(false)
@@ -165,7 +199,12 @@ export default function PrintBill({
 
   return (
     <>
-      <button type="button" className={className} disabled={busy} onClick={() => void print()}>
+      <button
+        type="button"
+        className={className}
+        disabled={busy || disabled}
+        onClick={() => void print()}
+      >
         {busy ? 'Opening…' : label}
       </button>
       {problem ? (
@@ -174,91 +213,66 @@ export default function PrintBill({
       {asked
         ? createPortal(
             <div className={`bill-sheet ${styles.sheet}`} aria-hidden="true">
-              <header className={styles.letterhead}>
-                <Logo size={56} />
-                <div>
-                  <h1>{BRAND.name.toUpperCase()}</h1>
-                  {BRAND.address ? <p>{BRAND.address}</p> : null}
+              <article className={`${paperStyles.receipt} lightOnly`}>
+                <header className={paperStyles.letterhead}>
+                  <Logo size={64} />
+                  <div>
+                    <h1>{BRAND.name.toUpperCase()}</h1>
+                    {BRAND.address ? <p>{BRAND.address}</p> : null}
+                  </div>
+                </header>
+                <div className={paperStyles.redLine} />
+                <div className={paperStyles.titleRow}>
+                  <h2>Bill</h2>
+                  {paper.billNo ? (
+                    <div className={paperStyles.receiptNo}>
+                      <small>Bill no.</small>
+                      <span>{paper.billNo}</span>
+                    </div>
+                  ) : null}
                 </div>
-              </header>
-              <div className={styles.redLine} />
-              <div className={styles.titleRow}>
-                <h2>Bill</h2>
-                {paper.billNo ? (
-                  <span>
-                    Bill no. <b>{paper.billNo}</b>
-                  </span>
-                ) : null}
-              </div>
-              <dl className={styles.facts}>
-                <div>
-                  <dt>Patient</dt>
-                  <dd>{paper.patientName}</dd>
-                </div>
-                {paper.patientNumber ? (
+                <dl className={paperStyles.facts}>
+                  <div>
+                    <dt>Patient</dt>
+                    <dd>{paper.patientName}</dd>
+                  </div>
                   <div>
                     <dt>Patient number</dt>
                     <dd>{paper.patientNumber}</dd>
                   </div>
-                ) : null}
-                <div>
-                  <dt>Date</dt>
-                  <dd>{when(paper.at)}</dd>
-                </div>
-              </dl>
-              <table className={styles.lines}>
-                <thead>
-                  <tr>
-                    <th>Service</th>
-                    <th>Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paper.lines.map((line, index) => (
-                    <tr key={`${line.item}-${index}`}>
-                      <td>{line.item}</td>
-                      <td>{naira(line.amount)}</td>
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{when(paper.at)}</dd>
+                  </div>
+                </dl>
+                <table className={paperStyles.lines}>
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Amount</th>
                     </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td>Total</td>
-                    <td>{naira(total)}</td>
-                  </tr>
-                  {paper.discount > 0 ? (
-                    <>
-                      <tr>
-                        <td>Discount ({percent}%)</td>
-                        <td>- {naira(paper.discount)}</td>
+                  </thead>
+                  <tbody>
+                    {paper.lines.map((line, index) => (
+                      <tr key={`${line.item}-${index}`}>
+                        <td>{line.item}</td>
+                        <td>{naira(line.amount)}</td>
                       </tr>
-                      <tr className={styles.due}>
-                        <td>To pay</td>
-                        <td>{naira(total - paper.discount)}</td>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    {rows.map((row) => (
+                      <tr key={row.words} className={row.due ? paperStyles.due : undefined}>
+                        <td>{row.words}</td>
+                        <td>{row.amount}</td>
                       </tr>
-                    </>
-                  ) : null}
-                  {stay ? (
-                    <>
-                      {stay.otherBills > 0 ? (
-                        <tr>
-                          <td>Other bills in this stay</td>
-                          <td>{naira(stay.otherBills)}</td>
-                        </tr>
-                      ) : null}
-                      <tr>
-                        <td>Paid since admission</td>
-                        <td>{naira(stay.paid)}</td>
-                      </tr>
-                      <tr className={styles.due}>
-                        <td>Balance</td>
-                        <td>{balanceWords(stay.balance, naira)}</td>
-                      </tr>
-                    </>
-                  ) : null}
-                </tfoot>
-              </table>
-              <p className={styles.note}>This is the bill. The receipt shows what was paid.</p>
+                    ))}
+                  </tfoot>
+                </table>
+                <p className={paperStyles.thanks}>
+                  This is the bill. The receipt shows what was paid.
+                </p>
+              </article>
             </div>,
             document.body,
           )

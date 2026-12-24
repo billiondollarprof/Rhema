@@ -31,6 +31,7 @@ import {
   when,
   type MedicalRecord,
 } from '@/lib/record/record'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 type Props = {
   client: SupabaseClient
@@ -384,7 +385,7 @@ export function ProfileSection({
                     id="lmp"
                     className={lineStyles.input}
                     type="date"
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={hospitalToday()}
                     value={lmp}
                     onChange={(e) => setLmp(e.target.value)}
                   />

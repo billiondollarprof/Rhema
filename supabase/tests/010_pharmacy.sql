@@ -48,8 +48,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$
 declare
-  items jsonb := '[{"drug": "Paracetamol", "strength": "500 mg", "dose": "2 tablets", "how_often": "Three times daily", "days": 5, "quantity": "30 tablets"},
-                   {"drug": "Amoxicillin", "strength": "500 mg", "dose": "1 capsule", "how_often": "Three times daily", "days": 7, "quantity": "21 capsules"}]';
+  items jsonb := '[{"drug": "Paracetamol", "strength": "500 mg", "dose": "2 tablets", "how_often": "Three times daily", "days": 5, "quantity": "30 tablets", "price": 1},
+                   {"drug": "Amoxicillin", "strength": "500 mg", "dose": "1 capsule", "how_often": "Three times daily", "days": 7, "quantity": "21 capsules", "price": 1}]';
 begin
   if public.prescribe((select patient from t), items, 'After food', 'front_desk') <> 'sent' then
     raise exception 'FAIL 1: the prescription was not sent';
@@ -64,6 +64,9 @@ begin
   end;
 end $$;
 reset role;
+-- A doctor's order carries its price since request 365. This one is as it was
+-- sent before that, with none, so the Front Desk types it.
+update public.prescription_items set price = null;
 do $$
 begin
   if (select count(*) from public.prescriptions) <> 1 or (select count(*) from public.prescription_items) <> 2 then
@@ -224,8 +227,9 @@ reset role;
 -- ===== 6. Lab tests take a price per test too =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1"}', true);
 set local role authenticated;
-select public.request_lab((select patient from t), array['Malaria test', 'Urinalysis'], null, 'front_desk');
+select public.request_lab((select patient from t), array['Malaria test', 'Urinalysis'], null, 'front_desk', '{"Malaria test": 1, "Urinalysis": 1}');
 reset role;
+update public.lab_requests set prices = null;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f3"}', true);
 set local role authenticated;
 do $$

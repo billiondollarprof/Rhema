@@ -20,13 +20,15 @@ export function BillSent({
   toStandard,
   patient,
   sentLines,
+  discount,
   sentStay,
 }: {
   sent: string
   client: SupabaseClient<any, 'public', 'public', any, any>
   toStandard: Candidate[]
-  patient: Pick<PatientResult, 'id' | 'full_name'>
+  patient: Pick<PatientResult, 'id' | 'full_name' | 'patient_number'>
   sentLines: { item: string; amount: number }[]
+  discount: number
   sentStay: StayPaper | null
 }) {
   return (
@@ -38,8 +40,9 @@ export function BillSent({
           className={styles.button}
           paper={{
             patientName: patient.full_name,
+            patientNumber: patient.patient_number,
             lines: sentLines,
-            discount: 0,
+            discount,
             stay: sentStay,
           }}
         />

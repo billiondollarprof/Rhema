@@ -10,6 +10,7 @@
 import styles from '../../_parts/pharmacy.module.css'
 import { type ExpiringBatch } from '@/lib/medicines/medicines'
 import type { Dispatch, SetStateAction } from 'react'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 export function ExpiringSoon({
   expiring,
@@ -30,7 +31,7 @@ export function ExpiringSoon({
         for any that has gone off.
       </p>
       {expiring.map((batch) => {
-        const past = batch.expiry_date < new Date().toISOString().slice(0, 10)
+        const past = batch.expiry_date < hospitalToday()
         return (
           <button
             key={batch.id}
