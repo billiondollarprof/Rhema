@@ -13,7 +13,8 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import PinWindow from '@/components/confirm/PinWindow'
-import { billDue, leftIfCancelled, voidBill, type Bill } from '@/lib/bills/bills'
+import { billDue, voidBill, type Bill } from '@/lib/bills/bills'
+import { leftIfCancelled } from '@/lib/bills/orders'
 import { naira } from '@/lib/lab/lab'
 import styles from '../work.module.css'
 
@@ -32,13 +33,13 @@ export default function CancelBill({
   const [left, setLeft] = useState<number | null | undefined>(undefined)
   useEffect(() => {
     let current = true
-    void leftIfCancelled(client, bill.id).then((found) => {
+    void leftIfCancelled(client, { id: bill.id, admission_id: bill.admission_id }).then((found) => {
       if (current) setLeft(found)
     })
     return () => {
       current = false
     }
-  }, [client, bill.id])
+  }, [client, bill.id, bill.admission_id])
 
   return (
     <PinWindow

@@ -272,16 +272,6 @@ export async function voidBill(
   return null
 }
 
-// What the patient still has to pay once this bill is cancelled (request 368):
-// the rest of the stay, or their other unpaid bills. null: not read.
-export async function leftIfCancelled(
-  client: SupabaseClient,
-  billId: number,
-): Promise<number | null> {
-  const { data, error } = await client.rpc('left_if_cancelled', { bill: billId })
-  return error || data === null ? null : Number(data)
-}
-
 // Its maker or an admin takes an amount off a bill waiting for payment; 0
 // clears it. Answers null when it saved, or the words to show (356, 365).
 export async function setDiscount(
@@ -378,8 +368,23 @@ export type Statement = {
     dose_price: number | null
     amount: number | null
   }[]
-  prescriptions?: { id: number; at: string; paid: boolean; drugs: string; amount: number | null }[]
-  labs?: { id: number; at: string; paid: boolean; tests: string; amount: number | null }[]
+  // unpriced: the names on it with no price (withUnpriced in orders.ts).
+  prescriptions?: {
+    id: number
+    at: string
+    paid: boolean
+    drugs: string
+    amount: number | null
+    unpriced?: string[]
+  }[]
+  labs?: {
+    id: number
+    at: string
+    paid: boolean
+    tests: string
+    amount: number | null
+    unpriced?: string[]
+  }[]
   bills?: { id: number; at: string; status: Bill['status']; total: number }[]
   billed?: number
   deposits?: number

@@ -101,3 +101,5 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   nothing is sent without a price).
 - 2026-12-24: orderprices.cjs added to step 2a (who puts an order's price, and
   what Cancel bill shows).
+- 2026-12-24: `e2e-signin.mjs` runs only on GitHub, so a changed rule went red
+  there after the push. When a rule changes, search `scripts/` for its words first.

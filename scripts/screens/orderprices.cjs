@@ -1,6 +1,6 @@
 /*
  * scripts/screens/orderprices.cjs: who puts the price of a prescription or a
- * lab request, and what Cancel bill shows (request 368), with made up data.
+ * lab request, a bill that covers one, and what Cancel bill shows (request 368), with made up data.
  *
  * Use: serve the app (serve.sh), then node scripts/screens/orderprices.cjs.
  * SHOTS=<folder> also keeps pictures.
@@ -220,9 +220,74 @@ async function cancel(browser) {
   }
 }
 
+// ===== 4. An order on this bill was already paid: what is left is not guessed =====
+async function paidApart(browser) {
+  for (const [payment_id, shown] of [
+    [null, 1],
+    [7, 0],
+  ]) {
+    const mine = row({ created_by: STAFF_ID, admission_id: 4, covers_prescriptions: [3] })
+    const { context, page } = await screen(browser, DOCTOR, '/patients/?p=1', {
+      'rest/v1/bills': [mine],
+      'rest/v1/prescriptions': [{ id: 3, payment_id }],
+      'rpc/left_if_cancelled': 2000,
+    })
+    await button(page, 'Cancel bill').click()
+    await page.getByText('You are cancelling').waitFor()
+    await page.waitForTimeout(800)
+    const seen = await page.getByText('Left to pay for this stay').count()
+    ok(seen === shown, `cancel, order paid apart ${payment_id !== null}: left shown ${seen}`)
+    await context.close()
+  }
+}
+
+// ===== 5. A stay's bill never sums only the priced part of an order =====
+async function partPriced(browser) {
+  const stay = {
+    admitted: true,
+    admission_id: 4,
+    medicines: [],
+    prescriptions: [{ id: 3, at: '', paid: false, drugs: 'Drug A, Drug B', amount: 500 }],
+    labs: [{ id: 5, at: '', paid: false, tests: 'Widal', amount: 3000 }],
+    bills: [],
+    billed: 0,
+    paid: 0,
+    balance: 0,
+  }
+  const items = (price) => [
+    { prescription_id: 3, drug: 'Drug A', strength: null, price: 500 },
+    { prescription_id: 3, drug: 'Drug B', strength: '5 mg', price },
+  ]
+  for (const [rows, on, words] of [
+    [items(null), false, 'one drug with no price: not ticked, not summed'],
+    [items(700), true, 'every drug priced: ticked'],
+    [[], false, 'the drugs could not be read: not ticked'],
+  ]) {
+    const { context, page } = await screen(browser, DOCTOR, '/bills/add/?p=1', {
+      'rpc/bill_statement': stay,
+      'rest/v1/prescription_items': rows,
+      'rest/v1/lab_requests': [{ id: 5, tests: ['Widal'], prices: { Widal: 3000 } }],
+    })
+    await page.getByText('Laboratory tests').first().waitFor()
+    const ticks = page.getByRole('checkbox', { name: 'Put on this bill' })
+    ok((await ticks.nth(0).isChecked()) === on && (await ticks.nth(1).isChecked()), words)
+    if (rows.length && !on) {
+      await page.getByText('No price yet for Drug B 5 mg.').waitFor()
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/part.png` })
+      await ticks.nth(0).check()
+      ok((await page.locator('#bill-amount-0').inputValue()) === '', 'ticked: the amount is empty')
+      await button(page, 'Preview').click()
+      await page.waitForTimeout(300)
+      ok((await page.getByText('Bill preview').count()) === 0, 'and no bill without it')
+    }
+    await context.close()
+  }
+}
+
 ;(async () => {
   const browser = await chromium.launch()
   await Promise.all([prices(browser), noPrice(browser), cancel(browser)])
+  await Promise.all([paidApart(browser), partPriced(browser)])
   await browser.close()
   console.log(bad ? bad + ' WRONG' : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

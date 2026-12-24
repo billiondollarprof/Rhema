@@ -2567,3 +2567,13 @@ desk, they can't change the amount."
 On a deposit larger than what is left: "They are not owing any amount back. The
 system should just show the amounts they are canceling and how much is left.
 Immediately they are canceling any money. No need sending another message."
+
+The second agent's review before live (2026-12-24), nothing blocking:
+- Fixed: a stay's bill summed only the priced part of an order, then closed all
+  of it. It now names what has no price and waits for the whole amount.
+- Fixed on the screen: "Left to pay for this stay" could be too low when an order
+  on the bill was already paid by itself. It is left out in that case. To show
+  it, `left_if_cancelled` must also take off what `paid_apart` counts for this
+  bill only: SQL, needs his yes.
+- Left, as before 365: the debts list counts an order with no price as 0. And on
+  the Front Desk's own Take payment form a standard lab price is still fixed.
