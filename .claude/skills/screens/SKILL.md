@@ -162,3 +162,6 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   every rule about a bill. A picture also showed white words on pale blue on
   the discount button just tapped: look at a pressed button while the pointer
   is still on it.
+- 2026-12-24: run `npm run verify` before `serve.sh`, never while the screen
+  checks run. Verify builds the app again into the folder being served, and every
+  check after it hangs or reads the wrong build.

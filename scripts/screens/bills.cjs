@@ -223,6 +223,26 @@ async function prepare(browser) {
       ),
       'the preview: ' + sq(await preview.textContent()),
     )
+    // The discount is changed on the preview itself (request 367).
+    const box = page.getByLabel(/^Discount/)
+    await box.fill('30000')
+    ok(
+      (await button(page, 'Send bill').isDisabled()) &&
+        (await button(page, 'Print bill').isDisabled()) &&
+        /Oxygen.*Total₦20,000$/.test(sq(await preview.textContent())),
+      'a discount above the total: not sent, not printed, the lines still show',
+    )
+    await button(page, '10%').click()
+    ok(
+      /Discount \(10%\)- ₦2,000To pay₦18,000/.test(sq(await preview.textContent())),
+      'the preview follows the discount tapped on it',
+    )
+    await box.fill('')
+    ok(!/Discount/.test(await preview.textContent()), 'no discount: its line goes')
+    await box.fill('2500')
+    await button(page, 'Change').click()
+    ok((await page.getByLabel(/^Discount/).inputValue()) === '2500', 'Change keeps it')
+    await button(page, 'Preview').click()
     await button(page, 'Send bill').click()
     await page.waitForTimeout(400)
     await page.getByText('Bill sent to the Front Desk: ₦17,500.').waitFor()

@@ -17,7 +17,8 @@
  *      new name... becomes what appears in the field, not [Other]").
  *   2. "+ Add another line" for more. The total shows.
  *      A discount in naira, with its share beside it (request 365,
- *      2026-12-23: "Anyone who prepares bill can put discounts").
+ *      2026-12-23: "Anyone who prepares bill can put discounts"), here and
+ *      on the preview (request 367).
  *   3. Preview: the bill as the patient will see it, line by line, each
  *      line still open to change (request 240f). Then Send bill: the Front
  *      Desk sees it in Bills to pay. Then, for somebody with admin access,
@@ -147,7 +148,9 @@ export default function BillForm({
   // A line of the stay left off this bill counts for nothing.
   const amounts = lines.map((line) => (line.auto && !line.on ? 0 : (readAmount(line.amount) ?? 0)))
   const total = amounts.reduce((sum, amount) => sum + amount, 0)
-  const off = discountOf(discount)
+  // One that cannot be used counts for nothing until it is put right.
+  const wrongDiscount = discountProblem(discount, total)
+  const off = wrongDiscount ? 0 : discountOf(discount)
   // An inpatient: paid since admission, counting the drugs and tests of this
   // bill already paid on their own (the database counts them once the bill
   // covers them), and what this stay owes once this bill is added.
@@ -193,7 +196,8 @@ export default function BillForm({
     )
   }
 
-  // Every line ready, or the words to show (Preview and Send both check).
+  // Every line ready, or the words to show (Preview and Send both check,
+  // and the discount after it).
   function readyLines(): { kind: BillKind; item: string; amount: number }[] | string {
     const ready: { kind: BillKind; item: string; amount: number }[] = []
     for (const line of lines) {
@@ -208,12 +212,12 @@ export default function BillForm({
       ready.push({ kind: line.kind, item: line.item.trim(), amount })
     }
     if (!ready.length) return 'Add a line.'
-    return discountProblem(discount, total) ?? ready
+    return ready
   }
 
   // ===== 3. Send =====
   async function send() {
-    const ready = readyLines()
+    const ready = wrongDiscount ?? readyLines()
     if (typeof ready === 'string') {
       setError(ready)
       setPreviewing(false)
@@ -281,6 +285,8 @@ export default function BillForm({
           paidSoFar={paidSoFar}
           stayBalance={stayBalance}
         />
+        {/* Here too, so nobody goes back for it (request 367). */}
+        <DiscountField total={total} typed={discount} onType={setDiscount} />
         {error ? <p className={styles.error}>{error}</p> : null}
         <div className={styles.buttons}>
           <button
@@ -293,6 +299,7 @@ export default function BillForm({
           </button>
           <PrintBill
             className={styles.button}
+            disabled={wrongDiscount !== null}
             paper={{
               patientName: patient.full_name,
               patientNumber: patient.patient_number,
@@ -308,7 +315,7 @@ export default function BillForm({
             type="button"
             className={`${styles.button} ${styles.primary}`}
             onClick={send}
-            disabled={busy}
+            disabled={busy || wrongDiscount !== null}
           >
             {busy ? 'Sending…' : 'Send bill'}
           </button>
@@ -415,7 +422,7 @@ export default function BillForm({
           type="button"
           className={`${styles.button} ${styles.primary}`}
           onClick={() => {
-            const ready = readyLines()
+            const ready = wrongDiscount ?? readyLines()
             if (typeof ready === 'string') setError(ready)
             else {
               setError(null)

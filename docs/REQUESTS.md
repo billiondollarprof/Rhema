@@ -2532,4 +2532,7 @@ has been sent to front desk, while the discount cannot be applied in the preview
 screen... I can't see anywhere for discount."
 - His screenshot said "Receipt preview", the words of the version before 365.
   Since 365 the discount is on Add a bill, above Preview, and the preview shows it.
-- Asked him: should it also be changed on the preview itself?
+- Asked if it should also be on the preview itself, he said: "just fix everything
+  that needs to be fixed, check everything, run it, and then push to live. We are
+  not waiting for 21 o'clock." Built: the same buttons and box under the preview.
+  A discount that is too big stops Send bill and Print bill until it is put right.

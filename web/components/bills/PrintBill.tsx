@@ -90,6 +90,7 @@ export default function PrintBill({
   readStay,
   label = 'Print bill',
   className,
+  disabled = false,
 }: {
   paper: BillPaper
   // For a bill of a stay whose balance is not on the screen: read it when
@@ -97,6 +98,7 @@ export default function PrintBill({
   readStay?: () => Promise<StayPaper | null | undefined>
   label?: string
   className?: string
+  disabled?: boolean
 }) {
   // The paper only exists once somebody asks, so a list of bills stays light.
   const [asked, setAsked] = useState(false)
@@ -197,7 +199,12 @@ export default function PrintBill({
 
   return (
     <>
-      <button type="button" className={className} disabled={busy} onClick={() => void print()}>
+      <button
+        type="button"
+        className={className}
+        disabled={busy || disabled}
+        onClick={() => void print()}
+      >
         {busy ? 'Opening…' : label}
       </button>
       {problem ? (
