@@ -8,7 +8,7 @@
  */
 'use client'
 
-import { serverNow } from '@/lib/time/serverTime'
+import { hospitalToday } from '@/lib/time/serverTime'
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from '../record.module.css'
@@ -29,12 +29,8 @@ export const dateWords = (iso: string | null) =>
     ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     : '-'
 // Today, by the internet's clock (request 225).
-export const today = () => serverNow().toISOString().slice(0, 10)
-export const inDays = (days: number) => {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
-}
+export const today = () => hospitalToday()
+export const inDays = (days: number) => hospitalToday(days)
 export const numberOrNull = (typed: string) => (typed.trim() === '' ? null : Number(typed))
 
 // ===== 1. Small helpers =====

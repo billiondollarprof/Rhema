@@ -8,7 +8,7 @@
  */
 'use client'
 
-import { serverNow } from '@/lib/time/serverTime'
+import { hospitalToday, serverNow } from '@/lib/time/serverTime'
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from '../record.module.css'
@@ -41,7 +41,7 @@ export type SectionProps = Props & {
 }
 
 // Today, by the internet's clock (request 225).
-export const today = () => serverNow().toISOString().slice(0, 10)
+export const today = () => hospitalToday()
 export const dateWords = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })

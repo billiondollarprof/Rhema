@@ -20,6 +20,7 @@ import { ageFrom } from '@/lib/patients/age'
 import { MoreDetails } from './MoreDetails'
 import { AntenatalBox } from './AntenatalBox'
 import type { Dispatch, SetStateAction } from 'react'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 export function OldFileForm({
   month,
@@ -183,7 +184,7 @@ export function OldFileForm({
             id="old-born"
             type="date"
             className={styles.input}
-            max={new Date().toISOString().slice(0, 10)}
+            max={hospitalToday()}
             value={born}
             aria-invalid={bornWrong ? 'true' : undefined}
             onChange={(event) => setBorn(event.target.value)}

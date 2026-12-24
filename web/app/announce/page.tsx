@@ -17,16 +17,14 @@ import AppShell from '@/components/shell/AppShell'
 import { sendAnnouncement } from '@/lib/messages/messages'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
-
-const inDays = (days: number) =>
-  new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+import { hospitalToday } from '@/lib/time/serverTime'
 
 export default function AnnouncePage() {
   const auth = useAuth()
   useRightPage(auth.status, '/announce/')
   const { client, staff } = auth
   const [body, setBody] = useState('')
-  const [until, setUntil] = useState(inDays(7))
+  const [until, setUntil] = useState(hospitalToday(7))
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
@@ -92,8 +90,8 @@ export default function AnnouncePage() {
               id="announce-until"
               type="date"
               className={styles.input}
-              min={inDays(0)}
-              max={inDays(90)}
+              min={hospitalToday(0)}
+              max={hospitalToday(90)}
               value={until}
               onChange={(event) => setUntil(event.target.value)}
             />

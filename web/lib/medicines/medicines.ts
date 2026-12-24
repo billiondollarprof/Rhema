@@ -16,6 +16,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { recall, remember } from '../cache/memory'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 // ===== 1. The shape =====
 export type MedicineLine = {
@@ -244,7 +245,7 @@ export type ExpiringBatch = {
 export const EXPIRING_KEY = 'expiring'
 
 export async function loadExpiring(client: SupabaseClient): Promise<ExpiringBatch[]> {
-  const soon = new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString().slice(0, 10)
+  const soon = hospitalToday(90)
   const { data } = await client
     .from('stock_moves')
     .select(

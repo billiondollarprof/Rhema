@@ -11,7 +11,7 @@
  */
 'use client'
 
-import { serverNow } from '@/lib/time/serverTime'
+import { hospitalToday } from '@/lib/time/serverTime'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Line from './Line'
@@ -25,7 +25,7 @@ import { onChange } from '@/lib/live/changes'
 type Props = { client: SupabaseClient; staffId: string; patientId: number }
 
 // Today, by the internet's clock (request 225).
-const today = () => serverNow().toISOString().slice(0, 10)
+const today = () => hospitalToday()
 const dateWords = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 

@@ -2518,5 +2518,18 @@ Nigeria. Between 00:00 and 01:00 in Nigeria these refuse today's date:
 `previous_pregnancies`, `operation_consents` (2 dates), `media_consents`.
 `send_announcement` counts its days from the same date.
 Proved on the local database at 00:04: a baby born that day was refused.
-Fix proposed: the same checks, with the date in Africa/Lagos. No data changes.
-Waits for his yes.
+His yes, 2026-12-24: "Okay, you make the date fix."
+- Found while fixing: the screens cut the date out of London time too. So a
+  visit or a consent in that hour was not refused, it was saved as yesterday.
+  Every screen now uses one `hospitalToday`.
+- Lines already saved in that hour keep the date they have. Not changed.
+- Test 106 fails if anything in the database uses its own date again.
+
+## 367. The discount on the bill's preview (Anthony, 2026-12-24)
+
+"I want you to tell me why your discounts can only be applied after the bill
+has been sent to front desk, while the discount cannot be applied in the preview
+screen... I can't see anywhere for discount."
+- His screenshot said "Receipt preview", the words of the version before 365.
+  Since 365 the discount is on Add a bill, above Preview, and the preview shows it.
+- Asked him: should it also be changed on the preview itself?

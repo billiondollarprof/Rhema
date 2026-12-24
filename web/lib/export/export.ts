@@ -16,6 +16,7 @@ import { HOSPITAL_TIME_ZONE } from '../time/zone'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PinResult } from '@/lib/admin/admin'
 import { makeZip } from '@/lib/files/zip'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 // ===== 1. Rows into a spreadsheet (CSV) that Excel opens =====
 function csvOf(rows: Record<string, unknown>[]): string {
@@ -96,7 +97,7 @@ export async function downloadOurData(
   const zip = makeZip(files)
   const link = document.createElement('a')
   link.href = URL.createObjectURL(zip)
-  link.download = `hospital-data-${new Date().toISOString().slice(0, 10)}.zip`
+  link.download = `hospital-data-${hospitalToday()}.zip`
   document.body.appendChild(link)
   link.click()
   link.remove()

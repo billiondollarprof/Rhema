@@ -10,6 +10,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinRefusal, type PinResult } from '@/lib/pin/pin'
+import { hospitalToday } from '@/lib/time/serverTime'
 
 // Where the page's two lists are kept in memory.
 export const KINDS_KEY = 'message-kinds'
@@ -64,12 +65,9 @@ export async function loadKinds(client: SupabaseClient): Promise<Kind[] | null> 
 
 // The last 7 days, the admin only. Null for anybody else, or offline.
 export async function loadCounts(client: SupabaseClient): Promise<Counts[] | null> {
-  const to = new Date()
-  const from = new Date(to.getTime() - 6 * 86400000)
-  const day = (d: Date) => d.toISOString().slice(0, 10)
   const { data, error } = await client.rpc('messages_summary', {
-    from_day: day(from),
-    to_day: day(to),
+    from_day: hospitalToday(-6),
+    to_day: hospitalToday(),
   })
   return error ? null : ((data ?? []) as Counts[])
 }
