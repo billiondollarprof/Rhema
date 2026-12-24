@@ -81,6 +81,14 @@ export function readAmount(typed: string): number | null {
   return Math.round(value * 100) / 100
 }
 
+// The amount in the box after the item changed. One the app filled in, or an
+// empty box, follows the new item; one the person typed stays. Else drug B is
+// sent with drug A's price, and the Front Desk cannot change it (2026-12-24).
+export function amountFor(typed: string, before?: number, after?: number): string {
+  const filledIn = !typed.trim() || (before !== undefined && readAmount(typed) === before)
+  return filledIn ? String(after ?? '') : typed
+}
+
 // Something typed in an amount box that is not an amount (request 252):
 // the box shows red. An empty box is not wrong yet.
 export function amountWrong(typed: string | undefined | null): boolean {

@@ -106,6 +106,8 @@ export async function requestLab(
     send_to: sendTo,
     ...(Object.keys(prices).length ? { test_prices: prices } : {}),
   })
+  if (error?.message.includes('needs its price'))
+    return 'Each test needs its price. Refresh the app, then type it.'
   return error ? 'The request could not be sent. Check the internet and try again.' : null
 }
 

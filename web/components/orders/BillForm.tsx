@@ -286,7 +286,7 @@ export default function BillForm({
           stayBalance={stayBalance}
         />
         {/* Here too, so nobody goes back for it (request 367). */}
-        <DiscountField total={total} typed={discount} onType={setDiscount} />
+        <DiscountField total={total} typed={discount} onType={setDiscount} disabled={busy} />
         {error ? <p className={styles.error}>{error}</p> : null}
         <div className={styles.buttons}>
           <button

@@ -37,6 +37,7 @@ import { prescribe, sendAlso, type PrescriptionItem } from '@/lib/pharmacy/pharm
 import { useDraft } from '@/lib/drafts/drafts'
 import { naira } from '@/lib/lab/lab'
 import {
+  amountFor,
   loadMyPrices,
   loadPrices,
   myPriceOf,
@@ -121,17 +122,15 @@ export default function PrescribeForm({
   const [toStandard, setToStandard] = useState<Candidate[]>([])
 
   // ===== 2. Changing one drug =====
-  // A new drug or strength fills in this doctor's last price for it, when
-  // the price box is still empty (it can be cleared and typed again).
+  // A new drug or strength brings its own price; one the doctor typed stays.
+  const priceAfter = (was: Draft, now: Draft) =>
+    amountFor(was.price ?? '', fillPrice(was.drug, was.strength), fillPrice(now.drug, now.strength))
   function change(index: number, part: keyof Draft, value: string) {
     setDrafts((all) =>
       all.map((draft, at) => {
         if (at !== index) return draft
         const next = { ...draft, [part]: value }
-        if ((part === 'drug' || part === 'strength') && !(draft.price ?? '').trim()) {
-          const last = fillPrice(next.drug, next.strength)
-          if (last) next.price = String(last)
-        }
+        if (part === 'drug' || part === 'strength') next.price = priceAfter(draft, next)
         return next
       }),
     )
@@ -304,7 +303,7 @@ export default function PrescribeForm({
           setDrafts={setDrafts}
           client={client}
           staffId={staffId}
-          fillPrice={fillPrice}
+          priceAfter={priceAfter}
           change={change}
           counted={counted}
           needsQuantity={needsQuantity}

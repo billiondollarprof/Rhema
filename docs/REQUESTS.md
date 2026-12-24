@@ -2536,3 +2536,14 @@ screen... I can't see anywhere for discount."
   that needs to be fixed, check everything, run it, and then push to live. We are
   not waiting for 21 o'clock." Built: the same buttons and box under the preview.
   A discount that is too big stops Send bill and Print bill until it is put right.
+
+The second agent before this go-live (2026-12-24): nothing that blocks. Fixed:
+- A bill sent again after a lost answer, with another discount: the first bill
+  takes it (20261224170000), and "the same bill" now means the same lines.
+- A new drug, strength or bill line brings its own price, not the one before it.
+- The deploy stops when GitHub does not answer, or when the last database change
+  on the branch was refused.
+- A missing price is said in words, not "check the internet".
+- The old file's month box used London's date.
+Left: `below_deposits` counts only deposits paid on a bill after going home, not
+those paid during the stay, whatever the header of 20261223231500 says.

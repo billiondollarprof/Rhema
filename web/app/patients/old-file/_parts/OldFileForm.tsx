@@ -142,7 +142,7 @@ export function OldFileForm({
           className={styles.input}
           type="month"
           min="1950-01"
-          max={new Date().toISOString().slice(0, 7)}
+          max={hospitalToday().slice(0, 7)}
           value={month}
           onChange={(event) => setMonth(event.target.value)}
         />

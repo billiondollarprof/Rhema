@@ -24,7 +24,7 @@ export function DrugBox({
   setDrafts,
   client,
   staffId,
-  fillPrice,
+  priceAfter,
   change,
   counted,
   needsQuantity,
@@ -35,7 +35,7 @@ export function DrugBox({
   setDrafts: Dispatch<SetStateAction<Draft[]>>
   client: SupabaseClient<any, 'public', 'public', any, any>
   staffId: string
-  fillPrice: (drug: string, strength: string) => number | undefined
+  priceAfter: (was: Draft, now: Draft) => string
   change: (index: number, part: keyof Draft, value: string) => void
   counted: (draft: Draft) => MedicineLine | undefined
   needsQuantity: (draft: Draft) => boolean
@@ -69,10 +69,8 @@ export function DrugBox({
                 all.map((one, at) => {
                   if (at !== index) return one
                   const next = { ...one, drug: name, strength: picked }
-                  // This doctor's last price for it, if the box is empty (235).
-                  const last = fillPrice(name, picked)
-                  if (last && !(one.price ?? '').trim()) next.price = String(last)
-                  return next
+                  // Its own price, not the drug's before it (235).
+                  return { ...next, price: priceAfter(one, next) }
                 }),
               )
             }

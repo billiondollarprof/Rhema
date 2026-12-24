@@ -202,6 +202,8 @@ export async function addBill(
     discount,
   })
   if (error?.code === '42501') return 'Only a doctor or the matron adds a bill.'
+  if (data === 'discount_not_changed')
+    return 'This bill was already sent, with its first discount. It can no longer change here.'
   // "already_sent": the same bill went a moment ago (a double tap).
   if (error || (data !== 'sent' && data !== 'already_sent')) {
     return 'The bill could not be sent. Check the internet and try again.'

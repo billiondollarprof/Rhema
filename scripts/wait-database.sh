@@ -19,27 +19,40 @@ SHA="${2:?Give the commit}"
 REPO="${GITHUB_REPOSITORY:-billiondollarprof/rhema}"
 if [ "$BRANCH" = "main" ]; then FILE="db-live.yml"; else FILE="db-testing.yml"; fi
 
-# The newest run of the database workflow for this commit: "status result",
-# or nothing when this push had no database change.
-run_now() {
-  gh api "repos/$REPO/actions/workflows/$FILE/runs?head_sha=$SHA&per_page=1" \
-    -q '.workflow_runs[0] // empty | "\(.status) \(.conclusion)"'
+# The newest run of the database workflow: "status result", or nothing. Asked
+# 3 times, and an answer that never comes stops the deploy: not knowing is not
+# the same as "no database change".
+ask() {
+  local try
+  for try in 1 2 3; do
+    gh api "repos/$REPO/actions/workflows/$FILE/runs?$1&per_page=1" \
+      -q '.workflow_runs[0] // empty | "\(.status) \(.conclusion)"' && return 0
+    sleep "${PAUSE:-5}"
+  done
+  echo "GitHub did not say how the database change went. Nothing is deployed." >&2
+  return 1
 }
 
 # ===== 1. Is there one? By now the build took a minute, so it would show. =====
-if [ -z "$(run_now)" ]; then
-  echo "This push has no database change."
-  exit 0
+# None for this commit: the last one on this branch still counts, or a small
+# push after a refused change would send the new screens to the old database.
+WHICH="head_sha=$SHA"
+first="$(ask "$WHICH")"
+if [ -z "$first" ]; then
+  echo "This push has no database change. Looking at the last one."
+  WHICH="branch=$BRANCH"
+  first="$(ask "$WHICH")"
+  if [ -z "$first" ]; then echo "There was none before it."; exit 0; fi
 fi
 
 # ===== 2. Wait for it, up to 15 minutes =====
 for attempt in $(seq 1 90); do
-  now="$(run_now)"
+  now="$(ask "$WHICH")"
   case "$now" in
     "completed success") echo "The database change is done."; exit 0 ;;
     completed*) echo "The database change did not go through ($now). Nothing is deployed."; exit 1 ;;
   esac
-  sleep 10
+  sleep "${PAUSE:-10}"
 done
 echo "The database change is still running after 15 minutes. Nothing is deployed."
 exit 1

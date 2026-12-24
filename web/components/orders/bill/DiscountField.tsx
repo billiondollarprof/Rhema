@@ -33,10 +33,13 @@ export default function DiscountField({
   total,
   typed,
   onType,
+  disabled = false,
 }: {
   total: number
   typed: string
   onType: (typed: string) => void
+  // While the bill is being sent.
+  disabled?: boolean
 }) {
   const amount = discountOf(typed)
   const problem = discountProblem(typed, total)
@@ -54,7 +57,7 @@ export default function DiscountField({
               type="button"
               className={`${styles.button} ${styles.small}`}
               aria-pressed={amount > 0 && amount === worth}
-              disabled={worth <= 0}
+              disabled={disabled || worth <= 0}
               // A second tap on the same share takes it off.
               onClick={() => onType(amount === worth ? '' : String(worth))}
             >
@@ -68,6 +71,7 @@ export default function DiscountField({
         className={styles.input}
         inputMode="decimal"
         placeholder="No discount"
+        disabled={disabled}
         aria-invalid={problem ? 'true' : undefined}
         value={typed}
         onChange={(event) => onType(event.target.value.replace(/[^\d.,\s]/g, ''))}

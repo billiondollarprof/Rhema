@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { BILL_KINDS, billKindWords, type BillKind } from '@/lib/bills/bills'
 import {
+  amountFor,
   loadMyPrices,
   loadPrices,
   myPriceOf,
@@ -90,10 +91,10 @@ export function changedLine(
       next.item = part.kind === 'others' ? '' : billKindWords(part.kind as BillKind)
     }
   }
-  // The amount fills in for the name, unless one was typed already.
-  if ((part.kind !== undefined || part.item !== undefined) && !line.amount.trim()) {
-    const known = next.item.trim() ? priceFor(next.item) : undefined
-    if (known) next.amount = String(known)
+  // The amount follows the name, unless one was typed.
+  if (part.amount === undefined && next.item !== line.item) {
+    const known = (item: string) => (item.trim() ? priceFor(item) : undefined)
+    next.amount = amountFor(line.amount, known(line.item), known(next.item))
   }
   return next
 }
