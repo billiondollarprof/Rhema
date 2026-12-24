@@ -165,3 +165,6 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-24: run `npm run verify` before `serve.sh`, never while the screen
   checks run. Verify builds the app again into the folder being served, and every
   check after it hangs or reads the wrong build.
+- 2026-12-24: twoorders.cjs went red on a busy computer only: it waited half a
+  second for a first read that had not come yet. It waits for the read now.
+  `SLOW=6` slows the processor, to try a check as a busy computer would.
