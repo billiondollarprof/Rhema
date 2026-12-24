@@ -276,10 +276,7 @@ try {
   await page.getByRole('link', { name: 'Request lab' }).first().click()
   await page.getByRole('heading', { name: 'Request lab test' }).waitFor()
   await page.getByRole('button', { name: 'Malaria Parasite (MP)' }).click()
-  // In a consulting room a nurse sets prices: none, and it is not sent (365).
-  await page.getByRole('button', { name: 'Send request' }).click()
-  await page.getByText('Each test needs its price').waitFor()
-  await page.getByRole('textbox', { name: 'Malaria Parasite (MP)' }).fill('2,000')
+  // In a consulting room a nurse sets prices. This one goes without (368).
   await page.getByRole('button', { name: 'Send request' }).click()
   await page
     .getByText('Sent to the Lab, and to the Front Desk for payment: Malaria Parasite (MP).')
@@ -294,7 +291,8 @@ try {
   await page.goto(requestPage)
   await page.getByRole('heading', { name: 'Request lab test' }).waitFor()
   await page.getByRole('button', { name: 'Malaria Parasite (MP)' }).click()
-  // The price from last time is filled in.
+  // This one with a price.
+  await page.getByRole('textbox', { name: 'Malaria Parasite (MP)' }).fill('2,000')
   await page.getByText('Total ₦2,000').waitFor()
   await page.getByRole('button', { name: 'Send request' }).click()
   await page.getByText('Malaria Parasite (MP) was already requested for this patient at').waitFor()
@@ -327,7 +325,10 @@ try {
   }
   await desk.getByRole('button', { name: 'Take payment' }).first().click()
   await desk.getByRole('button', { name: 'Take payment anyway' }).click()
-  // The price came with the request, so there is nothing to type (365).
+  // One came with a price. For the other, that price is suggested (368).
+  const lastUsed = desk.getByText('Last price used', { exact: true })
+  await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).waitFor()
+  let suggested = await lastUsed.count()
   await desk.getByRole('button', { name: 'POS', exact: true }).click()
   await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).click()
   // The second one: the first is paid now, and the warning says so.
@@ -335,6 +336,8 @@ try {
   await desk.getByText(/paid\). Check before taking payment twice\./).waitFor()
   await desk.getByRole('button', { name: 'Take payment anyway' }).click()
   await desk.getByRole('button', { name: 'POS', exact: true }).click()
+  suggested += await lastUsed.count()
+  if (suggested !== 1) throw new Error(`Last price used shows on ${suggested} of the 2 requests`)
   await desk.getByRole('button', { name: 'Record payment · ₦2,000' }).click()
   await desk.getByText('Nothing waiting for payment.').waitFor()
   await desk.reload()

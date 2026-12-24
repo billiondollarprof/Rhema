@@ -32,9 +32,11 @@ import { ClosedLines, useClosedWhilePaying } from './useClosedWhilePaying'
 import SameWarning from '@/components/warnings/SameWarning'
 import { elsewhereWords, sameTestsElsewhere, type Earlier } from '@/lib/orders/duplicates'
 import {
+  loadLastPrices,
   loadPriceChanges,
   loadPrices,
   priceOf,
+  suggestion,
   waitingPriceOf,
   type Price,
   type PriceChange,
@@ -216,7 +218,7 @@ function LabEntry({
 }: {
   client: SupabaseClient
   view: View
-  // An admin may change a set price (request 365).
+  // An admin may change the doctor's price (request 365).
   isAdmin: boolean
   request: LabRequest
   onDone: () => void
@@ -235,6 +237,8 @@ function LabEntry({
   const [prices, setPrices] = useState<Price[] | null>(null)
   // Lab prices still waiting for the admin (request 208).
   const [waiting, setWaiting] = useState<PriceChange[]>([])
+  // The last amount used for each test (request 368).
+  const [last, setLast] = useState<Record<string, number>>({})
   // The same tests on another request of this patient (request 251).
   const [same, setSame] = useState<Earlier[] | null>(null)
   const [checking, setChecking] = useState(false)
@@ -253,8 +257,13 @@ function LabEntry({
     setSame(null)
     onPaying(true)
     setPaying(true)
-    Promise.all([loadPrices(client), loadPriceChanges(client)]).then(([found, changes]) => {
+    Promise.all([
+      loadPrices(client),
+      loadPriceChanges(client),
+      loadLastPrices(client, 'lab_test', request.tests),
+    ]).then(([found, changes, used]) => {
       setWaiting(changes ?? [])
+      setLast(used)
       setPrices(found ?? [])
     })
   }
@@ -279,15 +288,14 @@ function LabEntry({
     return answer
   }
 
-  // The standard price; a test with none takes the new price still waiting,
-  // marked, so the Front Desk knows it is not approved yet.
-  const lineFor = (test: string) => {
-    const standard = prices ? priceOf(prices, 'lab_test', test) : undefined
-    if (standard) return { price: standard, note: undefined }
-    const pending = waitingPriceOf(waiting, test)
-    if (pending) return { price: pending.amount, note: 'New price, not yet approved by the admin' }
-    return { price: undefined, note: undefined }
-  }
+  // For a test the doctor did not price: the standard price, else the new one
+  // still waiting for the admin, else the last amount used.
+  const lineFor = (test: string) =>
+    suggestion(
+      priceOf(prices ?? [], 'lab_test', test),
+      waitingPriceOf(waiting, test)?.amount,
+      last[test],
+    )
 
   return (
     <div className={styles.entry}>
@@ -402,17 +410,13 @@ function LabEntry({
         <PriceForm
           formId={`lab-${request.id}`}
           labels={request.tests}
-          // The doctor's price first (request 235), else the standard one. A
-          // set price is taken as it is (request 365).
+          // The doctor's price is taken as it is (365). One the doctor left
+          // out is suggested, and the Front Desk may change it (368).
           prices={request.tests.map((test) =>
             request.prices?.[test] ? Number(request.prices[test]) : lineFor(test).price,
           )}
           fromDoctor={request.tests.map((test) => Boolean(request.prices?.[test]))}
-          locked={request.tests.map(
-            (test) =>
-              !isAdmin &&
-              Boolean(request.prices?.[test] || priceOf(prices, 'lab_test', test) !== undefined),
-          )}
+          locked={request.tests.map((test) => !isAdmin && Boolean(request.prices?.[test]))}
           notes={request.tests.map((test) => lineFor(test).note)}
           save={pay}
           onCancel={closeForm}

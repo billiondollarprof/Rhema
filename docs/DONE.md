@@ -3044,3 +3044,10 @@ CLAUDE.md and the demos repository. Each one's full words are in
      and the bill printed on an iPhone** (2026-12-23). Live the same day at
      21:05 (main d3127fd). He printed a bill and a receipt on his iPhone from
      testing, also after changing the paper size.
+
+365. **Bills locked at the Front Desk, deposits, discounts while preparing, and
+     no order without a price** (2026-12-23). Live 2026-12-24 (main e4b4957).
+366. **"Today" is Nigeria's date from 00:00** (2026-12-24), in the database and on
+     every screen. Live the same day.
+367. **The discount on the bill's preview** (2026-12-24). Live the same day.
+     Notes for all three in `docs/REQUESTS.md`.

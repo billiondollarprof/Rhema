@@ -90,6 +90,10 @@ const STATEMENT = {
   paid: 50000,
   balance: -50000,
 }
+// What prescription 3 above is made of.
+const STATEMENT_DRUGS = [
+  { prescription_id: 3, drug: 'Amoxicillin', strength: '500 mg capsule', price: 1500 },
+]
 const PAID_STATEMENT = {
   ...STATEMENT,
   medicines: [],
@@ -262,6 +266,7 @@ module.exports = {
   DEBT_ROWS,
   ADMISSIONS,
   STATEMENT,
+  STATEMENT_DRUGS,
   PAID_STATEMENT,
   RECORD_DAY,
   QUEUE_PRIORITY,

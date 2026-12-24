@@ -41,7 +41,7 @@ import {
   type Prescription,
 } from '@/lib/pharmacy/pharmacy'
 import type { PaymentMode } from '@/lib/lab/lab'
-import { loadPrices, priceOf, type Price } from '@/lib/prices/prices'
+import { loadLastPrices, loadPrices, priceOf, suggestion, type Price } from '@/lib/prices/prices'
 import { useRefresh } from '@/lib/live/useRefresh'
 import { isClosed, whyOrderClosed } from '@/lib/payments/closed'
 import { takesPayments } from '@/lib/auth/roles'
@@ -201,7 +201,7 @@ function Entry({
 }: {
   client: SupabaseClient
   view: View
-  // An admin may change a set price (request 365).
+  // An admin may change the doctor's price (request 365).
   isAdmin: boolean
   prescription: Prescription
   onDone: () => void
@@ -234,14 +234,27 @@ function Entry({
     else openForm()
   }
 
-  // The standard prices, read when the form opens (request 365).
+  // The name the Front Desk prices: the drug and its strength.
+  const labels = prescription.items.map((item) =>
+    [item.drug, item.strength].filter(Boolean).join(' '),
+  )
+
+  // For a drug the doctor did not price: the standard price, else the last
+  // amount used (request 368). Read when the form opens.
   const [prices, setPrices] = useState<Price[] | null>(null)
+  const [last, setLast] = useState<Record<string, number>>({})
   function openForm() {
     onPaying(true)
     setPaying(true)
-    void loadPrices(client).then((found) => setPrices(found ?? []))
+    void Promise.all([loadPrices(client), loadLastPrices(client, 'drug', labels)]).then(
+      ([found, used]) => {
+        setLast(used)
+        setPrices(found ?? [])
+      },
+    )
   }
-  const standardOf = (label: string) => priceOf(prices ?? [], 'drug', label)
+  const lineFor = (label: string) =>
+    suggestion(priceOf(prices ?? [], 'drug', label), undefined, last[label])
   function closeForm() {
     onPaying(false)
     setPaying(false)
@@ -270,11 +283,6 @@ function Entry({
     if (problem) setError(problem)
     else onDone()
   }
-
-  // The name the Front Desk prices: the drug and its strength.
-  const labels = prescription.items.map((item) =>
-    [item.drug, item.strength].filter(Boolean).join(' '),
-  )
 
   return (
     <div className={styles.entry}>
@@ -349,14 +357,13 @@ function Entry({
         <PriceForm
           formId={`rx-${prescription.id}`}
           labels={labels}
-          // The doctor's price first (request 235), else the standard one. A
-          // set price is taken as it is (request 365).
+          // The doctor's price is taken as it is (365). One the doctor left
+          // out is suggested, and the Front Desk may change it (368).
           prices={prescription.items.map((item, at) =>
-            item.price ? Number(item.price) : standardOf(labels[at]),
+            item.price ? Number(item.price) : lineFor(labels[at]).price,
           )}
-          locked={prescription.items.map(
-            (item, at) => !isAdmin && (Boolean(item.price) || standardOf(labels[at]) !== undefined),
-          )}
+          locked={prescription.items.map((item) => !isAdmin && Boolean(item.price))}
+          notes={labels.map((label) => lineFor(label).note)}
           fromDoctor={prescription.items.map((item) => Boolean(item.price))}
           save={pay}
           onCancel={closeForm}

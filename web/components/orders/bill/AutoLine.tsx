@@ -25,6 +25,17 @@ export type Line = {
   on?: boolean
 }
 
+// One prescription or lab request, with its amount and what has no price.
+function orderWords(
+  names: string,
+  one: { amount: number | null; paid: boolean; unpriced?: string[] },
+): string {
+  const amount = one.amount ? naira(Number(one.amount)) : 'no price'
+  const missing =
+    one.amount && one.unpriced?.length ? `, no price for ${one.unpriced.join(', ')}` : ''
+  return `${names}: ${amount}${missing}${one.paid ? ' (paid)' : ' (not paid)'}`
+}
+
 // ===== 6. A line worked out from the stay =====
 // Its name is fixed; its amount can change. Under it, what it is made of,
 // for the doctor only (the receipt never names a medicine or a test).
@@ -59,14 +70,16 @@ export function AutoLine({
               `${one.medicine}: ${naira(Number(one.dose_price))} × ${one.doses} = ${naira(Number(one.amount))}`,
           )
       : line.kind === 'take_home_drugs'
-        ? (statement?.prescriptions ?? []).map(
-            (one) =>
-              `${one.drugs}: ${one.amount ? naira(Number(one.amount)) : 'no price'}${one.paid ? ' (paid)' : ' (not paid)'}`,
-          )
-        : (statement?.labs ?? []).map(
-            (one) =>
-              `${one.tests}: ${one.amount ? naira(Number(one.amount)) : 'no price'}${one.paid ? ' (paid)' : ' (not paid)'}`,
-          )
+        ? (statement?.prescriptions ?? []).map((one) => orderWords(one.drugs, one))
+        : (statement?.labs ?? []).map((one) => orderWords(one.tests, one))
+  // Drugs or tests nobody has priced (request 368).
+  const noPrice = (
+    line.kind === 'take_home_drugs'
+      ? (statement?.prescriptions ?? [])
+      : line.kind === 'lab_tests'
+        ? (statement?.labs ?? [])
+        : []
+  ).flatMap((one) => one.unpriced ?? [])
   return (
     <div className={styles.drug}>
       <div className={styles.drugTop}>
@@ -80,7 +93,7 @@ export function AutoLine({
         />
         <span>Put on this bill</span>
       </label>
-      <details open={unpriced.length > 0}>
+      <details open={unpriced.length + noPrice.length > 0}>
         <summary>What it is made of ({parts.length + unpriced.length})</summary>
         <ul className={styles.autoParts}>
           {parts.map((part) => (
@@ -114,6 +127,12 @@ export function AutoLine({
           </div>
         ))}
       </details>
+      {noPrice.length > 0 ? (
+        <p className={styles.muted}>
+          No price yet for {noPrice.join(', ')}. To put this on the bill, tick it and type the whole
+          amount.
+        </p>
+      ) : null}
       {/* Not ticked: no amount, and it stays for the next bill. */}
       {line.on ? (
         <div>

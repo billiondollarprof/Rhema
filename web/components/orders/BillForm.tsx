@@ -61,6 +61,7 @@ import {
   type BillKind,
   type Statement,
 } from '@/lib/bills/bills'
+import { withUnpriced } from '@/lib/bills/orders'
 import { amountWrong, priceOf, readAmount } from '@/lib/prices/prices'
 import type { PatientResult } from '@/lib/patients/patients'
 import { emptyLine, newKey, stayLines } from './bill/lines'
@@ -103,7 +104,8 @@ export default function BillForm({
   const [dosePrices, setDosePrices] = useState<Record<string, string>>({})
   useEffect(() => {
     let current = true
-    void loadStatement(client, patient.id).then((found) => {
+    void loadStatement(client, patient.id).then(async (read) => {
+      const found = read?.admitted ? await withUnpriced(client, read) : read
       if (!current || !found) return
       setStatement(found)
       if (!found.admitted) return

@@ -2547,3 +2547,33 @@ The second agent before this go-live (2026-12-24): nothing that blocks. Fixed:
 - The old file's month box used London's date.
 Left: `below_deposits` counts only deposits paid on a bill after going home, not
 those paid during the stay, whatever the header of 20261223231500 says.
+
+## 368. Orders without a price, and cancelling a bill (Anthony, 2026-12-24)
+
+"The only thing I said that it shouldn't go through is a bill without an amount...
+they can still request for lab without putting the price, and they can still do
+prescription without putting the price, even though the system should
+automatically remember the amount they used previously or the standard price...
+but they can still clear it. And if the doctor doesn't know the amount, you
+should still be able to go... if the lab request or prescription did not come with
+a price that was set by the doctor, the system is also suggesting standard price,
+or... an amount based on history... a lab request or drug prescription that comes
+to the front desk without an amount is what the front desk can now put price on,
+or bill that is being prepared by front desk. But bills that were sent to front
+desk, they can't change the amount."
+- This replaces what I built from his words of 2026-12-23 (20261223234500), and
+  the lock on a standard price for an order the doctor did not price.
+
+On a deposit larger than what is left: "They are not owing any amount back. The
+system should just show the amounts they are canceling and how much is left.
+Immediately they are canceling any money. No need sending another message."
+
+The second agent's review before live (2026-12-24), nothing blocking:
+- Fixed: a stay's bill summed only the priced part of an order, then closed all
+  of it. It now names what has no price and waits for the whole amount.
+- Fixed on the screen: "Left to pay for this stay" could be too low when an order
+  on the bill was already paid by itself. It is left out in that case. To show
+  it, `left_if_cancelled` must also take off what `paid_apart` counts for this
+  bill only: SQL, needs his yes.
+- Left, as before 365: the debts list counts an order with no price as 0. And on
+  the Front Desk's own Take payment form a standard lab price is still fixed.

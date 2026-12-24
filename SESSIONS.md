@@ -645,3 +645,14 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
   has reached WhatsApp yet; next try decides.
 - CI red on 6e18a85 (sign in browser test), to find before go-live.
 - Handover: `docs/HANDOVER-2026-12-19-next-session.md`.
+
+## 2026-12-24: requests 365, 366 and 367 live
+
+- Live before 21:00 on his word. 5 migrations, 0 security warnings on testing
+  and live, 582 database tests, 64 parts of the full screen run.
+- A second agent read it twice. The faults it found are listed in
+  `docs/REQUESTS.md` (365 and 367).
+- CI went red once at 00:01 Nigerian time: the database's date was 1 hour
+  behind. It was a real fault (366), also on live.
+- The deploy now waits for the database change (`scripts/wait-database.sh`).
+- Next: 357, the amaraMED setup rework. He has not said yes to its SQL.

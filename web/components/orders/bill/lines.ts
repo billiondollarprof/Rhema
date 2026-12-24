@@ -13,6 +13,11 @@ let nextKey = 1
 export const newKey = () => nextKey++
 export const emptyLine = (): Line => ({ key: newKey(), kind: '', item: '', amount: '' })
 
+// Something on an order has no price: no sum, so the line waits for whoever
+// prepares the bill to type the whole amount (request 368).
+const sumOfOrders = (orders: { amount: number | null; unpriced?: string[] }[]) =>
+  orders.some((one) => one.unpriced?.length) ? 0 : sumOf(orders.map((one) => one.amount))
+
 // What the stay already holds: medicines given, drugs to take home, tests.
 export function stayLines(found: Statement): Line[] {
   return [
@@ -26,13 +31,13 @@ export function stayLines(found: Statement): Line[] {
       kind: 'take_home_drugs',
       item: 'Take Home Drugs',
       count: (found.prescriptions ?? []).length,
-      amount: sumOf((found.prescriptions ?? []).map((one) => one.amount)),
+      amount: sumOfOrders(found.prescriptions ?? []),
     },
     {
       kind: 'lab_tests',
       item: 'Laboratory tests',
       count: (found.labs ?? []).length,
-      amount: sumOf((found.labs ?? []).map((one) => one.amount)),
+      amount: sumOfOrders(found.labs ?? []),
     },
   ]
     .filter((one) => one.count > 0)

@@ -91,7 +91,10 @@ const sq = (t) => t.replace(/\s+/g, ' ')
     doc,
     '/bills/add/?p=1',
     'Medicines given',
-    { 'rpc/bill_statement': st() },
+    {
+      'rpc/bill_statement': st(),
+      'rest/v1/lab_requests': [{ id: 4, tests: ['Widal'], prices: { Widal: 3000 } }],
+    },
     async (p) => {
       await p.getByRole('button', { name: 'Preview' }).click()
       await p.getByText('Bill preview').waitFor()

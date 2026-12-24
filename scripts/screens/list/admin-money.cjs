@@ -12,6 +12,7 @@ const {
   DEBT_ROWS,
   ADMISSIONS,
   STATEMENT,
+  STATEMENT_DRUGS,
   PAID_STATEMENT,
   RECORD_DAY,
 } = require('./data-record.cjs')
@@ -171,7 +172,7 @@ module.exports = [
     medical: true,
     role: 'doctor',
     roomId: 2,
-    extra: { 'rpc/bill_statement': STATEMENT },
+    extra: { 'rpc/bill_statement': STATEMENT, 'rest/v1/prescription_items': STATEMENT_DRUGS },
     mustSee: [
       'Medicines given',
       'Take Home Drugs',
@@ -187,7 +188,7 @@ module.exports = [
     medical: true,
     role: 'doctor',
     roomId: 2,
-    extra: { 'rpc/bill_statement': STATEMENT },
+    extra: { 'rpc/bill_statement': STATEMENT, 'rest/v1/prescription_items': STATEMENT_DRUGS },
     press: 'Preview',
     mustSee: ['Bill preview', 'RMC-000001', 'Paid since admission', 'Balance', 'Send bill'],
   },

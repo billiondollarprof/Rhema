@@ -14,7 +14,7 @@ export const ALREADY_PAID = 'This was already paid. Nothing was recorded a secon
 // This desk tried to pay it and never heard back.
 export const NOW_PAID =
   'This is now paid. It may be your own payment: check the payments before you give money back.'
-// A set price is taken as it is (request 365). The screen fills it in, so this
+// A doctor's price is taken as it is (request 365). The screen fills it in, so this
 // shows only when it changed while the form was open.
 export const PRICE_SET =
   'A price here is set, so it is taken as it is. Cancel and tap Take payment again to see it.'

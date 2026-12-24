@@ -10,10 +10,10 @@
  * The total shown here is only for the eye. The database adds up the same
  * lines itself, so what is saved is always the true sum.
  *
- * A line with a price the doctor set, or the admin's standard price, shows as
- * it is and cannot be changed (request 365, 2026-12-23, instead of 239: "only
- * someone who has admin access can change price"). The database checks too. A
- * line with neither is typed.
+ * A line with a price the doctor set shows as it is and cannot be changed
+ * (request 365). The database checks too. A line the doctor left without one
+ * is the Front Desk's: the standard price or the last one used fills in, and
+ * can be changed (request 368, 2026-12-24).
  *
  * Never: send a total of our own; send the lines and let the database add.
  */
@@ -51,11 +51,11 @@ export default function PriceForm({
   onDone: () => void
   // The amount for each line, filled in. Missing lines start empty.
   prices?: (number | undefined)[]
-  // A word under a line, such as "New price, not yet approved" (request 208).
+  // Where the suggestion is from, such as "Last price used" (requests 208, 368).
   notes?: (string | undefined)[]
   // Lines the doctor priced (request 235), marked so.
   fromDoctor?: boolean[]
-  // Lines whose price is set: shown, not typed (request 365).
+  // Lines the doctor priced: shown, not typed (request 365).
   locked?: boolean[]
 }) {
   const [typed, setTyped] = useState<string[]>(
@@ -112,8 +112,6 @@ export default function PriceForm({
           )}
           {fromDoctor[at] ? (
             <small className={styles.muted}>Doctor&apos;s price</small>
-          ) : locked[at] ? (
-            <small className={styles.muted}>Standard price</small>
           ) : notes[at] ? (
             <small className={styles.muted}>{notes[at]}</small>
           ) : null}

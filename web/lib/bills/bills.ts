@@ -368,8 +368,23 @@ export type Statement = {
     dose_price: number | null
     amount: number | null
   }[]
-  prescriptions?: { id: number; at: string; paid: boolean; drugs: string; amount: number | null }[]
-  labs?: { id: number; at: string; paid: boolean; tests: string; amount: number | null }[]
+  // unpriced: the names on it with no price (withUnpriced in orders.ts).
+  prescriptions?: {
+    id: number
+    at: string
+    paid: boolean
+    drugs: string
+    amount: number | null
+    unpriced?: string[]
+  }[]
+  labs?: {
+    id: number
+    at: string
+    paid: boolean
+    tests: string
+    amount: number | null
+    unpriced?: string[]
+  }[]
   bills?: { id: number; at: string; status: Bill['status']; total: number }[]
   billed?: number
   deposits?: number

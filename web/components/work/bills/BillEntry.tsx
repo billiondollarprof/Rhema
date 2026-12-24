@@ -21,8 +21,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from '../work.module.css'
 import BillPayForm from './BillPayForm'
 import DepositForm from './DepositForm'
+import CancelBill from './CancelBill'
 import DiscountBox from './DiscountBox'
-import PinWindow from '@/components/confirm/PinWindow'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import StayPill from '@/components/stay/StayPill'
 import { waitedSince } from '@/lib/patients/age'
@@ -39,7 +39,6 @@ import {
   loadStatement,
   payBill,
   takeDeposit,
-  voidBill,
   type Bill,
   type Statement,
 } from '@/lib/bills/bills'
@@ -288,15 +287,10 @@ export default function BillEntry({
 
       {open && canChange ? <DiscountBox client={client} bill={bill} onDone={onDone} /> : null}
 
-      {/* Cancel asks once, in a floating window with the PIN (request 334), so a slip of the finger changes nothing. */}
       {asking ? (
-        <PinWindow
-          title="Cancel this bill?"
-          why="It is marked cancelled and can no longer be paid. It stays on record, with your name."
-          action="Yes, cancel it"
-          danger
-          keepWords="Keep it"
-          run={(pin) => voidBill(client, bill.id, pin)}
+        <CancelBill
+          client={client}
+          bill={bill}
           onDone={() => {
             setAsking(false)
             void onDone()
