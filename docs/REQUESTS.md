@@ -2609,3 +2609,8 @@ discount."
   "(paid)" is hidden inside the closed "What it is made of", the balance is small
   and grey under the discount, and a patient who is not admitted sees none of it.
 - Said back to him 2026-12-26, waiting for his yes and whether outpatients too.
+- His answer, 2026-12-26: "that makes sense... for that particular day... not even
+  the last 24 hours, but the particular day using the proper time zone. So it
+  doesn't matter whether the system is deployed in the United States or in
+  Africa... today is today, not 24 hours... it has to be done carefully." And: "you
+  need to work on the screen size that we just talked about" (369).

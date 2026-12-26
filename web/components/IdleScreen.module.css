@@ -14,8 +14,8 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 100vh;
-  height: 100lvh;
+  height: calc(100vh / var(--grow));
+  height: calc(100lvh / var(--grow));
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -82,11 +82,11 @@
   padding: 0 16px;
   text-align: center;
   /* Lift the group a little above the middle, as in the design. */
-  margin-top: -6vh;
+  margin-top: calc(-6vh / var(--grow));
 }
 
 .ring {
-  width: clamp(110px, 22vw, 190px);
+  width: clamp(110px, calc(22vw / var(--grow)), 190px);
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -124,7 +124,7 @@
   width: 93% !important;
   height: auto !important;
   aspect-ratio: 1;
-  font-size: clamp(38px, 7.8vw, 67px) !important;
+  font-size: clamp(38px, calc(7.8vw / var(--grow)), 67px) !important;
 }
 
 /* ===== 4. The name and the shimmer ===== */
@@ -140,7 +140,7 @@
 
 .name {
   margin: 10px 0 0;
-  font-size: clamp(26px, 5.6vw, 58px);
+  font-size: clamp(26px, calc(5.6vw / var(--grow)), 58px);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.1;
@@ -162,7 +162,7 @@
 
 .subtitle {
   margin: 0;
-  font-size: clamp(11px, 1.7vw, 20px);
+  font-size: clamp(11px, calc(1.7vw / var(--grow)), 20px);
   font-weight: 500;
   letter-spacing: 0.24em;
   color: #8fd0ff;

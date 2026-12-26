@@ -193,6 +193,7 @@ async function overflow(page, label, widths = [320, 360, 375, 390]) {
 //   cramped   a heading squeezed onto more than 2 lines
 //   overlap   two pieces of text on top of each other (fixed bars excluded)
 //   tiny      a button or link under 32 pixels high, too small for a finger
+//   lost      a button that stays in place, such as Refresh, off the screen
 const WIDTHS = [
   [320, 700, 'phone 320'],
   [360, 760, 'phone 360'],
@@ -200,6 +201,10 @@ const WIDTHS = [
   [820, 1180, 'tablet portrait'],
   [1180, 820, 'tablet landscape'],
   [1440, 900, 'desktop'],
+  // The app grows with a big screen (web/app/grow.css, request 369).
+  [1920, 1080, 'big desktop'],
+  [2560, 1440, 'very big desktop'],
+  [3440, 1440, 'extra wide desktop'],
 ]
 
 async function layout(page, label, widths = WIDTHS) {
@@ -233,9 +238,11 @@ async function layout(page, label, widths = WIDTHS) {
         if (r.right > vw + 1 && !fixed(el))
           out.push(`spill: "${name(el)}" ends at ${Math.round(r.right)}px`)
         const st = getComputedStyle(el)
-        // A box 2 pixels wide or less is text kept for screen readers only.
+        // A box 2 pixels wide or less, before the app grows with a big screen,
+        // is text kept for screen readers only.
         if (
-          r.width > 2 &&
+          r.width > 0 &&
+          el.offsetWidth > 2 &&
           (st.overflowX === 'hidden' || st.overflow === 'hidden') &&
           st.textOverflow !== 'ellipsis' &&
           el.scrollWidth > el.clientWidth + 2 &&
@@ -258,6 +265,14 @@ async function layout(page, label, widths = WIDTHS) {
         const r = el.getBoundingClientRect()
         if (r.height < 32 && (el.innerText || '').trim())
           out.push(`tiny: "${name(el)}" is ${Math.round(r.height)}px high`)
+      }
+      for (const el of document.querySelectorAll(
+        'nav button, nav a, header button, aside button',
+      )) {
+        if (!shown(el) || !fixed(el)) continue
+        const r = el.getBoundingClientRect()
+        if (r.bottom > window.innerHeight + 1 || r.right > vw + 1 || r.top < -1 || r.left < -1)
+          out.push(`lost: "${name(el)}" is off the screen`)
       }
       // Text pieces: the smallest elements that hold text directly.
       const leaves = [...document.querySelectorAll('body *')].filter(

@@ -11,7 +11,7 @@
   z-index: 30;
   display: grid;
   gap: 8px;
-  width: min(440px, calc(100vw - 24px));
+  width: min(440px, calc(calc(100vw / var(--grow)) - 24px));
 }
 
 .banner {

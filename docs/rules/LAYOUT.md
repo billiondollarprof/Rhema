@@ -47,7 +47,7 @@ calls neat, and from his alignment fixes here (`docs/DONE.md`, items 101,
 - `node scripts/align-audit.cjs` with the screens build up
   (`scripts/screens/serve.sh`): every screen in
   `scripts/screens/screens-list.cjs`, as its made up person, at 320, 390,
-  768 and 1280 wide, in the light and the dark look. `ONLY=/admin/,/lab/`
+  768, 1280 and 1920 wide, in the light and the dark look. `ONLY=/admin/,/lab/`
   checks some screens only.
 - The measurer is `scripts/align/alignRules.cjs`: one function,
   `alignmentFaults(page)`, that any other check can call.
@@ -56,6 +56,10 @@ calls neat, and from his alignment fixes here (`docs/DONE.md`, items 101,
   a reason a person would accept. Hidden, off screen and decorative layers
   are never measured. While a floating window is open, only the window is
   measured (it blocks the page behind it).
+
+- Above laptop size the whole app grows with the screen (`web/app/grow.css`,
+  request 369). A size measured by the window is divided by `--grow`;
+  `npm run check:grow` stops one that is not.
 
 ## Why the numbers
 

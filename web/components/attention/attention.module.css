@@ -15,8 +15,8 @@
   position: fixed;
   top: calc(62px + env(safe-area-inset-top, 0px));
   right: var(--panel-right);
-  width: min(360px, calc(100vw - 24px));
-  max-height: min(70dvh, 560px);
+  width: min(360px, calc(calc(100vw / var(--grow)) - 24px));
+  max-height: min(calc(70dvh / var(--grow)), 560px);
   overflow-y: auto;
   z-index: 40;
   background: var(--card);
@@ -263,7 +263,7 @@
   position: fixed;
   right: 12px;
   bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  width: min(340px, calc(100vw - 24px));
+  width: min(340px, calc(calc(100vw / var(--grow)) - 24px));
   display: grid;
   gap: 8px;
   z-index: 50;

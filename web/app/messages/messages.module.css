@@ -145,7 +145,7 @@
 .bubbles {
   display: grid;
   gap: 8px;
-  max-height: calc(100dvh - 300px);
+  max-height: calc(calc(100dvh / var(--grow)) - 300px);
   min-height: 200px;
   overflow-y: auto;
   align-content: start;

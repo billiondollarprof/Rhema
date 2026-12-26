@@ -75,3 +75,4 @@ that up"). When it misses a fault, or flags something that was fine:
   request 313 for Anthony's yes.
 - 2026-12-23: the whole walk moved from every change to once before the
   go-live.
+- 2026-12-26 (request 369): 1920 wide added, because the app grows above laptop size.
