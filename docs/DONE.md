@@ -3051,3 +3051,6 @@ CLAUDE.md and the demos repository. Each one's full words are in
      every screen. Live the same day.
 367. **The discount on the bill's preview** (2026-12-24). Live the same day.
      Notes for all three in `docs/REQUESTS.md`.
+368. **A prescription or lab request goes with or without a price, and Cancel
+     bill shows what is cancelled and what is left** (2026-12-24). Live the same
+     night (main cfa27b0). Notes in `docs/REQUESTS.md`.

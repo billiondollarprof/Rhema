@@ -12,14 +12,21 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 100vh;
-  height: 100lvh;
+  height: calc(100vh / var(--grow));
   z-index: 90;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 28px;
   background: #0a2a5e;
+}
+
+/* Asked first: a browser that does not know lvh would take a second height
+   line with var() in it, and then have no height at all (request 369). */
+@supports (height: 100lvh) {
+  .page {
+    height: calc(100lvh / var(--grow));
+  }
 }
 
 /* The logo breathes: a little bigger, a little smaller. */

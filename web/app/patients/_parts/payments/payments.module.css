@@ -388,7 +388,7 @@
   border-radius: 20px;
   padding: 20px;
   width: min(420px, 100%);
-  max-height: 90dvh;
+  max-height: calc(90dvh / var(--grow));
   overflow-y: auto;
   display: grid;
   gap: 12px;

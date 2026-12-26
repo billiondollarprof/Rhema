@@ -1,6 +1,7 @@
 /*
  * scripts/overflow-audit.cjs: the layout check for every screen, at phone
- * (320, 360, 390), tablet portrait, tablet landscape and desktop widths.
+ * (320, 360, 390), tablet portrait, tablet landscape, desktop and
+ * big desktop (1920, 2560, 3440) widths.
  *
  * Why: a screenshot cannot see content cut off the right edge, and a
  * quick look misses a squeezed heading. Since 2026-11-02 (Anthony: "I

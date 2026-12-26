@@ -29,7 +29,7 @@ const list = require('./screens/screens-list.cjs')
 const APP = process.env.APP_URL || 'http://127.0.0.1:3100'
 // ONLY= is read by the list itself, the same for every check.
 const SCREENS = list.SCREENS || list
-const WIDTHS = [320, 390, 768, 1280]
+const WIDTHS = [320, 390, 768, 1280, 1920]
 const LOOKS = ['light', 'dark']
 
 // ===== 2. Open one screen as its person, in one look, at one width =====
@@ -92,6 +92,6 @@ async function open(browser, screen, width, look) {
     process.exit(1)
   }
   console.log(
-    `Align audit passed: ${SCREENS.length} screens, ${measured} views (4 widths, light and dark): everything lines up.`,
+    `Align audit passed: ${SCREENS.length} screens, ${measured} views (5 widths, light and dark): everything lines up.`,
   )
 })()

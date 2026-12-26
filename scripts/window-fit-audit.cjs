@@ -60,6 +60,8 @@ const SIZES = [
   [844, 390],
   [1024, 768],
   [1440, 900],
+  [1920, 1080],
+  [2560, 1440],
 ]
 async function fit(page, label, vw, vh) {
   const box = await page.locator('[role=dialog]').last().boundingBox()

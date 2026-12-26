@@ -11,6 +11,7 @@
  */
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import './grow.css'
 import BellWaker from '@/components/attention/BellWaker'
 import { AuthProvider } from '@/lib/auth/session'
 import LoadingGate from '@/components/shell/LoadingGate'

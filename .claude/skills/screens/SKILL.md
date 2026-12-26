@@ -170,3 +170,4 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   `SLOW=6` slows the processor, to try a check as a busy computer would.
 - 2026-12-24: new `orderprices.cjs` (request 368): a prescription or lab request
   with and without a price, the Front Desk's suggestion, and Cancel bill.
+- 2026-12-26 (request 369): the layout check looked no wider than 1440, so nobody saw the app sit small in the middle of a big screen. It now also checks 1920, 2560 and 3440 wide, and that a fixed button such as Refresh is on the screen. `bigscreens.cjs` checks how much the app grows. A hidden word for screen readers is measured before it grows (it was called cut off at 3440).

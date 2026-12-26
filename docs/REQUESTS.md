@@ -2577,3 +2577,40 @@ The second agent's review before live (2026-12-24), nothing blocking:
   bill only: SQL, needs his yes.
 - Left, as before 365: the debts list counts an order with no price as 0. And on
   the Front Desk's own Take payment form a standard lab price is still fixed.
+
+## 369. Big screens (Anthony, 2026-12-26)
+
+"Is there a way where the sizes of the button, the appearance of the dashboard,
+and all sections actually adapt to the screen size, no matter how big it is? So
+things are not just cropped in the middle... some of the text are now looking
+small relative to the screen size."
+- Found: the page stops at 1280 px (`--page-width`, globals.css) and every size is
+  fixed in px. Used width: 89% at 1280, 67% at 1920, 50% at 2560, 33% at 3840.
+- Tried on a copy: `zoom` on the whole page above about 1422 px wide, by the
+  smaller of width/1422 and height/760. 90% used at 1920 and 2560, 71% at
+  3440x1440, nothing sideways. Below that size: x1, no change.
+- To mend when built: everything measured by the window's height or width
+  (`100dvh`, `100vw`). In the trial the Refresh button went off the bottom.
+  Printing must stay at x1.
+- About 368: he will answer the cancel window SQL question later.
+
+## 370. "Paid" in green on the bill screen (Anthony, 2026-12-26)
+
+"Beneath every item that was paid for, there should be a little green check mark,
+or not check mark, maybe a little green type or green copy that says paid... And
+then the system shows what the balance is remaining, like the total amount and
+balance to pay. That way the doctor can't make mistake on the total bill... the
+system is supposed to track what the person has been paying for all the while.
+And then when the doctor is adding its own bill, it will not add it, and the
+system is showing total and balance. Sometimes total is equal to balance,
+sometimes balance is less than total. And then the doctor can apply their
+discount."
+- Found: the sums on the bill screen are already right (total, paid, balance), but
+  "(paid)" is hidden inside the closed "What it is made of", the balance is small
+  and grey under the discount, and a patient who is not admitted sees none of it.
+- Said back to him 2026-12-26, waiting for his yes and whether outpatients too.
+- His answer, 2026-12-26: "that makes sense... for that particular day... not even
+  the last 24 hours, but the particular day using the proper time zone. So it
+  doesn't matter whether the system is deployed in the United States or in
+  Africa... today is today, not 24 hours... it has to be done carefully." And: "you
+  need to work on the screen size that we just talked about" (369).

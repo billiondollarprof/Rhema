@@ -5,7 +5,7 @@
 
 /* ===== 1. Whole screen ===== */
 .app {
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--grow));
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -106,7 +106,7 @@
   position: fixed;
   top: calc(62px + env(safe-area-inset-top, 0px));
   right: var(--panel-right);
-  width: min(260px, calc(100vw - 24px));
+  width: min(260px, calc(calc(100vw / var(--grow)) - 24px));
   z-index: 40;
   background: var(--card);
   color: var(--ink);
@@ -255,7 +255,7 @@
     padding: 12px 4px;
     position: sticky;
     top: 58px;
-    height: calc(100dvh - 58px);
+    height: calc(calc(100dvh / var(--grow)) - 58px);
   }
 
   .navItem {

@@ -655,4 +655,7 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
 - CI went red once at 00:01 Nigerian time: the database's date was 1 hour
   behind. It was a real fault (366), also on live.
 - The deploy now waits for the database change (`scripts/wait-database.sh`).
+- Later the same day: 368, also live. I had blocked orders with no price, which he
+  never asked for: his rule was only for bills. The second agent found that a
+  stay's bill summed only the priced part of an order; fixed before live.
 - Next: 357, the amaraMED setup rework. He has not said yes to its SQL.
