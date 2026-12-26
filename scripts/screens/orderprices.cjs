@@ -224,7 +224,7 @@ async function cancel(browser) {
 async function paidApart(browser) {
   for (const [payment_id, shown] of [
     [null, 1],
-    [7, 0],
+    [7, 1],
   ]) {
     const mine = row({ created_by: STAFF_ID, admission_id: 4, covers_prescriptions: [3] })
     const { context, page } = await screen(browser, DOCTOR, '/patients/?p=1', {

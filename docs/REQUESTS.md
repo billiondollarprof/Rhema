@@ -2614,3 +2614,9 @@ discount."
   doesn't matter whether the system is deployed in the United States or in
   Africa... today is today, not 24 hours... it has to be done carefully." And: "you
   need to work on the screen size that we just talked about" (369).
+- Built 2026-12-26: `bill_today` only reads (orders and bills made today, and
+  payments taken today by themselves), and `left_if_cancelled` counts an order
+  paid by itself correctly. What is not paid is never put on the new bill: it is
+  already at the Front Desk. 590 database tests, 18 of 18 breaks caught.
+- Seen, not touched: the moving photo on Sign in leaves a thin blue strip at the
+  right edge as it starts, at every size, since before 369.

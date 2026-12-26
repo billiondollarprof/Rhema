@@ -210,7 +210,7 @@ async function prepare(browser) {
     await page.locator('#bill-amount-0').fill('20000')
     await page.getByLabel(/^Discount/).fill('2500')
     ok(
-      /Discount ₦2,500 \(12.5%\) · To pay ₦17,500/.test(
+      /Total₦20,000Discount \(12.5%\)- ₦2,500Already paid₦0Balance to pay₦17,500/.test(
         sq(await page.locator('main').textContent()),
       ),
       'the percentage and what to pay show beside it',
@@ -218,7 +218,7 @@ async function prepare(browser) {
     await button(page, 'Preview').click()
     const preview = page.getByLabel('Bill preview')
     ok(
-      /RMC-000001.*Total₦20,000Discount \(12.5%\)- ₦2,500To pay₦17,500/.test(
+      /RMC-000001.*Total₦20,000Discount \(12.5%\)- ₦2,500Already paid₦0Balance to pay₦17,500/.test(
         sq(await preview.textContent()),
       ),
       'the preview: ' + sq(await preview.textContent()),
@@ -229,12 +229,16 @@ async function prepare(browser) {
     ok(
       (await button(page, 'Send bill').isDisabled()) &&
         (await button(page, 'Print bill').isDisabled()) &&
-        /Oxygen.*Total₦20,000$/.test(sq(await preview.textContent())),
+        /Oxygen.*Total₦20,000Already paid₦0Balance to pay₦20,000$/.test(
+          sq(await preview.textContent()),
+        ),
       'a discount above the total: not sent, not printed, the lines still show',
     )
     await button(page, '10%').click()
     ok(
-      /Discount \(10%\)- ₦2,000To pay₦18,000/.test(sq(await preview.textContent())),
+      /Discount \(10%\)- ₦2,000Already paid₦0Balance to pay₦18,000/.test(
+        sq(await preview.textContent()),
+      ),
       'the preview follows the discount tapped on it',
     )
     await box.fill('')

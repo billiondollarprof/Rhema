@@ -322,11 +322,63 @@ textarea.input {
   border-top: 1px solid var(--line);
 }
 
-.autoParts {
-  margin: 6px 0 0;
-  padding-left: 18px;
-  font-size: 13px;
+/* What a line is made of, with a small green Paid beneath what is paid, and
+   the total, already paid and balance to pay (request 370). */
+.paidList {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.paidList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.paidList li > span {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.paidList li > b {
+  flex: none;
+}
+
+.paidList small {
+  display: block;
+}
+
+.paidMark {
+  color: var(--c-15803d);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sums {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--tint-3);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.sumRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.sumLast {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
 }
 
 /* The discount on a bill being prepared (request 365). */

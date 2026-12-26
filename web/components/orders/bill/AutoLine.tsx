@@ -1,6 +1,7 @@
 /*
  * A bill line worked out from the stay: its name is fixed, its amount can
- * change, and what it is made of shows under it.
+ * change, and what it is made of shows under it, with Paid beneath each part
+ * already paid for (request 370).
  *
  * Why: split from a file that had grown past 500 lines (request 363, 2026-12-23),
  *      so one part can change without touching the others.
@@ -9,6 +10,7 @@
 'use client'
 
 import styles from '../orders.module.css'
+import PaidMark from './PaidMark'
 import { naira } from '@/lib/lab/lab'
 import { type BillKind, type Statement } from '@/lib/bills/bills'
 import { amountWrong, readAmount } from '@/lib/prices/prices'
@@ -23,17 +25,6 @@ export type Line = {
   amount: string
   auto?: boolean
   on?: boolean
-}
-
-// One prescription or lab request, with its amount and what has no price.
-function orderWords(
-  names: string,
-  one: { amount: number | null; paid: boolean; unpriced?: string[] },
-): string {
-  const amount = one.amount ? naira(Number(one.amount)) : 'no price'
-  const missing =
-    one.amount && one.unpriced?.length ? `, no price for ${one.unpriced.join(', ')}` : ''
-  return `${names}: ${amount}${missing}${one.paid ? ' (paid)' : ' (not paid)'}`
 }
 
 // ===== 6. A line worked out from the stay =====
@@ -61,17 +52,18 @@ export function AutoLine({
     line.kind === 'medicines_given'
       ? (statement?.medicines ?? []).filter((one) => one.amount == null)
       : []
-  const parts: string[] =
+  // What the line is made of. paid: only for an order; a dose given has none.
+  const parts: { words: string; amount: number | null; paid?: boolean }[] =
     line.kind === 'medicines_given'
       ? (statement?.medicines ?? [])
           .filter((one) => one.amount != null)
-          .map(
-            (one) =>
-              `${one.medicine}: ${naira(Number(one.dose_price))} × ${one.doses} = ${naira(Number(one.amount))}`,
-          )
+          .map((one) => ({
+            words: `${one.medicine}: ${naira(Number(one.dose_price))} × ${one.doses}`,
+            amount: Number(one.amount),
+          }))
       : line.kind === 'take_home_drugs'
-        ? (statement?.prescriptions ?? []).map((one) => orderWords(one.drugs, one))
-        : (statement?.labs ?? []).map((one) => orderWords(one.tests, one))
+        ? (statement?.prescriptions ?? []).map((one) => ({ ...one, words: one.drugs }))
+        : (statement?.labs ?? []).map((one) => ({ ...one, words: one.tests }))
   // Drugs or tests nobody has priced (request 368).
   const noPrice = (
     line.kind === 'take_home_drugs'
@@ -93,40 +85,50 @@ export function AutoLine({
         />
         <span>Put on this bill</span>
       </label>
-      <details open={unpriced.length + noPrice.length > 0}>
-        <summary>What it is made of ({parts.length + unpriced.length})</summary>
-        <ul className={styles.autoParts}>
-          {parts.map((part) => (
-            <li key={part}>{part}</li>
+      {/* Open, so what is already paid is seen at once (request 370). */}
+      {parts.length ? (
+        <ul className={styles.paidList}>
+          {parts.map((part, at) => (
+            <li key={`${part.words}-${at}`}>
+              <span>
+                {part.words}
+                {part.paid === undefined ? null : (
+                  <PaidMark
+                    amount={Number(part.amount ?? 0)}
+                    left={part.paid ? 0 : Number(part.amount ?? 0) || null}
+                  />
+                )}
+              </span>
+              <b>{part.amount ? naira(Number(part.amount)) : 'No price'}</b>
+            </li>
           ))}
         </ul>
-        {/* No price on the chart or the list: type one dose's price. */}
-        {unpriced.map((one, at) => (
-          <div key={one.medicine} className={styles.priceRow}>
-            <label htmlFor={`dose-price-${index}-${at}`}>
-              {one.medicine} × {one.doses}: price of one dose ₦
-            </label>
-            <input
-              id={`dose-price-${index}-${at}`}
-              className={styles.input}
-              inputMode="decimal"
-              placeholder="No price yet"
-              aria-invalid={amountWrong(dosePrices[one.medicine]) ? 'true' : undefined}
-              value={dosePrices[one.medicine] ?? ''}
-              onChange={(event) =>
-                onDosePrice(one.medicine, event.target.value.replace(/[^\d.,\s]/g, ''))
-              }
-            />
-            {/* The worked total, so one dose's price reads plainly (2026-11-25). */}
-            {readAmount(dosePrices[one.medicine] ?? '') ? (
-              <small className={styles.muted}>
-                × {one.doses} ={' '}
-                {naira((readAmount(dosePrices[one.medicine] ?? '') ?? 0) * one.doses)}
-              </small>
-            ) : null}
-          </div>
-        ))}
-      </details>
+      ) : null}
+      {/* No price on the chart or the list: type one dose's price. */}
+      {unpriced.map((one, at) => (
+        <div key={one.medicine} className={styles.priceRow}>
+          <label htmlFor={`dose-price-${index}-${at}`}>
+            {one.medicine} × {one.doses}: price of one dose ₦
+          </label>
+          <input
+            id={`dose-price-${index}-${at}`}
+            className={styles.input}
+            inputMode="decimal"
+            placeholder="No price yet"
+            aria-invalid={amountWrong(dosePrices[one.medicine]) ? 'true' : undefined}
+            value={dosePrices[one.medicine] ?? ''}
+            onChange={(event) =>
+              onDosePrice(one.medicine, event.target.value.replace(/[^\d.,\s]/g, ''))
+            }
+          />
+          {/* The worked total, so one dose's price reads plainly (2026-11-25). */}
+          {readAmount(dosePrices[one.medicine] ?? '') ? (
+            <small className={styles.muted}>
+              × {one.doses} = {naira((readAmount(dosePrices[one.medicine] ?? '') ?? 0) * one.doses)}
+            </small>
+          ) : null}
+        </div>
+      ))}
       {noPrice.length > 0 ? (
         <p className={styles.muted}>
           No price yet for {noPrice.join(', ')}. To put this on the bill, tick it and type the whole

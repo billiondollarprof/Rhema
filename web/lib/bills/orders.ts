@@ -49,35 +49,11 @@ export async function withUnpriced(client: SupabaseClient, stay: Statement): Pro
 
 // ===== 2. What the patient still has to pay once a bill is cancelled =====
 // The rest of the stay, or their other unpaid bills. null: not known, so the
-// screen shows only the amount being cancelled. An order on this bill that was
-// already paid by itself leaves the stay's sums with the bill, which the
-// database's answer does not count yet: not known either.
+// screen shows only the amount being cancelled.
 export async function leftIfCancelled(
   client: SupabaseClient,
-  bill: { id: number; admission_id?: number | null },
+  bill: { id: number },
 ): Promise<number | null> {
-  const [left, clear] = await Promise.all([
-    client.rpc('left_if_cancelled', { bill: bill.id }),
-    bill.admission_id ? nothingPaidApart(client, bill.id) : true,
-  ])
-  return left.error || left.data === null || !clear ? null : Number(left.data)
-}
-
-async function nothingPaidApart(client: SupabaseClient, billId: number): Promise<boolean> {
-  const { data } = await client
-    .from('bills')
-    .select('covers_prescriptions, covers_labs')
-    .eq('id', billId)
-    .maybeSingle()
-  if (!data) return false
-  const unpaid = async (table: 'prescriptions' | 'lab_requests', ids: number[] | null) => {
-    if (!ids?.length) return true
-    const { data: found } = await client.from(table).select('id, payment_id').in('id', ids)
-    return found?.length === ids.length && found.every((one) => one.payment_id === null)
-  }
-  const both = await Promise.all([
-    unpaid('prescriptions', data.covers_prescriptions),
-    unpaid('lab_requests', data.covers_labs),
-  ])
-  return both.every(Boolean)
+  const { data, error } = await client.rpc('left_if_cancelled', { bill: bill.id })
+  return error || data === null ? null : Number(data)
 }

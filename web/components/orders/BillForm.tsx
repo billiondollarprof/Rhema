@@ -69,6 +69,9 @@ import { type Line, AutoLine } from './bill/AutoLine'
 import { TypedLine } from './bill/TypedLine'
 import { BillPreview } from './bill/BillPreview'
 import { BillSent } from './bill/BillSent'
+import BillSums, { type Before } from './bill/BillSums'
+import TodaySoFar from './bill/TodaySoFar'
+import { loadToday, todaySums, type TodayThing } from '@/lib/bills/today'
 import DiscountField, { discountOf, discountProblem } from './bill/DiscountField'
 import { boxValue, changedLine, picked, useBillPrices } from './bill/useBillPrices'
 
@@ -102,12 +105,20 @@ export default function BillForm({
   // doctor types, by the medicine's name. It adds into Medicines given, and
   // is offered as the drug's standard price after sending.
   const [dosePrices, setDosePrices] = useState<Record<string, string>>({})
+  // Not admitted: what they had and paid today (request 370).
+  const [today, setToday] = useState<TodayThing[]>([])
+  // It could not be read, so nobody takes "Already paid ₦0" for the truth.
+  const [notRead, setNotRead] = useState(false)
   useEffect(() => {
     let current = true
     void loadStatement(client, patient.id).then(async (read) => {
       const found = read?.admitted ? await withUnpriced(client, read) : read
-      if (!current || !found) return
+      const todays = read && !read.admitted ? await loadToday(client, patient.id) : null
+      if (!current) return
+      setNotRead(!found || (!found.admitted && !todays))
+      if (!found) return
       setStatement(found)
+      if (todays) setToday(todays)
       if (!found.admitted) return
       // A line for each that has anything in it, even with no price yet:
       // then its amount box waits to be filled.
@@ -173,6 +184,14 @@ export default function BillForm({
   const stayBalance = statement?.admitted
     ? Number(statement.billed ?? 0) + total - off - paidSoFar
     : null
+  // What came before this bill: the stay's other bills, or today.
+  const before: Before = statement?.admitted
+    ? {
+        words: 'Billed before in this stay',
+        total: Number(statement.billed ?? 0),
+        paid: paidSoFar,
+      }
+    : { words: 'Today so far', ...todaySums(today) }
 
   // The same three amounts on the printed bill as on the preview.
   const stayPaper: StayPaper | null =
@@ -283,12 +302,18 @@ export default function BillForm({
           previewLines={previewLines}
           total={total}
           discount={off}
-          statement={statement}
-          paidSoFar={paidSoFar}
-          stayBalance={stayBalance}
+          today={today}
+          before={before}
         />
+        {notRead ? <NotRead /> : null}
         {/* Here too, so nobody goes back for it (request 367). */}
-        <DiscountField total={total} typed={discount} onType={setDiscount} disabled={busy} />
+        <DiscountField
+          total={total}
+          typed={discount}
+          onType={setDiscount}
+          disabled={busy}
+          balanceShown
+        />
         {error ? <p className={styles.error}>{error}</p> : null}
         <div className={styles.buttons}>
           <button
@@ -342,6 +367,7 @@ export default function BillForm({
         />
       ) : null}
 
+      <TodaySoFar things={today} />
       {/* ----- One block per line ----- */}
       {lines.map((line, index) =>
         line.auto ? (
@@ -381,21 +407,12 @@ export default function BillForm({
         </button>
       </div>
 
-      {total > 0 ? (
-        <p className={styles.total}>
-          Total <b>{naira(total)}</b>
-        </p>
+      {total > 0 || before.total > 0 || before.paid > 0 ? (
+        <BillSums total={total} discount={off} before={before} />
       ) : null}
-      {total > 0 ? <DiscountField total={total} typed={discount} onType={setDiscount} /> : null}
-      {/* An inpatient: what was paid since admission, and what is left. */}
-      {statement?.admitted ? (
-        <p className={styles.muted}>
-          Paid since admission {naira(paidSoFar)}
-          {Number(statement.billed ?? 0) > 0
-            ? ` · Billed before in this stay ${naira(Number(statement.billed))}`
-            : ''}{' '}
-          · <b>Balance {balanceWords(stayBalance ?? 0, naira)}</b>
-        </p>
+      {notRead ? <NotRead /> : null}
+      {total > 0 ? (
+        <DiscountField total={total} typed={discount} onType={setDiscount} balanceShown />
       ) : null}
 
       {/* ----- A note for the Front Desk ----- */}
@@ -436,5 +453,14 @@ export default function BillForm({
         </button>
       </div>
     </>
+  )
+}
+
+// ===== 6. What was paid could not be read =====
+function NotRead() {
+  return (
+    <p className={styles.error}>
+      What is already paid could not be read. Check the internet, then open this bill again.
+    </p>
   )
 }

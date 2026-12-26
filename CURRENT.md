@@ -29,8 +29,8 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 370 (2026-12-26). The bill screen: a small green "Paid" under every item already paid for, then total, already paid and balance to pay, then the discount. His yes, also for a patient who is not admitted: only TODAY, the calendar day in Nigeria, never the last 24 hours or earlier visits. With it, the cancel window's number (368). Its SQL is shown to him before testing.
-- 369 (2026-12-26). Big screens: the whole app grows with the screen above laptop size. His yes to build the same day. Building first (no SQL). Notes in `docs/REQUESTS.md`.
+- 370 (2026-12-26). The bill screen shows Paid in green, then total, already paid and balance to pay; for a patient not admitted, only today in Nigeria. With it, the cancel window's number (368). Built and checked here, on the feature branch only: **waiting for his yes on the SQL** (20261226150000) before testing.
+- 369 (2026-12-26). Big screens: the whole app grows with the screen above laptop size. Built, checked on every screen, on testing (1fe9e92). Goes live at the next 21:00.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
