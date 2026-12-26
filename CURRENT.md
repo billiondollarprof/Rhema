@@ -12,7 +12,7 @@ read it whole.
 
 ## Right now
 
-- **Live since 21:55 on 2026-12-26** (main 180550a): request 369, no database change. The app grows with a big screen. 370 is NOT live and not on testing: it waits for his yes on its SQL. Push to `testing` only with that yes, because this branch holds it.
+- **Live since about 21:45 on 2026-12-26** (main 180550a): request 369, no database change. The app grows with a big screen. 370 is NOT live and not on testing: it waits for his yes on its SQL. Push to `testing` only with that yes, because this branch holds it.
 - **Live since the night of 2026-12-24** (main cfa27b0, his word: "Yes go ahead and after the check merge to live"): request 368, 1 migration, 0 security warnings. Orders go with or without a price; Cancel bill shows the amounts. Each device refreshes once.
 - **Live since 2026-12-24, about 17:30** (main e4b4957, his word: "We are not waiting for 21 o'clock"): requests 365, 366 and 367, with 5 migrations, 0 security warnings. Screens left open from before need one refresh, or an order with no price blames the internet. The 21:00 reminder of that day is removed; the next go-live is 21:00 again.
 - **Live since 2026-12-23, 21:05** (main d3127fd): request 364. Laboratory and pharmacy payments taken at another desk are said, lists that fail to load are tried again after 3 seconds, the bill's paper stays while an iPhone's print window is open. He printed a bill and a receipt from testing on his iPhone. No database change.
