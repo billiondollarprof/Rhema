@@ -2577,3 +2577,19 @@ The second agent's review before live (2026-12-24), nothing blocking:
   bill only: SQL, needs his yes.
 - Left, as before 365: the debts list counts an order with no price as 0. And on
   the Front Desk's own Take payment form a standard lab price is still fixed.
+
+## 369. Big screens (Anthony, 2026-12-26)
+
+"Is there a way where the sizes of the button, the appearance of the dashboard,
+and all sections actually adapt to the screen size, no matter how big it is? So
+things are not just cropped in the middle... some of the text are now looking
+small relative to the screen size."
+- Found: the page stops at 1280 px (`--page-width`, globals.css) and every size is
+  fixed in px. Used width: 89% at 1280, 67% at 1920, 50% at 2560, 33% at 3840.
+- Tried on a copy: `zoom` on the whole page above about 1422 px wide, by the
+  smaller of width/1422 and height/760. 90% used at 1920 and 2560, 71% at
+  3440x1440, nothing sideways. Below that size: x1, no change.
+- To mend when built: everything measured by the window's height or width
+  (`100dvh`, `100vw`). In the trial the Refresh button went off the bottom.
+  Printing must stay at x1.
+- About 368: he will answer the cancel window SQL question later.
