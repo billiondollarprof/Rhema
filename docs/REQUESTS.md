@@ -2593,3 +2593,19 @@ small relative to the screen size."
   (`100dvh`, `100vw`). In the trial the Refresh button went off the bottom.
   Printing must stay at x1.
 - About 368: he will answer the cancel window SQL question later.
+
+## 370. "Paid" in green on the bill screen (Anthony, 2026-12-26)
+
+"Beneath every item that was paid for, there should be a little green check mark,
+or not check mark, maybe a little green type or green copy that says paid... And
+then the system shows what the balance is remaining, like the total amount and
+balance to pay. That way the doctor can't make mistake on the total bill... the
+system is supposed to track what the person has been paying for all the while.
+And then when the doctor is adding its own bill, it will not add it, and the
+system is showing total and balance. Sometimes total is equal to balance,
+sometimes balance is less than total. And then the doctor can apply their
+discount."
+- Found: the sums on the bill screen are already right (total, paid, balance), but
+  "(paid)" is hidden inside the closed "What it is made of", the balance is small
+  and grey under the discount, and a patient who is not admitted sees none of it.
+- Said back to him 2026-12-26, waiting for his yes and whether outpatients too.
