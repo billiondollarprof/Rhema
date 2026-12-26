@@ -170,9 +170,82 @@ async function admitted(browser) {
   await context.close()
 }
 
+// ===== 4. An unfinished bill put back, after things changed (the review, 2026-12-27) =====
+async function draftBack(browser) {
+  const rx = (id, amount, paid) => ({ id, at: '', paid, drugs: `Drug ${id}`, amount })
+  const stay = (prescriptions, paid) => ({
+    admitted: true,
+    admission_id: 4,
+    medicines: [],
+    prescriptions,
+    labs: [],
+    bills: [],
+    billed: 0,
+    paid,
+    balance: 0,
+  })
+  // A changed amount is kept only while the stay is as it was.
+  for (const [name, now, today, wanted] of [
+    ['another paid', stay([rx(3, 1000, false), rx(4, 3000, true)], 0), [], '11000,3000,8000'],
+    ['the same', stay([rx(3, 1000, false)], 0), [], '7900,0,7900'],
+    [
+      'sent home',
+      { admitted: false },
+      [{ kind: 'drugs', id: 3, words: 'Drug 3', amount: 1000, left: 1000, unpriced: [] }],
+      '8000,0,8000',
+    ],
+  ]) {
+    const { context, page } = await open(browser, {
+      'rpc/bill_statement': stay([rx(3, 1000, false)], 0),
+      'rest/v1/prescription_items': [
+        { prescription_id: 3, drug: 'Drug 3', strength: '', price: 1000 },
+      ],
+    })
+    await page
+      .getByRole('textbox', { name: /amount/i })
+      .first()
+      .fill('900')
+    await addLine(page, '7000')
+    await page.waitForTimeout(1200)
+    await page.route(/rpc\/bill_statement/, (route) => route.fulfill({ json: now }))
+    await page.route(/rpc\/bill_today/, (route) => route.fulfill({ json: today }))
+    await page.reload()
+    await page.getByText('Your unsaved draft').waitFor()
+    await page.waitForTimeout(600)
+    const said = await sums(page)
+    const amount = (words) => said.match(new RegExp(`${words}₦([\\d,]+)`))?.[1].replace(',', '')
+    const got = [amount('Total'), amount('Already paid'), amount('Balance to pay')].join(',')
+    ok(got === wanted, `a draft put back, ${name}: ${said}`)
+    await context.close()
+  }
+}
+
+// ===== 5. While it is still being read =====
+async function slow(browser) {
+  const { context, page } = await open(browser, { 'rpc/bill_today': [] })
+  await page.route(/rpc\/bill_statement/, async (route) => {
+    await new Promise((done) => setTimeout(done, 2500))
+    await route.fulfill({ json: { admitted: false } }).catch(() => {})
+  })
+  await page.reload()
+  await page.getByText('Reading what is already paid').waitFor()
+  ok(
+    (await page.getByText('Already paid', { exact: true }).count()) === 0 &&
+      (await page.getByRole('button', { name: 'Preview', exact: true }).isDisabled()),
+    'still reading: no amounts and no preview',
+  )
+  await page.getByText('Reading what is already paid').waitFor({ state: 'detached' })
+  ok(
+    await page.getByRole('button', { name: 'Preview', exact: true }).isEnabled(),
+    'read: the preview opens',
+  )
+  await context.close()
+}
+
 ;(async () => {
   const browser = await chromium.launch()
   await Promise.all([notAdmitted(browser), nothing(browser), admitted(browser)])
+  await Promise.all([draftBack(browser), slow(browser)])
   await browser.close()
   console.log(bad ? `${bad} WRONG` : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

@@ -64,7 +64,7 @@ import {
 import { withUnpriced } from '@/lib/bills/orders'
 import { amountWrong, priceOf, readAmount } from '@/lib/prices/prices'
 import type { PatientResult } from '@/lib/patients/patients'
-import { emptyLine, newKey, stayLines } from './bill/lines'
+import { emptyLine, newKey, withStay } from './bill/lines'
 import { type Line, AutoLine } from './bill/AutoLine'
 import { TypedLine } from './bill/TypedLine'
 import { BillPreview } from './bill/BillPreview'
@@ -109,23 +109,22 @@ export default function BillForm({
   const [today, setToday] = useState<TodayThing[]>([])
   // It could not be read, so nobody takes "Already paid ₦0" for the truth.
   const [notRead, setNotRead] = useState(false)
+  // Still being read: no amounts and no preview yet, for the same reason.
+  const [reading, setReading] = useState(true)
   useEffect(() => {
     let current = true
     void loadStatement(client, patient.id).then(async (read) => {
       const found = read?.admitted ? await withUnpriced(client, read) : read
       const todays = read && !read.admitted ? await loadToday(client, patient.id) : null
       if (!current) return
+      setReading(false)
       setNotRead(!found || (!found.admitted && !todays))
       if (!found) return
       setStatement(found)
       if (todays) setToday(todays)
-      if (!found.admitted) return
       // A line for each that has anything in it, even with no price yet:
-      // then its amount box waits to be filled.
-      const worked = stayLines(found)
-      // Before the doctor's own lines, once; a draft put back keeps its own.
-      if (worked.length)
-        setLines((all) => (all.some((line) => line.auto) ? all : [...worked, ...all]))
+      // then its amount box waits to be filled. Before the doctor's own lines.
+      setLines((all) => withStay(all, found))
     })
     return () => {
       current = false
@@ -145,7 +144,9 @@ export default function BillForm({
       !typed.discount?.trim() &&
       typed.lines.every((line) => line.auto || (!line.kind && !line.item && !line.amount)),
     restore: (typed) => {
-      setLines(typed.lines.map((line) => ({ ...line, key: newKey() })))
+      const back = typed.lines.map((line) => ({ ...line, key: newKey() }))
+      // The stay may be read before the draft is, or after it.
+      setLines(statement ? withStay(back, statement) : back)
       setNote(typed.note)
       // A draft from before there was a discount has none.
       setDiscount(typed.discount ?? '')
@@ -359,7 +360,7 @@ export default function BillForm({
           what="bill"
           onContinue={draft.keep}
           onDiscard={() => {
-            setLines([emptyLine()])
+            setLines(statement ? withStay([emptyLine()], statement) : [emptyLine()])
             setNote('')
             setDiscount('')
             draft.clear()
@@ -407,7 +408,9 @@ export default function BillForm({
         </button>
       </div>
 
-      {total > 0 || before.total > 0 || before.paid > 0 ? (
+      {reading ? (
+        <p>Reading what is already paid…</p>
+      ) : total > 0 || before.total > 0 || before.paid > 0 ? (
         <BillSums total={total} discount={off} before={before} />
       ) : null}
       {notRead ? <NotRead /> : null}
@@ -440,6 +443,7 @@ export default function BillForm({
         <button
           type="button"
           className={`${styles.button} ${styles.primary}`}
+          disabled={reading}
           onClick={() => {
             const ready = wrongDiscount ?? readyLines()
             if (typeof ready === 'string') setError(ready)

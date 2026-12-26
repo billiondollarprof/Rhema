@@ -2627,3 +2627,9 @@ discount."
   And when you run it, check properly. Everything is fine on testing before
   moving it live." He also asked for pictures of the app at every screen size, in
   the chat.
+- 370, the review before going live (2026-12-27) found two wrong balances when an
+  unfinished bill was put back after the stay had changed or ended. Fixed: the
+  stay's lines are worked out again. Until what is paid has been read, no amounts
+  and no Preview show. Left as they are, to tell him: a patient sent home today who
+  still owes for the stay does not see it in this balance; and money taken today
+  for something from an earlier day does not show under Today so far.

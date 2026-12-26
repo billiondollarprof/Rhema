@@ -31,6 +31,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 ### Being worked on
 
 - 370 (2026-12-26). The bill screen shows Paid in green, then total, already paid and balance to pay; for a patient not admitted, only today in Nigeria. With it, the cancel window's number (368). Built and checked here, on the feature branch only: his yes on the SQL (20261226150000): "run the SQL and take it live already. Don't wait for 21 o'clock... check properly everything is fine on testing". On its way.
+- Seen 2026-12-27, not touched: on a phone turned sideways (844 x 390) about 10 pixels of the Refresh button in the side menu go off the bottom. From before 369. Ask him before changing it.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 

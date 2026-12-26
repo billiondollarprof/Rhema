@@ -10,6 +10,8 @@
 --   3. Only the people who see a bill read it, and the look is written down.
 --   4. What is left when a bill of a stay is cancelled is right when an order
 --      on it was already paid by itself.
+--   5. A bill of a stay, and an order on a live bill, are not today's; an order
+--      from yesterday paid today is not either.
 --
 -- Runs inside one transaction that is rolled back. Made up people only.
 -- =============================================================================
@@ -196,19 +198,22 @@ end $$;
 
 
 -- ===== 4. A stay: drugs paid by themselves, on a bill that is cancelled =====
+insert into public.patients (full_name, date_of_birth, sex, created_by)
+values ('T109 Three', '1980-01-01', 'female', '00000000-0000-0000-0000-000000001091');
 insert into public.admissions (patient_id, admitted_by)
-values (pg_temp.pat('T109 Two'), '00000000-0000-0000-0000-000000001091');
+values (pg_temp.pat('T109 Three'), '00000000-0000-0000-0000-000000001091');
 do $$
-declare who bigint := pg_temp.pat('T109 Two');
+declare who bigint := pg_temp.pat('T109 Three');
 begin
   perform pg_temp.be(3);
   perform public.prescribe(who, '[{"drug": "T109 S", "price": 3000}]', 'T109 stay rx', 'front_desk');
+  perform public.request_lab(who, array['T109 Z'], 'T109 stay lab', 'both', '{"T109 Z": 400}');
   reset role;
   perform pg_temp.be(1);
   perform public.pay_prescription((select id from public.prescriptions where note = 'T109 stay rx'), '[{"label": "T109 S", "amount": 3000}]', 'cash');
   reset role;
   perform pg_temp.be(3);
-  perform public.add_bill(who, '[{"kind": "take_home_drugs", "item": "Take Home Drugs", "amount": 3000}, {"kind": "other", "item": "T109 bed", "amount": 7000}]', 'T109 A');
+  perform public.add_bill(who, '[{"kind": "take_home_drugs", "item": "Take Home Drugs", "amount": 3000}, {"kind": "lab_tests", "item": "Laboratory tests", "amount": 400}, {"kind": "other", "item": "T109 bed", "amount": 6600}]', 'T109 A');
   perform public.add_bill(who, '[{"kind": "other", "item": "T109 other", "amount": 5000}]', 'T109 B');
   if public.left_if_cancelled(pg_temp.bill('T109 A')) <> 5000 then
     raise exception 'FAIL 4: left % and not 5000', public.left_if_cancelled(pg_temp.bill('T109 A'));
@@ -217,13 +222,37 @@ begin
   if public.left_if_cancelled(pg_temp.bill('T109 B')) <> 7000 then
     raise exception 'FAIL 4: the other bill: %', public.left_if_cancelled(pg_temp.bill('T109 B'));
   end if;
+  -- The bill screen's today: neither the stay's bills nor what is on them.
+  if pg_temp.thing(who, 'T109 S') is not null or pg_temp.thing(who, 'T109 Z') is not null then
+    raise exception 'FAIL 5: an order on a live bill is there by itself too';
+  end if;
+  if (select count(*) from jsonb_array_elements(public.bill_today(who)) one where one ->> 'kind' = 'bill') <> 0 then
+    raise exception 'FAIL 5: a bill of the stay is there: %', public.bill_today(who);
+  end if;
   -- And it is what the stay owes once it is really cancelled.
   perform private.void_bill(pg_temp.bill('T109 A'));
+  if (pg_temp.thing(who, 'T109 S') ->> 'left')::numeric is distinct from 0 or pg_temp.thing(who, 'T109 Z') is null then
+    raise exception 'FAIL 5: with its bill cancelled, an order is there by itself again';
+  end if;
   reset role;
   if private.admission_balance((select id from public.admissions where patient_id = who and discharged_at is null)) <> 5000 then
     raise exception 'FAIL 4: not what the stay owes after';
   end if;
 end $$;
 \echo 'PASS 4: what is left after cancelling is right'
+
+do $$
+declare who bigint := pg_temp.pat('T109 One');
+begin
+  perform pg_temp.be(1);
+  perform public.pay_prescription((select id from public.prescriptions where note = 'T109 yesterday'), '[{"label": "T109", "amount": 100}]', 'cash');
+  reset role;
+  perform pg_temp.be(3);
+  if jsonb_array_length(public.bill_today(who)) <> 4 then
+    raise exception 'FAIL 5: a prescription from yesterday paid today is there: %', public.bill_today(who);
+  end if;
+  reset role;
+end $$;
+\echo 'PASS 5: nothing of a stay bill, a live bill or yesterday is counted'
 
 rollback;

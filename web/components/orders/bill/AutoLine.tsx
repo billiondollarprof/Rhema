@@ -18,6 +18,8 @@ import { amountWrong, readAmount } from '@/lib/prices/prices'
 // One line as typed: the kind, its name and its amount, as text. auto: a
 // line worked out from the stay (its kind and name are fixed).
 // on: a line worked out from the stay is ticked to go on this bill.
+// from: what the stay held when the line was worked out, so a draft put back
+// can tell when that has changed.
 export type Line = {
   key: number
   kind: BillKind | ''
@@ -25,6 +27,7 @@ export type Line = {
   amount: string
   auto?: boolean
   on?: boolean
+  from?: string
 }
 
 // ===== 6. A line worked out from the stay =====
