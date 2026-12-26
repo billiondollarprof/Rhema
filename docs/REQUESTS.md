@@ -2623,3 +2623,7 @@ discount."
 - 369, for later if he asks: on a big screen the browser's own zoom (Ctrl and +)
   changes little until 150%, because the app shrinks back as the window gets
   narrower. Safari and Firefox at big sizes were not tried here (Chromium only).
+- 370, his yes: "run the SQL and take it live already. Don't wait for 21 o'clock.
+  And when you run it, check properly. Everything is fine on testing before
+  moving it live." He also asked for pictures of the app at every screen size, in
+  the chat.
