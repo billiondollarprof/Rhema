@@ -120,7 +120,7 @@ set local role authenticated;
 do $$
 begin
   begin
-    perform public.record_vaccines(1, 'birth', array['BCG'], current_date);
+    perform public.record_vaccines(1, 'birth', array['BCG'], (now() at time zone 'Africa/Lagos')::date);
     raise exception 'FAIL 4: a vaccine was recorded while off';
   exception when invalid_parameter_value then
     if sqlerrm <> 'Immunisation is switched off' then raise; end if;

@@ -37,10 +37,10 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select public.open_record((select mother from t054));
 insert into public.operation_consents (patient_id, consenting_name, operation, consent_ticked, consented_on, signature_key)
-  select mother, 'Made Up Husband', 'Caesarean section', true, current_date,
+  select mother, 'Made Up Husband', 'Caesarean section', true, (now() at time zone 'Africa/Lagos')::date,
          'record/11111111-1111-1111-1111-111111111111.webp' from t054;
 insert into public.operation_consents (patient_id, consenting_name, operation, consent_ticked, consented_on)
-  select mother, 'Made Up Sister', 'Tubal ligation', true, current_date from t054;
+  select mother, 'Made Up Sister', 'Tubal ligation', true, (now() at time zone 'Africa/Lagos')::date from t054;
 reset role;
 do $$
 begin
@@ -59,7 +59,7 @@ do $$
 begin
   begin
     insert into public.operation_consents (patient_id, consenting_name, operation, consent_ticked, consented_on, signature_key)
-      select mother, 'Made Up Brother', 'Appendicectomy', true, current_date,
+      select mother, 'Made Up Brother', 'Appendicectomy', true, (now() at time zone 'Africa/Lagos')::date,
              'record/22222222-2222-2222-2222-222222222222.webp' from t054;
     raise exception 'FAIL 2: a consent took another patient''s file';
   exception when check_violation then null;
@@ -72,7 +72,7 @@ do $$
 begin
   begin
     insert into public.operation_consents (patient_id, consenting_name, operation, consent_ticked, consented_on, signature_key)
-      select mother, 'Made Up Brother', 'Appendicectomy', true, current_date,
+      select mother, 'Made Up Brother', 'Appendicectomy', true, (now() at time zone 'Africa/Lagos')::date,
              'record/33333333-3333-3333-3333-333333333333.webp' from t054;
     raise exception 'FAIL 2: a consent took a file that does not exist';
   exception when check_violation then null;

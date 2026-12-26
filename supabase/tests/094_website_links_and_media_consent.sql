@@ -200,12 +200,12 @@ end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000942"}', true);
 set local role authenticated;
 insert into public.media_consents (patient_id, consent_ticked, consented_on, recorded_by)
-  select pt, true, current_date, '00000000-0000-0000-0000-000000000942' from t94;
+  select pt, true, (now() at time zone 'Africa/Lagos')::date, '00000000-0000-0000-0000-000000000942' from t94;
 do $$
 begin
   begin
     insert into public.media_consents (patient_id, consent_ticked, consented_on, recorded_by)
-      select pt, false, current_date, '00000000-0000-0000-0000-000000000942' from t94;
+      select pt, false, (now() at time zone 'Africa/Lagos')::date, '00000000-0000-0000-0000-000000000942' from t94;
     raise exception 'FAIL 5: a consent without the tick went in';
   exception when check_violation then null;
   end;

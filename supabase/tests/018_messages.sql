@@ -165,7 +165,7 @@ begin
   if (select count(*) from public.announcements) <> 1 then
     raise exception 'FAIL 4: everybody should read exactly one announcement';
   end if;
-  if (select show_until from public.announcements) <> current_date + 7 then
+  if (select show_until from public.announcements) <> (now() at time zone 'Africa/Lagos')::date + 7 then
     raise exception 'FAIL 4: an announcement does not show for 7 days by default';
   end if;
   perform public.mark_announcement_read((select id from public.announcements));

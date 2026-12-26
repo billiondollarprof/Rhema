@@ -49,12 +49,12 @@ insert into public.antenatal_bookings (patient_id, kin_occupation, kin_religion,
   parity, documented_delivery, documented_answered_by, documented_answered_at)
   select patient, 'Trader', 'Christian', 'Ijaw', 1, 'Para 1+0', false,
          '00000000-0000-0000-0000-0000000000c1', now() from t;
-insert into public.antenatal_tests (patient_id, test, result, tested_on) select patient, 'pcv', '34%', current_date from t;
+insert into public.antenatal_tests (patient_id, test, result, tested_on) select patient, 'pcv', '34%', (now() at time zone 'Africa/Lagos')::date from t;
 insert into public.previous_pregnancies (patient_id, born_on, duration, delivery_method, baby_sex, baby_died, age_at_death, cause_of_death)
   select patient, '2023-06-26', 'Term', 'SVD', 'male', true, 'Stillbirth', 'Prolonged labour' from t;
 insert into public.operation_consents (patient_id, consenting_name, operation, relationship, consent_ticked, consented_on,
   witness_name, witness_ticked, witnessed_on)
-  select patient, 'Made Up Husband', 'Caesarean section', 'Husband', true, current_date, 'Made Up Witness', true, current_date from t;
+  select patient, 'Made Up Husband', 'Caesarean section', 'Husband', true, (now() at time zone 'Africa/Lagos')::date, 'Made Up Witness', true, (now() at time zone 'Africa/Lagos')::date from t;
 reset role;
 do $$
 begin
@@ -74,7 +74,7 @@ end $$;
 -- ===== 3. A double tap saves once =============================================
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1"}', true);
 set local role authenticated;
-insert into public.antenatal_tests (patient_id, test, result, tested_on) select patient, 'pcv', '34%', current_date from t;
+insert into public.antenatal_tests (patient_id, test, result, tested_on) select patient, 'pcv', '34%', (now() at time zone 'Africa/Lagos')::date from t;
 reset role;
 do $$
 begin
@@ -91,7 +91,7 @@ set local role authenticated;
 do $$
 begin
   insert into public.operation_consents (patient_id, consenting_name, operation, consent_ticked, consented_on)
-    select patient, 'Made Up', 'Surgery', false, current_date from t;
+    select patient, 'Made Up', 'Surgery', false, (now() at time zone 'Africa/Lagos')::date from t;
   raise exception 'FAIL 4: a consent was saved without its tick';
 exception when check_violation then null;
 end $$;
