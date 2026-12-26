@@ -121,6 +121,23 @@ const SIZES = [
     Math.abs(after.y - before.y) <= 3,
     `closed, the box is back where it was (${Math.round(before.y)}, ${Math.round(after.y)})`,
   )
+  // And one near the bottom, where opening it does move the page.
+  for (let more = 0; more < 5; more++)
+    await bill.getByRole('button', { name: '+ Add another line' }).click()
+  const last = bill.locator('[id^="bill-kind-"]').last()
+  await last.evaluate((one) => one.scrollIntoView({ block: 'end' }))
+  await bill.waitForTimeout(300)
+  const low = await last.boundingBox()
+  await last.click()
+  await bill.waitForTimeout(400)
+  const moved = await last.boundingBox()
+  await bill.mouse.click(5, 500)
+  await bill.waitForTimeout(400)
+  const back = await last.boundingBox()
+  check(
+    moved.y < low.y - 20 && Math.abs(back.y - low.y) <= 3,
+    `near the bottom too (${Math.round(low.y)}, open ${Math.round(moved.y)}, ${Math.round(back.y)})`,
+  )
   await browser.close()
   console.log(bad ? `${bad} WRONG` : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

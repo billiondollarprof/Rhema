@@ -31,7 +31,7 @@ it goes live without asking again. This skill is that rule as steps.
 2a. **Before going live, not for a push to testing: every check on every
    screen, once** (CLAUDE.md section 5). `scripts/screens/serve.sh`, then
    layout, contrast, visible and align in 4 parts each (`SHARD=1/4` to
-   `4/4`), `window-fit-audit.cjs`, `printbill.cjs`, `discount.cjs`, `bills.cjs`, `orderprices.cjs`,
+   `4/4`), `window-fit-audit.cjs`, `bigscreens.cjs`, `printbill.cjs`, `discount.cjs`, `bills.cjs`, `orderprices.cjs`,
    `twodesks.cjs`, `twoorders.cjs`, `freshness.cjs`, `filled.cjs`, `payroles.cjs`,
    `csp-check.cjs` (after `headers-finish.mjs`, skill `screens`), and the
    click-through in 39 parts, 4 at a time. A red one: stop, as in step 4.
@@ -103,3 +103,6 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   what Cancel bill shows).
 - 2026-12-24: `e2e-signin.mjs` runs only on GitHub, so a changed rule went red
   there after the push. When a rule changes, search `scripts/` for its words first.
+- 2026-12-26: bigscreens.cjs added to step 2a. The second agent found that an
+  older phone would lose the height of the starting screen; `grow-units.mjs`
+  now stops that pattern.

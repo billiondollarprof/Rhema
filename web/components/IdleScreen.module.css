@@ -15,12 +15,19 @@
   left: 0;
   right: 0;
   height: calc(100vh / var(--grow));
-  height: calc(100lvh / var(--grow));
   overflow: hidden;
   display: grid;
   place-items: center;
   background: radial-gradient(120% 90% at 50% 20%, #1b5fd6 0%, #0d3a9a 45%, #061f63 100%);
   color: #fff;
+}
+
+/* Asked first: a browser that does not know lvh would take a second height
+   line with var() in it, and then have no height at all (request 369). */
+@supports (height: 100lvh) {
+  .screen {
+    height: calc(100lvh / var(--grow));
+  }
 }
 
 /* The layer behind everything: under the waves, the mark and the name. */
