@@ -2620,3 +2620,6 @@ discount."
   already at the Front Desk. 590 database tests, 18 of 18 breaks caught.
 - Seen, not touched: the moving photo on Sign in leaves a thin blue strip at the
   right edge as it starts, at every size, since before 369.
+- 369, for later if he asks: on a big screen the browser's own zoom (Ctrl and +)
+  changes little until 150%, because the app shrinks back as the window gets
+  narrower. Safari and Firefox at big sizes were not tried here (Chromium only).

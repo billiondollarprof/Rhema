@@ -658,4 +658,6 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
 - Later the same day: 368, also live. I had blocked orders with no price, which he
   never asked for: his rule was only for bills. The second agent found that a
   stay's bill summed only the priced part of an order; fixed before live.
+- 2026-12-26: 369 (big screens) live at the 21:00 go-live. 370 (Paid in green on
+  the bill screen) built and checked, waiting for his yes on the SQL.
 - Next: 357, the amaraMED setup rework. He has not said yes to its SQL.

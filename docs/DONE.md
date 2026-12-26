@@ -3054,3 +3054,6 @@ CLAUDE.md and the demos repository. Each one's full words are in
 368. **A prescription or lab request goes with or without a price, and Cancel
      bill shows what is cancelled and what is left** (2026-12-24). Live the same
      night (main cfa27b0). Notes in `docs/REQUESTS.md`.
+369. **Big screens: the whole app grows with the screen above laptop size**
+     (2026-12-26). Live the same night (main 180550a). Notes in
+     `docs/REQUESTS.md`.
