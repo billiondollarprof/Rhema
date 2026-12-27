@@ -12,7 +12,7 @@ read it whole.
 
 ## Right now
 
-- **Live since about 02:15 on 2026-12-27** (main 33b385c): request 370 with its SQL (20261226150000), 0 security warnings on testing and live, at his word and not at 21:00. Before it, 369 at about 21:45 on 2026-12-26 (main 180550a). Nothing is waiting for the next go-live.
+- **Live since about 01:46 on 2026-12-27** (main 33b385c): request 370 with its SQL (20261226150000), 0 security warnings on testing and live, at his word and not at 21:00. Before it, 369 at about 21:45 on 2026-12-26 (main 180550a). Nothing is waiting for the next go-live.
 - **Live since the night of 2026-12-24** (main cfa27b0, his word: "Yes go ahead and after the check merge to live"): request 368, 1 migration, 0 security warnings. Orders go with or without a price; Cancel bill shows the amounts. Each device refreshes once.
 - **Live since 2026-12-24, about 17:30** (main e4b4957, his word: "We are not waiting for 21 o'clock"): requests 365, 366 and 367, with 5 migrations, 0 security warnings. Screens left open from before need one refresh, or an order with no price blames the internet. The 21:00 reminder of that day is removed; the next go-live is 21:00 again.
 - **Live since 2026-12-23, 21:05** (main d3127fd): request 364. Laboratory and pharmacy payments taken at another desk are said, lists that fail to load are tried again after 3 seconds, the bill's paper stays while an iPhone's print window is open. He printed a bill and a receipt from testing on his iPhone. No database change.
