@@ -4,13 +4,13 @@
  * printed bill and the payment must all agree, also when the discount changes
  * while the Front Desk has Take payment open.
  * The maker does the same on their own bill since request 365 (bills.cjs).
- * How: the doctor who made the bill gives, changes and removes a discount; the Front Desk sees,
+ * How: an admin gives, changes and removes a discount; the Front Desk sees,
  * prints and takes the payment.
  * Needs scripts/screens/serve.sh running. Made up data only.
  * Never: be pointed at a real address.
  */
 const { chromium } = require('playwright')
-const { signIn, mockSupabase, PATIENT, STAFF_ID } = require('./mock.cjs')
+const { signIn, mockSupabase, PATIENT } = require('./mock.cjs')
 let bad = 0
 const ok = (c, w) => {
   console.log((c ? 'ok    ' : 'WRONG ') + w)
@@ -30,7 +30,7 @@ const bill = () => ({
   note: null,
   status: 'awaiting_payment',
   created_at: new Date(Date.now() - 36e5).toISOString(),
-  created_by: STAFF_ID,
+  created_by: 'x',
   admission_id: null,
   discount: db.discount,
   patient: { full_name: 'Adaeze Okafor', patient_number: 'RMC-000001' },
@@ -71,9 +71,9 @@ const bill = () => ({
     await p.getByText('Not paid yet').first().waitFor()
     return p
   }
-  const maker = { role: 'doctor', roomId: 2, medical: true },
+  const admin = { role: 'admin', admin: true, medical: true },
     fd = { role: 'front_desk', roomId: 1 }
-  let p = await open(maker, '/patients/?p=1')
+  let p = await open(admin, '/patients/?p=1')
   const box = () => p.getByLabel('Discount (₦)'),
     save = () => p.getByRole('button', { name: 'Save discount' })
   ok(await save().isDisabled(), 'nothing typed: Save is off')
@@ -129,7 +129,7 @@ const bill = () => ({
   t = sq(await p.locator('#bills').textContent())
   ok(/Record payment · ₦40,000/.test(t), 'payment asks for ₦40,000')
   await p.context().close()
-  p = await open(maker, '/patients/?p=1')
+  p = await open(admin, '/patients/?p=1')
   await p.getByRole('button', { name: 'Remove discount' }).click()
   await p.waitForTimeout(500)
   ok(db.discount === 0 && (await box().inputValue()) === '', 'Remove puts it back to nothing')

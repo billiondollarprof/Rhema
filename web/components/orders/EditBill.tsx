@@ -2,7 +2,7 @@
  * components/orders/EditBill.tsx: change a bill that was sent and not paid.
  *
  * Why: Anthony, 2026-12-23 (request 365): the Front Desk does not change a
- * bill; only whoever made it does (372). The database keeps what it said
+ * bill; whoever made it, or an admin, does. The database keeps what it said
  * before, and the bill then shows who changed it.
  *
  * A line worked out from the patient's stay (Medicines given, Take Home Drugs,

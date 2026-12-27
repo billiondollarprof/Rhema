@@ -24,9 +24,6 @@ const {
   sessionsFor,
   STAFF_LINES,
 } = require('./data-staff.cjs')
-// The same bill, prepared by whoever is signed in.
-const { STAFF_ID } = require('../mock.cjs')
-const MY_BILL_ROWS = DISCOUNT_BILL_ROWS.map((bill) => ({ ...bill, created_by: STAFF_ID }))
 module.exports = [
   {
     path: '/admin/',
@@ -296,14 +293,14 @@ module.exports = [
     press: 'Take payment',
     mustSee: ['Discount', 'Record payment · ₦13,500'],
   },
-  // The bill's maker gives or removes a discount on the patient's page (nobody else, 372).
+  // An admin gives or removes a discount on the patient's page (not the Front Desk).
   {
     path: '/patients/?p=1',
     waitFor: 'Not paid yet',
-    role: 'doctor',
-    roomId: 2,
+    role: 'admin',
+    admin: true,
     medical: true,
-    extra: { 'rest/v1/bills': MY_BILL_ROWS },
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS },
     mustSee: ['Discount (₦)', 'Save discount', 'Remove discount', 'Print bill', '10% of ₦15,000.'],
   },
   // Everybody sees the bill (Anthony, 2026-11-22); only the Front Desk pays.
@@ -327,10 +324,9 @@ module.exports = [
   {
     path: '/bills/edit/?b=1',
     waitFor: 'Save bill',
-    role: 'doctor',
-    roomId: 2,
-    medical: true,
-    extra: { 'rest/v1/bills': MY_BILL_ROWS[0] },
+    role: 'admin',
+    admin: true,
+    extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS[0] },
     mustSee: ['Update bill', 'Discount ₦ (optional)', '₦13,500', 'Save bill'],
   },
 ]

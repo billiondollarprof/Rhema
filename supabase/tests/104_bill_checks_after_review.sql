@@ -265,13 +265,12 @@ begin
   perform public.add_bill(pg_temp.pat('T104 Stale'), '[{"kind": "dressing", "item": "T104 Dressing", "amount": 8000}]', 'T104 stale');
   reset role;
   one := pg_temp.bill('T104 stale');
-  -- The discount was given on another device.
-  perform pg_temp.be(3);
+  perform pg_temp.be(2);
   perform public.set_bill_discount(one, 2000);
   reset role;
   perform pg_temp.be(3);
   if public.edit_bill_if_same(one, next_lines, 'T104 stale', 0, 0, 0) <> 'changed' then
-    raise exception 'FAIL 6: an old screen took a newer discount away';
+    raise exception 'FAIL 6: an old screen took the admin''s discount away';
   end if;
   if public.edit_bill_if_same(one, next_lines, 'T104 stale', 2000, 2000, 0) <> 'saved' then
     raise exception 'FAIL 6: a change from the newest screen was refused';
