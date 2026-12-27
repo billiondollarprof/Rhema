@@ -25,7 +25,7 @@ module.exports = [
     path: '/patients/edit/?p=1',
     waitFor: '08099990000',
     extra: EDIT_LOCKED,
-    mustSee: ['Add a number', 'Make main', 'They are locked'],
+    mustSee: ['Add a number', 'Make main', 'They are locked.'],
   },
   {
     path: '/patients/edit/?p=1',

@@ -230,7 +230,13 @@ export default function BillEntry({
           {history.map((step, index) => (
             <small key={index}>
               {history.length > 1 ? step.words : 'By'} {step.name}
-              {history.length > 1 ? ` · ${naira(step.amount)}` : ''} · {waitedSince(step.at)} ago
+              {history.length > 1 ? (
+                <>
+                  {' · '}
+                  <span>{naira(step.amount)}</span>
+                </>
+              ) : null}{' '}
+              · {waitedSince(step.at)} ago
             </small>
           ))}
           {bill.note ? <small className={styles.note}>Note: {bill.note}</small> : null}
