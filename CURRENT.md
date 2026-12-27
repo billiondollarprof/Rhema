@@ -12,7 +12,7 @@ read it whole.
 
 ## Right now
 
-- **Live since about 21:45 on 2026-12-26** (main 180550a): request 369, no database change. The app grows with a big screen.
+- **Live since about 02:15 on 2026-12-27** (main 33b385c): request 370 with its SQL (20261226150000), 0 security warnings on testing and live, at his word and not at 21:00. Before it, 369 at about 21:45 on 2026-12-26 (main 180550a). Nothing is waiting for the next go-live.
 - **Live since the night of 2026-12-24** (main cfa27b0, his word: "Yes go ahead and after the check merge to live"): request 368, 1 migration, 0 security warnings. Orders go with or without a price; Cancel bill shows the amounts. Each device refreshes once.
 - **Live since 2026-12-24, about 17:30** (main e4b4957, his word: "We are not waiting for 21 o'clock"): requests 365, 366 and 367, with 5 migrations, 0 security warnings. Screens left open from before need one refresh, or an order with no price blames the internet. The 21:00 reminder of that day is removed; the next go-live is 21:00 again.
 - **Live since 2026-12-23, 21:05** (main d3127fd): request 364. Laboratory and pharmacy payments taken at another desk are said, lists that fail to load are tried again after 3 seconds, the bill's paper stays while an iPhone's print window is open. He printed a bill and a receipt from testing on his iPhone. No database change.
@@ -30,7 +30,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 370 (2026-12-26). The bill screen shows Paid in green, then total, already paid and balance to pay; for a patient not admitted, only today in Nigeria. With it, the cancel window's number (368). Built and checked here, on the feature branch only: his yes on the SQL (20261226150000): "run the SQL and take it live already. Don't wait for 21 o'clock... check properly everything is fine on testing". On its way.
+- 370, two questions with him (2026-12-27): a line on a new bill when a patient sent home still owes for the stay; and the Refresh button below.
 - Seen 2026-12-27, not touched: on a phone turned sideways (844 x 390) about 10 pixels of the Refresh button in the side menu go off the bottom. From before 369. Ask him before changing it.
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.

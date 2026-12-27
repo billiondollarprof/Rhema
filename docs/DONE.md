@@ -3057,3 +3057,8 @@ CLAUDE.md and the demos repository. Each one's full words are in
 369. **Big screens: the whole app grows with the screen above laptop size**
      (2026-12-26). Live the same night (main 180550a). Notes in
      `docs/REQUESTS.md`.
+370. **The bill screen shows what is already paid** (2026-12-26). Live
+     2026-12-27 (main 33b385c). Paid in green beneath each item, then the total,
+     already paid and the balance to pay; for a patient not admitted, only today
+     in Nigeria. The cancel window's number is right too (368). Notes in
+     `docs/REQUESTS.md`.

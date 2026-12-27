@@ -659,5 +659,7 @@ colour mixing was wrong in both; fixed in both. Drive file 10 log updated.
   never asked for: his rule was only for bills. The second agent found that a
   stay's bill summed only the priced part of an order; fixed before live.
 - 2026-12-26: 369 (big screens) live at the 21:00 go-live. 370 (Paid in green on
-  the bill screen) built and checked, waiting for his yes on the SQL.
+  the bill screen) live on 2026-12-27 with his yes. The review found two wrong
+  balances in a bill put back; fixed. The checks failed after midnight in Nigeria
+  because their dates were in UTC; fixed. Screenshots at 10 sizes sent to him.
 - Next: 357, the amaraMED setup rework. He has not said yes to its SQL.
