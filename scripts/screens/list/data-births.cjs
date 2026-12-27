@@ -7,7 +7,10 @@
  */
 // ===== Births and vaccines (requests 323 to 325) =====
 // A day from today, as YYYY-MM-DD (negative is past).
-const dayFromNow = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
+// The date in Nigeria, as the app counts: in UTC it was a day out between
+// midnight and 1 am, and the checks went red (2026-12-27).
+const dayFromNow = (days) =>
+  new Date(Date.now() + days * 86400000).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
 const ANTENATAL = () => ({ ...require('../mock.cjs').PATIENT, category: 'antenatal' })
 const EXPECTING = (daysLeft) => ({
   id: 4,

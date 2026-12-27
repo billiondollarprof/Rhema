@@ -12,7 +12,9 @@ const PHARMACY_ALERTS = {
       id: 1,
       medicine_id: 7,
       change: 200,
-      expiry_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+      expiry_date: new Date(Date.now() + 30 * 86400000).toLocaleDateString('en-CA', {
+        timeZone: 'Africa/Lagos',
+      }),
       medicine: { name: 'Amoxicillin', strength: '500 mg capsule', in_stock: 150, unit: 'capsule' },
     },
   ],
