@@ -40,7 +40,7 @@ begin
   end if;
   begin
     insert into public.patients (full_name, from_old_file, first_registered_on)
-    values ('T43 Future', true, current_date + 40);
+    values ('T43 Future', true, (now() at time zone 'Africa/Lagos')::date + 40);
     raise exception 'FAIL 1: a month in the future was saved';
   exception when check_violation then null;
   end;

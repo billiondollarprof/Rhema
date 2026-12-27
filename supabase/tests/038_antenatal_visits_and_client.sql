@@ -64,12 +64,12 @@ insert into public.antenatal_visits (patient_id, fundal_height, presentation, po
   urine_protein, urine_sugar, systolic, diastolic, pulse, respiration, weight_kg, hb, oedema,
   drugs_given, remark, return_on)
   select patient, 28, 'Cephalic', 'ROA', 138, 'Nil', 'Nil', 110, 70, 89, 22, 70, 11.5, 'Nil',
-         array['Ferrous sulphate', 'Folic acid'], 'Well', current_date + 14 from t;
+         array['Ferrous sulphate', 'Folic acid'], 'Well', (now() at time zone 'Africa/Lagos')::date + 14 from t;
 insert into public.antenatal_visits (patient_id, fundal_height, presentation, position, foetal_heart,
   urine_protein, urine_sugar, systolic, diastolic, pulse, respiration, weight_kg, hb, oedema,
   drugs_given, remark, return_on)
   select patient, 28, 'Cephalic', 'ROA', 138, 'Nil', 'Nil', 110, 70, 89, 22, 70, 11.5, 'Nil',
-         array['Ferrous sulphate', 'Folic acid'], 'Well', current_date + 14 from t;
+         array['Ferrous sulphate', 'Folic acid'], 'Well', (now() at time zone 'Africa/Lagos')::date + 14 from t;
 do $$
 begin
   if (select count(*) from public.antenatal_visits) <> 1 then
@@ -116,7 +116,7 @@ begin
   exception when check_violation then null;
   end;
   begin
-    insert into public.antenatal_visits (patient_id, return_on, visit_on) select patient, current_date - 3, current_date from t;
+    insert into public.antenatal_visits (patient_id, return_on, visit_on) select patient, (now() at time zone 'Africa/Lagos')::date - 3, (now() at time zone 'Africa/Lagos')::date from t;
     raise exception 'FAIL 4: a return date before the visit was saved';
   exception when check_violation then null;
   end;

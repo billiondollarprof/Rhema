@@ -33,13 +33,13 @@ export default function CancelBill({
   const [left, setLeft] = useState<number | null | undefined>(undefined)
   useEffect(() => {
     let current = true
-    void leftIfCancelled(client, { id: bill.id, admission_id: bill.admission_id }).then((found) => {
+    void leftIfCancelled(client, { id: bill.id }).then((found) => {
       if (current) setLeft(found)
     })
     return () => {
       current = false
     }
-  }, [client, bill.id, bill.admission_id])
+  }, [client, bill.id])
 
   return (
     <PinWindow

@@ -187,7 +187,9 @@ const RECORD_DAY = {
       assessment: 'Malaria',
       plan: 'Out-patient treatment, give medicines as charted, encourage oral fluids, review in 48 hours',
       // The day the doctor asked the patient to come back (request 317).
-      come_back_on: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+      come_back_on: new Date(Date.now() + 14 * 86400000).toLocaleDateString('en-CA', {
+        timeZone: 'Africa/Lagos',
+      }),
       created_at: hoursAgo(14),
       // Written by the signed in doctor, so Void shows (request 229).
       written_by: '00000000-0000-0000-0000-0000000000e1',

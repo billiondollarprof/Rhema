@@ -190,7 +190,25 @@ module.exports = [
     roomId: 2,
     extra: { 'rpc/bill_statement': STATEMENT, 'rest/v1/prescription_items': STATEMENT_DRUGS },
     press: 'Preview',
-    mustSee: ['Bill preview', 'RMC-000001', 'Paid since admission', 'Balance', 'Send bill'],
+    mustSee: ['Bill preview', 'RMC-000001', 'Already paid', 'Balance to pay', 'Send bill'],
+  },
+  // Request 370: not admitted, what they had today, with Paid in green.
+  {
+    path: '/bills/add/?p=1',
+    waitFor: 'Today so far',
+    medical: true,
+    role: 'doctor',
+    roomId: 2,
+    extra: {
+      'rpc/bill_statement': { admitted: false },
+      'rpc/bill_today': [
+        { kind: 'drugs', id: 3, words: 'Amoxicillin 500 mg', amount: 3000, left: 0, unpriced: [] },
+        { kind: 'lab', id: 5, words: 'Widal', amount: 2000, left: 2000, unpriced: [] },
+        { kind: 'lab', id: 6, words: 'ECG', amount: null, left: null, unpriced: ['ECG'] },
+        { kind: 'bill', id: 7, words: 'Wound dressing', amount: 5000, left: 3000, unpriced: [] },
+      ],
+    },
+    mustSee: ['Paid', 'Not paid', 'No price yet for ECG', 'Already paid', 'Balance to pay'],
   },
   // The Pharmacy dispenses from the chart.
   {

@@ -34,12 +34,15 @@ export default function DiscountField({
   typed,
   onType,
   disabled = false,
+  balanceShown = false,
 }: {
   total: number
   typed: string
   onType: (typed: string) => void
   // While the bill is being sent.
   disabled?: boolean
+  // The balance to pay already shows on the screen (request 370).
+  balanceShown?: boolean
 }) {
   const amount = discountOf(typed)
   const problem = discountProblem(typed, total)
@@ -79,8 +82,13 @@ export default function DiscountField({
       {problem ? <p className={styles.error}>{problem}</p> : null}
       {amount > 0 && !problem ? (
         <p className={styles.total}>
-          Discount {naira(amount)} ({discountPercent(amount, total)}%) · To pay{' '}
-          <b>{naira(total - amount)}</b>
+          Discount {naira(amount)} ({discountPercent(amount, total)}%)
+          {balanceShown ? null : (
+            <>
+              {' '}
+              · To pay <b>{naira(total - amount)}</b>
+            </>
+          )}
         </p>
       ) : null}
     </div>

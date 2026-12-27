@@ -40,7 +40,7 @@ insert into public.patients (full_name, date_of_birth, sex, phone, created_by, c
 insert into public.patients (full_name, phone, from_old_file, created_by, created_at) values
   ('T101 Paper', '08031010003', true, '00000000-0000-0000-0000-000000001011', now() - interval '2 days');
 insert into public.patients (full_name, date_of_birth, sex, created_by, created_at) values
-  ('Baby of T101 Old', current_date, 'male', '00000000-0000-0000-0000-000000001011', now() - interval '2 days');
+  ('Baby of T101 Old', (now() at time zone 'Africa/Lagos')::date, 'male', '00000000-0000-0000-0000-000000001011', now() - interval '2 days');
 
 create function pg_temp.pid(who text) returns bigint language sql security definer as
   $$ select id from public.patients where full_name = who $$;

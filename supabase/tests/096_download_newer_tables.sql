@@ -29,7 +29,7 @@ where id in ('00000000-0000-0000-0000-000000000961', '00000000-0000-0000-0000-00
 insert into public.patients (full_name, date_of_birth, sex, created_by)
 values ('T96 Mother', '1994-01-01', 'female', '00000000-0000-0000-0000-000000000962');
 insert into public.media_consents (patient_id, consent_ticked, consented_on, recorded_by)
-select id, true, current_date, '00000000-0000-0000-0000-000000000962'
+select id, true, (now() at time zone 'Africa/Lagos')::date, '00000000-0000-0000-0000-000000000962'
 from public.patients where full_name = 'T96 Mother';
 
 
