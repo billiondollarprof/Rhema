@@ -18,9 +18,11 @@
  * A family member changed to Individual pays the card fee before the change
  * saves (request 160, 2026-11-09).
  *
- * The name, date of birth and phone number can be corrected for 1 hour after
- * registering, then they are locked; a new phone number is added instead
- * (request 358, 2026-12-22). The database holds the lock.
+ * The name, date of birth and sex can be edited 2 times, then they are locked
+ * (request 373, 2026-12-27). A window says which edit this is and what it
+ * changes before it saves. The phone number can be corrected for 1 hour after
+ * registering, then a new one is added instead (request 358). The database
+ * holds both limits.
  *
  * Never: delete a patient from here. A wrong registration is voided with a
  * reason, by the admin, in a later step.
@@ -33,6 +35,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import AppShell from '@/components/shell/AppShell'
 import PatientFilesCard from '../_parts/PatientFilesCard'
 import PaymentsCard from '../_parts/PaymentsCard'
+import EditCountWindow from '../_parts/EditCountWindow'
 import PatientForm, { EMPTY_DETAILS, type CardFee } from '../_parts/PatientForm'
 import styles from '../_parts/patients.module.css'
 import {
@@ -42,7 +45,15 @@ import {
   type PatientDetails,
   type PatientResult,
 } from '@/lib/patients/patients'
-import { detailLock, loadDetailTimes, type DetailLock } from '@/lib/patients/lock'
+import { detailLock, type DetailLock } from '@/lib/patients/lock'
+import {
+  changedKeys,
+  editsLeft,
+  EDITS_ALLOWED,
+  loadDetailsLog,
+  MAJOR_KEYS,
+} from '@/lib/patients/edits'
+import { loadBabyNameStart } from '@/lib/record/births'
 import { takePayment } from '@/lib/payments/payments'
 import { useRightPage } from '@/lib/auth/routes'
 import { useAuth } from '@/lib/auth/session'
@@ -56,12 +67,18 @@ function EditPatient() {
   const { client, staff } = auth
 
   const [patient, setPatient] = useState<PatientResult | null | undefined>(undefined)
-  // Worked out once, when the page opens. If the hour ends while somebody is
-  // typing, the database refuses the save and the form says why; the
+  // Worked out once, when the page opens. If a limit is reached while somebody
+  // is typing, the database refuses the save and the form says why; the
   // correction is never dropped quietly.
   const [lock, setLock] = useState<DetailLock>()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  // The window "Edit 1 of 2": what is waiting to be saved, and which edit.
+  const [asking, setAsking] = useState<{
+    details: PatientDetails
+    fee: CardFee
+    editNo: number
+  } | null>(null)
 
   // ===== 1. Load the patient =====
   useEffect(() => {
@@ -72,7 +89,15 @@ function EditPatient() {
       // so the form opens with them filled in (request 227g).
       const extra =
         found && found.category === 'antenatal' ? await loadAntenatalDetails(client, found.id) : {}
-      const opened = found ? detailLock(found, await loadDetailTimes(client, found)) : undefined
+      // Which boxes are still open. If the log cannot be read, they all show,
+      // and saving a change asks for it again.
+      const log = found ? await loadDetailsLog(client, found.id) : null
+      const baby = found?.full_name.startsWith('Baby of ')
+        ? Boolean(await loadBabyNameStart(client, found.id))
+        : false
+      const opened = found
+        ? detailLock(found, log ? editsLeft(log) : EDITS_ALLOWED, baby)
+        : undefined
       if (!current) return
       setLock(opened)
       setPatient(found ? { ...found, ...extra } : found)
@@ -99,9 +124,31 @@ function EditPatient() {
     )
   }
 
-  // ===== 2. Save, then back to the patient =====
+  // ===== 2. Save changes was pressed =====
+  // A changed name, date of birth or sex is one of the 2 edits, so the window
+  // asks first, with the count read again from the database.
+  async function ask(details: PatientDetails, cardFee: CardFee) {
+    if (!client || !id || !patient) return
+    if (changedKeys(patient, details).length === 0) return save(details, cardFee)
+    setBusy(true)
+    setProblem(null)
+    const [now, log] = await Promise.all([getPatient(client, id), loadDetailsLog(client, id)])
+    setBusy(false)
+    if (!now || !log) {
+      setProblem('The changes could not be checked. Check the internet and try again.')
+    } else if (MAJOR_KEYS.some((key) => now[key] !== patient[key])) {
+      setProblem('Somebody else has just changed this patient. Open the patient again.')
+    } else if (editsLeft(log) === 0) {
+      setProblem('The name, date of birth and sex were already edited 2 times, so they are locked.')
+    } else {
+      setAsking({ details, fee: cardFee, editNo: log.edits.length + 1 })
+    }
+  }
+
+  // ===== 3. Save, then back to the patient =====
   async function save(details: PatientDetails, cardFee: CardFee) {
-    if (!client || !id) return
+    if (!client || !id || !patient) return
+    setAsking(null)
     setBusy(true)
     setProblem(null)
     // A family member who becomes Individual pays their card fee first
@@ -120,9 +167,11 @@ function EditPatient() {
         return
       }
     }
+    // What did not change is left out, so an old form never puts back an old
+    // name. What was empty is always sent.
+    const changed = changedKeys(patient, details)
     const result = await updatePatient(client, id, details, [
-      ...(lock && !lock.name ? (['full_name'] as const) : []),
-      ...(lock && !lock.birth ? (['date_of_birth'] as const) : []),
+      ...MAJOR_KEYS.filter((key) => patient[key] && !changed.includes(key)),
       ...(lock && !lock.phone ? (['phone'] as const) : []),
     ])
     setBusy(false)
@@ -188,8 +237,17 @@ function EditPatient() {
               feeRequiredIf={(details) =>
                 patient.category === 'family' && details.category === 'individual'
               }
-              onSave={save}
+              onSave={ask}
             />
+            {asking ? (
+              <EditCountWindow
+                editNo={asking.editNo}
+                before={patient}
+                after={asking.details}
+                onClose={() => setAsking(null)}
+                onYes={() => save(asking.details, asking.fee)}
+              />
+            ) : null}
             {staff ? (
               <PatientFilesCard
                 client={client}

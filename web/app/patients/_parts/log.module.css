@@ -1,0 +1,78 @@
+/*
+ * The log of a patient's name, date of birth and sex, and the window that asks
+ * before one of the 2 edits (request 373, 2026-12-27).
+ */
+
+/* ===== 1. The log on the patient's page ===== */
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.log li {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.log small {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.log p {
+  margin: 4px 0 0;
+}
+
+/* ===== 2. How it was, how it is now ===== */
+.lines {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.log .lines {
+  margin-top: 4px;
+}
+
+.lines dt {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.lines dd {
+  margin: 0;
+}
+
+.lines s {
+  color: var(--mut);
+}
+
+/* ===== 3. The red line on the second edit ===== */
+.last {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  color: var(--red);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Read out, not shown. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

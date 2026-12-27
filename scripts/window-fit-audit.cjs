@@ -6,7 +6,7 @@
  * like landscape, it should fit well." For each window (Write off the debt,
  * Discharge in its three steps, Admit, Disconnect Google Drive, the shift
  * windows of request 311, Stop messages and Switch on a message of request
- * 317, Add name (request 335), Add a number and Make main (request 358), Update bill and a discount with the PIN (request 372), Cancel bill
+ * 317, Add name (request 335), Add a number and Make main (request 358), Edit 2 of 2 (request 373), Update bill and a discount with the PIN (request 372), Cancel bill
  * and Cancel this lab result with the PIN (request 334), and Baby born, Pregnancy ended another way and Remove vaccines of
  * requests 324 and 325) at five sizes
  * (a small phone, a phone, a phone on its side, a tablet, a desktop) it
@@ -135,6 +135,21 @@ async function fit(page, label, vw, vh) {
       if (!(await fit(page, press, vw, vh))) bad++
       await ctx.close()
     }
+    // 2a2. Edit 2 of 2, with all three changed: the tallest (request 373)
+    ctx = await b.newContext({ viewport: { width: vw, height: vh } })
+    await signIn(ctx, { role: 'front_desk', roomId: 1 })
+    page = await ctx.newPage()
+    await mockSupabase(page)
+    await page.goto('http://127.0.0.1:3100/patients/edit/?p=1')
+    await page
+      .locator('#field-full_name')
+      .fill('Oluwadamilola Adaeze Okafor-Nwachukwu', { timeout: 15000 })
+    await page.getByLabel('Date of birth').fill('1991-06-13')
+    await page.getByRole('button', { name: 'Male', exact: true }).click()
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await page.getByRole('dialog', { name: 'Edit 2 of 2' }).waitFor()
+    if (!(await fit(page, 'Edit 2 of 2', vw, vh))) bad++
+    await ctx.close()
     // 2b. Inviting a person revoked before (request 310)
     const revoked = S.find((e) => (e.mustSee || []).includes('This person was revoked before'))
     ctx = await b.newContext({ viewport: { width: vw, height: vh } })

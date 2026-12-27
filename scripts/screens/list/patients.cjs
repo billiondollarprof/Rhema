@@ -6,18 +6,26 @@
  * Never: put a real person's details here. Made up data only.
  */
 const { hoursAgo, DOCTOR, EDIT_LOCKED, RECORD_DAY } = require('./data-record.cjs')
+const { detailsLog } = require('../mock.cjs')
 const { FAMILY_ROWS, FAMILY_PATIENT } = require('./data-work.cjs')
 const BIRTH_SCREENS = require('./births.cjs')
 module.exports = [
+  // The log of both edits, for the Front Desk (request 373).
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Name and details log',
+    extra: { 'rpc/patient_details_log': detailsLog(2) },
+    mustSee: ['Registered by Chioma Eze', 'Edit 2 of 2 by Chioma Eze'],
+  },
   { path: '/patients/register/', waitFor: 'Register patient' },
   { path: '/patients/edit/?p=1', waitFor: 'Edit patient' },
-  // Request 358: registered long ago, so the name, date of birth and phone are
-  // words, not boxes; with a second number; and the two windows.
+  // Edited 2 times (request 373) and registered long ago (358), so the name,
+  // date of birth, sex and phone are words, not boxes; with a second number; and the two windows.
   {
     path: '/patients/edit/?p=1',
     waitFor: '08099990000',
     extra: EDIT_LOCKED,
-    mustSee: ['Add a number', 'Make main'],
+    mustSee: ['Add a number', 'Make main', 'They are locked'],
   },
   {
     path: '/patients/edit/?p=1',

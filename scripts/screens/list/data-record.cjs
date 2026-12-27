@@ -5,6 +5,7 @@
  *      2026-12-23). A new screen goes in the file of its feature.
  * Never: put a real person's details here. Made up data only.
  */
+const { PATIENT, detailsLog } = require('../mock.cjs')
 // A made up day on one record (request 217c): two medicines on the chart,
 // two doses, a consultation with a plan, and vital signs. Times are hours ago.
 const hoursAgo = (hours) => new Date(Date.now() - hours * 3600 * 1000).toISOString()
@@ -39,12 +40,9 @@ const STAY = { id: 1, admitted_at: hoursAgo(30), admitter: { full_name: 'Front D
 // read breaks with "t.map is not a function" (found 2026-12-02, request 269).
 // A patient registered long ago, with a second phone number (request 358).
 const EDIT_LOCKED = {
-  'select=created_at%2Cname_saved_at': {
-    created_at: '2026-01-05T09:00:00Z',
-    name_saved_at: null,
-    birth_saved_at: null,
-  },
+  '/rest/v1/patients': { ...PATIENT, created_at: '2026-01-05T09:00:00Z' },
   '/rest/v1/patient_phones': [{ phone: '08099990000' }],
+  'rpc/patient_details_log': detailsLog(2),
 }
 
 // Made up people who owe (request 276): a stay discharged on credit and an

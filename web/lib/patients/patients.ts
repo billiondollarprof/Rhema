@@ -281,13 +281,13 @@ export async function updatePatient(
   client: SupabaseClient,
   id: number,
   details: PatientDetails,
-  // Details that are locked (request 358): left out, so saving the rest of
-  // the form never touches them.
-  locked: ('full_name' | 'date_of_birth' | 'phone')[] = [],
+  // Details that are locked or not changed (requests 358 and 373): left out,
+  // so saving the rest of the form never touches them.
+  leftOut: ('full_name' | 'date_of_birth' | 'sex' | 'phone')[] = [],
 ): Promise<string | null> {
   const { patient, antenatal } = splitAntenatal(details)
   const values: Partial<typeof patient> = { ...patient }
-  for (const key of locked) delete values[key]
+  for (const key of leftOut) delete values[key]
   const { error } = await client.from('patients').update(values).eq('id', id)
   if (!error && antenatal) {
     const problem = await saveAntenatalDetails(client, id, antenatal)
@@ -295,9 +295,14 @@ export async function updatePatient(
   }
   if (error) {
     console.warn(`Patient ${id} could not be updated: ${error.code}`)
-    // The hour ended while the form was open.
-    if ((error.message ?? '').includes('details locked'))
-      return 'The name, date of birth and phone number can only be corrected within 1 hour. Open the patient again.'
+    // The limit was reached while the form was open.
+    const why = error.message ?? ''
+    if (why.includes('details locked: edits used'))
+      return 'The name, date of birth and sex were already edited 2 times, so they are locked.'
+    if (why.includes('details locked: baby'))
+      return 'Use Add name on the baby’s record to name this baby.'
+    if (why.includes('details locked'))
+      return 'The phone number can only be corrected within 1 hour. Open the patient again and add the new number.'
     return 'The changes could not be saved. Check the details and try again.'
   }
   return null
