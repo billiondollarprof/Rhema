@@ -229,7 +229,7 @@ export default function BillEntry({
           {/* Who prepared it, then who changed it, each with their amount (372). */}
           {history.map((step, index) => (
             <small key={index}>
-              {history.length > 1 ? step.words : 'By'} {step.name}
+              <span>{history.length > 1 ? step.words : 'By'}</span> {step.name}
               {history.length > 1 ? (
                 <>
                   {' · '}
