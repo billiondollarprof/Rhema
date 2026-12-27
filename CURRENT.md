@@ -31,7 +31,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 ### Being worked on
 
 - 371 (2026-12-27). Refresh button whole on a phone turned sideways: "you can fix it now". Built, waiting for the go-live.
-- 372 (2026-12-27, from the Director). **Update bill**: a sent, unpaid bill can be changed and sent again, with a discount, and replaces the old one. It was already there since 365 as "Edit bill"; renamed. Asked him: a list of the doctor's own unpaid bills on Home? **His rule, same day: only the person who prepared a bill changes it, not even an admin, also when paid in part; once cleared nobody.** Built with SQL 20261227160625, tested locally, waiting for his yes on the SQL.
+- 372 (2026-12-27, from the Director). **Update bill**: a sent, unpaid bill can be changed and sent again, with a discount, and replaces the old one. It was already there since 365 as "Edit bill"; renamed. Asked him: a list of the doctor's own unpaid bills on Home? **His rule, same day (it replaces an earlier one that shut admins out): the person who prepared it, or anybody with admin access, changes it with their own PIN; also when paid in part; once cleared nobody.** Built with SQL 20261227161909 (removes 3 old doors without a PIN), waiting for his yes on the SQL. Asked him: sending a new bill asks no PIN today; add it?
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
@@ -146,7 +146,7 @@ These never come off the list.
 
 ## Decided (do not ask again)
 
-- Only the person who prepared a bill may update it or its discount. Not an admin, not another doctor, not the Front Desk. Allowed while part paid, never once cleared (Anthony, 2026-12-27, 372).
+- The person who prepared a bill, or anybody with admin access, may update it or its discount, always with their own PIN. Nobody else. Allowed while part paid, never once cleared (Anthony, 2026-12-27, 372; the later of two answers that day).
 - 2026-12-27: a new bill does not mention what a patient still owes for an earlier stay. "Let the old debt remain where it is recorded... so that we don't make it complex."
 His words for each are in the history file named at the top.
 

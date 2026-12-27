@@ -122,6 +122,8 @@ async function edit(browser) {
     [DOCTOR, row({ created_by: STAFF_ID }), true, 'the doctor who made it'],
     [DOCTOR, row(), false, 'another doctor'],
     [{ role: 'admin', admin: true }, row(), true, 'an admin'],
+    [{ ...DOCTOR, admin: true }, row(), true, 'another doctor with admin access'],
+    [DOCTOR, row({ created_by: STAFF_ID, deposited: 4000 }), true, 'the maker, paid in part'],
     [{ role: 'nurse', roomId: 6, medical: true }, row(), false, 'a nurse'],
     [DESK, row(), false, 'the Front Desk'],
   ]) {
@@ -160,6 +162,7 @@ async function edit(browser) {
   const { context, page } = await screen(browser, DOCTOR, '/bills/edit/?b=21', {
     'rest/v1/bills': answer(() => [row({ created_by: STAFF_ID })]),
     'rpc/edit_bill_if_same': (r) => {
+      if (r.postDataJSON().pin !== '4821') return 'wrong_pin'
       if (elsewhere) return 'changed'
       sent = r.postDataJSON()
       return 'saved'
@@ -178,10 +181,22 @@ async function edit(browser) {
   )
   await button(page, '10%').click()
   await button(page, 'Save bill').click()
+  const ask = page.getByRole('dialog')
+  ok(
+    /was ₦15,000, now ₦14,400/.test(sq(await ask.textContent())) && !sent,
+    'the window says the old and the new amount, and nothing is sent yet',
+  )
+  await button(ask, 'Cancel').click()
+  ok((await ask.count()) === 0 && !sent, 'Cancel in the window changes nothing')
+  await button(page, 'Save bill').click()
+  await ask.getByLabel('Your PIN, digit 1').fill('0000')
+  await page.getByText('That PIN is not right.').waitFor()
+  ok(!sent, 'a wrong PIN saves nothing')
+  await ask.getByLabel('Your PIN, digit 1').fill('4821')
   await page.getByText('Somebody else changed this bill.').waitFor()
   ok(!sent, 'changed by somebody else meanwhile: not saved, and it says so')
   elsewhere = false
-  await button(page, 'Save bill').click()
+  await ask.getByLabel('Your PIN, digit 1').fill('4821')
   await page.getByText('Bill changed. To pay: ₦14,400.').waitFor()
   ok(
     sent.discount === 1600 &&

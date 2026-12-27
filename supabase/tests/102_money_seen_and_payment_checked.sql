@@ -183,7 +183,7 @@ begin
   end if;
   -- The Front Desk opened it at 45,000. Then the admin gave 5,000 off.
   perform pg_temp.be(2);
-  perform public.set_bill_discount(one, 5000);
+  perform private.set_bill_discount(one, 5000);
   reset role;
   perform pg_temp.be(1);
   got := public.pay_bill_if_same(one, '[{"label": "x", "amount": 45000}]', 'cash', 45000);
@@ -215,7 +215,7 @@ declare
 begin
   -- 60,000 billed, 5,000 deposited: the Front Desk opened it at 55,000.
   perform pg_temp.be(2);
-  perform public.set_bill_discount((select second from b102), 2000);
+  perform private.set_bill_discount((select second from b102), 2000);
   reset role;
   perform pg_temp.be(1);
   got := public.pay_bill_if_same(one, '[{"label": "Balance", "amount": 55000}]', 'cash', 55000);

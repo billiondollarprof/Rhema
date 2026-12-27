@@ -73,7 +73,10 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.bill_edits'::regclass) then
     raise exception 'FAIL 1: bill_edits has no row rules';
   end if;
-  foreach f in array array['edit_bill(bigint, jsonb, text, numeric)', 'bill_to_pay(bigint)',
+  if has_function_privilege('anon', 'private.edit_bill(bigint, jsonb, text, numeric)', 'EXECUTE') then
+    raise exception 'FAIL 1: the public can change a bill';
+  end if;
+  foreach f in array array['bill_to_pay(bigint)',
       'take_bill_deposit(bigint, numeric, public.payment_mode)', 'add_bill(bigint, jsonb, text, numeric)'] loop
     if has_function_privilege('anon', 'public.' || f, 'EXECUTE') or has_function_privilege('anon', 'private.' || f, 'EXECUTE') then
       raise exception 'FAIL 1: the public can call %', f;
@@ -133,7 +136,7 @@ begin
   perform public.add_bill(pg_temp.pat('T103 Edit'), '[{"kind": "dressing", "item": "T103 Dressing", "amount": 4000}]', 'T103 edit');
   reset role;
   one := pg_temp.bill('T103 edit');
-  good := format('select public.edit_bill(%s, ''[{"kind": "dressing", "item": "Hacked", "amount": 1}]'', ''T103 edit'', 0)', one);
+  good := format('select private.edit_bill(%s, ''[{"kind": "dressing", "item": "Hacked", "amount": 1}]'', ''T103 edit'', 0)', one);
   foreach n in array array[1, 4, 5] loop
     if not pg_temp.refused(n, good) then raise exception 'FAIL 3: person % changed the doctor''s bill', n; end if;
   end loop;
@@ -142,17 +145,17 @@ begin
   if not pg_temp.refused(3, good) then raise exception 'FAIL 3: a maker who no longer prepares bills changed one'; end if;
   update public.staff set role = 'doctor' where id = '00000000-0000-0000-0000-000000001033';
   -- Bad lines, or a discount that takes it all.
-  if not pg_temp.refused(3, format('select public.edit_bill(%s, ''[]'', null, 0)', one))
-     or not pg_temp.refused(3, format('select public.edit_bill(%s, null, null, 0)', one))
-     or not pg_temp.refused(3, format('select public.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 0}]'', null, 0)', one))
-     or not pg_temp.refused(3, format('select public.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 500}]'', null, 500)', one))
-     or not pg_temp.refused(3, format('select public.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 500}]'', null, -1)', one)) then
+  if not pg_temp.refused(3, format('select private.edit_bill(%s, ''[]'', null, 0)', one))
+     or not pg_temp.refused(3, format('select private.edit_bill(%s, null, null, 0)', one))
+     or not pg_temp.refused(3, format('select private.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 0}]'', null, 0)', one))
+     or not pg_temp.refused(3, format('select private.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 500}]'', null, 500)', one))
+     or not pg_temp.refused(3, format('select private.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 500}]'', null, -1)', one)) then
     raise exception 'FAIL 3: a wrong change went through';
   end if;
   -- The maker, then the same again (a second tap), then an admin.
   perform pg_temp.be(3);
-  if public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 5000}, {"kind": "bed", "item": "T103 Bed", "amount": 2000}]', 'T103 edit', 500) <> 'saved'
-     or public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 5000}, {"kind": "bed", "item": "T103 Bed", "amount": 2000}]', 'T103 edit', 500) <> 'saved' then
+  if private.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 5000}, {"kind": "bed", "item": "T103 Bed", "amount": 2000}]', 'T103 edit', 500) <> 'saved'
+     or private.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 5000}, {"kind": "bed", "item": "T103 Bed", "amount": 2000}]', 'T103 edit', 500) <> 'saved' then
     raise exception 'FAIL 3: the maker could not change the bill';
   end if;
   reset role;
@@ -168,7 +171,7 @@ begin
     raise exception 'FAIL 3: who gave the discount is not kept';
   end if;
   perform pg_temp.be(2);
-  if public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 6000}]', 'T103 edit', 0) <> 'saved' then
+  if private.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 6000}]', 'T103 edit', 0) <> 'saved' then
     raise exception 'FAIL 3: an admin could not change the bill';
   end if;
   reset role;
@@ -178,14 +181,14 @@ begin
   perform public.pay_bill_if_same(one, '[{"label": "x", "amount": 6000}]', 'cash', 6000);
   reset role;
   perform pg_temp.be(2);
-  if public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 1}]', null, 0) <> 'already_paid' then
+  if private.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 1}]', null, 0) <> 'already_paid' then
     raise exception 'FAIL 3: a paid bill was changed';
   end if;
   reset role;
   perform pg_temp.be(3);
   perform public.add_bill(pg_temp.pat('T103 Edit'), '[{"kind": "dressing", "item": "T103 Dressing", "amount": 4100}]', 'T103 gone');
   perform private.void_bill(pg_temp.bill('T103 gone'));
-  if public.edit_bill(pg_temp.bill('T103 gone'), '[{"kind": "dressing", "item": "T103 Dressing", "amount": 1}]', null, 0) <> 'voided' then
+  if private.edit_bill(pg_temp.bill('T103 gone'), '[{"kind": "dressing", "item": "T103 Dressing", "amount": 1}]', null, 0) <> 'voided' then
     raise exception 'FAIL 3: a cancelled bill was changed';
   end if;
   reset role;
@@ -219,12 +222,12 @@ begin
      or (select discount_by from public.bills where id = one) <> '00000000-0000-0000-0000-000000001033' then
     raise exception 'FAIL 4: the discount did not go with the bill';
   end if;
-  if not pg_temp.refused(4, format('select public.set_bill_discount(%s, 6000)', one)) then
+  if not pg_temp.refused(4, format('select private.set_bill_discount(%s, 6000)', one)) then
     raise exception 'FAIL 4: another doctor changed the discount';
   end if;
   perform pg_temp.be(3);
-  if public.set_bill_discount(one, 4000) <> 'saved' then raise exception 'FAIL 4: the maker could not change the discount'; end if;
-  perform public.set_bill_discount(one, 5000);
+  if private.set_bill_discount(one, 4000) <> 'saved' then raise exception 'FAIL 4: the maker could not change the discount'; end if;
+  perform private.set_bill_discount(one, 5000);
   reset role;
 end $$;
 \echo 'PASS 4: whoever prepares the bill gives the discount, while preparing it or after'
@@ -252,8 +255,8 @@ begin
   end if;
   perform pg_temp.be(3);
   if private.void_bill(one) <> 'has_deposit' then raise exception 'FAIL 5: a bill with a deposit was cancelled'; end if;
-  if public.set_bill_discount(one, 31000) <> 'below_deposit'
-     or public.edit_bill(one, '[{"kind": "procedure", "item": "T103 Stitches", "amount": 14000}]', 'T103 part', 0) <> 'below_deposit' then
+  if private.set_bill_discount(one, 31000) <> 'below_deposit'
+     or private.edit_bill(one, '[{"kind": "procedure", "item": "T103 Stitches", "amount": 14000}]', 'T103 part', 0) <> 'below_deposit' then
     raise exception 'FAIL 5: the bill was cut below its deposit';
   end if;
   reset role;
@@ -276,7 +279,7 @@ begin
   perform public.take_bill_deposit(pg_temp.bill('T103 rest'), 8000, 'cash');
   reset role;
   perform pg_temp.be(3);
-  perform public.set_bill_discount(pg_temp.bill('T103 rest'), 1000);
+  perform private.set_bill_discount(pg_temp.bill('T103 rest'), 1000);
   reset role;
   if (select status from public.bills where note = 'T103 rest') <> 'paid' then
     raise exception 'FAIL 5: a discount for the rest did not close the bill';
@@ -311,7 +314,7 @@ begin
 
   -- ===== 8. A stay's line taken off waits for the next bill =====
   perform pg_temp.be(3);
-  if public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 47000}]', 'T103 stay', 0) <> 'saved' then
+  if private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 47000}]', 'T103 stay', 0) <> 'saved' then
     raise exception 'FAIL 8: the line could not be taken off';
   end if;
   s := public.bill_statement(pg_temp.pat('T103 Stay'));
@@ -319,12 +322,12 @@ begin
   if jsonb_array_length(s -> 'labs') <> 1 or (s ->> 'balance')::numeric <> 27000 then
     raise exception 'FAIL 8: the test does not wait for the next bill: %', s;
   end if;
-  if not pg_temp.refused(3, format('select public.edit_bill(%s, ''[{"kind": "bed_regular", "item": "Bed", "amount": 47000}, {"kind": "lab_tests", "item": "Laboratory tests", "amount": 3000}]'', null, 0)', one)) then
+  if not pg_temp.refused(3, format('select private.edit_bill(%s, ''[{"kind": "bed_regular", "item": "Bed", "amount": 47000}, {"kind": "lab_tests", "item": "Laboratory tests", "amount": 3000}]'', null, 0)', one)) then
     raise exception 'FAIL 8: a stay''s line was added to an old bill';
   end if;
   -- A discount that brings the balance to nil: the bill closes at discharge.
   perform pg_temp.be(3);
-  perform public.set_bill_discount(one, 27000);
+  perform private.set_bill_discount(one, 27000);
   reset role;
   if (select status from public.bills where id = one) <> 'awaiting_payment' then
     raise exception 'FAIL 6: the bill closed while the patient is in';

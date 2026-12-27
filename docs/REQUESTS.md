@@ -2661,3 +2661,18 @@ any change on the [bill], except the person who prepared it."
 Before this an admin could change any unpaid bill (365). The rule sits in one
 database function, `private.may_change_bill`, used for the bill and its
 discount. Cancelling was already the maker's alone.
+
+### 372, his third message (2026-12-27): it replaces the rule above
+
+"I think an admin should be able to update it... since the system keeps the
+log of who does what... someone who has admin access should be able to update a
+[bill], even if it was prepared by another doctor so we don't have to be waiting
+for the doctor... when you update a [bill], you must [be] required to input your
+pin just like someone who is sending a [bill]... the Doctor Who prepared it
+whether or not they have admin access can also... and no one else. What do you
+think?"
+
+The lock on admins was taken back; it never reached testing or live. An admin
+could already change an unpaid bill since 365. New: the PIN, checked in the
+database, for Update bill and for the discount. Sending a new bill does not ask
+for a PIN today; he was told and asked.

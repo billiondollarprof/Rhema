@@ -54,6 +54,7 @@ const bill = () => ({
       'rest/v1/bills': (r) => ((r.headers().accept || '').includes('object') ? bill() : [bill()]),
       'rpc/set_bill_discount': (r) => {
         const a = r.postDataJSON()
+        if (a.pin !== '4821') return 'wrong_pin'
         sent.push(a)
         db.discount = Number(a.amount)
         return JSON.parse('"saved"')
@@ -104,6 +105,8 @@ const bill = () => ({
   ok(sent.length === 0, 'nothing saved while typing')
   await box().fill('5000')
   await save().click()
+  ok(sent.length === 0, 'nothing sent before the PIN')
+  await p.getByRole('dialog').getByLabel('Your PIN, digit 1').fill('4821')
   await p.getByRole('button', { name: 'Remove discount' }).waitFor()
   ok(sent.length === 1 && Number(sent[0].amount) === 5000, 'saved ' + JSON.stringify(sent[0]))
   await p.reload()
@@ -131,6 +134,7 @@ const bill = () => ({
   await p.context().close()
   p = await open(admin, '/patients/?p=1')
   await p.getByRole('button', { name: 'Remove discount' }).click()
+  await p.getByRole('dialog').getByLabel('Your PIN, digit 1').fill('4821')
   await p.waitForTimeout(500)
   ok(db.discount === 0 && (await box().inputValue()) === '', 'Remove puts it back to nothing')
   // The discount changes while Take payment is open: the old amounts must not

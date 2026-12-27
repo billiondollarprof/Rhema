@@ -2,7 +2,8 @@
  * components/orders/EditBill.tsx: change a bill that was sent and not paid.
  *
  * Why: Anthony, 2026-12-23 (request 365): the Front Desk does not change a
- * bill; whoever made it, or an admin, does. The database keeps what it said
+ * bill; whoever made it, or an admin, does. Saving asks for the person's own
+ * PIN first (372, 2026-12-27). The database keeps what it said
  * before, and the bill then shows who changed it.
  *
  * A line worked out from the patient's stay (Medicines given, Take Home Drugs,
@@ -19,7 +20,8 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import styles from './orders.module.css'
 import PrintBill from '@/components/bills/PrintBill'
-import { editBill, type Bill, type BillKind } from '@/lib/bills/bills'
+import PinWindow from '@/components/confirm/PinWindow'
+import { billDue, editBill, type Bill, type BillKind } from '@/lib/bills/bills'
 import { naira } from '@/lib/lab/lab'
 import { amountWrong, readAmount } from '@/lib/prices/prices'
 import type { Line } from './bill/AutoLine'
@@ -29,6 +31,8 @@ import { TypedLine } from './bill/TypedLine'
 import { boxValue, changedLine, picked, useBillPrices } from './bill/useBillPrices'
 
 const FROM_STAY = ['medicines_given', 'take_home_drugs', 'lab_tests']
+
+type Ready = { kind: BillKind; item: string; amount: number }
 
 export default function EditBill({ client, bill }: { client: SupabaseClient; bill: Bill }) {
   const [lines, setLines] = useState<Line[]>(() =>
@@ -42,9 +46,10 @@ export default function EditBill({ client, bill }: { client: SupabaseClient; bil
   )
   const [note, setNote] = useState(bill.note ?? '')
   const [discount, setDiscount] = useState(bill.discount > 0 ? String(bill.discount) : '')
-  const [busy, setBusy] = useState(false)
+  // The bill ready to save, while the window asks for the PIN.
+  const [asking, setAsking] = useState<Ready[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState<{ item: string; amount: number }[] | null>(null)
+  const [saved, setSaved] = useState<Ready[] | null>(null)
   const { priceFor, choices } = useBillPrices(client)
 
   const change = (at: number, part: Partial<Omit<Line, 'key'>>) =>
@@ -55,9 +60,9 @@ export default function EditBill({ client, bill }: { client: SupabaseClient; bil
   const off = discountOf(discount)
   const back = `/patients/?p=${bill.patient_id}`
 
-  // ===== 1. Save =====
-  async function save() {
-    const ready: { kind: BillKind; item: string; amount: number }[] = []
+  // ===== 1. Check it, then ask for the PIN =====
+  function save() {
+    const ready: Ready[] = []
     for (const line of lines) {
       if (!line.kind && !line.item.trim() && !line.amount.trim()) continue
       const amount = readAmount(line.amount)
@@ -72,12 +77,8 @@ export default function EditBill({ client, bill }: { client: SupabaseClient; bil
       setError(wrong)
       return
     }
-    setBusy(true)
     setError(null)
-    const problem = await editBill(client, bill, ready, note, off)
-    setBusy(false)
-    if (problem) setError(problem)
-    else setSaved(ready)
+    setAsking(ready)
   }
 
   // ===== 2. Saved =====
@@ -192,15 +193,28 @@ export default function EditBill({ client, bill }: { client: SupabaseClient; bil
         <Link className={styles.button} href={back}>
           Cancel
         </Link>
-        <button
-          type="button"
-          className={`${styles.button} ${styles.primary}`}
-          onClick={() => void save()}
-          disabled={busy}
-        >
-          {busy ? 'Saving…' : 'Save bill'}
+        <button type="button" className={`${styles.button} ${styles.primary}`} onClick={save}>
+          Save bill
         </button>
       </div>
+      {asking ? (
+        <PinWindow
+          title="Update this bill?"
+          why="It replaces the bill that was sent. Your name is kept on the change."
+          action="Yes, update it"
+          danger={false}
+          run={(pin) => editBill(client, bill, asking, note, off, pin)}
+          onDone={() => {
+            setSaved(asking)
+            setAsking(null)
+          }}
+          onCancel={() => setAsking(null)}
+        >
+          <p className={styles.total}>
+            The bill was {naira(billDue(bill))}, now <b>{naira(total - off)}</b>
+          </p>
+        </PinWindow>
+      ) : null}
     </>
   )
 }

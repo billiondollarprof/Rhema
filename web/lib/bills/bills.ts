@@ -273,13 +273,17 @@ export async function voidBill(
 }
 
 // Its maker or an admin takes an amount off a bill waiting for payment; 0
-// clears it. Answers null when it saved, or the words to show (356, 365).
+// clears it. With the person's PIN (372). Answers null when it saved, 'locked'
+// or the words to show (356, 365).
 export async function setDiscount(
   client: SupabaseClient,
   billId: number,
   amount: number,
-): Promise<string | null> {
-  const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount })
+  pin: string,
+): Promise<PinResult> {
+  const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount, pin })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (error?.code === '42501') return 'Only an admin, or who made the bill, gives a discount.'
   if (error?.code === '22023') return 'The discount must be less than the total.'
   if (data === 'already_paid') return 'This bill is already paid, so its discount cannot change.'
@@ -322,6 +326,7 @@ export async function takeDeposit(
   return 'The deposit could not be saved. Check the internet and try again.'
 }
 
+// Its maker or an admin changes a bill not paid yet, with their PIN (372).
 export async function editBill(
   client: SupabaseClient,
   // The bill as the form was opened with it. Changed since: not saved.
@@ -329,7 +334,8 @@ export async function editBill(
   lines: { kind: BillKind; item: string; amount: number }[],
   note: string,
   discount: number,
-): Promise<string | null> {
+  pin: string,
+): Promise<PinResult> {
   const { data, error } = await client.rpc('edit_bill_if_same', {
     bill: bill.id,
     lines,
@@ -337,7 +343,10 @@ export async function editBill(
     discount,
     discount_seen: bill.discount,
     changes_seen: bill.edits.length,
+    pin,
   })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (data === 'saved') return null
   if (data === 'changed')
     return 'Somebody else changed this bill. Go back to the patient and open it again.'
