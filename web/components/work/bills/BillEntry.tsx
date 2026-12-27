@@ -3,7 +3,7 @@
  * person may do on it.
  *
  *   Front Desk, Admin role   Take payment, Take deposit
- *   whoever made it, admin   Edit bill, and its discount, until it is paid
+ *   whoever made it, admin   Update bill, and its discount, until it is paid
  *   whoever made it          Cancel bill
  *   everybody                Print bill
  *
@@ -275,7 +275,7 @@ export default function BillEntry({
         />
         {open && canChange ? (
           <Link className={styles.button} href={`/bills/edit/?b=${bill.id}`}>
-            Edit bill
+            Update bill
           </Link>
         ) : null}
         {open && mine && !asking ? (

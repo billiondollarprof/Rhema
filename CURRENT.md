@@ -30,8 +30,8 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 370, two questions with him (2026-12-27): a line on a new bill when a patient sent home still owes for the stay; and the Refresh button below.
-- Seen 2026-12-27, not touched: on a phone turned sideways (844 x 390) about 10 pixels of the Refresh button in the side menu go off the bottom. From before 369. Ask him before changing it.
+- 371 (2026-12-27). Refresh button whole on a phone turned sideways: "you can fix it now". Built, waiting for the go-live.
+- 372 (2026-12-27, from the Director). **Update bill**: a sent, unpaid bill can be changed and sent again, with a discount, and replaces the old one. It was already there since 365 as "Edit bill"; renamed. Asked him: a list of the doctor's own unpaid bills on Home?
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
@@ -146,6 +146,7 @@ These never come off the list.
 
 ## Decided (do not ask again)
 
+- 2026-12-27: a new bill does not mention what a patient still owes for an earlier stay. "Let the old debt remain where it is recorded... so that we don't make it complex."
 His words for each are in the history file named at the top.
 
 **How we work**

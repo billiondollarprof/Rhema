@@ -1,5 +1,5 @@
 /*
- * app/bills/edit/page.tsx: Edit bill, for one bill not paid yet (?b=12).
+ * app/bills/edit/page.tsx: Update bill, for one bill not paid yet (?b=12).
  *
  * Why: request 365 (Anthony, 2026-12-23): only an admin, or the person who
  * made a bill, changes it, and only before it is paid.
@@ -44,7 +44,7 @@ function EditBillScreen() {
   // ===== 2. Who may, and the form =====
   let stop: string | null = null
   if (bill === 'unread') stop = 'The bill could not be read. Check the internet and try again.'
-  else if (bill === null) stop = 'Open the patient first, then Edit bill.'
+  else if (bill === null) stop = 'Open the patient first, then Update bill.'
   else if (bill !== 'loading') {
     if (bill.status === 'paid') stop = 'This bill is already paid, so it cannot be changed.'
     else if (bill.status === 'voided') stop = 'This bill was cancelled.'
@@ -55,7 +55,7 @@ function EditBillScreen() {
   return (
     <AppShell>
       <div className={styles.card}>
-        <h2>Edit bill</h2>
+        <h2>Update bill</h2>
         {stop ? (
           <>
             <p className={styles.muted}>{stop}</p>

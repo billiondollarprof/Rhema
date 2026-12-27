@@ -2633,3 +2633,19 @@ discount."
   and no Preview show. Left as they are, to tell him: a patient sent home today who
   still owes for the stay does not see it in this balance; and money taken today
   for something from an earlier day does not show under Today so far.
+
+## 371 and 372 (2026-12-27)
+
+- His words: "Let the old debt remain where it is recorded. Don't add it so that we
+  don't make it complex... for the refresh button, you can fix it now."
+- "The Director said about the discount... most of the time people ask for discount
+  after you had already sent the bill to the front desk... we are going to add...
+  the feature to update bill... The doctor can look for the [bill] and click
+  update. While updating you can add an extra [bill] or put a discount to the
+  bill, and when he sends it it's going to replace the one he has previously sent,
+  as long as that bill has not been paid."
+- Found: this is live since 2026-12-24 (request 365) as Edit bill, on the patient's
+  page under Bills, for whoever made the bill and an admin, until it is paid. The
+  Front Desk then sees the new amount and who changed it; what it said before is
+  kept. The only thing missing was that nobody could tell from the name, so it is
+  now called Update bill. No SQL.

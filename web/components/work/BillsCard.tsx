@@ -9,7 +9,7 @@
  *                         (Anthony, 2026-11-22: "let everyone see the
  *                         bill"): Not paid yet or Paid. The Front Desk takes
  *                         payment here too; the person who made a bill can
- *                         edit or cancel it before it is paid.
+ *                         update or cancel it before it is paid.
  *   Notifications         the bills to pay, inside their notice (request 365).
  *
  * Why: the director's voice note and Anthony, 2026-11-21 and 22 (request

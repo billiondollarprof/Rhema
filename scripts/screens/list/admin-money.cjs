@@ -327,6 +327,6 @@ module.exports = [
     role: 'admin',
     admin: true,
     extra: { 'rest/v1/bills': DISCOUNT_BILL_ROWS[0] },
-    mustSee: ['Edit bill', 'Discount ₦ (optional)', '₦13,500', 'Save bill'],
+    mustSee: ['Update bill', 'Discount ₦ (optional)', '₦13,500', 'Save bill'],
   },
 ]

@@ -2,7 +2,7 @@
  * components/orders/bill/useBillPrices.ts: what a bill's line can be for, and
  * the amount that fills in for its name.
  *
- * Why: Add a bill and Edit bill (request 365) offer the same choices.
+ * Why: Add a bill and Update bill (request 365) offer the same choices.
  * Never: save a price. A bill's price becomes standard only by an admin.
  */
 'use client'

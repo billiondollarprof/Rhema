@@ -432,3 +432,23 @@
   font-size: 14px;
   line-height: 1.4;
 }
+
+/* A phone turned sideways (request 371): the window is so short that Refresh
+   went off the bottom. The menu stands closer together there, so all of it
+   shows. Last in the file, because it changes sizes set above. */
+@media (min-width: 760px) and (max-height: 460px) {
+  .nav {
+    gap: 0;
+    padding: 4px;
+    top: 61px;
+    height: calc(calc(100dvh / var(--grow)) - 61px);
+  }
+
+  .navItem {
+    padding: 4px 2px;
+  }
+
+  .refreshSide {
+    margin-bottom: 0;
+  }
+}

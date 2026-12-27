@@ -83,7 +83,7 @@ async function desk(browser) {
     /Wound dressing₦5,000Suturing₦10,000Total₦15,000Discount- ₦1,500To pay₦13,500/.test(text),
     'it sees each line, the total, the discount and what to pay',
   )
-  ok(!(await card.getByText('Edit bill').count()), 'the Front Desk has no Edit bill')
+  ok(!(await card.getByText('Update bill').count()), 'the Front Desk has no Update bill')
   await button(page, 'Cancel').click()
   await button(page, 'Take deposit').click()
   const box = page.getByLabel('Deposit', { exact: true })
@@ -116,7 +116,7 @@ async function desk(browser) {
   await context.close()
 }
 
-// ===== 2. Edit bill: the maker and an admin, nobody else =====
+// ===== 2. Update bill: the maker and an admin, nobody else =====
 async function edit(browser) {
   for (const [who, bill, may, words] of [
     [DOCTOR, row({ created_by: STAFF_ID }), true, 'the doctor who made it'],
@@ -129,11 +129,11 @@ async function edit(browser) {
       'rest/v1/bills': answer(() => [bill]),
     })
     await page.getByText('Not paid yet').first().waitFor()
-    const link = await page.getByRole('link', { name: 'Edit bill' }).count()
+    const link = await page.getByRole('link', { name: 'Update bill' }).count()
     const box = await page.getByLabel('Discount (₦)').count()
     ok(
       link === (may ? 1 : 0) && box === link,
-      `${words}: Edit bill and discount ${may ? 'shown' : 'not shown'}`,
+      `${words}: Update bill and discount ${may ? 'shown' : 'not shown'}`,
     )
     await page.goto(`${HOME}/bills/edit/?b=21`)
     if (may) await button(page, 'Save bill').waitFor()
