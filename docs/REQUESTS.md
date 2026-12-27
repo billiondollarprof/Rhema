@@ -2689,3 +2689,25 @@ given on its own did not keep the amount before it. Both built.
 His answer on a PIN for sending (2026-12-27): no. "Just updating a bill and
 canceling a bill... sending a [bill] doesn't need a pin even though yes it
 records who sent the [bill]."
+
+## 373. The name can be edited again, twice at most (Anthony, 2026-12-27)
+
+"Remember the time we did the name of the person not to be editable, now they
+are saying that they should make it [editable]... you cannot [edit] more than
+twice after the first registration, and then the log should keep... that this
+was the name and date... in case I want to go back to check from date of
+registration, you'll be able to check logs and see. This was the first name that
+person you registered with and date of birth and everything, this was what
+changed. So only the lines that changed will show on the log, how it was before
+and how it is now. And editing it cannot be more than twice after the
+registration. Are you sure that you are about to edit this information for the
+first time... one of two edits... if they're editing for the second time, you
+show it two of two edits [with] red line showing this is the last time you are
+permitted to edit this name... I don't think it's a good idea to be able to be
+editing someone's major information like that."
+
+Today (358): the name, date of birth and phone are open for 1 hour after
+registering, then locked in the database (`private.lock_patient_details`). The
+activity log keeps only which field changed, never the old value, so old names
+need their own table. Old names are patient data: who may read them is his
+decision.
