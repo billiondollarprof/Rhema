@@ -313,6 +313,29 @@ module.exports = [
     extra: { 'rest/v1/bills': BILL_ROWS },
     mustSee: ['Bills', 'Not paid yet', 'Wound dressing'],
   },
+  // Request 372: a bill updated twice, with the longest names.
+  {
+    path: '/patients/?p=1',
+    waitFor: 'Updated by',
+    role: 'admin',
+    admin: true,
+    medical: true,
+    extra: {
+      'rest/v1/bills': [
+        {
+          ...BILL_ROWS[0],
+          edits: [2, 1].map((id) => ({
+            id,
+            edited_at: ago(id === 2 ? 5 : 50),
+            editor: { full_name: 'Oluwaseun Adebayo-Williams' },
+            lines_before: [{ amount: 1250000 * id }],
+            discount_before: 0,
+          })),
+        },
+      ],
+    },
+    mustSee: ['Prepared by', 'Updated by', '₦1,250,000', '₦2,500,000'],
+  },
   // Request 365: a deposit on a bill, editing it, its discount while preparing.
   {
     path: '/patients/?p=1',

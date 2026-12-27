@@ -2676,3 +2676,12 @@ The lock on admins was taken back; it never reached testing or live. An admin
 could already change an unpaid bill since 365. New: the PIN, checked in the
 database, for Update bill and for the discount. Sending a new bill does not ask
 for a PIN today; he was told and asked.
+
+### 372, before his yes (2026-12-27)
+
+"When the bill is updated the previous amount it was before shows with whoever
+prepared the bill previously... it shows who prepared the [bill] and how much and
+then the admin that updated it."
+
+Until then the card showed both names but not the old amount, and a discount
+given on its own did not keep the amount before it. Both built.

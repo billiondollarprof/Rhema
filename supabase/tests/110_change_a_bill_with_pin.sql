@@ -10,6 +10,8 @@
 --   4. Paid in part it still changes, never below what is paid; paid in full
 --      nobody changes it.
 --   5. Five wrong PINs lock it.
+--   6. Each change, a discount on its own too, keeps the amount before it and
+--      who made it; the same again keeps nothing.
 --
 -- Runs inside one transaction that is rolled back. Made up people only.
 -- =============================================================================
@@ -184,5 +186,32 @@ begin
   end if;
 end $$;
 \echo 'PASS 5: five wrong PINs lock it'
+
+
+-- ===== 6. The amount before, with who changed it =====
+do $$
+declare
+  two bigint := (select b.two from b110 b);
+  kept text;
+begin
+  perform pg_temp.off(2, two, 1000, '4822');
+  perform pg_temp.off(2, two, 1000, '4822');
+  perform pg_temp.change(2, two, 9000, 500, '4822');
+  perform pg_temp.off(2, two, 0, '4822');
+  -- 7,000 by its maker; then the admin: 6,000, 8,500 and 9,000.
+  select string_agg(((select sum((l ->> 'amount')::numeric) from jsonb_array_elements(e.lines_before) l) - e.discount_before)::int::text
+                    || ' ' || s.full_name, ', ' order by e.id)
+  into kept from public.bill_edits e join public.staff s on s.id = e.edited_by where e.bill_id = two;
+  if kept is distinct from '7000 T110 Admin, 6000 T110 Admin, 8500 T110 Admin' then
+    raise exception 'FAIL 6: the amounts before are not kept: %', kept;
+  end if;
+  if private.bill_left(two) <> 9000 then raise exception 'FAIL 6: the amount now is not 9,000'; end if;
+  perform pg_temp.be(1);
+  if (select count(*) from public.bill_edits where bill_id = two) <> 3 then
+    raise exception 'FAIL 6: the Front Desk cannot read the amounts before';
+  end if;
+  reset role;
+end $$;
+\echo 'PASS 6: every change keeps the amount before it and who made it'
 
 rollback;

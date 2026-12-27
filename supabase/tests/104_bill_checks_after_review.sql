@@ -272,10 +272,10 @@ begin
   if private.edit_bill_if_same(one, next_lines, 'T104 stale', 0, 0, 0) <> 'changed' then
     raise exception 'FAIL 6: an old screen took the admin''s discount away';
   end if;
-  if private.edit_bill_if_same(one, next_lines, 'T104 stale', 2000, 2000, 0) <> 'saved' then
+  if private.edit_bill_if_same(one, next_lines, 'T104 stale', 2000, 2000, 1) <> 'saved' then
     raise exception 'FAIL 6: a change from the newest screen was refused';
   end if;
-  if private.edit_bill_if_same(one, next_lines, 'T104 other', 2000, 2000, 0) <> 'changed' then
+  if private.edit_bill_if_same(one, next_lines, 'T104 other', 2000, 2000, 1) <> 'changed' then
     raise exception 'FAIL 6: an old screen wrote over a newer change';
   end if;
   reset role;

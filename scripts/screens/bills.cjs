@@ -142,6 +142,35 @@ async function edit(browser) {
     else await page.getByText('Only an admin, or who made the bill, changes it.').waitFor()
     await context.close()
   }
+  // Prepared by the doctor, updated by an admin: each name with its amount (372).
+  {
+    const edits = [
+      {
+        id: 1,
+        edited_at: new Date(Date.now() - 6e5).toISOString(),
+        editor: { full_name: 'Ada Admin' },
+        lines_before: [{ kind: 'dressing', item: 'Wound dressing', amount: 9000 }],
+        discount_before: 500,
+      },
+    ]
+    for (const [who, words] of [
+      [DESK, 'the Front Desk'],
+      [DOCTOR, 'the doctor'],
+    ]) {
+      const { context, page } = await screen(browser, who, '/patients/?p=1', {
+        'rest/v1/bills': answer(() => [row({ edits })]),
+      })
+      await page.getByText('Updated by').waitFor()
+      const text = sq(await page.locator('body').innerText())
+      ok(
+        /Prepared by Dr Emeka Obi · ₦8,500 · .*Updated by Ada Admin · ₦15,000 · 10 min ago/.test(
+          text,
+        ),
+        `${words} sees who prepared it, who updated it, and both amounts`,
+      )
+      await context.close()
+    }
+  }
   // Paid already: closed for everybody.
   {
     const { context, page } = await screen(

@@ -25,6 +25,7 @@ import CancelBill from './CancelBill'
 import DiscountBox from './DiscountBox'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import StayPill from '@/components/stay/StayPill'
+import { billHistory } from '@/lib/bills/history'
 import { waitedSince } from '@/lib/patients/age'
 import { naira, type PaymentMode } from '@/lib/lab/lab'
 import {
@@ -188,7 +189,7 @@ export default function BillEntry({
     return all
   }
 
-  const editor = bill.edits[0]
+  const history = billHistory(bill)
   return (
     <div className={styles.entry}>
       <div className={styles.entryTop}>
@@ -225,14 +226,13 @@ export default function BillEntry({
               )}
             </small>
           ) : null}
-          <small>
-            By {bill.maker?.full_name ?? 'staff'} · {waitedSince(bill.created_at)} ago
-          </small>
-          {editor ? (
-            <small>
-              Changed by {editor.editor?.full_name ?? 'staff'} · {waitedSince(editor.edited_at)} ago
+          {/* Who prepared it, then who changed it, each with their amount (372). */}
+          {history.map((step, index) => (
+            <small key={index}>
+              {history.length > 1 ? step.words : 'By'} {step.name}
+              {history.length > 1 ? ` · ${naira(step.amount)}` : ''} · {waitedSince(step.at)} ago
             </small>
-          ) : null}
+          ))}
           {bill.note ? <small className={styles.note}>Note: {bill.note}</small> : null}
         </div>
       </div>
