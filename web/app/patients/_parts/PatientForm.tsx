@@ -56,7 +56,9 @@ function leftWords(lock: DetailLock): string {
     return 'The name, date of birth and sex were edited 2 times. They are locked.'
   const times = lock.left === 1 ? '1 more time' : '2 times'
   const words = `You can edit the name, date of birth and sex ${times}.`
-  return lock.baby ? `${words} The baby’s name is added on the baby’s record.` : words
+  return lock.baby
+    ? `${words} A doctor, nurse or matron adds the baby’s name on the medical record.`
+    : words
 }
 
 // ===== 2. The form =====

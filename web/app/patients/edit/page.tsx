@@ -129,7 +129,10 @@ function EditPatient() {
   // asks first, with the count read again from the database.
   async function ask(details: PatientDetails, cardFee: CardFee) {
     if (!client || !id || !patient) return
-    if (changedKeys(patient, details).length === 0) return save(details, cardFee)
+    const edits = changedKeys(patient, details).length > 0
+    // A detail that was empty when the page opened is looked at again too:
+    // somebody else may have filled it in since.
+    if (!edits && MAJOR_KEYS.every((key) => patient[key])) return save(details, cardFee)
     setBusy(true)
     setProblem(null)
     const [now, log] = await Promise.all([getPatient(client, id), loadDetailsLog(client, id)])
@@ -138,6 +141,8 @@ function EditPatient() {
       setProblem('The changes could not be checked. Check the internet and try again.')
     } else if (MAJOR_KEYS.some((key) => now[key] !== patient[key])) {
       setProblem('Somebody else has just changed this patient. Open the patient again.')
+    } else if (!edits) {
+      await save(details, cardFee)
     } else if (editsLeft(log) === 0) {
       setProblem('The name, date of birth and sex were already edited 2 times, so they are locked.')
     } else {

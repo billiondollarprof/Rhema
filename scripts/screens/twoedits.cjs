@@ -179,6 +179,16 @@ const MAJOR = ['full_name', 'date_of_birth', 'sex']
   ok(sent.length === 0, 'a form opened before another person’s change does not save over it')
   await c.close()
 
+  // The same with an old file: the other person filled in the empty details.
+  ;({ p, db, sent, c } = await open({ date_of_birth: null, sex: null }))
+  await edit(p)
+  await p.getByLabel('Date of birth').fill('1970-01-01')
+  Object.assign(db.person, { date_of_birth: '1970-01-01', sex: 'male' })
+  await press(p, 'Save changes')
+  await p.getByText('Somebody else has just changed this patient').waitFor()
+  ok(sent.length === 0, 'nor over what they filled in on an old file')
+  await c.close()
+
   // ===== 7. A baby waiting for Add name =====
   ;({ p, c } = await open(
     { full_name: 'Baby of Ada Obi' },
@@ -187,7 +197,7 @@ const MAJOR = ['full_name', 'date_of_birth', 'sex']
   await edit(p)
   ok(
     (await p.locator('#field-full_name').count()) === 0 &&
-      (await p.getByText('The baby’s name is added on the baby’s record.').isVisible()),
+      (await p.getByText('adds the baby’s name on the medical record.').isVisible()),
     'a baby is named with Add name',
   )
   await c.close()

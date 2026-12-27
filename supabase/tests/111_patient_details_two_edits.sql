@@ -125,6 +125,12 @@ do $$ begin
   if jsonb_array_length(public.patient_details_log(pg_temp.pid('T111 Paper')) -> 'edits') <> 1 then
     raise exception 'FAIL 4: changing it afterwards was not an edit'; end if;
 end $$;
+do $$ declare p bigint := pg_temp.pid('T111 Paper'); begin
+  -- One edit is still left here, so only the rule about emptying refuses it.
+  if not pg_temp.refused(format('update public.patients set date_of_birth = null where id = %s', p))
+     or not pg_temp.refused(format('update public.patients set sex = null where id = %s', p)) then
+    raise exception 'FAIL 4: a detail was emptied, to be filled in again uncounted'; end if;
+end $$;
 \echo 'PASS 4: filling in what was empty, and the rest of the card, are not edits'
 
 -- ===== 5. Babies =====
@@ -143,6 +149,8 @@ do $$ declare b bigint := pg_temp.pid('Baby of T111 Mother'); begin
     raise exception 'FAIL 5: naming the baby used an edit'; end if;
   if pg_temp.refused(format('update public.patients set full_name = %L where id = %s', 'Chidinma Mum', b)) then
     raise exception 'FAIL 5: a baby name typed wrong could not be edited'; end if;
+  if not pg_temp.refused(format('update public.patients set full_name = %L where id = %s', 'Baby of X', b)) then
+    raise exception 'FAIL 5: a named baby went back to Baby of, to be named again uncounted'; end if;
   -- A baby registered here but born elsewhere has no Add name button.
   if pg_temp.refused(format('update public.patients set full_name = %L where id = %s', 'T111 Obi', pg_temp.pid('Baby of T111 Visitor'))) then
     raise exception 'FAIL 5: a baby born elsewhere can never get a name'; end if;

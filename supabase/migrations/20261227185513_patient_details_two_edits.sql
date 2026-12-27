@@ -18,6 +18,7 @@
 --   - Filling in a date of birth or sex that was empty (an old file) is not an
 --     edit. Naming a baby with Add name is not an edit either, and a baby still
 --     waiting for that name cannot be renamed any other way.
+--   - A detail that is filled in is never emptied again.
 --   - Who may edit stays as it was: whoever may register a patient.
 --   - The phone number stays as it was: 1 hour, then a new one is added.
 --   - The log is read by the Front Desk and by anybody with admin access. The
@@ -59,6 +60,15 @@ declare
   became jsonb := '{}'::jsonb;
   done   integer;
 begin
+  -- A filled in detail is never emptied, or it could be filled in again
+  -- without being counted. The same for a named baby put back to "Baby of".
+  if (old.date_of_birth is not null and new.date_of_birth is null)
+     or (old.sex is not null and new.sex is null)
+     or (old.full_name not like 'Baby of %' and new.full_name like 'Baby of %'
+         and exists (select 1 from public.births b where b.baby_id = old.id)) then
+    raise exception 'details locked: cannot be emptied' using errcode = '42501';
+  end if;
+
   if new.full_name is distinct from old.full_name then
     was    := was    || jsonb_build_object('full_name', old.full_name);
     became := became || jsonb_build_object('full_name', new.full_name);

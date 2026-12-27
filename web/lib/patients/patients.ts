@@ -300,7 +300,9 @@ export async function updatePatient(
     if (why.includes('details locked: edits used'))
       return 'The name, date of birth and sex were already edited 2 times, so they are locked.'
     if (why.includes('details locked: baby'))
-      return 'Use Add name on the baby’s record to name this baby.'
+      return 'A doctor, nurse or matron adds the baby’s name on the medical record.'
+    if (why.includes('details locked: cannot be emptied'))
+      return 'The name, date of birth and sex cannot be left empty.'
     if (why.includes('details locked'))
       return 'The phone number can only be corrected within 1 hour. Open the patient again and add the new number.'
     return 'The changes could not be saved. Check the details and try again.'
