@@ -2685,3 +2685,7 @@ then the admin that updated it."
 
 Until then the card showed both names but not the old amount, and a discount
 given on its own did not keep the amount before it. Both built.
+
+His answer on a PIN for sending (2026-12-27): no. "Just updating a bill and
+canceling a bill... sending a [bill] doesn't need a pin even though yes it
+records who sent the [bill]."
