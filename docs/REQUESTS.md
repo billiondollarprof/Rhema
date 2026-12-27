@@ -2649,3 +2649,15 @@ discount."
   Front Desk then sees the new amount and who changed it; what it said before is
   kept. The only thing missing was that nobody could tell from the name, so it is
   now called Update bill. No SQL.
+
+### 372, his second message (2026-12-27)
+
+"Someone's the bill is cleared. You can't update. It can only update it only
+when it has not been cleared even if they are paid part of the bill and they
+still want to update the [bill] still allow it but the only person I can update
+a [bill] is the person who prepared the bill. No one else should be able to make
+any change on the [bill], except the person who prepared it."
+
+Before this an admin could change any unpaid bill (365). The rule sits in one
+database function, `private.may_change_bill`, used for the bill and its
+discount. Cancelling was already the maker's alone.

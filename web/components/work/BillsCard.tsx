@@ -115,9 +115,7 @@ export default function BillsCard({
             canPay={canPay}
             seesStay={canPay || setsPrices(staff)}
             mine={bill.created_by === staff.id}
-            canChange={
-              Boolean(staff.can_admin) || (bill.created_by === staff.id && setsPrices(staff))
-            }
+            canChange={bill.created_by === staff.id && setsPrices(staff)}
             onDone={load}
             onPaying={(now) => watch(bill, now)}
             onUnsure={() => unsure(bill)}

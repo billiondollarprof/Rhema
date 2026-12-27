@@ -6,7 +6,7 @@
 --   1. Nobody holds rights they should not have.
 --   2. The Front Desk takes exactly what is left on a bill, and the payment's
 --      lines come from the bill, not from the screen.
---   3. Its maker and an admin change a bill; nobody else; what it said before
+--   3. Its maker changes a bill; nobody else; what it said before
 --      is kept; not once paid or cancelled.
 --   4. A discount while preparing, and by the maker after.
 --   5. Part of an outpatient's bill is a deposit: it is taken off what is left,
@@ -134,7 +134,7 @@ begin
   reset role;
   one := pg_temp.bill('T103 edit');
   good := format('select public.edit_bill(%s, ''[{"kind": "dressing", "item": "Hacked", "amount": 1}]'', ''T103 edit'', 0)', one);
-  foreach n in array array[1, 4, 5] loop
+  foreach n in array array[1, 2, 4, 5] loop
     if not pg_temp.refused(n, good) then raise exception 'FAIL 3: person % changed the doctor''s bill', n; end if;
   end loop;
   -- A maker who no longer prepares bills.
@@ -149,7 +149,7 @@ begin
      or not pg_temp.refused(3, format('select public.edit_bill(%s, ''[{"kind": "dressing", "item": "T103 Dressing", "amount": 500}]'', null, -1)', one)) then
     raise exception 'FAIL 3: a wrong change went through';
   end if;
-  -- The maker, then the same again (a second tap), then an admin.
+  -- The maker, then the same again (a second tap).
   perform pg_temp.be(3);
   if public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 5000}, {"kind": "bed", "item": "T103 Bed", "amount": 2000}]', 'T103 edit', 500) <> 'saved'
      or public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 5000}, {"kind": "bed", "item": "T103 Bed", "amount": 2000}]', 'T103 edit', 500) <> 'saved' then
@@ -167,9 +167,9 @@ begin
   if (select discount_by from public.bills where id = one) <> '00000000-0000-0000-0000-000000001033' then
     raise exception 'FAIL 3: who gave the discount is not kept';
   end if;
-  perform pg_temp.be(2);
+  perform pg_temp.be(3);
   if public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 6000}]', 'T103 edit', 0) <> 'saved' then
-    raise exception 'FAIL 3: an admin could not change the bill';
+    raise exception 'FAIL 3: the maker could not change it again';
   end if;
   reset role;
   perform pg_temp.be(1);
@@ -177,7 +177,7 @@ begin
   if public.bill_to_pay(one) <> 6000 then raise exception 'FAIL 3: the changed amount is not what is left'; end if;
   perform public.pay_bill_if_same(one, '[{"label": "x", "amount": 6000}]', 'cash', 6000);
   reset role;
-  perform pg_temp.be(2);
+  perform pg_temp.be(3);
   if public.edit_bill(one, '[{"kind": "dressing", "item": "T103 Dressing", "amount": 1}]', null, 0) <> 'already_paid' then
     raise exception 'FAIL 3: a paid bill was changed';
   end if;
@@ -198,7 +198,7 @@ begin
     raise exception 'FAIL 3: a change is not in the activity log';
   end if;
 end $$;
-\echo 'PASS 3: the maker and an admin change a bill, nobody else; what it said before is kept'
+\echo 'PASS 3: the maker changes a bill, nobody else; what it said before is kept'
 
 
 -- ===== 4. Discounts by whoever prepares the bill; then deposits on it =====

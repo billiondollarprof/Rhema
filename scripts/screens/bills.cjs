@@ -116,12 +116,14 @@ async function desk(browser) {
   await context.close()
 }
 
-// ===== 2. Update bill: the maker and an admin, nobody else =====
+// ===== 2. Update bill: the maker, nobody else, paid in part too =====
 async function edit(browser) {
   for (const [who, bill, may, words] of [
     [DOCTOR, row({ created_by: STAFF_ID }), true, 'the doctor who made it'],
     [DOCTOR, row(), false, 'another doctor'],
-    [{ role: 'admin', admin: true }, row(), true, 'an admin'],
+    [{ role: 'admin', admin: true }, row(), false, 'an admin'],
+    [{ ...DOCTOR, admin: true }, row(), false, 'another doctor with admin access'],
+    [DOCTOR, row({ created_by: STAFF_ID, deposited: 4000 }), true, 'the maker, paid in part'],
     [{ role: 'nurse', roomId: 6, medical: true }, row(), false, 'a nurse'],
     [DESK, row(), false, 'the Front Desk'],
   ]) {
@@ -137,7 +139,7 @@ async function edit(browser) {
     )
     await page.goto(`${HOME}/bills/edit/?b=21`)
     if (may) await button(page, 'Save bill').waitFor()
-    else await page.getByText('Only an admin, or who made the bill, changes it.').waitFor()
+    else await page.getByText('Only the person who prepared this bill can change it.').waitFor()
     await context.close()
   }
   // Paid already: closed for everybody.

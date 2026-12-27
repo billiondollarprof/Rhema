@@ -181,8 +181,8 @@ begin
   if not pg_temp.refused(4, 'select public.pay_bill_if_same((select outp from b102), ''[{"label": "x", "amount": 1}]'', ''cash'', 1)') then
     raise exception 'FAIL 5: a nurse with admin access got past the first check';
   end if;
-  -- The Front Desk opened it at 45,000. Then the admin gave 5,000 off.
-  perform pg_temp.be(2);
+  -- The Front Desk opened it at 45,000. Then the doctor gave 5,000 off.
+  perform pg_temp.be(3);
   perform public.set_bill_discount(one, 5000);
   reset role;
   perform pg_temp.be(1);
@@ -214,7 +214,7 @@ declare
   got text;
 begin
   -- 60,000 billed, 5,000 deposited: the Front Desk opened it at 55,000.
-  perform pg_temp.be(2);
+  perform pg_temp.be(3);
   perform public.set_bill_discount((select second from b102), 2000);
   reset role;
   perform pg_temp.be(1);

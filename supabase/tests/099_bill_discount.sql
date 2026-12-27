@@ -4,8 +4,8 @@
 -- What this proves:
 --   1. Nobody holds rights they should not have (no direct write, the helper
 --      is closed).
---   2. An admin gives a discount; not another doctor, not the Front Desk. (The
---      bill's own maker may since request 365: test 103.)
+--   2. The bill's maker gives a discount; not another doctor, not an admin
+--      (request 372), not the Front Desk.
 --   3. The discount must be above 0 and below the total; negative and equal
 --      are refused. Clearing it (0 or empty) puts the full amount back.
 --   4. The stay's statement, the stay's balance and the debts list all use
@@ -72,7 +72,7 @@ end $$;
 \echo 'PASS 1: nobody holds rights they should not have'
 
 
--- ===== 2. Not another doctor, not the Front Desk =====
+-- ===== 2. Not another doctor, not an admin, not the Front Desk =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000994"}', true);
 set local role authenticated;
 do $$
@@ -80,6 +80,17 @@ begin
   begin
     perform public.set_bill_discount((select stay_bill from b99), 5000);
     raise exception 'FAIL 2: another doctor gave a discount';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+set local role authenticated;
+do $$
+begin
+  begin
+    perform public.set_bill_discount((select stay_bill from b99), 5000);
+    raise exception 'FAIL 2: an admin gave a discount';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -95,11 +106,11 @@ begin
   end;
 end $$;
 reset role;
-\echo 'PASS 2: another doctor and the Front Desk cannot give a discount'
+\echo 'PASS 2: another doctor, an admin and the Front Desk cannot give a discount'
 
 
 -- ===== 3. Above 0, below the total; clearing puts the amount back =====
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 do $$
 declare billid bigint := (select stay_bill from b99);
@@ -120,10 +131,10 @@ begin
   exception when invalid_parameter_value then null;
   end;
   if public.set_bill_discount(billid, 5000) <> 'saved' then
-    raise exception 'FAIL 3: the admin could not give 5000';
+    raise exception 'FAIL 3: the maker could not give 5000';
   end if;
   if (select discount from public.bills where id = billid) <> 5000
-     or (select discount_by from public.bills where id = billid) <> '00000000-0000-0000-0000-000000000993' then
+     or (select discount_by from public.bills where id = billid) <> '00000000-0000-0000-0000-000000000991' then
     raise exception 'FAIL 3: the discount or who gave it is not saved';
   end if;
   if (select sum(amount) from public.bill_lines where bill_id = billid) <> 80000 then
@@ -161,7 +172,7 @@ begin
 end $$;
 
 -- Clearing it, with 0, puts the full amount back; so does an empty one.
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 select public.set_bill_discount((select stay_bill from b99), 0);
 reset role;
@@ -174,7 +185,7 @@ begin
   end if;
 end $$;
 reset role;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 select public.set_bill_discount((select stay_bill from b99), 5000);
 select public.set_bill_discount((select stay_bill from b99), null);
@@ -190,7 +201,7 @@ reset role;
 
 
 -- ===== 5. A paid bill cannot be changed; the change is logged =====
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 select public.set_bill_discount((select out_bill from b99), 1000);
 reset role;
@@ -198,7 +209,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select public.pay_bill((select out_bill from b99), '[{"label": "After the discount", "amount": 5000}]', 'cash');
 reset role;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 do $$
 begin
@@ -214,7 +225,7 @@ do $$
 begin
   if not exists (select 1 from public.activity_log
                  where table_name = 'bills' and record_id = (select out_bill from b99)::text
-                   and actor_id = '00000000-0000-0000-0000-000000000993') then
+                   and actor_id = '00000000-0000-0000-0000-000000000991') then
     raise exception 'FAIL 5: the discount is not in the activity log';
   end if;
 end $$;
@@ -231,7 +242,7 @@ select public.add_bill((select id from public.patients where full_name = 'T99 De
 reset role;
 -- Older than a day, so it counts as owed.
 update public.bills set created_at = now() - interval '3 days' where note = 'T99 debt';
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 select public.set_bill_discount((select id from public.bills where note = 'T99 debt'), 2000);
 do $$
@@ -244,7 +255,7 @@ end $$;
 reset role;
 reset role;
 -- The stay's bill in the opened debt shows 75,000 once 5,000 is taken off it.
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000991"}', true);
 set local role authenticated;
 select public.set_bill_discount((select stay_bill from b99), 5000);
 reset role;

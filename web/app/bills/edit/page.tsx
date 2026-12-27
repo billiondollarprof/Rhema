@@ -1,8 +1,8 @@
 /*
  * app/bills/edit/page.tsx: Update bill, for one bill not paid yet (?b=12).
  *
- * Why: request 365 (Anthony, 2026-12-23): only an admin, or the person who
- * made a bill, changes it, and only before it is paid.
+ * Why: requests 365 and 372 (Anthony, 2026-12-27): only the person who
+ * prepared a bill changes it, and only before it is fully paid.
  *
  * Never: open for anybody else. The database checks again when it is saved.
  */
@@ -48,8 +48,8 @@ function EditBillScreen() {
   else if (bill !== 'loading') {
     if (bill.status === 'paid') stop = 'This bill is already paid, so it cannot be changed.'
     else if (bill.status === 'voided') stop = 'This bill was cancelled.'
-    else if (!staff.can_admin && !(bill.created_by === staff.id && setsPrices(staff)))
-      stop = 'Only an admin, or who made the bill, changes it.'
+    else if (!(bill.created_by === staff.id && setsPrices(staff)))
+      stop = 'Only the person who prepared this bill can change it.'
   }
 
   return (

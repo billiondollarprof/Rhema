@@ -13,7 +13,7 @@
  *
  * The amounts on a bill belong to whoever made it (request 365, 2026-12-23,
  * instead of 239): the Front Desk takes what is left to pay, or part of it as
- * a deposit. Only its maker or an admin changes it, before it is paid.
+ * a deposit. Only its maker changes it (372), before it is fully paid.
  *
  * Never: let the Front Desk decide an amount. The database checks too.
  */
@@ -106,7 +106,7 @@ export type Bill = {
   status: 'awaiting_payment' | 'paid' | 'voided'
   created_at: string
   created_by: string
-  // Taken off by its maker or an admin (requests 356, 365). 0 when none.
+  // Taken off by its maker (requests 356, 365, 372). 0 when none.
   discount: number
   // Deposits taken on this bill so far (request 365). A stay's deposits are
   // in the stay's balance instead.
@@ -272,7 +272,7 @@ export async function voidBill(
   return null
 }
 
-// Its maker or an admin takes an amount off a bill waiting for payment; 0
+// Its maker, nobody else (372), takes an amount off a bill waiting for payment; 0
 // clears it. Answers null when it saved, or the words to show (356, 365).
 export async function setDiscount(
   client: SupabaseClient,
@@ -280,7 +280,7 @@ export async function setDiscount(
   amount: number,
 ): Promise<string | null> {
   const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount })
-  if (error?.code === '42501') return 'Only an admin, or who made the bill, gives a discount.'
+  if (error?.code === '42501') return 'Only the person who prepared this bill can give a discount.'
   if (error?.code === '22023') return 'The discount must be less than the total.'
   if (data === 'already_paid') return 'This bill is already paid, so its discount cannot change.'
   if (data === 'voided') return 'This bill was cancelled.'
@@ -346,7 +346,7 @@ export async function editBill(
   if (data === 'already_paid') return 'This bill is already paid, so it cannot be changed.'
   if (data === 'voided') return 'This bill was cancelled.'
   if (data === 'below_deposit') return BELOW_DEPOSIT
-  if (error?.code === '42501') return 'Only an admin, or who made the bill, changes it.'
+  if (error?.code === '42501') return 'Only the person who prepared this bill can change it.'
   if (error?.code === '22023') return 'Each line needs a name and an amount, like 5,000.'
   return 'The bill could not be saved. Check the internet and try again.'
 }
