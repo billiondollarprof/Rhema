@@ -2723,3 +2723,9 @@ he said yes the next morning, and test 112 now finds this before a push.
 ## 357 step 1, "Go ahead" (2026-12-28)
 
 He said "Go ahead" to the setup changes. Built in stellaxafe-pharmacy: the code alone first, used once, 3 wrong codes wait 30 minutes, carry on from any phone, admin access separate from the role, remove anybody or yourself with a PIN, and the name amaraMED. It waits for his yes on the SQL. Nothing is deployed: the new Supabase account and the Cloudflare key come first.
+
+## 357, setting amaraMED up online (2026-12-28)
+
+He asked when a Supabase was made for amaraMED, and which one is used, because he gave no access. Checked the same day: none was made. Everything ran on a throwaway copy on the agent's computer. His words: "I'm supposed to use my own personal Cloudflare account", not the hospital's; "set it up so that we would finish all this"; "the lab is the same thing that we have on the complete hospital operation system. The pharmacy is like a little bit different and upgraded".
+
+Read as: start the online setup now, on StellaXafe's own Cloudflare and a new Supabase account (testing and live). The laboratory in amaraMED is copied from Rhema's. The pharmacy is the upgraded one, and the full hospital edition gets that pharmacy too. Said back to him; correct this if he says otherwise. His yes on the setup SQL is still not given.
