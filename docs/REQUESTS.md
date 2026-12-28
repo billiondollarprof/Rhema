@@ -2737,3 +2737,9 @@ His words on access (2026-12-28): "I'll prefer to give you one access from my pr
 "How I did it in Amara Guest is once, and that one key was used for both testing and live" (2026-12-28). So one Supabase key in GitHub serves both amaraMED projects.
 
 The key lasts 30 days, to about 27 January 2027 (2026-12-28): "maybe when you want to do a job, you now remind me that, oh, this has expired. Then I will now generate a scoped one". A reminder is set for 25 January.
+
+## 357, how amaraMED sends sign in emails for now, and the red check (2026-12-29)
+
+On sign in: use Supabase's own link for now, as Amara Guest does. "For now, we'll be using it first to log in. I'm thinking of having a separate domain for Amaramed eventually. So the linking it to [StellaXafe] for now becomes temporary. So later, at our first client, would make it a separate platform of its own, a separate domain name, so that the email address that we assign to send messages to our users will be unique and not ambiguous." He wants an admin account for himself, by setup code and link, or made for him.
+
+On the red check: "How do we fix that so it doesn't happen again?" Built the same day: the job lets in only its own computer while it checks. It needs one more permission on the Cloudflare key.
