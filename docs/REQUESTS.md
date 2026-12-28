@@ -2731,3 +2731,7 @@ He asked when a Supabase was made for amaraMED, and which one is used, because h
 Read as: start the online setup now, on StellaXafe's own Cloudflare and a new Supabase account (testing and live). The laboratory in amaraMED is copied from Rhema's. The pharmacy is the upgraded one, and the full hospital edition gets that pharmacy too. Said back to him; correct this if he says otherwise. Later the same day: "Yes, I approve on that" (both SQL files, with dropping `start_place`). He makes the Supabase account, adds the keys to GitHub, then Cloudflare.
 
 "Yes that's okay" (2026-12-28): GitHub may make amaraMED's shared secret and save it in the vault of its testing and live databases.
+
+His words on access (2026-12-28): "I'll prefer to give you one access from my profile... now that we are still building the project, I want to give you enough access so that I'll have little to nothing doing by hand", and a limited token once the platform is finished. Agreed. The token goes into GitHub, because this environment's Supabase slot already holds the Amara Guest key. Writes to the database are still shown to him first.
+
+"How I did it in Amara Guest is once, and that one key was used for both testing and live" (2026-12-28). So one Supabase key in GitHub serves both amaraMED projects.
