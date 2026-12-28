@@ -20,7 +20,7 @@ read it whole.
 - **Live earlier on 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
 - **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
 - **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. Live.
-- **Next job:** 357, amaraMED: the setup changes are built (28 Dec) and wait for his yes on the SQL; then the pharmacy shop. He also wants it set up online now (28 Dec): a new Supabase account and StellaXafe's own Cloudflare, never the hospital's. Neither exists for amaraMED yet. (The patient details lock, 358, goes into amaraMED with its patients part.)
+- **Next job:** 357, amaraMED: the setup changes are built (28 Dec) and he approved the SQL (28 Dec); then the pharmacy shop. He also wants it set up online now (28 Dec): a new Supabase account and StellaXafe's own Cloudflare, never the hospital's. Neither exists for amaraMED yet. (The patient details lock, 358, goes into amaraMED with its patients part.)
 
 ## ANTHONY'S OPEN REQUESTS
 
@@ -30,7 +30,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
+- 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He approved its SQL on 28 Dec.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)
