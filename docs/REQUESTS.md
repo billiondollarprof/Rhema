@@ -2743,3 +2743,9 @@ The key lasts 30 days, to about 27 January 2027 (2026-12-28): "maybe when you wa
 On sign in: use Supabase's own link for now, as Amara Guest does. "For now, we'll be using it first to log in. I'm thinking of having a separate domain for Amaramed eventually. So the linking it to [StellaXafe] for now becomes temporary. So later, at our first client, would make it a separate platform of its own, a separate domain name, so that the email address that we assign to send messages to our users will be unique and not ambiguous." He wants an admin account for himself, by setup code and link, or made for him.
 
 On the red check: "How do we fix that so it doesn't happen again?" Built the same day: the job lets in only its own computer while it checks. It needs one more permission on the Cloudflare key.
+
+## 357, amaraMED's sign in page: the link, and moving pictures (2026-12-29)
+
+"It keeps asking me to enter my email... I did not actually click the link because I don't want it to open a different browser. So what I did is to copy the link from my inbox and then paste it". Found in Supabase's log: each link was opened twice, and a link works once. The page now says so.
+
+"We are going to do different hospital images for the background of this sign-in page, because in RHEMA we had the background images that are animated now, floating and all of that stuff, zooming in and out. Here we don't." Next after the sign in works. Rhema's pictures were his own (two collages); amaraMED needs its own.
