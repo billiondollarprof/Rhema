@@ -2719,3 +2719,7 @@ detail and Add name are not edits. Known limit: a detail filled in later shows
 on the log's Registered line, because only edits are kept. The 21:00 go-live
 of 27 December was missed: the security check wanted a rule on the new table;
 he said yes the next morning, and test 112 now finds this before a push.
+
+## 357 step 1, "Go ahead" (2026-12-28)
+
+He said "Go ahead" to the setup changes. Built in stellaxafe-pharmacy: the code alone first, used once, 3 wrong codes wait 30 minutes, carry on from any phone, admin access separate from the role, remove anybody or yourself with a PIN, and the name amaraMED. It waits for his yes on the SQL. Nothing is deployed: the new Supabase account and the Cloudflare key come first.
