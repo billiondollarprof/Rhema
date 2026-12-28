@@ -2735,3 +2735,5 @@ Read as: start the online setup now, on StellaXafe's own Cloudflare and a new Su
 His words on access (2026-12-28): "I'll prefer to give you one access from my profile... now that we are still building the project, I want to give you enough access so that I'll have little to nothing doing by hand", and a limited token once the platform is finished. Agreed. The token goes into GitHub, because this environment's Supabase slot already holds the Amara Guest key. Writes to the database are still shown to him first.
 
 "How I did it in Amara Guest is once, and that one key was used for both testing and live" (2026-12-28). So one Supabase key in GitHub serves both amaraMED projects.
+
+The key lasts 30 days, to about 27 January 2027 (2026-12-28): "maybe when you want to do a job, you now remind me that, oh, this has expired. Then I will now generate a scoped one". A reminder is set for 25 January.

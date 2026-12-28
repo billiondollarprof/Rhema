@@ -132,6 +132,17 @@ Never: put a key, a secret or a client secret in this file.
   close on Rhema (migration 20261028130000).
 - Do not connect GitHub here: our own GitHub jobs apply the SQL.
 
+### Generate token, seen 2026-12-28 on an iPad, Chrome
+
+- Address: supabase.com/dashboard/account/tokens. "Generate token" is a panel in
+  two steps, "Configure" then "Review access" (green button, bottom right).
+- Name; Expires in (30 days); Resource access: Project (recommended) or
+  Organization (all its projects), then a box to pick the organisation;
+  Permissions: a drop down of presets, for example "Preset · Full access".
+  "Create legacy token" is a link for a key to the whole account; not needed.
+- amaraMED: Organization, amaraMED, Full access, 30 days, while we build. One key
+  for testing and live.
+
 ## Meta Business (business.facebook.com), seen 2026-12-15 on an iPad, Chrome
 
 - Settings, business portfolio "StellaXafe Technologies Limited". Left
