@@ -119,6 +119,19 @@ Never: put a key, a secret or a client secret in this file.
   drop down that starts on hCaptcha; pick Turnstile) and "Captcha secret"
   (a box with Reveal). Then Cancel and Save changes.
 
+### New project, seen 2026-12-28 on an iPad, Chrome (amaraMED account)
+
+- The form, top to bottom: Organization, GitHub (optional, "Connect GitHub"),
+  Project name, Database password (with Copy, and "Generate a password" under
+  it), Region (opens on "Europe"), Data access.
+- Data access has three ticks: "Enable Data API" (already on), "Grant API
+  access to new tables automatically" and "Enable RLS on new tables
+  automatically" (both off).
+- For our apps: only the first is ticked. Our SQL gives each table its rights
+  and RLS itself. The third makes a function, `rls_auto_enable`, which we had to
+  close on Rhema (migration 20261028130000).
+- Do not connect GitHub here: our own GitHub jobs apply the SQL.
+
 ## Meta Business (business.facebook.com), seen 2026-12-15 on an iPad, Chrome
 
 - Settings, business portfolio "StellaXafe Technologies Limited". Left
