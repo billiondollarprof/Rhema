@@ -74,6 +74,26 @@ Never: put a key, a secret or a client secret in this file.
   account has to be added under the account resources (account policy) or
   the token cannot reach it (Anthony, 2026-11-26).
 
+### New API token, seen 2026-12-28 on an iPad, Chrome
+
+- Settings now opens as a floating window. Left side: **User settings**, then
+  **API credentials**, then **API tokens**. **Account settings** is lower down.
+- The form: **Token name**, then **Policies**. An account policy has
+  **Include** and the account's name, then a search box with **Bulk Select**
+  beside it, then the permissions as rows of tick boxes under headings
+  (Developer Platform and so on). No template was seen on this screen.
+- The **Workers** row has Metadata Read, Content Read, Edit and **Admin**.
+  Edit only updates a Worker that already exists. Making a new Worker needs
+  **Admin** (Cloudflare's guide, read 2026-12-28).
+- Other rows seen: Containers, Workers Agents Configuration, Workers Builds
+  Configuration, **Workers KV Storage**, Workers Observability, each with
+  Read and Edit.
+- An address on a domain also needs **Workers Routes** (edit) for that domain
+  (Cloudflare's guide). Where it sits on this form: not seen yet.
+- What went wrong: the steps were given from the guide, which spoke of an
+  "Edit Cloudflare Workers" template and left out storage. Ask for the screen
+  first.
+
 ### Turnstile, seen 2026-12-06 on an iPad, Safari
 
 - Reached from the left icon menu (icons only, no words). The page is
