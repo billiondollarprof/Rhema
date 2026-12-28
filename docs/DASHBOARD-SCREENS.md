@@ -88,8 +88,23 @@ Never: put a key, a secret or a client secret in this file.
 - Other rows seen: Containers, Workers Agents Configuration, Workers Builds
   Configuration, **Workers KV Storage**, Workers Observability, each with
   Read and Edit.
-- An address on a domain also needs **Workers Routes** (edit) for that domain
-  (Cloudflare's guide). Where it sits on this form: not seen yet.
+- An address on a domain needs **Workers Routes** (edit) and **DNS** (edit).
+  They are not in the account policy: tap **Add new policy**, then **Add new
+  Zone policy**, choose the domain, then search for each.
+- Below: **Token expiration** (No expiration, 7 days, 30 days, 90 days, 1
+  year, Custom), Client IP address filtering (leave empty), then **Continue to
+  summary**. The summary lists every permission, so check it there.
+- What worked for a new app: Workers Admin, Workers KV Storage Edit, Workers
+  R2 Storage Edit, Account Settings Read, and for the domain Workers Routes
+  Edit and DNS Edit. It put amaraMED Testing online the first time.
+
+### Bot protection turns GitHub's computers away, 2026-12-29
+
+- GitHub's check of an address on stellaxafe.com gets 403, on the demos and on
+  amaraMED. People and browsers pass.
+- Likely Bot Fight Mode, not confirmed: our key cannot read that setting.
+  Cloudflare's guide says the free plan's Bot Fight Mode cannot be skipped by a
+  rule. It is only on or off, for the whole domain.
 - What went wrong: the steps were given from the guide, which spoke of an
   "Edit Cloudflare Workers" template and left out storage. Ask for the screen
   first.
