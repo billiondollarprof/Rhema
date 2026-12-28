@@ -37,6 +37,7 @@ import LabCard from '@/components/work/LabCard'
 import BillsCard from '@/components/work/BillsCard'
 import StayCard from './StayCard'
 import MessagesCard from './MessagesCard'
+import DetailsLog from './DetailsLog'
 import { canDischarge, loadStay, type Stay } from '@/lib/stay/stay'
 import { loadStatement, type Statement } from '@/lib/bills/bills'
 import PharmacyCard from '@/components/work/PharmacyCard'
@@ -298,6 +299,11 @@ export default function PatientDetail({
       {/* Reminders and check-ins: on or stopped, and Stop or Start for the
           Front Desk and the admin (request 317). */}
       <MessagesCard client={client} patientId={patient.id} />
+
+      {/* What they were registered with, and each edit since (request 373). */}
+      {canRegister || staff?.can_admin ? (
+        <DetailsLog client={client} patientId={patient.id} />
+      ) : null}
 
       {/* ===== Today: where the patient has been ===== */}
       {patient.today.length ? (

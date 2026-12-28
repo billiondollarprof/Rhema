@@ -31,7 +31,7 @@ it goes live without asking again. This skill is that rule as steps.
 2a. **Before going live, not for a push to testing: every check on every
    screen, once** (CLAUDE.md section 5). `scripts/screens/serve.sh`, then
    layout, contrast, visible and align in 4 parts each (`SHARD=1/4` to
-   `4/4`), `window-fit-audit.cjs`, `todaybill.cjs`, `bigscreens.cjs`, `printbill.cjs`, `discount.cjs`, `bills.cjs`, `orderprices.cjs`,
+   `4/4`), `window-fit-audit.cjs`, `todaybill.cjs`, `bigscreens.cjs`, `printbill.cjs`, `discount.cjs`, `bills.cjs`, `twoedits.cjs`, `orderprices.cjs`,
    `twodesks.cjs`, `twoorders.cjs`, `freshness.cjs`, `filled.cjs`, `payroles.cjs`,
    `csp-check.cjs` (after `headers-finish.mjs`, skill `screens`), and the
    click-through in 39 parts, 4 at a time. A red one: stop, as in step 4.
@@ -110,3 +110,5 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   midnight and 1 am in Nigeria, because they asked for `current_date` (the
   database's clock, UTC). They now use the date in Lagos, as the app does. A new
   test never uses `current_date`.
+- 2026-12-27: `twoedits.cjs` added to step 2a (the 2 edits of a patient's name,
+  request 373).

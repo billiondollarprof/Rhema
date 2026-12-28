@@ -116,8 +116,14 @@ export type Bill = {
   patient: { full_name: string; patient_number: string } | null
   maker: { full_name: string } | null
   lines: BillLine[]
-  // Each time it was changed, the newest first.
-  edits: { edited_at: string; editor: { full_name: string } | null }[]
+  // Each time it was changed, the newest first, with what it said before.
+  edits: {
+    id: number
+    edited_at: string
+    editor: { full_name: string } | null
+    lines_before: { amount: number }[]
+    discount_before: number
+  }[]
 }
 
 const COLUMNS =
@@ -125,7 +131,7 @@ const COLUMNS =
   'patient:patients(full_name, patient_number), ' +
   'maker:staff!bills_created_by_fkey(full_name), ' +
   'lines:bill_lines(id, kind, item, amount), ' +
-  'edits:bill_edits(edited_at, editor:staff!bill_edits_edited_by_fkey(full_name))'
+  'edits:bill_edits(id, edited_at, lines_before, discount_before, editor:staff!bill_edits_edited_by_fkey(full_name))'
 
 // Numbers as numbers, the lines in their order, the newest change first.
 function tidy(bill: Bill): Bill {
@@ -136,7 +142,7 @@ function tidy(bill: Bill): Bill {
     lines: [...bill.lines]
       .sort((a, b) => a.id - b.id)
       .map((line) => ({ ...line, amount: Number(line.amount) })),
-    edits: [...(bill.edits ?? [])].sort((a, b) => b.edited_at.localeCompare(a.edited_at)),
+    edits: [...(bill.edits ?? [])].sort((a, b) => b.id - a.id),
   }
 }
 
@@ -273,13 +279,17 @@ export async function voidBill(
 }
 
 // Its maker or an admin takes an amount off a bill waiting for payment; 0
-// clears it. Answers null when it saved, or the words to show (356, 365).
+// clears it. With the person's PIN (372). Answers null when it saved, 'locked'
+// or the words to show (356, 365).
 export async function setDiscount(
   client: SupabaseClient,
   billId: number,
   amount: number,
-): Promise<string | null> {
-  const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount })
+  pin: string,
+): Promise<PinResult> {
+  const { data, error } = await client.rpc('set_bill_discount', { bill: billId, amount, pin })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (error?.code === '42501') return 'Only an admin, or who made the bill, gives a discount.'
   if (error?.code === '22023') return 'The discount must be less than the total.'
   if (data === 'already_paid') return 'This bill is already paid, so its discount cannot change.'
@@ -322,6 +332,7 @@ export async function takeDeposit(
   return 'The deposit could not be saved. Check the internet and try again.'
 }
 
+// Its maker or an admin changes a bill not paid yet, with their PIN (372).
 export async function editBill(
   client: SupabaseClient,
   // The bill as the form was opened with it. Changed since: not saved.
@@ -329,7 +340,8 @@ export async function editBill(
   lines: { kind: BillKind; item: string; amount: number }[],
   note: string,
   discount: number,
-): Promise<string | null> {
+  pin: string,
+): Promise<PinResult> {
   const { data, error } = await client.rpc('edit_bill_if_same', {
     bill: bill.id,
     lines,
@@ -337,7 +349,10 @@ export async function editBill(
     discount,
     discount_seen: bill.discount,
     changes_seen: bill.edits.length,
+    pin,
   })
+  const refused = pinRefusal(data)
+  if (refused) return refused
   if (data === 'saved') return null
   if (data === 'changed')
     return 'Somebody else changed this bill. Go back to the patient and open it again.'

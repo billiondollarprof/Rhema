@@ -3,7 +3,7 @@
  * person may do on it.
  *
  *   Front Desk, Admin role   Take payment, Take deposit
- *   whoever made it, admin   Edit bill, and its discount, until it is paid
+ *   whoever made it, admin   Update bill, and its discount, until it is paid
  *   whoever made it          Cancel bill
  *   everybody                Print bill
  *
@@ -25,6 +25,7 @@ import CancelBill from './CancelBill'
 import DiscountBox from './DiscountBox'
 import PrintBill, { type StayPaper } from '@/components/bills/PrintBill'
 import StayPill from '@/components/stay/StayPill'
+import { billHistory } from '@/lib/bills/history'
 import { waitedSince } from '@/lib/patients/age'
 import { naira, type PaymentMode } from '@/lib/lab/lab'
 import {
@@ -188,7 +189,7 @@ export default function BillEntry({
     return all
   }
 
-  const editor = bill.edits[0]
+  const history = billHistory(bill)
   return (
     <div className={styles.entry}>
       <div className={styles.entryTop}>
@@ -225,14 +226,19 @@ export default function BillEntry({
               )}
             </small>
           ) : null}
-          <small>
-            By {bill.maker?.full_name ?? 'staff'} · {waitedSince(bill.created_at)} ago
-          </small>
-          {editor ? (
-            <small>
-              Changed by {editor.editor?.full_name ?? 'staff'} · {waitedSince(editor.edited_at)} ago
+          {/* Who prepared it, then who changed it, each with their amount (372). */}
+          {history.map((step, index) => (
+            <small key={index}>
+              <span>{history.length > 1 ? step.words : 'By'}</span> {step.name}
+              {history.length > 1 ? (
+                <>
+                  {' · '}
+                  <span>{naira(step.amount)}</span>
+                </>
+              ) : null}{' '}
+              · {waitedSince(step.at)} ago
             </small>
-          ) : null}
+          ))}
           {bill.note ? <small className={styles.note}>Note: {bill.note}</small> : null}
         </div>
       </div>
@@ -275,7 +281,7 @@ export default function BillEntry({
         />
         {open && canChange ? (
           <Link className={styles.button} href={`/bills/edit/?b=${bill.id}`}>
-            Edit bill
+            Update bill
           </Link>
         ) : null}
         {open && mine && !asking ? (

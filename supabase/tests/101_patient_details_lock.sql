@@ -1,13 +1,14 @@
 -- =============================================================================
 -- 101_patient_details_lock.sql: tests for the lock on a patient's name, date
--- of birth and phone, and for the patient's other numbers (request 358).
+-- of birth and phone, and for the patient's other numbers (request 358). Since
+-- request 373 the name and date of birth are not on the clock any more (they
+-- have 2 edits, test 111); only the phone number is.
 --
 -- What this is: proves
 --   1. within the hour the Front Desk corrects all three;
---   2. after the hour none of the three changes, and the rest still does;
+--   2. after the hour the phone number does not change, and the rest does;
 --   3. the hour cannot be stretched from the app;
---   4. an empty date of birth is filled in, corrected for an hour, then locked;
---   5. a named baby's name has an hour from the naming;
+--   (4 and 5 moved to test 111;)
 --   6. only the Front Desk adds a number, and nobody writes the table directly;
 --   7. adding, making main, and a second tap;
 --   8. a stopped patient stays stopped, and old numbers still find them;
@@ -70,10 +71,6 @@ end $$;
 
 -- ===== 2. After the hour =====
 do $$ begin
-  if not pg_temp.refused($q$update public.patients set full_name = 'X Y' where full_name = 'T101 Old'$q$) then
-    raise exception 'FAIL 2: the name changed after the hour'; end if;
-  if not pg_temp.refused($q$update public.patients set date_of_birth = '1980-01-01' where full_name = 'T101 Old'$q$) then
-    raise exception 'FAIL 2: the date of birth changed after the hour'; end if;
   if not pg_temp.refused($q$update public.patients set phone = '08031010099' where full_name = 'T101 Old'$q$) then
     raise exception 'FAIL 2: the phone changed after the hour'; end if;
   if not pg_temp.refused($q$update public.patients set phone = null where full_name = 'T101 Old'$q$) then
@@ -85,7 +82,7 @@ do $$ begin
   if (select address from public.patients where full_name = 'T101 Old') is distinct from '1 Made Up Road' then
     raise exception 'FAIL 2: the address can no longer be edited'; end if;
 end $$;
-\echo 'PASS 2: after the hour the three are locked, and the rest is edited as before'
+\echo 'PASS 2: after the hour the phone is locked, and the rest is edited as before'
 
 -- ===== 3. The hour cannot be stretched =====
 insert into public.patients (full_name, date_of_birth, sex, created_by, created_at, name_saved_at, birth_saved_at)
@@ -101,40 +98,6 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 \echo 'PASS 3: the app cannot stretch the hour'
-
--- ===== 4. An empty date of birth =====
-update public.patients set date_of_birth = '1970-01-01', sex = 'male' where full_name = 'T101 Paper';
-update public.patients set date_of_birth = '1970-01-02' where full_name = 'T101 Paper';
-do $$ begin
-  if (select date_of_birth from public.patients where full_name = 'T101 Paper') is distinct from '1970-01-02'::date then
-    raise exception 'FAIL 4: the date of birth filled in late could not be corrected'; end if;
-  if not pg_temp.refused($q$update public.patients set full_name = 'X Y' where full_name = 'T101 Paper'$q$) then
-    raise exception 'FAIL 4: filling in the date of birth opened the name'; end if;
-end $$;
-reset role;
-update public.patients set birth_saved_at = now() - interval '61 minutes' where full_name = 'T101 Paper';
-set local role authenticated;
-do $$ begin
-  if not pg_temp.refused($q$update public.patients set date_of_birth = '1970-01-03' where full_name = 'T101 Paper'$q$) then
-    raise exception 'FAIL 4: the late date of birth was never locked'; end if;
-end $$;
-\echo 'PASS 4: an empty date of birth is filled in, corrected for an hour, then locked'
-
--- ===== 5. A named baby =====
-do $$ begin
-  if not pg_temp.refused($q$update public.patients set full_name = 'X Y' where full_name = 'Baby of T101 Old'$q$) then
-    raise exception 'FAIL 5: the baby was renamed on the form, not with Add name'; end if;
-end $$;
-reset role;
--- As Add name does it: the system's own function, not the signed in person.
-update public.patients set full_name = 'T101 Chidi' where full_name = 'Baby of T101 Old';
-set local role authenticated;
-update public.patients set full_name = 'T101 Chidinma' where full_name = 'T101 Chidi';
-do $$ begin
-  if pg_temp.pid('T101 Chidinma') is null then
-    raise exception 'FAIL 5: a baby name typed wrong could not be corrected'; end if;
-end $$;
-\echo 'PASS 5: a baby name has its own hour from the naming'
 
 -- ===== 6. Who may add a number =====
 do $$ begin

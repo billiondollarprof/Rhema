@@ -65,3 +65,6 @@ the shim.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-27: a table with RLS and no policy turned the testing security check
+  red. A closed table gets `no_direct_use` (using false). Test 112 now finds a
+  table without a rule on the local database.

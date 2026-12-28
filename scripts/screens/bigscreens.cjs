@@ -138,6 +138,30 @@ const SIZES = [
     moved.y < low.y - 20 && Math.abs(back.y - low.y) <= 3,
     `near the bottom too (${Math.round(low.y)}, open ${Math.round(moved.y)}, ${Math.round(back.y)})`,
   )
+  await desk.close()
+
+  // ===== 5. A phone on its side: the whole menu shows, Refresh too (request 371) =====
+  for (const [width, height] of [
+    [844, 390],
+    [780, 360],
+  ]) {
+    const side = await browser.newContext({ viewport: { width, height } })
+    // The admin's menu is the longest.
+    await signIn(side, { role: 'admin', admin: true })
+    const home = await side.newPage()
+    await mockSupabase(home, {})
+    await home.goto(`${APP}/`)
+    const refresh = home.getByRole('navigation').getByRole('button', { name: 'Refresh' })
+    await refresh.waitFor()
+    const button = await refresh.boundingBox()
+    const items = await home.getByRole('navigation').getByRole('link').all()
+    const last = await items.at(-1).boundingBox()
+    check(
+      button.y + button.height <= height && last.y + last.height <= button.y && last.height >= 44,
+      `${width} x ${height}: the menu and Refresh are whole (ends at ${Math.round(button.y + button.height)})`,
+    )
+    await side.close()
+  }
   await browser.close()
   console.log(bad ? `${bad} WRONG` : 'ALL RIGHT')
   process.exit(bad ? 1 : 0)

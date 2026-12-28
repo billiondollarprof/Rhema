@@ -1,13 +1,14 @@
 /*
- * lib/patients/lock.ts: which of a patient's details can still be corrected,
- * and the patient's phone numbers.
+ * lib/patients/lock.ts: which of a patient's details can still be changed on
+ * Edit patient, and the patient's phone numbers.
  *
- * Why: Anthony, 2026-12-22 (request 358): the name, date of birth and phone
- * number can be corrected for 1 hour after registering, then never again. A
- * new phone number is added beside the old one and may become the main one,
- * the one messages go to.
+ * Why: Anthony, 2026-12-27 (request 373): the name, date of birth and sex can
+ * be edited 2 times after registering, then never again (lib/patients/
+ * edits.ts counts them). The phone number can be corrected for 1 hour, then a
+ * new one is added beside it and may become the main one, the one messages go
+ * to (request 358, 2026-12-22).
  *
- * The database holds the lock (migration patient_details_lock). What is here
+ * The database holds both limits. What is here
  * only decides what the form shows, so nobody types into a box that will be
  * refused.
  *
@@ -17,47 +18,43 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 const HOUR = 60 * 60 * 1000
 
-// ===== 1. What can still be corrected =====
-export type DetailTimes = {
-  created_at: string
-  name_saved_at?: string | null
-  birth_saved_at?: string | null
-}
-
-// Until when each detail is open. Null: locked. 'empty': never filled in, so
-// it can be filled in now.
+// ===== 1. What can still be changed =====
+// The phone number. A time: open until then. Null: locked. 'empty': never
+// filled in, so it can be filled in now.
 export type OpenUntil = Date | 'empty' | null
-export type DetailLock = { name: OpenUntil; birth: OpenUntil; phone: OpenUntil }
 
-function until(from: string, now: number): Date | null {
-  const end = new Date(from).getTime() + HOUR
-  return end > now ? new Date(end) : null
+// True: there is a box for it. `left` is how many of the 2 edits remain.
+export type DetailLock = {
+  name: boolean
+  birth: boolean
+  sex: boolean
+  phone: OpenUntil
+  left: number
+  // A baby born here and not named yet: the name comes from Add name.
+  baby: boolean
 }
 
 export function detailLock(
-  patient: { date_of_birth: string | null; phone: string | null },
-  times: DetailTimes,
+  patient: {
+    date_of_birth: string | null
+    sex: string | null
+    phone: string | null
+    created_at: string
+  },
+  left: number,
+  baby = false,
   now = Date.now(),
 ): DetailLock {
+  const hourEnds = new Date(patient.created_at).getTime() + HOUR
   return {
-    name: until(times.name_saved_at ?? times.created_at, now),
-    birth: patient.date_of_birth ? until(times.birth_saved_at ?? times.created_at, now) : 'empty',
-    phone: patient.phone ? until(times.created_at, now) : 'empty',
+    name: left > 0 && !baby,
+    // A detail that is still empty can always be filled in: it is not an edit.
+    birth: left > 0 || !patient.date_of_birth,
+    sex: left > 0 || !patient.sex,
+    phone: patient.phone ? (hourEnds > now ? new Date(hourEnds) : null) : 'empty',
+    left,
+    baby,
   }
-}
-
-// The times the database keeps for the lock. When they cannot be read, the
-// time of registering is used, and the database still has the last word.
-export async function loadDetailTimes(
-  client: SupabaseClient,
-  patient: { id: number; created_at: string },
-): Promise<DetailTimes> {
-  const { data } = await client
-    .from('patients')
-    .select('created_at, name_saved_at, birth_saved_at')
-    .eq('id', patient.id)
-    .maybeSingle()
-  return (data as DetailTimes | null) ?? { created_at: patient.created_at }
 }
 
 // ===== 2. The patient's phone numbers =====

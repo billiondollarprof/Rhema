@@ -80,7 +80,7 @@ end $$;
 do $$
 begin
   if has_function_privilege('authenticated', 'private.below_deposits(bigint, numeric)', 'EXECUTE')
-     or has_function_privilege('anon', 'public.edit_bill_if_same(bigint, jsonb, text, numeric, numeric, integer)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.edit_bill_if_same(bigint, jsonb, text, numeric, numeric, integer, text)', 'EXECUTE')
      or has_function_privilege('anon', 'private.edit_bill_if_same(bigint, jsonb, text, numeric, numeric, integer)', 'EXECUTE') then
     raise exception 'FAIL 1: a function is open to the wrong people';
   end if;
@@ -113,7 +113,7 @@ begin
   reset role;
   update public.payments set received_at = now() - interval '60 hours' where patient_id = pg_temp.pat('T104 Stale');
   perform pg_temp.be(3);
-  if public.set_bill_discount(one, 2000) <> 'saved' then raise exception 'FAIL 2: the discount was not saved'; end if;
+  if private.set_bill_discount(one, 2000) <> 'saved' then raise exception 'FAIL 2: the discount was not saved'; end if;
   reset role;
   if (select status from public.bills where id = one) <> 'paid'
      or (select status::text || (payment_id is not null) from public.prescriptions where id = rx) <> 'awaiting_dispensetrue'
@@ -151,13 +151,13 @@ begin
   if public.take_bill_deposit(one, 6000, 'cash') <> 'taken' then raise exception 'FAIL 3: the deposit was not taken'; end if;
   reset role;
   perform pg_temp.be(3);
-  if public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 3000}]', 'T104 cut', 0) <> 'below_deposit'
-     or public.set_bill_discount(one, 5000) <> 'below_deposit'
+  if private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 3000}]', 'T104 cut', 0) <> 'below_deposit'
+     or private.set_bill_discount(one, 5000) <> 'below_deposit'
      or private.void_bill(one) <> 'has_deposit' then
     raise exception 'FAIL 3: a bill went below the deposit on it';
   end if;
   -- Down to the deposit is allowed, and closes it.
-  if public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 6000}]', 'T104 cut', 0) <> 'saved' then
+  if private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 6000}]', 'T104 cut', 0) <> 'saved' then
     raise exception 'FAIL 3: a change down to the deposit was refused';
   end if;
   reset role;
@@ -192,7 +192,7 @@ begin
   if private.void_bill(one) <> 'has_deposit' then
     raise exception 'FAIL 4: a cancelled bill left the stay below its deposits';
   end if;
-  if public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 c1', 0) <> 'saved' then
+  if private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 c1', 0) <> 'saved' then
     raise exception 'FAIL 4: the change was refused';
   end if;
   reset role;
@@ -244,12 +244,12 @@ begin
   update public.bills set medicines_until = now() - interval '2 days' where id = one;
   update public.bills set medicines_until = now() - interval '1 day' where id = two;
   perform pg_temp.be(3);
-  if public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 m1', 0) <> 'later_bill' then
+  if private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 m1', 0) <> 'later_bill' then
     raise exception 'FAIL 5: doses were left on no bill';
   end if;
-  if public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1200}, {"kind": "medicines_given", "item": "Medicines given", "amount": 500}]', 'T104 m1', 0) <> 'saved'
-     or public.edit_bill(two, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 m2', 0) <> 'saved'
-     or public.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 m1', 0) <> 'saved' then
+  if private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1200}, {"kind": "medicines_given", "item": "Medicines given", "amount": 500}]', 'T104 m1', 0) <> 'saved'
+     or private.edit_bill(two, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 m2', 0) <> 'saved'
+     or private.edit_bill(one, '[{"kind": "bed_regular", "item": "Bed", "amount": 1000}]', 'T104 m1', 0) <> 'saved' then
     raise exception 'FAIL 5: a change that loses nothing was refused';
   end if;
   reset role;
@@ -266,21 +266,21 @@ begin
   reset role;
   one := pg_temp.bill('T104 stale');
   perform pg_temp.be(2);
-  perform public.set_bill_discount(one, 2000);
+  perform private.set_bill_discount(one, 2000);
   reset role;
   perform pg_temp.be(3);
-  if public.edit_bill_if_same(one, next_lines, 'T104 stale', 0, 0, 0) <> 'changed' then
+  if private.edit_bill_if_same(one, next_lines, 'T104 stale', 0, 0, 0) <> 'changed' then
     raise exception 'FAIL 6: an old screen took the admin''s discount away';
   end if;
-  if public.edit_bill_if_same(one, next_lines, 'T104 stale', 2000, 2000, 0) <> 'saved' then
+  if private.edit_bill_if_same(one, next_lines, 'T104 stale', 2000, 2000, 1) <> 'saved' then
     raise exception 'FAIL 6: a change from the newest screen was refused';
   end if;
-  if public.edit_bill_if_same(one, next_lines, 'T104 other', 2000, 2000, 0) <> 'changed' then
+  if private.edit_bill_if_same(one, next_lines, 'T104 other', 2000, 2000, 1) <> 'changed' then
     raise exception 'FAIL 6: an old screen wrote over a newer change';
   end if;
   reset role;
-  if not pg_temp.refused(4, format('select public.edit_bill_if_same(%s, ''[]'', null, 0, 2000, 1)', one))
-     or not pg_temp.refused(1, format('select public.edit_bill_if_same(%s, ''[]'', null, 0, 2000, 1)', one)) then
+  if not pg_temp.refused(4, format('select private.edit_bill_if_same(%s, ''[]'', null, 0, 2000, 1)', one))
+     or not pg_temp.refused(1, format('select private.edit_bill_if_same(%s, ''[]'', null, 0, 2000, 1)', one)) then
     raise exception 'FAIL 6: another doctor, or the Front Desk, reached the bill';
   end if;
 end $$;

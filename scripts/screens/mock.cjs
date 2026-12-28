@@ -50,6 +50,30 @@ const PATIENT = {
   today: [],
 }
 
+// The log of the patient's name, date of birth and sex (request 373), as the
+// database answers it: the Front Desk and admin access only.
+const detailsLog = (edits = 1) => ({
+  registered_at: '2027-01-03T09:42:00Z',
+  registered_by: 'Chioma Eze',
+  registered_with: { full_name: 'Adaeze Obi', date_of_birth: '1990-05-12', sex: 'female' },
+  edits: [
+    {
+      edit_no: 1,
+      was: { full_name: 'Adaeze Obi' },
+      became: { full_name: 'Adaeze Okafor' },
+      edited_at: '2027-01-05T10:15:00Z',
+      edited_by: 'Ngozi Eze',
+    },
+    {
+      edit_no: 2,
+      was: { date_of_birth: '1990-05-12', sex: 'male' },
+      became: { date_of_birth: '1991-05-12', sex: 'female' },
+      edited_at: '2027-01-09T14:05:00Z',
+      edited_by: 'Chioma Eze',
+    },
+  ].slice(0, edits),
+})
+
 // ===== 2. A signed in person in the browser (unlocked unless locked: true) =====
 async function signIn(
   context,
@@ -142,6 +166,8 @@ async function mockSupabase(page, extra = {}) {
       // Database functions answer in their own shape; table writes answer 201.
       if (url.includes('/rpc/call_attention')) return json('sent')
       if (url.includes('/rpc/open_record')) return json(null)
+      if (url.includes('/rpc/patient_details_log'))
+        return json(staff?.role === 'front_desk' || staff?.can_admin ? detailsLog() : null)
       if (url.includes('/rpc/')) return json([])
       return json([], 201)
     }
@@ -379,6 +405,7 @@ module.exports = {
   showScreen,
   STAFF_ID,
   ROOMS,
+  detailsLog,
   PATIENT,
   signIn,
   mockSupabase,

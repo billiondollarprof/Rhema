@@ -13,8 +13,9 @@
  * and phone numbers written as 11 digits starting with 0 (spaces, dashes
  * and +234 are tidied up automatically).
  *
- * Edit also gets the lock (request 358, 2026-12-22): the name, date of birth
- * and phone number are boxes for 1 hour after registering, then plain words.
+ * Edit also gets the lock: the name, date of birth and sex are boxes until
+ * they were edited 2 times (request 373, 2026-12-27), and the phone number for
+ * 1 hour after registering (request 358). After that they are plain words.
  *
  * Never: ask for anything clinical here. This card is seen by the front
  * desk; the medical record has its own pages and stricter rules.
@@ -32,7 +33,7 @@ import fileStyles from './files.module.css'
 import payStyles from './payments/payments.module.css'
 import PhoneNumbers from './PhoneNumbers'
 import { ageFrom } from '@/lib/patients/age'
-import type { OpenUntil } from '@/lib/patients/lock'
+import type { DetailLock, OpenUntil } from '@/lib/patients/lock'
 import { type PaymentMode } from '@/lib/lab/lab'
 import {
   ANTENATAL_EDUCATION as EDUCATION,
@@ -48,6 +49,17 @@ import { hospitalToday } from '@/lib/time/serverTime'
 
 // Kept reachable from here, so nobody who uses them had to change.
 export { EMPTY_DETAILS, type CardFee } from './patient-form/details'
+
+// Edit: what the person at the desk should know before typing.
+function leftWords(lock: DetailLock): string {
+  if (lock.left === 0)
+    return 'The name, date of birth and sex were edited 2 times. They are locked.'
+  const times = lock.left === 1 ? '1 more time' : '2 times'
+  const words = `You can edit the name, date of birth and sex ${times}.`
+  return lock.baby
+    ? `${words} A doctor, nurse or matron adds the baby’s name on the medical record.`
+    : words
+}
 
 // ===== 2. The form =====
 export default function PatientForm({
@@ -141,7 +153,6 @@ export default function PatientForm({
           aria-invalid={shown[key] ? 'true' : undefined}
           onChange={(event) => set(key, event.target.value as never)}
         />
-        {key === 'full_name' ? openUntil(lock?.name) : null}
         {key === 'phone' ? openUntil(lock?.phone) : null}
         {shown[key] ? <small className={styles.error}>{shown[key]}</small> : null}
       </div>
@@ -235,6 +246,8 @@ export default function PatientForm({
                 <small>Who are we registering?</small>
               </div>
             </div>
+            {/* Edit: how many of the 2 edits are left (request 373). */}
+            {lock ? <p className={styles.muted}>{leftWords(lock)}</p> : null}
             <div className={styles.fields}>
               {lock && !lock.name
                 ? fixed('Full name', initial.full_name)
@@ -257,27 +270,30 @@ export default function PatientForm({
                     onChange={(event) => set('date_of_birth', event.target.value)}
                   />
                   {age ? <small className={styles.hint}>Age: {age}</small> : null}
-                  {openUntil(lock?.birth)}
                   {shown.date_of_birth ? (
                     <small className={styles.error}>{shown.date_of_birth}</small>
                   ) : null}
                 </div>
               )}
-              <div className={styles.field}>
-                <label>Sex</label>
-                <div className={styles.segments} role="group" aria-label="Sex">
-                  {(['female', 'male'] as Sex[]).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={details.sex === value}
-                      onClick={() => set('sex', value)}
-                    >
-                      {value === 'female' ? 'Female' : 'Male'}
-                    </button>
-                  ))}
+              {lock && !lock.sex ? (
+                fixed('Sex', initial.sex === 'female' ? 'Female' : 'Male')
+              ) : (
+                <div className={styles.field}>
+                  <label>Sex</label>
+                  <div className={styles.segments} role="group" aria-label="Sex">
+                    {(['female', 'male'] as Sex[]).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={details.sex === value}
+                        onClick={() => set('sex', value)}
+                      >
+                        {value === 'female' ? 'Female' : 'Male'}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
               {hideCategory ? null : (
                 <div className={styles.field}>
                   <label>Patient category</label>

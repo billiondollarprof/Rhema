@@ -65,7 +65,7 @@ begin
   if has_function_privilege('authenticated', 'private.bill_total(bigint)', 'EXECUTE') then
     raise exception 'FAIL 1: signed in users call bill_total directly';
   end if;
-  if has_function_privilege('anon', 'public.set_bill_discount(bigint, numeric)', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.set_bill_discount(bigint, numeric, text)', 'EXECUTE') then
     raise exception 'FAIL 1: the public can give a discount';
   end if;
 end $$;
@@ -78,7 +78,7 @@ set local role authenticated;
 do $$
 begin
   begin
-    perform public.set_bill_discount((select stay_bill from b99), 5000);
+    perform private.set_bill_discount((select stay_bill from b99), 5000);
     raise exception 'FAIL 2: another doctor gave a discount';
   exception when insufficient_privilege then null;
   end;
@@ -89,7 +89,7 @@ set local role authenticated;
 do $$
 begin
   begin
-    perform public.set_bill_discount((select stay_bill from b99), 5000);
+    perform private.set_bill_discount((select stay_bill from b99), 5000);
     raise exception 'FAIL 2: the Front Desk gave a discount';
   exception when insufficient_privilege then null;
   end;
@@ -105,21 +105,21 @@ do $$
 declare billid bigint := (select stay_bill from b99);
 begin
   begin
-    perform public.set_bill_discount(billid, 80000);
+    perform private.set_bill_discount(billid, 80000);
     raise exception 'FAIL 3: a discount equal to the total was accepted';
   exception when invalid_parameter_value then null;
   end;
   begin
-    perform public.set_bill_discount(billid, 90000);
+    perform private.set_bill_discount(billid, 90000);
     raise exception 'FAIL 3: a discount above the total was accepted';
   exception when invalid_parameter_value then null;
   end;
   begin
-    perform public.set_bill_discount(billid, -1);
+    perform private.set_bill_discount(billid, -1);
     raise exception 'FAIL 3: a negative discount was accepted';
   exception when invalid_parameter_value then null;
   end;
-  if public.set_bill_discount(billid, 5000) <> 'saved' then
+  if private.set_bill_discount(billid, 5000) <> 'saved' then
     raise exception 'FAIL 3: the admin could not give 5000';
   end if;
   if (select discount from public.bills where id = billid) <> 5000
@@ -163,7 +163,7 @@ end $$;
 -- Clearing it, with 0, puts the full amount back; so does an empty one.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
 set local role authenticated;
-select public.set_bill_discount((select stay_bill from b99), 0);
+select private.set_bill_discount((select stay_bill from b99), 0);
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000992"}', true);
 set local role authenticated;
@@ -176,8 +176,8 @@ end $$;
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
 set local role authenticated;
-select public.set_bill_discount((select stay_bill from b99), 5000);
-select public.set_bill_discount((select stay_bill from b99), null);
+select private.set_bill_discount((select stay_bill from b99), 5000);
+select private.set_bill_discount((select stay_bill from b99), null);
 do $$
 begin
   if (select discount from public.bills where id = (select stay_bill from b99)) <> 0
@@ -192,7 +192,7 @@ reset role;
 -- ===== 5. A paid bill cannot be changed; the change is logged =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
 set local role authenticated;
-select public.set_bill_discount((select out_bill from b99), 1000);
+select private.set_bill_discount((select out_bill from b99), 1000);
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000992"}', true);
 set local role authenticated;
@@ -202,7 +202,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$
 begin
-  if public.set_bill_discount((select out_bill from b99), 3000) <> 'already_paid' then
+  if private.set_bill_discount((select out_bill from b99), 3000) <> 'already_paid' then
     raise exception 'FAIL 5: a paid bill took a new discount';
   end if;
   if (select discount from public.bills where id = (select out_bill from b99)) <> 1000 then
@@ -233,7 +233,7 @@ reset role;
 update public.bills set created_at = now() - interval '3 days' where note = 'T99 debt';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
 set local role authenticated;
-select public.set_bill_discount((select id from public.bills where note = 'T99 debt'), 2000);
+select private.set_bill_discount((select id from public.bills where note = 'T99 debt'), 2000);
 do $$
 begin
   if not exists (select 1 from public.outstanding_debts()
@@ -246,7 +246,7 @@ reset role;
 -- The stay's bill in the opened debt shows 75,000 once 5,000 is taken off it.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000993"}', true);
 set local role authenticated;
-select public.set_bill_discount((select stay_bill from b99), 5000);
+select private.set_bill_discount((select stay_bill from b99), 5000);
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000992"}', true);
 set local role authenticated;

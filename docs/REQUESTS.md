@@ -2633,3 +2633,81 @@ discount."
   and no Preview show. Left as they are, to tell him: a patient sent home today who
   still owes for the stay does not see it in this balance; and money taken today
   for something from an earlier day does not show under Today so far.
+
+## 371 and 372 (2026-12-27)
+
+- His words: "Let the old debt remain where it is recorded. Don't add it so that we
+  don't make it complex... for the refresh button, you can fix it now."
+- "The Director said about the discount... most of the time people ask for discount
+  after you had already sent the bill to the front desk... we are going to add...
+  the feature to update bill... The doctor can look for the [bill] and click
+  update. While updating you can add an extra [bill] or put a discount to the
+  bill, and when he sends it it's going to replace the one he has previously sent,
+  as long as that bill has not been paid."
+- Found: this is live since 2026-12-24 (request 365) as Edit bill, on the patient's
+  page under Bills, for whoever made the bill and an admin, until it is paid. The
+  Front Desk then sees the new amount and who changed it; what it said before is
+  kept. The only thing missing was that nobody could tell from the name, so it is
+  now called Update bill. No SQL.
+
+### 372, his second message (2026-12-27)
+
+"Someone's the bill is cleared. You can't update. It can only update it only
+when it has not been cleared even if they are paid part of the bill and they
+still want to update the [bill] still allow it but the only person I can update
+a [bill] is the person who prepared the bill. No one else should be able to make
+any change on the [bill], except the person who prepared it."
+
+Before this an admin could change any unpaid bill (365). The rule sits in one
+database function, `private.may_change_bill`, used for the bill and its
+discount. Cancelling was already the maker's alone.
+
+### 372, his third message (2026-12-27): it replaces the rule above
+
+"I think an admin should be able to update it... since the system keeps the
+log of who does what... someone who has admin access should be able to update a
+[bill], even if it was prepared by another doctor so we don't have to be waiting
+for the doctor... when you update a [bill], you must [be] required to input your
+pin just like someone who is sending a [bill]... the Doctor Who prepared it
+whether or not they have admin access can also... and no one else. What do you
+think?"
+
+The lock on admins was taken back; it never reached testing or live. An admin
+could already change an unpaid bill since 365. New: the PIN, checked in the
+database, for Update bill and for the discount. Sending a new bill does not ask
+for a PIN today; he was told and asked.
+
+### 372, before his yes (2026-12-27)
+
+"When the bill is updated the previous amount it was before shows with whoever
+prepared the bill previously... it shows who prepared the [bill] and how much and
+then the admin that updated it."
+
+Until then the card showed both names but not the old amount, and a discount
+given on its own did not keep the amount before it. Both built.
+
+His answer on a PIN for sending (2026-12-27): no. "Just updating a bill and
+canceling a bill... sending a [bill] doesn't need a pin even though yes it
+records who sent the [bill]."
+
+## 373. The name can be edited again, twice at most (Anthony, 2026-12-27)
+
+"Remember the time we did the name of the person not to be editable, now they
+are saying that they should make it [editable]... you cannot [edit] more than
+twice after the first registration, and then the log should keep... that this
+was the name and date... in case I want to go back to check from date of
+registration, you'll be able to check logs and see. This was the first name that
+person you registered with and date of birth and everything, this was what
+changed. So only the lines that changed will show on the log, how it was before
+and how it is now. And editing it cannot be more than twice after the
+registration. Are you sure that you are about to edit this information for the
+first time... one of two edits... if they're editing for the second time, you
+show it two of two edits [with] red line showing this is the last time you are
+permitted to edit this name... I don't think it's a good idea to be able to be
+editing someone's major information like that."
+
+Today (358): the name, date of birth and phone are open for 1 hour after
+registering, then locked in the database (`private.lock_patient_details`). The
+activity log keeps only which field changed, never the old value, so old names
+need their own table. Old names are patient data: who may read them is his
+decision.

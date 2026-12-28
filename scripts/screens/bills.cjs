@@ -83,7 +83,7 @@ async function desk(browser) {
     /Wound dressing₦5,000Suturing₦10,000Total₦15,000Discount- ₦1,500To pay₦13,500/.test(text),
     'it sees each line, the total, the discount and what to pay',
   )
-  ok(!(await card.getByText('Edit bill').count()), 'the Front Desk has no Edit bill')
+  ok(!(await card.getByText('Update bill').count()), 'the Front Desk has no Update bill')
   await button(page, 'Cancel').click()
   await button(page, 'Take deposit').click()
   const box = page.getByLabel('Deposit', { exact: true })
@@ -116,12 +116,14 @@ async function desk(browser) {
   await context.close()
 }
 
-// ===== 2. Edit bill: the maker and an admin, nobody else =====
+// ===== 2. Update bill: the maker and an admin, nobody else =====
 async function edit(browser) {
   for (const [who, bill, may, words] of [
     [DOCTOR, row({ created_by: STAFF_ID }), true, 'the doctor who made it'],
     [DOCTOR, row(), false, 'another doctor'],
     [{ role: 'admin', admin: true }, row(), true, 'an admin'],
+    [{ ...DOCTOR, admin: true }, row(), true, 'another doctor with admin access'],
+    [DOCTOR, row({ created_by: STAFF_ID, deposited: 4000 }), true, 'the maker, paid in part'],
     [{ role: 'nurse', roomId: 6, medical: true }, row(), false, 'a nurse'],
     [DESK, row(), false, 'the Front Desk'],
   ]) {
@@ -129,16 +131,45 @@ async function edit(browser) {
       'rest/v1/bills': answer(() => [bill]),
     })
     await page.getByText('Not paid yet').first().waitFor()
-    const link = await page.getByRole('link', { name: 'Edit bill' }).count()
+    const link = await page.getByRole('link', { name: 'Update bill' }).count()
     const box = await page.getByLabel('Discount (₦)').count()
     ok(
       link === (may ? 1 : 0) && box === link,
-      `${words}: Edit bill and discount ${may ? 'shown' : 'not shown'}`,
+      `${words}: Update bill and discount ${may ? 'shown' : 'not shown'}`,
     )
     await page.goto(`${HOME}/bills/edit/?b=21`)
     if (may) await button(page, 'Save bill').waitFor()
     else await page.getByText('Only an admin, or who made the bill, changes it.').waitFor()
     await context.close()
+  }
+  // Prepared by the doctor, updated by an admin: each name with its amount (372).
+  {
+    const edits = [
+      {
+        id: 1,
+        edited_at: new Date(Date.now() - 6e5).toISOString(),
+        editor: { full_name: 'Ada Admin' },
+        lines_before: [{ kind: 'dressing', item: 'Wound dressing', amount: 9000 }],
+        discount_before: 500,
+      },
+    ]
+    for (const [who, words] of [
+      [DESK, 'the Front Desk'],
+      [DOCTOR, 'the doctor'],
+    ]) {
+      const { context, page } = await screen(browser, who, '/patients/?p=1', {
+        'rest/v1/bills': answer(() => [row({ edits })]),
+      })
+      await page.getByText('Updated by').waitFor()
+      const text = sq(await page.locator('body').innerText())
+      ok(
+        /Prepared by Dr Emeka Obi · ₦8,500 · .*Updated by Ada Admin · ₦15,000 · 10 min ago/.test(
+          text,
+        ),
+        `${words} sees who prepared it, who updated it, and both amounts`,
+      )
+      await context.close()
+    }
   }
   // Paid already: closed for everybody.
   {
@@ -160,6 +191,7 @@ async function edit(browser) {
   const { context, page } = await screen(browser, DOCTOR, '/bills/edit/?b=21', {
     'rest/v1/bills': answer(() => [row({ created_by: STAFF_ID })]),
     'rpc/edit_bill_if_same': (r) => {
+      if (r.postDataJSON().pin !== '4821') return 'wrong_pin'
       if (elsewhere) return 'changed'
       sent = r.postDataJSON()
       return 'saved'
@@ -178,10 +210,22 @@ async function edit(browser) {
   )
   await button(page, '10%').click()
   await button(page, 'Save bill').click()
+  const ask = page.getByRole('dialog')
+  ok(
+    /was ₦15,000, now ₦14,400/.test(sq(await ask.textContent())) && !sent,
+    'the window says the old and the new amount, and nothing is sent yet',
+  )
+  await button(ask, 'Cancel').click()
+  ok((await ask.count()) === 0 && !sent, 'Cancel in the window changes nothing')
+  await button(page, 'Save bill').click()
+  await ask.getByLabel('Your PIN, digit 1').fill('0000')
+  await page.getByText('That PIN is not right.').waitFor()
+  ok(!sent, 'a wrong PIN saves nothing')
+  await ask.getByLabel('Your PIN, digit 1').fill('4821')
   await page.getByText('Somebody else changed this bill.').waitFor()
   ok(!sent, 'changed by somebody else meanwhile: not saved, and it says so')
   elsewhere = false
-  await button(page, 'Save bill').click()
+  await ask.getByLabel('Your PIN, digit 1').fill('4821')
   await page.getByText('Bill changed. To pay: ₦14,400.').waitFor()
   ok(
     sent.discount === 1600 &&

@@ -3,7 +3,8 @@
  *
  * Why: request 356 (2026-12-21); since request 365 whoever made the bill can
  * give it too, not only an admin. Typed in Naira; the share of the total shows
- * beside it. Save puts it on the bill, Remove puts the full amount back.
+ * beside it. Save puts it on the bill, Remove puts the full amount back. Both
+ * ask for the person's own PIN first (372, 2026-12-27).
  *
  * Never: decide who may. The card shows it to the right people, and the
  * database checks.
@@ -12,6 +13,7 @@
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import PinWindow from '@/components/confirm/PinWindow'
 import styles from '../work.module.css'
 import { naira } from '@/lib/lab/lab'
 import { billTotal, discountPercent, setDiscount, type Bill } from '@/lib/bills/bills'
@@ -27,24 +29,11 @@ export default function DiscountBox({
 }) {
   const total = billTotal(bill)
   const [typed, setTyped] = useState(bill.discount > 0 ? String(bill.discount) : '')
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
+  // The discount to put on the bill (0 takes it off) while the PIN is asked.
+  const [asking, setAsking] = useState<number | null>(null)
   const amount = Number(typed.replace(/[^0-9.]/g, '')) || 0
   const tooMuch = amount >= total
   const same = amount === bill.discount
-
-  async function save(value: number) {
-    setBusy(true)
-    setProblem(null)
-    const answer = await setDiscount(client, bill.id, value)
-    setBusy(false)
-    if (answer) {
-      setProblem(answer)
-      return
-    }
-    if (value === 0) setTyped('')
-    onDone()
-  }
 
   return (
     <div className={styles.discountBox}>
@@ -65,21 +54,42 @@ export default function DiscountBox({
       {tooMuch ? (
         <small className={styles.muted}>The discount must be less than the total.</small>
       ) : null}
-      {problem ? <small className={styles.muted}>{problem}</small> : null}
       <div className={styles.entryButtons}>
         <button
           className={`${styles.button} ${styles.primary}`}
-          disabled={busy || tooMuch || same}
-          onClick={() => void save(amount)}
+          disabled={tooMuch || same}
+          onClick={() => setAsking(amount)}
         >
           Save discount
         </button>
         {bill.discount > 0 ? (
-          <button className={styles.button} disabled={busy} onClick={() => void save(0)}>
+          <button className={styles.button} onClick={() => setAsking(0)}>
             Remove discount
           </button>
         ) : null}
       </div>
+      {asking !== null ? (
+        <PinWindow
+          title={asking > 0 ? 'Give this discount?' : 'Remove the discount?'}
+          why="The amount to pay changes at the Front Desk. Your name is kept on the change."
+          action={asking > 0 ? 'Yes, give it' : 'Yes, remove it'}
+          danger={false}
+          run={(pin) => setDiscount(client, bill.id, asking, pin)}
+          onDone={() => {
+            if (asking === 0) setTyped('')
+            setAsking(null)
+            onDone()
+          }}
+          onCancel={() => setAsking(null)}
+        >
+          <div className={styles.cancelling}>
+            <span>Discount</span>
+            <b>{naira(asking)}</b>
+            <span>To pay</span>
+            <b>{naira(total - asking)}</b>
+          </div>
+        </PinWindow>
+      ) : null}
     </div>
   )
 }
