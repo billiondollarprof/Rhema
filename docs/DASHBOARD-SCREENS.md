@@ -105,6 +105,11 @@ Never: put a key, a secret or a client secret in this file.
 - Likely Bot Fight Mode, not confirmed: our key cannot read that setting.
   Cloudflare's guide says the free plan's Bot Fight Mode cannot be skipped by a
   rule. It is only on or off, for the whole domain.
+- What fixed it on amaraMED: the job lets in its own computer's address with an
+  IP Access rule while it checks, then deletes the rule. The key needs
+  **Firewall Services** (edit), under App Security in the zone policy.
+- Editing a token shows the same form and the same summary. The key itself
+  stays the same, and no new key is shown.
 - What went wrong: the steps were given from the guide, which spoke of an
   "Edit Cloudflare Workers" template and left out storage. Ask for the screen
   first.
