@@ -3062,3 +3062,12 @@ CLAUDE.md and the demos repository. Each one's full words are in
      already paid and the balance to pay; for a patient not admitted, only today
      in Nigeria. The cancel window's number is right too (368). Notes in
      `docs/REQUESTS.md`.
+371. **The Refresh button is whole on a phone turned sideways** (2026-12-27).
+     Live 2026-12-28 (main f96f669).
+372. **Update bill, with the PIN** (2026-12-27, from the Director). The person who
+     prepared a bill, or anybody with admin access, updates it or its discount with
+     their own PIN; the bill shows each amount and who set it. Live 2026-12-28.
+373. **A patient's name, date of birth and sex can be edited twice, with a log**
+     (2026-12-27). A window says 1 of 2, then 2 of 2 in red; the log shows what
+     they were registered with and only the lines that changed. Live 2026-12-28.
+     Notes in `docs/REQUESTS.md`.

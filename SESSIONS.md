@@ -4,6 +4,11 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-28, about 10:20: GO-LIVE of 371, 372 and 373 (main f96f669), his
+  word. All 68 check parts green, 0 security warnings. The second agent found
+  small ways round the 2 edits; closed first. Missed 21:00 the night before: a
+  new table without a rule turned the security check red. Demos synced. Next:
+  the amaraMED setup rework (357); he has not said yes to its SQL.
 - 2026-12-23, late evening: request 365 built, database and screens, feature
   branch only. New check `scripts/screens/bills.cjs` signs in as each role and
   presses every rule. Found while building: Take payment calls the card fee

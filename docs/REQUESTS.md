@@ -2711,3 +2711,11 @@ registering, then locked in the database (`private.lock_patient_details`). The
 activity log keeps only which field changed, never the old value, so old names
 need their own table. Old names are patient data: who may read them is his
 decision.
+
+Built (2026-12-27): `patient_details_edits` (closed table, read through
+`public.patient_details_log`), the trigger `private.keep_patient_edit`, the
+window `EditCountWindow.tsx`, the log `DetailsLog.tsx`. Filling in an empty
+detail and Add name are not edits. Known limit: a detail filled in later shows
+on the log's Registered line, because only edits are kept. The 21:00 go-live
+of 27 December was missed: the security check wanted a rule on the new table;
+he said yes the next morning, and test 112 now finds this before a push.
