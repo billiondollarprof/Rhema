@@ -2767,3 +2767,9 @@ Later the same day, on domains: the .com as the marketing page and the .app for 
 "I don't like forms that look like this. I want it to be like a floating wizard... let the text be readable. Let it look lively... a subtle liveness should be there, and the form should look like a little bumped up... let it be showing you one of how many steps... Then you click next... select the place, the location, the state, local government or whatever, country... Then next... your phone number, your email address." Built the same day on amaraMED's testing site: 4 steps (what it is, names, state, phone with the checked email). The local government is left out until he agrees to the database change it needs.
 
 Domains: "I don't think that is economical, because I'll be buying 4 domain names. Instead of 2." His two ideas: marketing pages at amaramed. and amaraguest.stellaxafe.com with each product's own domain opening the app; or the product's domain as the landing page and app. in front of it for the app (app.amaraguest.com, app.amaramed.app). Not decided.
+
+## 357, the place's full address, and the right names for a hospital's pharmacy and laboratory (2026-12-29)
+
+"OK, you can add a local government and then the country... the address of the hospital probably would need it because of the receipt, auto generating the receipt automatically... so asking for that is also important, the complete address and their business phone number. So maybe creating that database for that will be great, so they will fill their complete information." The setup asks for the country, state, local government, full address and business phone, and receipts use them. He said yes to writing the SQL; it is shown to him before it runs.
+
+"What about the pharmacy, instead of pharmacy in a clinic: clinic pharmacy, hospital pharmacy, or hospital drug store... search for what is the most appropriate term to use... same with the laboratory."
