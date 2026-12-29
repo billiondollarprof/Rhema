@@ -2749,3 +2749,5 @@ On the red check: "How do we fix that so it doesn't happen again?" Built the sam
 "It keeps asking me to enter my email... I did not actually click the link because I don't want it to open a different browser. So what I did is to copy the link from my inbox and then paste it". Found in Supabase's log: each link was opened twice, and a link works once. The page now says so.
 
 "We are going to do different hospital images for the background of this sign-in page, because in RHEMA we had the background images that are animated now, floating and all of that stuff, zooming in and out. Here we don't." Next after the sign in works. Rhema's pictures were his own (two collages); amaraMED needs its own.
+
+Later the same day: "Let's just put the [Resend] API key so that it becomes 6 digits." So the link is dropped: a code by Resend, from amaraMED at stellaxafe.com, until amaraMED has its own domain.
