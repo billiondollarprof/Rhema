@@ -35,10 +35,11 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 - 374. **How a real pharmacy shop works** (his visit, 29 Dec): 5 things to add to the amaraMED plan (count before adding a delivery, customer's screen, returns, closing the day per seller, the big medicine list). His answers are in; build order in the pharmacy repo's plan. The big list (over 9,000) is built and waits for his yes on the SQL.
   - 374, stock in by expiry date (29 Dec): built on the feature branch; its SQL is shown to him and waits for his yes.
   - 375, two changes after his look (29 Dec): Admin, not Staff; the bar always 4 or 5 buttons. On testing, checked.
+  - 378, amaraMED lock screen (29 Dec): name, red line and tagline as one even group; tagline "One system. Every department." On testing.
 - 375. **amaraMED Home and bars** (29 Dec): never more than 5 buttons in the bottom bar or sidebar, chosen by role; the 4 Home buttons are what that role uses always; the rest in the menu; no grey; look like Rhema. Built and on testing 29 Dec; waits for his look.
 - 376. **amaraMED loading logo** (29 Dec): exactly in the middle, on every screen size. On testing 29 Dec, measured there at 9 sizes.
 - 377. **Volume chart in amaraMED?** (29 Dec, his question): my answer is yes, once selling exists; waits for his word.
-- amaraMED, for him to decide: the lock screen line ("Stock, orders and sales" is too small for a hospital), and prices by size of place.
+- amaraMED, for him to decide: prices by size of place.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)
