@@ -2773,3 +2773,13 @@ Domains: "I don't think that is economical, because I'll be buying 4 domain name
 "OK, you can add a local government and then the country... the address of the hospital probably would need it because of the receipt, auto generating the receipt automatically... so asking for that is also important, the complete address and their business phone number. So maybe creating that database for that will be great, so they will fill their complete information." The setup asks for the country, state, local government, full address and business phone, and receipts use them. He said yes to writing the SQL; it is shown to him before it runs.
 
 "What about the pharmacy, instead of pharmacy in a clinic: clinic pharmacy, hospital pharmacy, or hospital drug store... search for what is the most appropriate term to use... same with the laboratory."
+
+## 357, Nigeria only, the streets from a map, the logo, and the sign up background (2026-12-29)
+
+He approved the address SQL for testing. "This app is majorly a Nigerian app... Everything should just be Nigeria." So no country box. "Populate it properly with the Nigerian states, local government, and streets. If possible, draw from map completely."
+
+Logo: "Amara logo is a green and gold... use the same similar logo, but this time around we use blue and white with a little touch of red... the same logo, 2 arc, but it's as if the cross sign is just dropping from the top edge of the arc, and the cross itself has small red around it, just the only red... or you propose something simple but striking and unique."
+
+Background of the sign up page: either new pictures ("2 different prompts, but one prompt contains to generate one collage of 4 images", 8 in all, which he generates and the agent crops), or no pictures and "more form of animation and gradient... floating in the background". Not decided.
+
+"Hospital pharmacy" and "Hospital laboratory" are agreed.
