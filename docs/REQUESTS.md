@@ -2783,3 +2783,5 @@ Logo: "Amara logo is a green and gold... use the same similar logo, but this tim
 Background of the sign up page: either new pictures ("2 different prompts, but one prompt contains to generate one collage of 4 images", 8 in all, which he generates and the agent crops), or no pictures and "more form of animation and gradient... floating in the background". Not decided.
 
 "Hospital pharmacy" and "Hospital laboratory" are agreed.
+
+Later the same day: "Okay let's go with option A": two blue arcs with the cross at the tip and a thin red line around it. He made and sent the two collages (4 tall pictures, 4 wide) for the sign in and setup background. The map for streets: not answered, so it is left as it is (typed).
