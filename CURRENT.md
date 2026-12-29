@@ -34,6 +34,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 - The thin blue strip beside Rhema's sign in pictures: "make the fix now" (29 Dec). Fixed, on testing, waits for the next go-live.
 - 374. **How a real pharmacy shop works** (his visit, 29 Dec): 5 things to add to the amaraMED plan (count before adding a delivery, customer's screen, returns, closing the day per seller, the big medicine list). His answers are in; build order in the pharmacy repo's plan. The big list (over 9,000) is built and waits for his yes on the SQL.
   - 374, stock in by expiry date (29 Dec): on testing with its SQL (his yes, 29 Dec). For him to try. Next: counting, correcting a wrong number, taking expired stock off.
+  - 380, Stock in after he used it (29 Dec). On testing: the list at once (30, then See all), Back one step, no iPhone zoom. **For his yes:** the name "Receive stock", packs, cards, cartons with the pack size asked once, and one short row (picture sent). His sentence about "Other" was cut off: ask. Rhema has the same Back code and small boxes (14px): offer.
   - 375, two changes after his look (29 Dec): Admin, not Staff; the bar always 4 or 5 buttons. On testing, checked.
   - 378, amaraMED lock screen (29 Dec): name, red line and tagline as one even group; tagline "One system. Every department." On testing.
   - 379, amaraMED on a computer (29 Dec): 4 in a row, tabs and forms no wider than they need, grows on big screens. On testing, checked. New rule STRETCHED in skill `align`.
