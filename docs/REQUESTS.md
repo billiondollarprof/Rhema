@@ -2761,3 +2761,9 @@ He asked for an opinion: everything under stellaxafe.com (a landing page for all
 On Drive: "no agent should open it. It's confidential information." Now a rule in CLAUDE.md and rule 15 of the Drive file "00 - Agents start here".
 
 Later the same day, on domains: the .com as the marketing page and the .app for the app itself (the sign in page and the app), one pair each for amaraMED and AmaraGuest. amaramed.com is for sale by a reseller, so he asked for amaramed.app or another ending. Nothing bought yet.
+
+## 357, the setup form as a floating wizard, and two domains instead of four (2026-12-29)
+
+"I don't like forms that look like this. I want it to be like a floating wizard... let the text be readable. Let it look lively... a subtle liveness should be there, and the form should look like a little bumped up... let it be showing you one of how many steps... Then you click next... select the place, the location, the state, local government or whatever, country... Then next... your phone number, your email address." Built the same day on amaraMED's testing site: 4 steps (what it is, names, state, phone with the checked email). The local government is left out until he agrees to the database change it needs.
+
+Domains: "I don't think that is economical, because I'll be buying 4 domain names. Instead of 2." His two ideas: marketing pages at amaramed. and amaraguest.stellaxafe.com with each product's own domain opening the app; or the product's domain as the landing page and app. in front of it for the app (app.amaraguest.com, app.amaramed.app). Not decided.
