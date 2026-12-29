@@ -2864,3 +2864,9 @@ After that (same message): "you can move to the next on the list", scan and voic
 ## 383. Do supplies expire? (2026-12-29)
 
 "Does supplies expire? Supplies like syringe, others. Is it all supplies that expire? Or if they don't expire, the pharmacy would most likely just choose a very long date. But how does others do it, like the QuickBooks and the others you've checked?" Answered: sterile ones usually carry a date (syringes, needles), some do not. QuickBooks Desktop Enterprise lets the owner switch the expiry date off for one item. amaraMED already has the tick "It has no expiry date" for a supply.
+
+## 384. Selling: the seller may choose the expiry date (2026-12-29)
+
+"You don't have to make it that it's a must that the nearest expiry goes. It's just that you will show it and show the nearest expiry, but they can decide to choose a different one... How does QuickBooks and the others do it for the sellers? So you have to check well before you build it."
+
+He agreed to the selling plan and the prices with this one change (the price is entered when stock is received, once for each pack, card or tablet, remembered, and changed later only by the admin or the pharmacist). The SQL is shown to him before it runs. He talks to the AmaraGuest agent himself.
