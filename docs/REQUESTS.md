@@ -2805,3 +2805,11 @@ He visited a pharmacy that uses QuickBooks. What they told him:
 7. **POS is not in their system.** "I like the fact that the POS will be reflecting in the system... before the close of the day, the system will be showing amount that has been entered and amount they actually sold. If there's a difference, they will know who is owing who."
 
 Compared with amaraMED's plan the same day. Already planned: search, batches with expiry, nearest expiry first, ticking a delivery against the order, POS matching. Missing, proposed to him and waiting for his yes: counting the old stock when a delivery comes, the customer's screen, returns, closing the day for each seller, bringing in a shop's own list.
+
+**374, his answers the same day:**
+
+- The pharmacy will not share its QuickBooks or its list. "It's your job to search for the medicine list and populate it with as much medicines as possible... they have no need of entering the name, because our system has most of the medicine that people buy." What a pharmacy adds later, "the system takes it in".
+- **Returns:** allowed for 24 hours after the sale, then the app refuses. Each place can make it shorter (1 hour, 15 minutes, or not once the person has left). First he said anybody can accept a return, then settled on "either the person who sold it or the owner". Done from the history, by the medicine that was sold.
+- **Stock in:** pick the medicine, the best before date, the number. The app keeps the date it was entered by itself. A delivery is about 50 to 100 different items, never 1,000.
+- **The customer's screen:** its own address, "a different web address, of which they can install it separately, or it's a slug", showing the sale at the same time it is typed. "Much like Amara TV... I think this one is even simpler."
+- **POS:** connect the shop's POS account by API (one system talking to another), so payments come in by themselves, "except the pharmacy is using different bank accounts".
