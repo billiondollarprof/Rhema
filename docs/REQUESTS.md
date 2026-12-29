@@ -2849,3 +2849,14 @@ Notes on 380, his answers (2026-12-29): the picture is approved ("I think it's o
 His message on 380 (2026-12-29): "Check to make sure the circled place aligns well if not done yet. Also; the expiry date does it normally include day of the month or only month and day". The circled row (How many, Expiry month, Year at 320 wide) was from the first try, fixed before testing; measured level at 6 widths. The question is answered in chat; the screen asks month and year, with the day behind "The pack shows a day too".
 
 His word on the next part of 374 (2026-12-29): "Now build the next and then run the SQL while I go check it out. You can show me the SQL before you run it though." So: counting the shelf, correcting a wrong number, taking expired stock off. The SQL is shown in chat, then run on testing.
+
+
+## 381. The blue logo on a white background, amaraMED (2026-12-29)
+
+"On a white background, I thought you would try using the blue variant logo. That logo with a blue background. Since this particular place is white background, then on other colors you now use white. I thought that's how you did it." Done on testing: blue on the sign in card, setup, the agreement, Privacy, Terms and Install; white on the blue bar, lock screen and loading.
+
+## 382. Tell the AmaraGuest agent how the pharmacy does stock (2026-12-29)
+
+"I will need you to explain it to the agent that is working on Amara Guest on how they are going to do the kitchen and bar inventory... to make it easy for kitchen and bar to restock and any other department that does restocking... so the system is able to track how much is sold, what is taken out, and what is remaining... propose to the agent how it can take some senses from there... find the actual word that other softwares in that area, in that sector, uses for inventory." Sent the same day to his session "Amara-guest": how the pharmacy does it, a proposal (main store, departments, Receive, Issue, Used, Count and Waste, a par level) and the trade's words to confirm. That agent builds nothing until he agrees with it there.
+
+After that (same message): "you can move to the next on the list", scan and voice.

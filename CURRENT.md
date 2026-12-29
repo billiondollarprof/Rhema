@@ -35,6 +35,8 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 - 374. **How a real pharmacy shop works** (his visit, 29 Dec): 5 things to add to the amaraMED plan (count before adding a delivery, customer's screen, returns, closing the day per seller, the big medicine list). His answers are in; build order in the pharmacy repo's plan. The big list (over 9,000) is built and waits for his yes on the SQL.
   - 374, stock in by expiry date (29 Dec): on testing with its SQL (his yes, 29 Dec). For him to try. Next: counting, correcting a wrong number, taking expired stock off.
   - 380, Receive stock (29 Dec). On testing: the list at once, Back one step, counted in packs, cards, units or cartons with each size asked once and remembered (SQL approved). He tries it, then `docs/DONE.md`. 374: counting, correcting, taking expired stock off, on testing with its SQL (29 Dec); he tries it. Next: scan and voice, then selling. Rhema has the same Back code and small boxes (14px): offer.
+  - 381, the blue logo on white places (29 Dec): on testing.
+  - 382, the pharmacy's stock explained to the AmaraGuest agent (29 Dec): sent.
   - 375, two changes after his look (29 Dec): Admin, not Staff; the bar always 4 or 5 buttons. On testing, checked.
   - 378, amaraMED lock screen (29 Dec): name, red line and tagline as one even group; tagline "One system. Every department." On testing.
   - 379, amaraMED on a computer (29 Dec): 4 in a row, tabs and forms no wider than they need, grows on big screens. On testing, checked. New rule STRETCHED in skill `align`.
