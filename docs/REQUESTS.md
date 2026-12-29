@@ -2791,3 +2791,17 @@ Later the same day: "Okay let's go with option A": two blue arcs with the cross 
 "Make the small picture fix" (Rhema's sign in pictures, a thin blue strip at the edge). Done on testing.
 
 He shared another AI model's long opinion on amaraMED: "tell me if there's anything worth taking from there... let's see if there's any one or two things we can consider." Worth taking: a wider line than "Stock, orders and sales" on the lock screen, and prices by the size of the place with a clear storage allowance. Already decided before it: Amara as the family name, one app with parts switched on by kind, one database with each place kept apart. The figures in it (60,000 naira a month, 5 GB) are his example, not a decision.
+
+## 374. How a real pharmacy shop works, from his visit (2026-12-29)
+
+He visited a pharmacy that uses QuickBooks. What they told him:
+
+1. **A delivery comes with a list** (he forgot its name: waybill or supplier's invoice). "They check if what is written is the same with what is sent. And then they also check the medicine that they have before... if it corresponds with what is in the system. So they can now add."
+2. **Over 10,000 medicines and supplies are already in the system.** "You search the first letter, that kind of medicine appears. You enter the expiry details", and the amount received.
+3. **The nearest expiry is sold first**, "so that the newer ones... is sold last".
+4. **Two screens:** one the customer sees while the sum is being done. "Once they make payments, that page for that customer disappears. But they still have it in their history."
+5. **A medicine can be returned** and changed for another, from the history. "It now depends on them to know how long the medicine has stayed."
+6. **Stock is counted against the system.** "If the medicine that is available is less than what the system says... the people that are selling, they are the ones that will pay for it. And if there is excess, then they will see it in the money."
+7. **POS is not in their system.** "I like the fact that the POS will be reflecting in the system... before the close of the day, the system will be showing amount that has been entered and amount they actually sold. If there's a difference, they will know who is owing who."
+
+Compared with amaraMED's plan the same day. Already planned: search, batches with expiry, nearest expiry first, ticking a delivery against the order, POS matching. Missing, proposed to him and waiting for his yes: counting the old stock when a delivery comes, the customer's screen, returns, closing the day for each seller, bringing in a shop's own list.

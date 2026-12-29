@@ -32,6 +32,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He approved its SQL on 28 Dec. Logo A and his own sign in pictures are in (29 Dec). Streets from a map: his decision, left out for now.
 - The thin blue strip beside Rhema's sign in pictures: "make the fix now" (29 Dec). Fixed, on testing, waits for the next go-live.
+- 374. **How a real pharmacy shop works** (his visit, 29 Dec): 5 things to add to the amaraMED plan (count before adding a delivery, customer's screen, returns, closing the day per seller, bringing in a shop's own list). Said back to him; waits for his yes.
 - amaraMED, for him to decide: the lock screen line ("Stock, orders and sales" is too small for a hospital), and prices by size of place.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
