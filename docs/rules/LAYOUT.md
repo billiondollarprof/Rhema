@@ -41,6 +41,22 @@ calls neat, and from his alignment fixes here (`docs/DONE.md`, items 101,
    top bar line up with the left and right edges of the page column below
    them. Not yet measured by the walk. (From Rhema, 2026-10-31: "the
    interface is not well balanced on the desktop".)
+10. **Nothing is stretched.** A wide screen gives more things side by side,
+    not wider things. A button, a tab, a tile or a drop down is about as wide
+    as what it holds. The way every StellaXafe app does it:
+    - quick buttons and number tiles: 2 across on a phone, 4 across from 760px;
+    - tabs: share the width on a phone, 180px each from 760px;
+    - the fields of a form: under each other on a phone, 2 side by side from
+      760px, 3 from 900px. A form with something to keep an eye on puts it in its own
+      column on the left from 1000px;
+    - the page stops at 1280px (`--page-width`), and above laptop size the
+      whole app grows with the screen instead (`web/app/grow.css`).
+    (From amaraMED, 2026-12-29: "that button is too stretched... we are not
+    just putting button". Rhema and AmaraGuest already did this.)
+11. **A new app starts with all of this.** `grow.css`, `check:grow`, the
+    `align` skill with its measurer, and the wide-screen rules are copied
+    together. amaraMED was started without them, and that is how its Home came
+    out stretched.
 
 ## How it is checked
 

@@ -36,6 +36,8 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
   - 374, stock in by expiry date (29 Dec): built on the feature branch; its SQL is shown to him and waits for his yes.
   - 375, two changes after his look (29 Dec): Admin, not Staff; the bar always 4 or 5 buttons. On testing, checked.
   - 378, amaraMED lock screen (29 Dec): name, red line and tagline as one even group; tagline "One system. Every department." On testing.
+  - 379, amaraMED on a computer (29 Dec): 4 in a row, tabs and forms no wider than they need, grows on big screens. On testing, checked. New rule STRETCHED in skill `align`.
+  - 379, for his yes: Rhema has 14 stretched spots at 1366 wide (list in `docs/REQUESTS.md`), so the align walk is red there until he decides. StellaXafe's copy of the rule still to update.
 - 375. **amaraMED Home and bars** (29 Dec): never more than 5 buttons in the bottom bar or sidebar, chosen by role; the 4 Home buttons are what that role uses always; the rest in the menu; no grey; look like Rhema. Built and on testing 29 Dec; waits for his look.
 - 376. **amaraMED loading logo** (29 Dec): exactly in the middle, on every screen size. On testing 29 Dec, measured there at 9 sizes.
 - 377. **Volume chart in amaraMED?** (29 Dec, his question): my answer is yes, once selling exists; waits for his word.

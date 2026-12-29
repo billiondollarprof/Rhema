@@ -47,7 +47,9 @@ that up"). When it misses a fault, or flags something that was fine:
    change in a way he would notice: say what and why in one line, and ask
    first (CLAUDE.md section 3).
 6. **Run it again until it passes,** then `npm run verify`, the other screen
-   checks (skill `screens`), and screenshots of what changed.
+   checks (skill `screens`), and screenshots of what changed. **Look at each
+   one at 1366 wide as well as on a phone**, and ask: does every box have a
+   reason for its width?
 7. **Say what you checked:** screens, widths, looks, the faults found and
    what fixed each.
 
@@ -76,3 +78,8 @@ that up"). When it misses a fault, or flags something that was fine:
 - 2026-12-23: the whole walk moved from every change to once before the
   go-live.
 - 2026-12-26 (request 369): 1920 wide added, because the app grows above laptop size.
+- 2026-12-29 (request 379), amaraMED: a new rule, STRETCHED. Four quick
+  buttons were 560px wide each on a computer and every check passed, because
+  a wide button lines up perfectly. Looking at a phone picture hid it too, so
+  step 6 now says: look at every changed screen at 1366 wide, not only the
+  phone.

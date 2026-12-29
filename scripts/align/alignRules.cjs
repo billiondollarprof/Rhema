@@ -30,6 +30,10 @@
      BUTTONS   a button that sends a form, or adds something ("+ Add"),
                looks like a button in every state, even before the form
                is filled: a border or a fill, never bare words.
+     STRETCHED (from 760px wide, request 379) nothing is pulled wider than
+               what it holds: two or more equal buttons or tiles in a row,
+               each over 400px and mostly empty; a button with its words in
+               the middle over 600px; a drop down over 700px.
 
    Let off: anything hidden, aria-hidden, or inside an element marked
    data-align-skip="<why>". Use that only with a reason a person would
@@ -296,6 +300,53 @@ function measure() {
         faults.push(
           `GAPS: the boxes in ${name(parent).slice(0, 30)} are ${gaps.map((g) => g.toFixed(0)).join(', ')}px apart, nearly but not quite even`,
         )
+    }
+  }
+
+  /* STRETCHED: wide and mostly empty (amaraMED, 2026-12-29: "that button is
+     too stretched... almost no longer looking like" a button). The page may
+     be grown on a big screen, so sizes are divided by --grow. */
+  const grow = Number(getComputedStyle(document.documentElement).getPropertyValue('--grow')) || 1
+  if (innerWidth >= 760) {
+    /* How much of its width is words and pictures. */
+    const filled = (el) => {
+      let used = 0
+      const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      while (words.nextNode()) {
+        if (!words.currentNode.data.trim()) continue
+        const range = document.createRange()
+        range.selectNodeContents(words.currentNode)
+        used += range.getBoundingClientRect().width
+      }
+      el.querySelectorAll('svg, img, input, select, canvas').forEach((one) => {
+        used += rect(one).width
+      })
+      return used / rect(el).width
+    }
+    const wide = (el) => rect(el).width / grow
+    for (const parent of parents) {
+      const row = [...parent.children].filter(
+        (k) => shown(k) && !isField(k) && (k.matches(CONTROL) || boxed(k)) && wide(k) > 400,
+      )
+      const flat = row.filter((k) => rect(k).height < rect(k).width / 4 && filled(k) < 0.35)
+      const mates = flat.filter((k) =>
+        flat.some(
+          (o) =>
+            o !== k &&
+            Math.abs(rect(o).top - rect(k).top) <= TOL &&
+            Math.abs(rect(o).width - rect(k).width) <= 2,
+        ),
+      )
+      if (mates.length)
+        faults.push(
+          `STRETCHED: ${mates.map(name).join(', ')} are ${wide(mates[0]).toFixed(0)}px wide each and mostly empty`,
+        )
+    }
+    for (const el of controls) {
+      const picks = el.tagName === 'SELECT' || el.getAttribute('aria-haspopup') === 'listbox'
+      const middle = el.tagName === 'BUTTON' && getComputedStyle(el).textAlign === 'center'
+      if (picks ? wide(el) > 700 : middle && textOf(el) && wide(el) > 600 && filled(el) < 0.35)
+        faults.push(`STRETCHED: ${name(el)} is ${wide(el).toFixed(0)}px wide for a few words`)
     }
   }
 
