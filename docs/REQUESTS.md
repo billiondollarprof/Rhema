@@ -2860,3 +2860,7 @@ His word on the next part of 374 (2026-12-29): "Now build the next and then run 
 "I will need you to explain it to the agent that is working on Amara Guest on how they are going to do the kitchen and bar inventory... to make it easy for kitchen and bar to restock and any other department that does restocking... so the system is able to track how much is sold, what is taken out, and what is remaining... propose to the agent how it can take some senses from there... find the actual word that other softwares in that area, in that sector, uses for inventory." Sent the same day to his session "Amara-guest": how the pharmacy does it, a proposal (main store, departments, Receive, Issue, Used, Count and Waste, a par level) and the trade's words to confirm. That agent builds nothing until he agrees with it there.
 
 After that (same message): "you can move to the next on the list", scan and voice.
+
+## 383. Do supplies expire? (2026-12-29)
+
+"Does supplies expire? Supplies like syringe, others. Is it all supplies that expire? Or if they don't expire, the pharmacy would most likely just choose a very long date. But how does others do it, like the QuickBooks and the others you've checked?" Answered: sterile ones usually carry a date (syringes, needles), some do not. QuickBooks Desktop Enterprise lets the owner switch the expiry date off for one item. amaraMED already has the tick "It has no expiry date" for a supply.
