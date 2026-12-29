@@ -2815,3 +2815,9 @@ Compared with amaraMED's plan the same day. Already planned: search, batches wit
 - **POS:** connect the shop's POS account by API (one system talking to another), so payments come in by themselves, "except the pharmacy is using different bank accounts".
 
 **374, prescription medicines (2026-12-29):** "NAFDAC also have medicine that they don't allow chemist shops to sell, but pharmacies do sell them. Like all those codeine, those tramadol... they will also be part of it." Checked: they are in the register and in our list (125 tramadol lines, 68 pentazocine, 19 diazepam). The register also marks each product 1 or 2: every tramadol, diazepam and antibiotic checked is 1, most vitamin C and paracetamol is 2. Asked him whether to show that mark in the app.
+
+## 375. amaraMED's Home and bars by role (2026-12-29)
+
+With two screenshots of his Home on testing, as admin and as pharmacist: "I do not even like the interface. It's gray. Or is it because they are still coming soon?... I should never see more than 5 buttons at the bottom bar or sidebar... one row [role] cannot be having multiple unnecessary buttons. And the quick 4 buttons that are usually there at the top, always must be the quick button that the person for that row needs, always... the buttons that are not used always are hidden behind the hamburger menu. And make sure this interface looks great... We already built it in RHEMA... the major difference... is just the inventory, how the drugs is sold. Every other thing is almost the same for pharmacy."
+
+**374, the "Prescription only" mark (2026-12-29):** "it's a good thing for the app to show on some of those medications prescription only. Just mark it maybe with orange small types copy by the corner or something at the bottom... However, the hospital is already prescribed, and pharmacy shops only already know what type of medicine should be prescription only." So: a small orange mark, a reminder only, never a stop.
