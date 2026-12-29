@@ -2759,3 +2759,5 @@ Later the same day: "Let's just put the [Resend] API key so that it becomes 6 di
 He asked for an opinion: everything under stellaxafe.com (a landing page for all products there, the AI platform moved to ai., amaraMED and AmaraGuest under it), or each product on its own domain; "maybe it's better when the first client pays, we just put Amaramed in its own place". He also plans native apps for iOS, Android, Mac, Windows and Linux. Not decided. Checked the same day: amaramed.com is taken and for sale by a reseller; amaraguest.com and amaramed.app are free.
 
 On Drive: "no agent should open it. It's confidential information." Now a rule in CLAUDE.md and rule 15 of the Drive file "00 - Agents start here".
+
+Later the same day, on domains: the .com as the marketing page and the .app for the app itself (the sign in page and the app), one pair each for amaraMED and AmaraGuest. amaramed.com is for sale by a reseller, so he asked for amaramed.app or another ending. Nothing bought yet.
