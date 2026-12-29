@@ -56,3 +56,7 @@ the file where you can see it working. Read this to revise.
 | `getattr(thing, "code", "")` | Read a value from something that may not have it, giving the default (here `""`) when it is missing. | `ops/error_reports.py` |
 | `"User-Agent"` header | The name a program gives itself when it calls a web address. Some sites turn away Python's default name. | `ops/error_reports.py` |
 | `"a" if test else "b"` | Pick one of two values in one line: the first when the test is true, the second when it is not. | `ops/error_reports.py` |
+| `re.sub(pattern, new, text)` | Find every piece of text with a certain shape and swap it. `\s+` means "one space or more". | `ops/medicine_catalogue.py` (amaraMED) |
+| `glob.glob("folder/p*.json")` | List every file whose name fits. `*` stands for any letters. | `ops/medicine_catalogue.py` (amaraMED) |
+| `html.unescape(text)` | Turn web codes such as `&#039;` back into the sign they stand for. | `ops/medicine_catalogue.py` (amaraMED) |
+| `csv.DictWriter` | Write a table file (CSV) from dictionaries, one row each, with named columns. | `ops/medicine_catalogue.py` (amaraMED) |
