@@ -2813,3 +2813,5 @@ Compared with amaraMED's plan the same day. Already planned: search, batches wit
 - **Stock in:** pick the medicine, the best before date, the number. The app keeps the date it was entered by itself. A delivery is about 50 to 100 different items, never 1,000.
 - **The customer's screen:** its own address, "a different web address, of which they can install it separately, or it's a slug", showing the sale at the same time it is typed. "Much like Amara TV... I think this one is even simpler."
 - **POS:** connect the shop's POS account by API (one system talking to another), so payments come in by themselves, "except the pharmacy is using different bank accounts".
+
+**374, prescription medicines (2026-12-29):** "NAFDAC also have medicine that they don't allow chemist shops to sell, but pharmacies do sell them. Like all those codeine, those tramadol... they will also be part of it." Checked: they are in the register and in our list (125 tramadol lines, 68 pentazocine, 19 diazepam). The register also marks each product 1 or 2: every tramadol, diazepam and antibiotic checked is 1, most vitamin C and paracetamol is 2. Asked him whether to show that mark in the app.
