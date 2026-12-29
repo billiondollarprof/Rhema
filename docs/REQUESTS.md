@@ -2751,3 +2751,11 @@ On the red check: "How do we fix that so it doesn't happen again?" Built the sam
 "We are going to do different hospital images for the background of this sign-in page, because in RHEMA we had the background images that are animated now, floating and all of that stuff, zooming in and out. Here we don't." Next after the sign in works. Rhema's pictures were his own (two collages); amaraMED needs its own.
 
 Later the same day: "Let's just put the [Resend] API key so that it becomes 6 digits." So the link is dropped: a code by Resend, from amaraMED at stellaxafe.com, until amaraMED has its own domain.
+
+## 357, amaraMED's address and domains, and confidential files (2026-12-29)
+
+"Can you change the URL to amaramed.[stellaxafe].com?" Read as: live at amaramed.stellaxafe.com, testing at amaramed-testing.stellaxafe.com.
+
+He asked for an opinion: everything under stellaxafe.com (a landing page for all products there, the AI platform moved to ai., amaraMED and AmaraGuest under it), or each product on its own domain; "maybe it's better when the first client pays, we just put Amaramed in its own place". He also plans native apps for iOS, Android, Mac, Windows and Linux. Not decided. Checked the same day: amaramed.com is taken and for sale by a reseller; amaraguest.com and amaramed.app are free.
+
+On Drive: "no agent should open it. It's confidential information." Now a rule in CLAUDE.md and rule 15 of the Drive file "00 - Agents start here".

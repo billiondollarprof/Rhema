@@ -71,6 +71,12 @@ So the agents can work fast without guessing.
 - Change the live database by hand, or point a testing tool at live.
 - Merge to `main` with a red check, or switch a check off, narrow it, or
   skip a test to get green.
+- Open, read, search inside or share anything confidential in Anthony's
+  Drive (Anthony, 2026-12-29: "no agent should open it"): any file or folder
+  with Credentials, Confidential, Private or Password in its name, and
+  everything inside. A search shows the words inside a file, so search Drive
+  by file name only, without content. If one shows up, do not use or repeat
+  it, and tell him.
 - Force push or rewrite history on `main` or `testing`.
 - Delete the domain.
 - Say "done" before the thing has been used (section 5).
