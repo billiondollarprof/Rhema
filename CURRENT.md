@@ -31,7 +31,8 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 ### Being worked on
 
 - 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He approved its SQL on 28 Dec. Logo A and his own sign in pictures are in (29 Dec). Streets from a map: his decision, left out for now.
-- Rhema's sign in pictures slide a little further than they cover, so a thin blue strip shows at one edge for a moment. Fixed in amaraMED (never below 1.07 in `SignInPhotos.module.css`). Ask him before doing the same here.
+- The thin blue strip beside Rhema's sign in pictures: "make the fix now" (29 Dec). Fixed, on testing, waits for the next go-live.
+- amaraMED, for him to decide: the lock screen line ("Stock, orders and sales" is too small for a hospital), and prices by size of place.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)

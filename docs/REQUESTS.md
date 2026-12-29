@@ -2785,3 +2785,9 @@ Background of the sign up page: either new pictures ("2 different prompts, but o
 "Hospital pharmacy" and "Hospital laboratory" are agreed.
 
 Later the same day: "Okay let's go with option A": two blue arcs with the cross at the tip and a thin red line around it. He made and sent the two collages (4 tall pictures, 4 wide) for the sign in and setup background. The map for streets: not answered, so it is left as it is (typed).
+
+## Rhema's picture fix, and another AI's opinion on amaraMED (2026-12-29)
+
+"Make the small picture fix" (Rhema's sign in pictures, a thin blue strip at the edge). Done on testing.
+
+He shared another AI model's long opinion on amaraMED: "tell me if there's anything worth taking from there... let's see if there's any one or two things we can consider." Worth taking: a wider line than "Stock, orders and sales" on the lock screen, and prices by the size of the place with a clear storage allowance. Already decided before it: Amara as the family name, one app with parts switched on by kind, one database with each place kept apart. The figures in it (60,000 naira a month, 5 GB) are his example, not a decision.
