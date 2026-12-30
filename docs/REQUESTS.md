@@ -2870,3 +2870,17 @@ After that (same message): "you can move to the next on the list", scan and voic
 "You don't have to make it that it's a must that the nearest expiry goes. It's just that you will show it and show the nearest expiry, but they can decide to choose a different one... How does QuickBooks and the others do it for the sellers? So you have to check well before you build it."
 
 He agreed to the selling plan and the prices with this one change (the price is entered when stock is received, once for each pack, card or tablet, remembered, and changed later only by the admin or the pharmacist). The SQL is shown to him before it runs. He talks to the AmaraGuest agent himself.
+
+**2026-12-30: "Okay, you can run the SQL."** The selling SQL is approved for the testing database.
+
+## 385. Who may sell, and the pharmacy inside a hospital (2026-12-30)
+
+He asks what exactly the store keeper's job is, and whether somebody who is only Admin can dispense. And: "In a hospital... the doctor will prescribe, he will send it. So anybody that is inside the pharmacy can now dispense. So I need you to put that in mind." The person there is most times not a pharmacist. "Pharmacy" is the right word, not drugstore. Check other software for the roles.
+
+## 386. A new barcode, and speaking on an iPhone (2026-12-30)
+
+From his iPhone 15 Pro Max, with a screenshot of Receive stock after scanning 6154000136109:
+
+- The scan only knows the number, not the name. Does the same medicine from the same company come with a different barcode next time? "It could be cumbersome."
+- "It's not showing how I will be able to add it into the list."
+- The microphone "barely listens". The first time it heard something wrongly, then it only showed Listening. The iPhone's own keyboard writes his voice well.
