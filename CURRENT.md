@@ -39,7 +39,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
   - 382, the pharmacy's stock explained to the AmaraGuest agent (29 Dec): sent.
   - 305 and 374, Scan and Speak on Medicines, Stock and Receive stock (29 Dec): on testing, no SQL. He tries it on his phones. Next: selling.
   - 383, do supplies expire (29 Dec): answered; the tick "It has no expiry date" is there already.
-  - 384, selling (29 Dec): the SQL is approved for testing (30 Dec). The nearest expiry is ticked first, the seller may choose another. Now build the screen.
+  - 384, selling (29 Dec): the SQL is approved for testing (30 Dec). The nearest expiry is ticked first, the seller may choose another. Built (30 Dec): Sell, prices, receipt, Sales history, on testing. He tries it. Next: the customer's screen.
   - 385 (30 Dec): what the store keeper does, may Admin only sell, and in a hospital anybody in the pharmacy dispenses what the doctor sent.
   - 386 (30 Dec): after a new barcode, show clearly how to add the medicine; Speak hardly hears him on his iPhone; may one medicine have many barcodes.
   - 375, two changes after his look (29 Dec): Admin, not Staff; the bar always 4 or 5 buttons. On testing, checked.
