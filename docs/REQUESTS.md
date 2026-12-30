@@ -2884,3 +2884,16 @@ From his iPhone 15 Pro Max, with a screenshot of Receive stock after scanning 61
 - The scan only knows the number, not the name. Does the same medicine from the same company come with a different barcode next time? "It could be cumbersome."
 - "It's not showing how I will be able to add it into the list."
 - The microphone "barely listens". The first time it heard something wrongly, then it only showed Listening. The iPhone's own keyboard writes his voice well.
+
+## 387. Who sells, who restocks, and the store owner (2026-12-30)
+
+"The person who restocks should not be able to sell, except the person's role is outrightly pharmacist, which means he is the one that owns the shop. So admin role should not be able to sell. You should be able to restock, add people, do other admin duty, but not sell... Then storekeeper should also not be able to sell... The salesperson is the one that can sell and do every other thing a salesperson does, take money, all of that."
+
+"We should have a different role that says store owner other than just pharmacist, because a store owner can own the store and may not be a pharmacist... If store owner role is toggled off, then pharmacist becomes both the store owner and the pharmacist... No one person can easily just change anything. Only the owner can do both."
+
+- With a store owner in the place: the pharmacist sells and does a pharmacist's other work, and does not restock.
+- Sample medicines: "populate it with a few medicine, maybe even if it's just 10, so that I can use it for sampling. But I will still add by myself though."
+- His own role: "for now, an admin should be able to change their role... But later when I finish it in the live sites, an admin should not be able to change their role... You can't be a pharmacist. But you can be a pharmacist with admin access... for the security purpose of the business."
+- "Do you have any SQL to run? Let me see the bash before you do, and then you can run it."
+
+Notes: the SQL is written and tested on the local database, on the feature branch only, and waits for his yes. Our own proposals, told to him: prices follow stock (the pharmacist changes them only when there is no store owner); the store owner always has admin access; admin access beside another role gives the staff office only; only a store owner changes or removes a store owner.
