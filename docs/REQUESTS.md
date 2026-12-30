@@ -2921,3 +2921,7 @@ What other systems do: Odoo opens the customer's display as a second window of t
 What ours does today: the customer's screen (388) goes through the internet. The medicine list is only in memory, so a refresh or a restart with no network has nothing, and `make_sale` needs the database. The app itself is not kept on the device either.
 
 Plan, waiting for his yes: 1. a second window of the same app, joined inside the browser (BroadcastChannel), no internet and no code; the code way stays for a separate tablet. 2. Selling offline: the app, the medicines, prices and stock kept on the device; the sale saved there first and sent later (`sale_key` already stops a double). Needs SQL: a late sale is accepted at the price paid and the time it was sold, and marked when the stock was short.
+
+**His answer the same day:** "Yes. If it happens that way, that they sold the same drug and the drug has finished, the system still keeps the log... it can last even when they refresh the computer. The log is still there, so it can be uploaded to the internet, so nothing is lost. And when the two people sold the last drug, it should show that this thing is short, and they should check for it, because if you say you want to refuse one, you wouldn't even know which one."
+
+He also asked for a short YouTube video on how the two screens are joined.
