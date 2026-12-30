@@ -2909,3 +2909,15 @@ Notes: a pharmacist restocks with admin access, or when the place has no store o
 "When you are done, you can do the customer screen."
 
 Order: charts and sample sales, the 3 latest sales under them, then the customer's screen. "Waiting to dispense" takes that place when the hospital pharmacy is built (step 3).
+
+## 389. The customer's screen by cable, and selling with no internet (2026-12-30)
+
+"That customer screen sometimes doesn't work as if it uses internet... it's usually instant. As they are typing, it's showing what this person is typing... it can be the same app, but it's called customer interface or something. I don't know how they do it, but you have to find out."
+
+"They do payment even when network is not strong. They will still take their payment, and the system will keep the log. And when internet comes, the system then uploads the log... All the drugs they have in the store... loads immediately... the calculator is working offline. Majority of the things are working offline immediately on their computer. And these things are not even heavy."
+
+What other systems do: Odoo opens the customer's display as a second window of the same app, on a screen joined by HDMI or USB-C, and also offers another device over the network. Loyverse's customer display works offline on the same Wi-Fi. Loyverse and Shopify keep offline sales on the device and send them when the internet returns.
+
+What ours does today: the customer's screen (388) goes through the internet. The medicine list is only in memory, so a refresh or a restart with no network has nothing, and `make_sale` needs the database. The app itself is not kept on the device either.
+
+Plan, waiting for his yes: 1. a second window of the same app, joined inside the browser (BroadcastChannel), no internet and no code; the code way stays for a separate tablet. 2. Selling offline: the app, the medicines, prices and stock kept on the device; the sale saved there first and sent later (`sale_key` already stops a double). Needs SQL: a late sale is accepted at the price paid and the time it was sold, and marked when the stock was short.
