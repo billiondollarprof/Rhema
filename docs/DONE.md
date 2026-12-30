@@ -3071,3 +3071,7 @@ CLAUDE.md and the demos repository. Each one's full words are in
      (2026-12-27). A window says 1 of 2, then 2 of 2 in red; the log shows what
      they were registered with and only the lines that changed. Live 2026-12-28.
      Notes in `docs/REQUESTS.md`.
+
+- **The thin blue strip beside Rhema's sign in pictures** (29 Dec: "make the fix
+  now"). Live since the night of 2026-12-30 (main 0cf8ef9). Every check on every
+  screen passed first, and a second agent read the change. The demos have it.

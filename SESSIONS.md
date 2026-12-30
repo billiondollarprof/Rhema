@@ -4,6 +4,13 @@ Log of each work session. Newest at the top. Keep entries short.
 
 ---
 
+- 2026-12-30, about 22:40: GO-LIVE of the sign in pictures (main 0cf8ef9), his
+  word: "take some things to live". 69 of 69 check parts, CI and the deploy
+  green, no database change, demos rebuilt. Same evening, amaraMED request 389
+  on testing (a19b21c): selling with no internet, the PIN checked on the device,
+  what is short; its SQL ran on testing. Everything of amaraMED stays on testing
+  until he has tried it; its live side is not set up. Next: returns within 24
+  hours, closing the day per seller, the POS machine.
 - 2026-12-28, about 10:20: GO-LIVE of 371, 372 and 373 (main f96f669), his
   word. All 68 check parts green, 0 security warnings. The second agent found
   small ways round the 2 edits; closed first. Missed 21:00 the night before: a
