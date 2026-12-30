@@ -2711,3 +2711,83 @@ registering, then locked in the database (`private.lock_patient_details`). The
 activity log keeps only which field changed, never the old value, so old names
 need their own table. Old names are patient data: who may read them is his
 decision.
+
+Built (2026-12-27): `patient_details_edits` (closed table, read through
+`public.patient_details_log`), the trigger `private.keep_patient_edit`, the
+window `EditCountWindow.tsx`, the log `DetailsLog.tsx`. Filling in an empty
+detail and Add name are not edits. Known limit: a detail filled in later shows
+on the log's Registered line, because only edits are kept. The 21:00 go-live
+of 27 December was missed: the security check wanted a rule on the new table;
+he said yes the next morning, and test 112 now finds this before a push.
+
+## 357 step 1, "Go ahead" (2026-12-28)
+
+He said "Go ahead" to the setup changes. Built in stellaxafe-pharmacy: the code alone first, used once, 3 wrong codes wait 30 minutes, carry on from any phone, admin access separate from the role, remove anybody or yourself with a PIN, and the name amaraMED. It waits for his yes on the SQL. Nothing is deployed: the new Supabase account and the Cloudflare key come first.
+
+## 357, setting amaraMED up online (2026-12-28)
+
+He asked when a Supabase was made for amaraMED, and which one is used, because he gave no access. Checked the same day: none was made. Everything ran on a throwaway copy on the agent's computer. His words: "I'm supposed to use my own personal Cloudflare account", not the hospital's; "set it up so that we would finish all this"; "the lab is the same thing that we have on the complete hospital operation system. The pharmacy is like a little bit different and upgraded".
+
+Read as: start the online setup now, on StellaXafe's own Cloudflare and a new Supabase account (testing and live). The laboratory in amaraMED is copied from Rhema's. The pharmacy is the upgraded one, and the full hospital edition gets that pharmacy too. Said back to him; correct this if he says otherwise. Later the same day: "Yes, I approve on that" (both SQL files, with dropping `start_place`). He makes the Supabase account, adds the keys to GitHub, then Cloudflare.
+
+"Yes that's okay" (2026-12-28): GitHub may make amaraMED's shared secret and save it in the vault of its testing and live databases.
+
+His words on access (2026-12-28): "I'll prefer to give you one access from my profile... now that we are still building the project, I want to give you enough access so that I'll have little to nothing doing by hand", and a limited token once the platform is finished. Agreed. The token goes into GitHub, because this environment's Supabase slot already holds the Amara Guest key. Writes to the database are still shown to him first.
+
+"How I did it in Amara Guest is once, and that one key was used for both testing and live" (2026-12-28). So one Supabase key in GitHub serves both amaraMED projects.
+
+The key lasts 30 days, to about 27 January 2027 (2026-12-28): "maybe when you want to do a job, you now remind me that, oh, this has expired. Then I will now generate a scoped one". A reminder is set for 25 January.
+
+## 357, how amaraMED sends sign in emails for now, and the red check (2026-12-29)
+
+On sign in: use Supabase's own link for now, as Amara Guest does. "For now, we'll be using it first to log in. I'm thinking of having a separate domain for Amaramed eventually. So the linking it to [StellaXafe] for now becomes temporary. So later, at our first client, would make it a separate platform of its own, a separate domain name, so that the email address that we assign to send messages to our users will be unique and not ambiguous." He wants an admin account for himself, by setup code and link, or made for him.
+
+On the red check: "How do we fix that so it doesn't happen again?" Built the same day: the job lets in only its own computer while it checks. It needs one more permission on the Cloudflare key.
+
+## 357, amaraMED's sign in page: the link, and moving pictures (2026-12-29)
+
+"It keeps asking me to enter my email... I did not actually click the link because I don't want it to open a different browser. So what I did is to copy the link from my inbox and then paste it". Found in Supabase's log: each link was opened twice, and a link works once. The page now says so.
+
+"We are going to do different hospital images for the background of this sign-in page, because in RHEMA we had the background images that are animated now, floating and all of that stuff, zooming in and out. Here we don't." Next after the sign in works. Rhema's pictures were his own (two collages); amaraMED needs its own.
+
+Later the same day: "Let's just put the [Resend] API key so that it becomes 6 digits." So the link is dropped: a code by Resend, from amaraMED at stellaxafe.com, until amaraMED has its own domain.
+
+## 357, amaraMED's address and domains, and confidential files (2026-12-29)
+
+"Can you change the URL to amaramed.[stellaxafe].com?" Read as: live at amaramed.stellaxafe.com, testing at amaramed-testing.stellaxafe.com.
+
+He asked for an opinion: everything under stellaxafe.com (a landing page for all products there, the AI platform moved to ai., amaraMED and AmaraGuest under it), or each product on its own domain; "maybe it's better when the first client pays, we just put Amaramed in its own place". He also plans native apps for iOS, Android, Mac, Windows and Linux. Not decided. Checked the same day: amaramed.com is taken and for sale by a reseller; amaraguest.com and amaramed.app are free.
+
+On Drive: "no agent should open it. It's confidential information." Now a rule in CLAUDE.md and rule 15 of the Drive file "00 - Agents start here".
+
+Later the same day, on domains: the .com as the marketing page and the .app for the app itself (the sign in page and the app), one pair each for amaraMED and AmaraGuest. amaramed.com is for sale by a reseller, so he asked for amaramed.app or another ending. Nothing bought yet.
+
+## 357, the setup form as a floating wizard, and two domains instead of four (2026-12-29)
+
+"I don't like forms that look like this. I want it to be like a floating wizard... let the text be readable. Let it look lively... a subtle liveness should be there, and the form should look like a little bumped up... let it be showing you one of how many steps... Then you click next... select the place, the location, the state, local government or whatever, country... Then next... your phone number, your email address." Built the same day on amaraMED's testing site: 4 steps (what it is, names, state, phone with the checked email). The local government is left out until he agrees to the database change it needs.
+
+Domains: "I don't think that is economical, because I'll be buying 4 domain names. Instead of 2." His two ideas: marketing pages at amaramed. and amaraguest.stellaxafe.com with each product's own domain opening the app; or the product's domain as the landing page and app. in front of it for the app (app.amaraguest.com, app.amaramed.app). Not decided.
+
+## 357, the place's full address, and the right names for a hospital's pharmacy and laboratory (2026-12-29)
+
+"OK, you can add a local government and then the country... the address of the hospital probably would need it because of the receipt, auto generating the receipt automatically... so asking for that is also important, the complete address and their business phone number. So maybe creating that database for that will be great, so they will fill their complete information." The setup asks for the country, state, local government, full address and business phone, and receipts use them. He said yes to writing the SQL; it is shown to him before it runs.
+
+"What about the pharmacy, instead of pharmacy in a clinic: clinic pharmacy, hospital pharmacy, or hospital drug store... search for what is the most appropriate term to use... same with the laboratory."
+
+## 357, Nigeria only, the streets from a map, the logo, and the sign up background (2026-12-29)
+
+He approved the address SQL for testing. "This app is majorly a Nigerian app... Everything should just be Nigeria." So no country box. "Populate it properly with the Nigerian states, local government, and streets. If possible, draw from map completely."
+
+Logo: "Amara logo is a green and gold... use the same similar logo, but this time around we use blue and white with a little touch of red... the same logo, 2 arc, but it's as if the cross sign is just dropping from the top edge of the arc, and the cross itself has small red around it, just the only red... or you propose something simple but striking and unique."
+
+Background of the sign up page: either new pictures ("2 different prompts, but one prompt contains to generate one collage of 4 images", 8 in all, which he generates and the agent crops), or no pictures and "more form of animation and gradient... floating in the background". Not decided.
+
+"Hospital pharmacy" and "Hospital laboratory" are agreed.
+
+Later the same day: "Okay let's go with option A": two blue arcs with the cross at the tip and a thin red line around it. He made and sent the two collages (4 tall pictures, 4 wide) for the sign in and setup background. The map for streets: not answered, so it is left as it is (typed).
+
+## Rhema's picture fix, and another AI's opinion on amaraMED (2026-12-29)
+
+"Make the small picture fix" (Rhema's sign in pictures, a thin blue strip at the edge). Done on testing.
+
+He shared another AI model's long opinion on amaraMED: "tell me if there's anything worth taking from there... let's see if there's any one or two things we can consider." Worth taking: a wider line than "Stock, orders and sales" on the lock screen, and prices by the size of the place with a clear storage allowance. Already decided before it: Amara as the family name, one app with parts switched on by kind, one database with each place kept apart. The figures in it (60,000 naira a month, 5 GB) are his example, not a decision.

@@ -12,7 +12,7 @@ read it whole.
 
 ## Right now
 
-- **Live since about 01:46 on 2026-12-27** (main 33b385c): request 370 with its SQL (20261226150000), 0 security warnings on testing and live, at his word and not at 21:00. Before it, 369 at about 21:45 on 2026-12-26 (main 180550a). Nothing is waiting for the next go-live.
+- **Live since about 10:20 on 2026-12-28** (main f96f669): requests 371, 372 and 373 with 3 migrations, 0 security warnings on testing and live, at his word and not at 21:00. Nothing is waiting for the next go-live. Open question to him: a list of a doctor's own unpaid bills on Home (372).
 - **Live since the night of 2026-12-24** (main cfa27b0, his word: "Yes go ahead and after the check merge to live"): request 368, 1 migration, 0 security warnings. Orders go with or without a price; Cancel bill shows the amounts. Each device refreshes once.
 - **Live since 2026-12-24, about 17:30** (main e4b4957, his word: "We are not waiting for 21 o'clock"): requests 365, 366 and 367, with 5 migrations, 0 security warnings. Screens left open from before need one refresh, or an order with no price blames the internet. The 21:00 reminder of that day is removed; the next go-live is 21:00 again.
 - **Live since 2026-12-23, 21:05** (main d3127fd): request 364. Laboratory and pharmacy payments taken at another desk are said, lists that fail to load are tried again after 3 seconds, the bill's paper stays while an iPhone's print window is open. He printed a bill and a receipt from testing on his iPhone. No database change.
@@ -20,7 +20,7 @@ read it whole.
 - **Live earlier on 2026-12-23** (his word, request 362): print the bill, the discount, who takes payment, the patient details lock, the website's Facebook button. The next go-live is 21:00 again (CLAUDE.md section 9).
 - **Before the first discount:** each device refreshes once, so it has the version that shows discounts. The app does not need to be closed.
 - **Decided 2026-12-23 (363):** admin access sees the money totals, bills and debts, and can discharge; taking payment stays with the Front Desk and the Admin role. A patient who stopped messages stays stopped when the number changes. Live.
-- **Next job:** 357, the amaraMED setup changes. (The patient details lock, 358, goes into amaraMED with its patients part.)
+- **Next job:** 357, amaraMED: the setup changes are built (28 Dec) and he approved the SQL (28 Dec); then the pharmacy shop. He also wants it set up online now (28 Dec): a new Supabase account and StellaXafe's own Cloudflare, never the hospital's. amaraMED Testing is online since 29 Dec (amaramed-testing.stellaxafe.com); live is not. Decided 29 Dec: a 6 digit code by Resend (he adds the key), and its own domain and email sender by the first client. Asked 29 Dec: moving pictures behind its sign in page, different from Rhema's. Address since 29 Dec: amaramed(-testing).stellaxafe.com. Open: its own domain (amaramed.com is taken). (The patient details lock, 358, goes into amaraMED with its patients part.)
 
 ## ANTHONY'S OPEN REQUESTS
 
@@ -30,10 +30,9 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
 
 ### Being worked on
 
-- 371 (2026-12-27). Refresh button whole on a phone turned sideways: "you can fix it now". Built, waiting for the go-live.
-- 372 (2026-12-27, from the Director). **Update bill**: a sent, unpaid bill can be changed and sent again, with a discount, and replaces the old one. It was already there since 365 as "Edit bill"; renamed. Asked him: a list of the doctor's own unpaid bills on Home? **His rule, same day (it replaces an earlier one that shut admins out): the person who prepared it, or anybody with admin access, changes it with their own PIN; also when paid in part; once cleared nobody.** Built with SQL 20261227161909 (removes 3 old doors without a PIN), **his yes to the SQL 2026-12-27, on testing.** **He asked to be sure:** the bill shows who prepared it with the amount then, and each update with its name and amount (built).
-- 373 (2026-12-27). **Edit a patient's name and date of birth again, 2 times at most after registering**, with "1 of 2" and a red "2 of 2, the last time" window, and a log of what it was and what it is now. Changes the 1 hour lock of 358. His yes to the plan 2026-12-27, for the 21:00 go-live; whoever may register a patient may edit. His yes to the SQL 2026-12-27: on testing, live at 21:00 if green. His yes to the 1 line rule (20261227193418) and to go live without waiting for 21:00: 2026-12-28.
-- 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He has NOT said yes to its SQL.
+- 357 (with 341 and 304). **amaraMED**: one app, and the kind of place chosen at setup decides what is seen, enforced in the database. Built in stellaxafe-pharmacy; Rhema stays its own build. Order: setup, pharmacy shop, clinic pharmacy, laboratory, full hospital. Setup step built on that repository's feature branch, not online. **To change now:** the code alone on the first screen; used once, no 24 hours; then email, email code, name and place; an unfinished setup carries on from any phone by signing in with the email; 3 wrong codes, wait 30 minutes; an admin removes anybody or themselves, with the PIN; a person is their role first, Admin only when they have no other. He approved its SQL on 28 Dec. Logo A and his own sign in pictures are in (29 Dec). Streets from a map: his decision, left out for now.
+- The thin blue strip beside Rhema's sign in pictures: "make the fix now" (29 Dec). Fixed, on testing, waits for the next go-live.
+- amaraMED, for him to decide: the lock screen line ("Stock, orders and sales" is too small for a hospital), and prices by size of place.
 - 353, what is left: he wants "Sample taken" in the Laboratory to ask before it acts.
 
 ### Messaging (337, 339, 332, 352)
@@ -147,6 +146,7 @@ These never come off the list.
 
 ## Decided (do not ask again)
 
+- A patient's name, date of birth and sex: 2 edits after registering, then locked for everybody. Whoever may register a patient (the Front Desk) edits; the Front Desk and admin access read the log (Anthony, 2026-12-27, 373).
 - Sending a new bill asks for no PIN; its sender's name is recorded. Only updating and cancelling a bill ask for it (Anthony, 2026-12-27, 372).
 - The person who prepared a bill, or anybody with admin access, may update it or its discount, always with their own PIN. Nobody else. Allowed while part paid, never once cleared (Anthony, 2026-12-27, 372; the later of two answers that day).
 - 2026-12-27: a new bill does not mention what a patient still owes for an earlier stay. "Let the old debt remain where it is recorded... so that we don't make it complex."

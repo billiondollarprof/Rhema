@@ -74,6 +74,46 @@ Never: put a key, a secret or a client secret in this file.
   account has to be added under the account resources (account policy) or
   the token cannot reach it (Anthony, 2026-11-26).
 
+### New API token, seen 2026-12-28 on an iPad, Chrome
+
+- Settings now opens as a floating window. Left side: **User settings**, then
+  **API credentials**, then **API tokens**. **Account settings** is lower down.
+- The form: **Token name**, then **Policies**. An account policy has
+  **Include** and the account's name, then a search box with **Bulk Select**
+  beside it, then the permissions as rows of tick boxes under headings
+  (Developer Platform and so on). No template was seen on this screen.
+- The **Workers** row has Metadata Read, Content Read, Edit and **Admin**.
+  Edit only updates a Worker that already exists. Making a new Worker needs
+  **Admin** (Cloudflare's guide, read 2026-12-28).
+- Other rows seen: Containers, Workers Agents Configuration, Workers Builds
+  Configuration, **Workers KV Storage**, Workers Observability, each with
+  Read and Edit.
+- An address on a domain needs **Workers Routes** (edit) and **DNS** (edit).
+  They are not in the account policy: tap **Add new policy**, then **Add new
+  Zone policy**, choose the domain, then search for each.
+- Below: **Token expiration** (No expiration, 7 days, 30 days, 90 days, 1
+  year, Custom), Client IP address filtering (leave empty), then **Continue to
+  summary**. The summary lists every permission, so check it there.
+- What worked for a new app: Workers Admin, Workers KV Storage Edit, Workers
+  R2 Storage Edit, Account Settings Read, and for the domain Workers Routes
+  Edit and DNS Edit. It put amaraMED Testing online the first time.
+
+### Bot protection turns GitHub's computers away, 2026-12-29
+
+- GitHub's check of an address on stellaxafe.com gets 403, on the demos and on
+  amaraMED. People and browsers pass.
+- Likely Bot Fight Mode, not confirmed: our key cannot read that setting.
+  Cloudflare's guide says the free plan's Bot Fight Mode cannot be skipped by a
+  rule. It is only on or off, for the whole domain.
+- What fixed it on amaraMED: the job lets in its own computer's address with an
+  IP Access rule while it checks, then deletes the rule. The key needs
+  **Firewall Services** (edit), under App Security in the zone policy.
+- Editing a token shows the same form and the same summary. The key itself
+  stays the same, and no new key is shown.
+- What went wrong: the steps were given from the guide, which spoke of an
+  "Edit Cloudflare Workers" template and left out storage. Ask for the screen
+  first.
+
 ### Turnstile, seen 2026-12-06 on an iPad, Safari
 
 - Reached from the left icon menu (icons only, no words). The page is
@@ -118,6 +158,30 @@ Never: put a key, a secret or a client secret in this file.
 - With the switch on, two more rows appear: "Choose Captcha Provider" (a
   drop down that starts on hCaptcha; pick Turnstile) and "Captcha secret"
   (a box with Reveal). Then Cancel and Save changes.
+
+### New project, seen 2026-12-28 on an iPad, Chrome (amaraMED account)
+
+- The form, top to bottom: Organization, GitHub (optional, "Connect GitHub"),
+  Project name, Database password (with Copy, and "Generate a password" under
+  it), Region (opens on "Europe"), Data access.
+- Data access has three ticks: "Enable Data API" (already on), "Grant API
+  access to new tables automatically" and "Enable RLS on new tables
+  automatically" (both off).
+- For our apps: only the first is ticked. Our SQL gives each table its rights
+  and RLS itself. The third makes a function, `rls_auto_enable`, which we had to
+  close on Rhema (migration 20261028130000).
+- Do not connect GitHub here: our own GitHub jobs apply the SQL.
+
+### Generate token, seen 2026-12-28 on an iPad, Chrome
+
+- Address: supabase.com/dashboard/account/tokens. "Generate token" is a panel in
+  two steps, "Configure" then "Review access" (green button, bottom right).
+- Name; Expires in (30 days); Resource access: Project (recommended) or
+  Organization (all its projects), then a box to pick the organisation;
+  Permissions: a drop down of presets, for example "Preset · Full access".
+  "Create legacy token" is a link for a key to the whole account; not needed.
+- amaraMED: Organization, amaraMED, Full access, 30 days, while we build. One key
+  for testing and live.
 
 ## Meta Business (business.facebook.com), seen 2026-12-15 on an iPad, Chrome
 

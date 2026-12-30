@@ -68,9 +68,11 @@
   animation: float-up 9.5s ease-in-out forwards;
 }
 
+/* Never below 1.07: a photo that slides 3% must be at least that much bigger
+   than the screen, or a strip of plain blue shows at its edge. */
 @keyframes float-in-right {
   from {
-    transform: scale(1.02) translate(-3%, 1%);
+    transform: scale(1.07) translate(-3%, 1%);
   }
   to {
     transform: scale(1.2) translate(3%, -2%);
@@ -82,13 +84,13 @@
     transform: scale(1.2) translate(3%, 2%);
   }
   to {
-    transform: scale(1.02) translate(-3%, -1%);
+    transform: scale(1.07) translate(-3%, -1%);
   }
 }
 
 @keyframes float-up {
   from {
-    transform: scale(1.05) translate(0, 3%);
+    transform: scale(1.07) translate(0, 3%);
   }
   to {
     transform: scale(1.2) translate(0, -3%);
