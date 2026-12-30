@@ -42,7 +42,7 @@ live and checked, not when it is planned. (`CLAUDE.md`, section 1.)
   - 384, selling (29 Dec): the SQL is approved for testing (30 Dec). The nearest expiry is ticked first, the seller may choose another. Built (30 Dec): Sell, prices, receipt, Sales history, on testing. He tries it. Next: the customer's screen.
   - 385 (30 Dec): what the store keeper does, may Admin only sell, and in a hospital anybody in the pharmacy dispenses what the doctor sent.
   - 386 (30 Dec): after a new barcode, show clearly how to add the medicine; Speak hardly hears him on his iPhone; may one medicine have many barcodes.
-  - 387 (30 Dec): new role Store owner, the only one who sells and restocks (the pharmacist does both when there is none); Admin and store keeper never sell; nobody changes their own role on live; 10 sample medicines on testing. SQL written and tested locally, waiting for his yes; then the screens.
+  - 387 (30 Dec): Store owner role; Admin and store keeper never sell; sales never restock; a pharmacist restocks with admin access or when there is no store owner; own role changes only on testing. Approved, built, on testing (30 Dec) with 10 sample medicines. He tries it.
   - 375, two changes after his look (29 Dec): Admin, not Staff; the bar always 4 or 5 buttons. On testing, checked.
   - 378, amaraMED lock screen (29 Dec): name, red line and tagline as one even group; tagline "One system. Every department." On testing.
   - 379, amaraMED on a computer (29 Dec): 4 in a row, tabs and forms no wider than they need, grows on big screens. On testing, checked. New rule STRETCHED in skill `align`.
