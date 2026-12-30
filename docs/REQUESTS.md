@@ -2899,3 +2899,13 @@ From his iPhone 15 Pro Max, with a screenshot of Receive stock after scanning 61
 **His answer the same day, with his yes for the SQL:** "Price follow restocking, that's okay... A pharmacist with an admin access, I think, should be able to restock. But a salesperson with admin access cannot restock. A store owner is by default also an admin... somebody alone can actually be the salesperson as well as the storekeeper, admin, and everything. So the person can decide to answer store owner, or they can decide to pick pharmacist. So in that case, they are also the admin." And on the buttons: "the 4 quick buttons must be the most useful and most necessary buttons. Then... the bottom bar for a phone or sidebar for a desktop also has to be the next quick buttons. And if there's a repetition, no problem... Okay, you can run the SQL once you understand what I just said."
 
 Notes: a pharmacist restocks with admin access, or when the place has no store owner. Setup now asks "What are you there?": Store owner, Pharmacist or Admin. Only a store owner changes or removes a store owner.
+
+## 388. Sample sales, charts on Home, and what sits below them (2026-12-30)
+
+"You have 3 to pick from: store owner or pharmacist, then admin... admin of the pharmacy. If it's the hospital, admin of the hospital."
+
+"Since this is a testing site... let it look like we've done something there a little bit, so that we can have the chart appear. So do the charts, the insight charts. I would like to see how everything is presented. Then below the chart... for the ones that have hospital, what we'll be showing there is waiting to dispense... the requests that were sent by the doctor or the nurses... just the way we designed it inside [Rhema]. For the one that's with no hospital... we can put recently sold medicine, which will only appear like 3 most recent with a [link] to go to that history... that's for just pharmacy alone."
+
+"When you are done, you can do the customer screen."
+
+Order: charts and sample sales, the 3 latest sales under them, then the customer's screen. "Waiting to dispense" takes that place when the hospital pharmacy is built (step 3).
