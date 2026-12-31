@@ -2935,3 +2935,5 @@ He also asked for a short YouTube video on how the two screens are joined.
 Shown to him: open the receipt, Return, pick which and how many, why, back on the shelf or not, money back (cash or transfer) or change for another; the first sale is never changed; charts and stock follow; internet needed. Asked: may a returned medicine go back on the shelf to be sold again, and who accepts it when there is no store owner.
 
 Looked at: Loyverse (return from the receipt, choose items and how many, internet needed). Irish and American rules say a medicine that has left the pharmacy is not sold again; no Nigerian rule for a pharmacy shop was found.
+
+**390, his answer (2026-12-31):** "Yes, I agree with both, write the SQL and show me." So: "Do not sell again" is ticked first, and with no store owner the seller or the admin takes a return. The SQL is written, 20 of 20 deliberate breaks caught, and shown to him. A return comes off the day of the sale in the charts, so no day goes below 0.
