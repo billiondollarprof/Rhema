@@ -2927,3 +2927,11 @@ Plan, waiting for his yes: 1. a second window of the same app, joined inside the
 He also asked for a short YouTube video on how the two screens are joined.
 
 **2026-12-30, later:** "Maybe the pin should stay in the computer then. But the skilled thief can only be able to break into that particular person's account, not into the entire database... And you can also make it harder to break. So in case of the bad network, they can still be doing their sales." And: "I'll do the testing later. I'm tired... You can build what is left, run the SQL, and then cross-check everything that needs to check and take some things to live. And then on the things we've not confirmed, we can still leave them on testing."
+
+## 390. Returns in amaraMED (2026-12-31)
+
+"Okay, show me the plan for the returns." Built on his answers of 2026-12-29 (374): from the history, by the medicine sold; the seller or the owner; 24 hours at most, and a place may make it shorter.
+
+Shown to him: open the receipt, Return, pick which and how many, why, back on the shelf or not, money back (cash or transfer) or change for another; the first sale is never changed; charts and stock follow; internet needed. Asked: may a returned medicine go back on the shelf to be sold again, and who accepts it when there is no store owner.
+
+Looked at: Loyverse (return from the receipt, choose items and how many, internet needed). Irish and American rules say a medicine that has left the pharmacy is not sold again; no Nigerian rule for a pharmacy shop was found.
