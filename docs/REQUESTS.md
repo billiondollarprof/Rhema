@@ -3000,3 +3000,23 @@ your next go, you are going to outperform this by far."
   techy and more representative and more expensive." A light version should
   exist too, "but for now let's finish up with this one".
 - "Someone can easily tell that care wasn't taken that much."
+
+## 392, third round (2027-01-01): his feedback on the second draft
+
+"The design is making more sense. Thank you for the step forward. Let's continue."
+
+- "What do you run?" is not the right question: "the rest are companies now. A
+  hotel can be a company." Ask which service they need, with private AI for
+  their organisation as a choice.
+- The word enterprise is nowhere: "what we build is enterprise grade products".
+- amaraguest.com: "I just got the domain, so it doesn't open yet". Leave the link.
+- The hero: in the first draft, leaving it revealed the text "as if it's
+  revealing a different page. I really liked it. Just that it was a little too
+  sticky... If we had it and we softened it, it would be nice."
+- The Amara Platforms and amaraMED: the picture should open from a circle as he
+  scrolls to it. "Soften it, and as you scroll, the thing opens up by itself.
+  You see it as it's opening."
+- Check that the words are easy to read.
+- Research more improvements, and check how the light look would be.
+- Premium AND easy to understand what the page is about: "elegant", "worth it".
+- A separate study of the main copy comes later: "for now, design first".
