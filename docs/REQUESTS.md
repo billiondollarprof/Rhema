@@ -2939,3 +2939,7 @@ Looked at: Loyverse (return from the receipt, choose items and how many, interne
 **390, his answer (2026-12-31):** "Yes, I agree with both, write the SQL and show me." So: "Do not sell again" is ticked first, and with no store owner the seller or the admin takes a return. The SQL is written, 20 of 20 deliberate breaks caught, and shown to him. A return comes off the day of the sale in the charts, so no day goes below 0.
 
 **390, his yes to the SQL (2027-01-01):** "Yws". It ran on the amaraMED testing database. The screens are built: Returns in the menu, Return on a receipt in Sales history, the change inside Sell, and the time in Admin, Our place. New check: `scripts/returns-audit.cjs`. The same day Supabase added a warning, `auth_otp_short_length` (codes under 8 digits), which stops the deploy until he chooses 8 digits or accepts it.
+
+## 391. A domain for amaraMED (2027-01-01)
+
+"I'm looking to buy the domain, but amaramed.com... It's taken. What about amaramed.tech? Or should we go for amaramedicals.com?... Amaramedicals.com is available. Should we go for that instead? Or is it too long? Because writing Amara, the medicals in capital letter. Or we write Amara in capital letter, then medicals in small letter."
