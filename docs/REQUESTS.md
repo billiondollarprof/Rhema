@@ -2945,3 +2945,5 @@ Looked at: Loyverse (return from the receipt, choose items and how many, interne
 ## 391. A domain for amaraMED (2027-01-01)
 
 "I'm looking to buy the domain, but amaramed.com... It's taken. What about amaramed.tech? Or should we go for amaramedicals.com?... Amaramedicals.com is available. Should we go for that instead? Or is it too long? Because writing Amara, the medicals in capital letter. Or we write Amara in capital letter, then medicals in small letter."
+
+**391, his thinking, same day:** "For AmaraGuest, I've already bought AmaraGuest.com... for AmaraMed, I think there's no need... we can just have medicals.stellaxafe.com. So the app becomes StellaXafe Medicals... medical.stellaxafe.com... the landing page for StellaXafe becomes stellaxafe.com, so that the current landing page that is for the AI moves to ai.stellaxafe.com together with the app... stellaxafe.com itself is just an introductory page for all of our platforms... AmaraGuest, Amara Private... I wanted to have AmaraMed, but... why manage multiple domains?... I don't know."
