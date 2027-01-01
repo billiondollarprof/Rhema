@@ -2957,3 +2957,46 @@ Looked at: Loyverse (return from the receipt, choose items and how many, interne
 ## 392. Design the new stellaxafe.com page (2027-01-01)
 
 His brief: "Yes, start with the design... Anything I design is premium." One company with several products and one message; a balance between a premium hotel platform (AmaraGuest) and a private system (AI and medical). Explain StellaXafe Technologies Limited and him as founder (asks: CEO or founder? solo founder). Registered March 2025, trading August 2026. Purpose: solve business problems, automate work done by hand, make it easy to transact online, protect businesses' private information. "The Amara Platforms": amaraMED (pharmacy, laboratory, benefits) and AmaraGuest; the AI platform; XALOM (social commerce, coming soon, little detail). Sleek, modern, established, global: people shown are a mix of black and white. Use Scrollcraft (check GitHub for its update), the Humanizer, not much text. Study top US tech landing pages first. Images: free tools or his ElevenLabs, at most 2,000 credits without asking; see the video creation session. More facts in Drive; nothing confidential on the page. Sub agents allowed. Ask when needed.
+
+## 392, second round (2027-01-01): his feedback on the first draft
+
+"This is the first iteration, so I believe you can still do better... I believe
+your next go, you are going to outperform this by far."
+
+- Hero: good, he likes it. Copy may change later.
+- Two "Talk to us" on the first screen, one in the bar and one in the hero.
+  The one in the bar is too tall and bulky. On a phone it need not be there.
+  On a desktop it need not be a pill: it joins the other links. No hamburger
+  on a desktop.
+- Why a white button? Look at each piece of the design one after the other,
+  the second button ("See what we build") too.
+- More and better animation, on the text and the smaller text too.
+- "We take the work your people do by hand..." does not land. Look at it again
+  ("give it to software, or automate").
+- The company name, StellaXafe Technologies Limited, is not mentioned.
+- Scrolling feels sticky, up and down: two swipes before the next thing shows.
+  It should feel easy and great.
+- StellaXafe AI: "a private AI that already knows your company". The
+  screenshot looks dropped on the page: animate it, put numbers, raise it,
+  make it look like a designed interface. The "Visit StellaXafe AI" button
+  must be obvious.
+- The Amara Platforms: the circle needs a push or two swipes to open.
+- amaraMED: the layered desktop and phone screens are good. The words are too
+  small and "not that intentional".
+- Laboratory is NOT "coming next": it is designed already, the same one as in
+  Rhema. Take the label off.
+- AmaraGuest: it starts on a TV with no words to introduce it. Say more, and
+  link amaraguest.com.
+- XALOM: little said, fine for now, "we're still going to visit it later".
+- Closing part: "not much on the closing page, it just looks somehow". His
+  picture should not come before his name is mentioned.
+- How we protect data: "Have you really done that copy? There's really not
+  much here."
+- Desktop has not been looked at by him yet.
+- Look at the sites he made: Olympus (olympus-sapele.vercel.app), the hospital
+  demos and the Rhema website: layering, and other things to take from them.
+- "For a parent company landing page... maybe a light page rather than dark
+  one... for trust... but this dark one can still be great... Make it more
+  techy and more representative and more expensive." A light version should
+  exist too, "but for now let's finish up with this one".
+- "Someone can easily tell that care wasn't taken that much."
