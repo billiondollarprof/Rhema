@@ -2951,3 +2951,5 @@ Looked at: Loyverse (return from the receipt, choose items and how many, interne
 **391, his answer:** "I think so. And if it is StellaXafe Medical, then it will use the StellaXafe logo. And StellaXafe logo does not signify anything else. But I think that's also a strength since it's abstract and tells things about safety... against data leakage or something."
 
 **391, later the same day:** "I think the Amaramed is better... let's keep the Amaramed. For StellaXafe, we are still going to design the marketing page and then move the AI platform to ai.stellaxafe.com. And then we now still have to teach web scrapers and every other pages where the StellaXafe AI platform is situated."
+
+**391, his safer idea:** "you separate the StellaXafe AI marketing page from the app... the StellaXafe marketing page becomes ai.stellaxafe.com. Then the app itself remains where it is today... so that the login and everything still remains the same... Then stellaxafe.com... becomes the overall marketing page. I don't know if it's okay like that, or if it's going to lead to friction and slow network."
