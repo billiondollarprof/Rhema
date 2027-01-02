@@ -70,6 +70,12 @@ Never: put a key, a secret or a client secret in this file.
 
 ## Cloudflare
 
+- **Add an address to a Pages project** (Cloudflare's guide, given to Anthony
+  2027-01-02, and the address opened; no screenshot seen): Workers & Pages,
+  the project, Custom domains, Set up a custom domain, type the address,
+  Continue, Activate domain. The DNS record (the entry that points the address
+  at the site) is added by itself.
+
 - A new API token: the permissions list is not enough on its own. The
   account has to be added under the account resources (account policy) or
   the token cannot reach it (Anthony, 2026-11-26).
