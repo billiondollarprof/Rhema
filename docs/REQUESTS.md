@@ -3020,3 +3020,22 @@ your next go, you are going to outperform this by far."
 - Research more improvements, and check how the light look would be.
 - Premium AND easy to understand what the page is about: "elegant", "worth it".
 - A separate study of the main copy comes later: "for now, design first".
+
+## 392, fourth round (2027-01-02): "7 out of 10, maybe 8"
+
+His words: "Is there any further upgrade you think you can still do? At the nav
+bar, the hero section, the layout, the way the images are embedded, the design
+in general... Not necessarily by adding more design or more stuff... a few
+adjustments here and there."
+
+- Light look: the blue lights around the logo where the files are processed, and
+  around the StellaXafe AI demo, look wrong. "Maybe should not be completely
+  white background... silvery white or something... kind of luxurious."
+- The nav bar in the light look.
+- Keep: "the scroll method is great. I like it. The reveal pattern is great."
+- AmaraGuest says less than amaraMED, and he accepts that, because the button
+  takes people there.
+- Buttons: "Open amaraMED" (no address yet, we wire it later: a StellaXafe
+  address or its own domain) and "Open AmaraGuest".
+- His iPad says "browser not supported" on the claude.ai link, so he was sent
+  films of the desktop page (2027-01-02).
